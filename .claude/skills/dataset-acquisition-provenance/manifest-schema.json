@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.example/schema/snapshot-manifest-v1.json",
+  "title": "EDUINTEL snapshot manifest v1 (data/metadata/manifest.json)",
+  "description": "One manifest per committed snapshot. Derived from docs/academic-datasets.md §4.5. URLs must never contain api_key or any other credential.",
+  "type": "object",
+  "required": ["snapshot_id", "snapshot_file", "created_at", "script", "environment", "queries", "dedup", "counts", "licences"],
+  "properties": {
+    "snapshot_id": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}-v\\d+$", "description": "e.g. 2026-12-03-v1"},
+    "snapshot_file": {"type": "string", "description": "e.g. data/raw/snapshot-2026-12-03.json"},
+    "snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "script": {
+      "type": "object",
+      "required": ["entry_point", "git_commit"],
+      "properties": {
+        "entry_point": {"type": "string", "description": "e.g. python -m pipeline.acquisition.run"},
+        "git_commit": {"type": "string"},
+        "dirty_worktree": {"type": "boolean"}
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": ["python"],
+      "properties": {
+        "python": {"type": "string"},
+        "packages": {"type": "object", "additionalProperties": {"type": "string"}},
+        "api_key_used": {"type": "object", "additionalProperties": {"type": "boolean"}, "description": "Whether a key was used per source (true/false). NEVER the key itself."}
+      }
+    },
+    "queries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["query_id", "source", "url_template", "retrieved_at", "reported_total", "records_retrieved", "pages"],
+        "properties": {
+          "query_id": {"type": "string", "pattern": "^[a-z0-9-]+-v\\d+$", "description": "e.g. oa-core-v1, eric-v1"},
+          "source": {"enum": ["openalex", "eric", "crossref", "semanticscholar", "arxiv", "pubmed"]},
+          "description": {"type": "string"},
+          "url_template": {
+            "type": "string",
+            "description": "Exact request URL with paging placeholders; credentials stripped (Semantic Scholar paging tokens are not credentials)",
+            "not": {"pattern": "(api_key=|apikey=|access_token=|[?&]key=)"}
+          },
+          "parameters": {"type": "object"},
+          "retrieved_at": {"type": "string", "format": "date-time"},
+          "reported_total": {"type": ["integer", "null"], "description": "meta.count (OpenAlex) / numFound (ERIC) at retrieval time"},
+          "records_retrieved": {"type": "integer", "minimum": 0},
+          "sampling": {
+            "type": ["object", "null"],
+            "properties": {
+              "method": {"type": "string"},
+              "seed": {"type": ["integer", "null"]},
+              "cap": {"type": ["integer", "null"]},
+              "order": {"type": "string"}
+            }
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["page", "sha256", "http_status"],
+              "properties": {
+                "page": {"type": "integer"},
+                "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "http_status": {"type": "integer"},
+                "retries_429": {"type": "integer", "minimum": 0},
+                "stored_path": {"type": ["string", "null"], "description": "gitignored raw page path, or null if only the hash is kept"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "dedup": {
+      "type": "object",
+      "required": ["log_file", "thresholds"],
+      "properties": {
+        "log_file": {"type": "string", "description": "data/metadata/dedup_log.json"},
+        "thresholds": {"type": "object", "properties": {"auto_merge": {"type": "number"}, "review_floor": {"type": "number"}, "year_window": {"type": "integer"}, "similarity_impl": {"type": "string"}}}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": ["records_retrieved", "records_after_dedup"],
+      "properties": {
+        "records_retrieved": {"type": "integer"},
+        "records_after_dedup": {"type": "integer"},
+        "by_source": {"type": "object", "additionalProperties": {"type": "integer"}},
+        "retracted": {"type": "integer"},
+        "with_abstract": {"type": "integer"}
+      }
+    },
+    "licences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "metadata_licence", "abstract_status", "attribution"],
+        "properties": {
+          "source": {"type": "string"},
+          "metadata_licence": {"type": "string", "description": "e.g. CC0 (OpenAlex); 'no explicit licence found; freely available metadata' (ERIC)"},
+          "abstract_status": {"type": "string", "description": "e.g. third-party text, copyright with publisher/author"},
+          "attribution": {"type": "string", "description": "e.g. Data from OpenAlex (openalex.org), CC0"},
+          "terms_url": {"type": "string"},
+          "verified": {"type": "string", "format": "date"}
+        }
+      }
+    }
+  }
+}

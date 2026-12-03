@@ -1,0 +1,118 @@
+{
+  "version": "taxonomy v0.1 (draft template, unvalidated)",
+  "source": "Dimension names from docs/project-overview.md; definitions, rules and examples are a starting template to refine with the gold sample",
+  "multi_label": true,
+  "abstain_label": "unclassified",
+  "confidence_levels": ["high", "medium", "low"],
+  "assignment_rule": "Assign a dimension when its inclusion rule is met in the title or abstract and no exclusion rule applies. A record may receive several dimensions or none. Mentions only in keywords, references or a closing 'future research' sentence do not count on their own.",
+  "dimensions": [
+    {
+      "id": "genai_learning_outcomes",
+      "name": "Generative AI and student learning outcomes",
+      "definition": "Studies or reviews of how generative AI tools (LLMs, chatbots such as ChatGPT) relate to measured or reported student learning outcomes.",
+      "inclusion": ["a generative-AI term (generative AI, ChatGPT, large language model, LLM, GPT-4, chatbot built on an LLM) AND a learning-outcome term (achievement, performance, test score, learning gains, writing quality, knowledge)"],
+      "exclusion": ["generative AI discussed without any learner outcome (e.g. only teacher attitudes)", "non-generative AI (rule-based ITS, prediction models) -> other dimensions"],
+      "seed_terms": ["chatgpt", "generative ai", "large language model", "learning outcome", "academic performance", "learning gains"],
+      "ambiguous_example": "Students' perceptions of ChatGPT for learning English (survey of perceived usefulness): perceived learning is not a measured outcome; tag only if the abstract reports learning outcomes, otherwise tag engagement_motivation at low confidence."
+    },
+    {
+      "id": "ai_vs_traditional_tutoring",
+      "name": "AI tutoring compared with traditional tutoring",
+      "definition": "Intelligent tutoring systems, AI tutors or adaptive tutoring, especially when compared with human or conventional instruction.",
+      "inclusion": ["intelligent tutoring system / AI tutor / adaptive tutoring AND (a comparison condition or a tutoring outcome)"],
+      "exclusion": ["general 'adaptive learning platform' without tutoring interaction", "peer tutoring without AI"],
+      "seed_terms": ["intelligent tutoring system", "ai tutor", "tutoring", "human tutor", "adaptive tutoring"],
+      "ambiguous_example": "A chatbot used as a homework helper with no comparison group: include (AI tutoring) but the comparison facet is 'none stated'."
+    },
+    {
+      "id": "critical_thinking_creativity",
+      "name": "Critical thinking, creativity and independent reasoning",
+      "definition": "Higher-order thinking outcomes or concerns: critical thinking, creativity, problem solving, metacognition, independent reasoning.",
+      "inclusion": ["critical thinking / creativity / creative thinking / problem-solving / metacognition / higher-order thinking as a studied construct or explicit concern"],
+      "exclusion": ["'critical' used generically ('a critical review', 'critical role')"],
+      "seed_terms": ["critical thinking", "creativity", "higher-order thinking", "metacognition", "problem solving"],
+      "ambiguous_example": "'AI may undermine students' critical thinking' in a position paper: include (it is a concern discussed), design facet shows position/commentary."
+    },
+    {
+      "id": "engagement_motivation",
+      "name": "Student engagement, motivation and retention",
+      "definition": "Engagement, motivation, self-efficacy, satisfaction, attitudes, persistence, dropout and retention of learners.",
+      "inclusion": ["an engagement/motivation/retention construct measured or discussed for learners"],
+      "exclusion": ["teacher motivation -> teacher_productivity", "technology acceptance only (TAM intention to use) without learner engagement: low confidence at most"],
+      "seed_terms": ["engagement", "motivation", "self-efficacy", "retention", "dropout", "persistence"],
+      "ambiguous_example": "UTAUT study of behavioural intention to use ChatGPT: intention to use is acceptance, not engagement; tag low or leave unclassified for this dimension."
+    },
+    {
+      "id": "teacher_productivity",
+      "name": "Teacher productivity, workload and instructional quality",
+      "definition": "Effects or perceptions of AI on teachers: workload, lesson planning, instructional quality, professional development, teacher roles and AI literacy.",
+      "inclusion": ["teacher / instructor / faculty / educator as the population or focus AND an AI term"],
+      "exclusion": ["teachers mentioned only as raters of student work"],
+      "seed_terms": ["teacher workload", "lesson planning", "teacher", "instructor", "professional development", "instructional quality"],
+      "ambiguous_example": "Pre-service teachers' attitudes to ChatGPT: include (teacher population) even though they are also students."
+    },
+    {
+      "id": "equity_accessibility",
+      "name": "Educational equity, accessibility and socioeconomic disparities",
+      "definition": "Access, digital divide, disability and accessibility, language minorities, low-income or rural learners, and differential effects across groups.",
+      "inclusion": ["equity / access / digital divide / disability / special educational needs / low-income / underserved / rural / gender gap as a studied focus"],
+      "exclusion": ["'accessible' meaning 'easy to use' only"],
+      "seed_terms": ["equity", "digital divide", "accessibility", "disability", "underserved", "socioeconomic"],
+      "ambiguous_example": "'ChatGPT makes feedback more accessible to all students' as a one-line claim: low confidence; check whether equity is studied or only asserted."
+    },
+    {
+      "id": "privacy_surveillance",
+      "name": "Student privacy, data protection and surveillance",
+      "definition": "Collection and use of learner data, consent, data protection law, monitoring, proctoring and surveillance.",
+      "inclusion": ["privacy / data protection / GDPR / FERPA / consent / surveillance / proctoring / learner data governance"],
+      "exclusion": ["'data' used only as research data with no privacy concern"],
+      "seed_terms": ["privacy", "data protection", "surveillance", "proctoring", "consent", "gdpr"],
+      "ambiguous_example": "Online exam proctoring with AI to detect cheating: tag both privacy_surveillance and academic_integrity."
+    },
+    {
+      "id": "bias_fairness_transparency",
+      "name": "Algorithmic bias, fairness and transparency",
+      "definition": "Bias in AI models or outputs, fairness across groups, explainability, transparency and accountability of educational AI.",
+      "inclusion": ["algorithmic bias / fairness / discrimination / explainability / XAI / transparency / accountability of an AI system"],
+      "exclusion": ["statistical 'bias' in the research sense only (e.g. 'response bias')"],
+      "seed_terms": ["algorithmic bias", "fairness", "explainable ai", "transparency", "discrimination"],
+      "ambiguous_example": "'Self-report bias is a limitation': research-method bias, not algorithmic; do not tag."
+    },
+    {
+      "id": "academic_integrity",
+      "name": "Academic integrity, plagiarism and AI-assisted cheating",
+      "definition": "Plagiarism, contract cheating, AI-generated text detection, authorship and assessment security.",
+      "inclusion": ["academic integrity / plagiarism / cheating / misconduct / AI text detection / AI detector / authorship"],
+      "exclusion": ["research-integrity of the authors' own study"],
+      "seed_terms": ["academic integrity", "plagiarism", "cheating", "ai detection", "misconduct"],
+      "ambiguous_example": "Evaluation of GPTZero accuracy on student essays: include (integrity) and the design is system evaluation."
+    },
+    {
+      "id": "automated_assessment_feedback",
+      "name": "Automated assessment, grading and feedback",
+      "definition": "Automated essay scoring, automated grading, AI-generated feedback, formative assessment and learning analytics dashboards used for assessment.",
+      "inclusion": ["automated scoring / grading / AI feedback / automated feedback / assessment generation"],
+      "exclusion": ["'assessment' meaning the authors' evaluation of a system with no educational assessment"],
+      "seed_terms": ["automated essay scoring", "automated grading", "ai feedback", "formative feedback", "assessment"],
+      "ambiguous_example": "'We assess the accuracy of an LLM' with no student assessment task: do not tag this dimension."
+    },
+    {
+      "id": "long_term_consequences",
+      "name": "Long-term educational and cognitive consequences",
+      "definition": "Dependency, over-reliance, deskilling, skill development, cognitive offloading and effects over semesters or years.",
+      "inclusion": ["over-reliance / dependency / deskilling / cognitive offloading / long-term / longitudinal / retention of skills over time"],
+      "exclusion": ["'retention' meaning student retention in a programme -> engagement_motivation"],
+      "seed_terms": ["over-reliance", "dependency", "cognitive offloading", "longitudinal", "long-term", "deskilling"],
+      "ambiguous_example": "'Future longitudinal studies are needed': a future-work sentence only; collect it as a gap cue, do not tag the record on this alone."
+    },
+    {
+      "id": "policy_governance",
+      "name": "Educational policy, governance and institutional adoption",
+      "definition": "Institutional policies, national guidance, regulation, governance frameworks, adoption strategies and leadership decisions about AI in education.",
+      "inclusion": ["policy / guideline / regulation / governance / institutional adoption / strategy / UNESCO / ministry"],
+      "exclusion": ["'policy' as a reinforcement-learning term (policy network)"],
+      "seed_terms": ["policy", "governance", "guidelines", "institutional adoption", "regulation", "unesco"],
+      "ambiguous_example": "Analysis of university ChatGPT policies on cheating: tag policy_governance and academic_integrity."
+    }
+  ]
+}

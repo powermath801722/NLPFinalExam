@@ -29,7 +29,7 @@ Sub-questions:
 | Phase / environment | What can run | Python (NLTK/spaCy)? | Evidence |
 |---|---|---|---|
 | **Local development** (developer laptop) | Anything. Full CPython plus NLTK, spaCy and `en_core_web_sm`. Corpus acquisition scripts (API calls to OpenAlex and similar). `netlify dev` gives a local proxy with headers, redirects, env vars and Functions. `netlify build` mimics a Netlify build locally. | **Yes, full** | [Local development](https://docs.netlify.com/api-and-cli-guides/cli-guides/local-development/): "the CLI provides a proxy server that includes edge logic for custom headers and redirects, environment variables, and Netlify Functions". [Get started with CLI, Run builds locally](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/): "You can run builds in Netlify CLI to mimic the behavior of running a build on Netlify". |
-| **Netlify build** (CI VM, once per deploy) | The build command runs in Bash on an Ubuntu 24.04 (Noble) build image. Python, pip and Pipenv are available. `requirements.txt` in the base directory is installed with `pip install` automatically. Arbitrary build commands run, for example `python -m pipeline`. | **Yes, full CPython.** This is the only place on Netlify where real spaCy runs. | [Available software at build time](https://docs.netlify.com/build/configure-builds/available-software-at-build-time/): "Our current build is based on Ubuntu version 24.04 (also called Noble Numbat)". [Manage dependencies, Python](https://docs.netlify.com/build/configure-builds/manage-dependencies/#python). [Build configuration overview](https://docs.netlify.com/build/configure-builds/overview/): "The build command runs in the Bash shell". |
+| **Netlify build** (CI VM, once per deploy) | The build command runs in Bash on an Ubuntu 24.04 (Noble) build image. Python, pip and Pipenv are available. `requirements.txt` in the base directory is installed with `pip install` automatically. Arbitrary build commands run; EDUINTEL uses `python -m pipeline.build`. | **Yes, full CPython.** This is the only place on Netlify where real spaCy runs. | [Available software at build time](https://docs.netlify.com/build/configure-builds/available-software-at-build-time/): "Our current build is based on Ubuntu version 24.04 (also called Noble Numbat)". [Manage dependencies, Python](https://docs.netlify.com/build/configure-builds/manage-dependencies/#python). [Build configuration overview](https://docs.netlify.com/build/configure-builds/overview/): "The build command runs in the Bash shell". |
 | **Deployment** (upload and atomic publish) | No user code runs. The contents of the publish dir are uploaded to the CDN and published atomically. `_headers` and `_redirects` (or `netlify.toml`) rules are applied. | No | [Deploy overview](https://docs.netlify.com/deploy/deploy-overview/): "Netlify enforces a strict concept of atomic deploys". [Build configuration overview](https://docs.netlify.com/build/configure-builds/overview/): "Only files in the publish directory are deployed". |
 | **Runtime requests** (visitor hits the site) | Static files are served from the CDN cache. Headers and redirects are applied. No Python. | No | [Caching overview](https://docs.netlify.com/build/caching/caching-overview/): "Static asset responses can only change with new deploys." |
 | **Netlify Functions** (serverless) | **TypeScript, JavaScript (Node.js), Go.** Defaults: 60 s synchronous limit, 1024 MB memory, 6 MB buffered payload. Background functions get 15 min. | **No. Python is not a supported Functions language.** | [Get started with functions](https://docs.netlify.com/build/functions/get-started/) offers only the TypeScript, JavaScript and Go tabs. Go: "use the Lambda-compatible functions API". [Configuration for functions](https://docs.netlify.com/build/functions/configuration/): defaults table. |
@@ -233,7 +233,7 @@ flowchart LR
     G["gazetteer/patterns.yml<br/>(EntityRuler patterns, committed)"]
   end
   subgraph BUILD["Netlify build VM (Ubuntu 24.04, CPython 3.13)"]
-    P1["pip install -r requirements.txt<br/>(nltk==3.9.4, spacy==3.8.18,<br/>en_core_web_sm wheel URL)"] --> P2["python -m pipeline<br/>clean → NLTK (VADER, tokens, n-grams)<br/>→ spaCy (NER, noun chunks, lemmas, EntityRuler)<br/>→ aggregates (trends, topics, co-occurrence)"]
+    P1["pip install -r requirements.txt<br/>(nltk==3.9.4, spacy==3.8.18,<br/>en_core_web_sm wheel URL)"] --> P2["python -m pipeline.build<br/>clean → NLTK (VADER, tokens, n-grams)<br/>→ spaCy (NER, noun chunks, lemmas, EntityRuler)<br/>→ aggregates (trends, topics, co-occurrence)"]
     P2 --> OUT["site/ (publish dir)<br/>index.html, app.js, worker.mjs<br/>data/vX/index.json, records-*.json, aggregates.json<br/>data/vX/entity_patterns.json<br/>nltk_data/*.zip, build-info.json, _headers"]
   end
   subgraph CDN["Netlify CDN (static only, no code)"]
@@ -261,7 +261,7 @@ ASCII summary:
 [dev] acquire.py --> data/snapshots/<date>/records.jsonl (git) --+
 [dev] gazetteer/patterns.yml (git) ------------------------------+
                                                                   v
-[Netlify build] pip install -r requirements.txt --> python -m pipeline --> site/ (publish)
+[Netlify build] pip install -r requirements.txt --> python -m pipeline.build --> site/ (publish)
                                                                   |
                                                atomic deploy      v
 [Netlify CDN] static files only (HTML, JS, JSON, nltk_data zips, _headers)
@@ -276,7 +276,7 @@ ASCII summary:
 1. **Acquisition (local, by developers).** `python -m acquire --query ... --out data/snapshots/2026-12-01/` writes `records.jsonl` and `manifest.json` (query, API, retrieval date, record count, sha256). Commit the snapshot. It is never fetched during a Netlify build.
 2. **Netlify build.**
    - Netlify auto-installs `requirements.txt`.
-   - The build command runs `python -m nltk.downloader -d ./nltk_data vader_lexicon punkt_tab stopwords` (or uses data vendored in the repo), then `python -m pipeline --snapshot data/snapshots/2026-12-01 --out site`.
+   - The build command runs `python -m nltk.downloader -d ./nltk_data vader_lexicon punkt_tab stopwords` (or uses data vendored in the repo), then `python -m pipeline.build` (which reads the committed snapshot in `data/raw/` and writes `site/data/`).
 3. **Pipeline outputs** in `site/data/v<snapshot>/`:
    - `index.json`: a light list of id, title, year, venue, top concepts, sentiment compound.
    - `records-000.json`…: sharded full records plus processed NLP fields.
@@ -343,7 +343,7 @@ Keep the first paint under about 1 MB by loading `index.json` and `aggregates.js
   command = """
     python --version && pip --version &&
     python -m nltk.downloader -d ./nltk_data vader_lexicon punkt_tab stopwords &&
-    NLTK_DATA=./nltk_data python -m pipeline --snapshot data/snapshots/current --out site
+    NLTK_DATA=./nltk_data python -m pipeline.build
   """
   publish = "site"
 

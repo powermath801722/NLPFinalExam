@@ -1,0 +1,55 @@
+{
+  "name": "eduintel-hedge-seed",
+  "version": "0.1.0",
+  "status": "seed - not yet evaluated; precision per cue must be measured on a held-out sentence sample before use in site outputs",
+  "source_note": "Seed lists written for EDUINTEL, organised by the categories in Hyland (1996, Applied Linguistics 17(4):433-454, doi:10.1093/applin/17.4.433) and Hyland (1998, Hedging in Scientific Research Articles, doi:10.1075/pbns.54): modal verbs, epistemic lexical verbs, epistemic adverbs/adjectives, and boosters. They are INSPIRED BY those categories; they are NOT Hyland's published inventory, which was not reproduced or verified. Negators follow the NLTK mark_negation negator set (nltk/sentiment/util.py, NLTK 3.9.2) plus 'without' and 'cannot'. Corpus notes come from docs/nltk-research.md section 2.11 (300 OpenAlex abstracts, 2026-12-03).",
+  "matching": {
+    "case": "lowercase the token text before lookup; match lemma where 'match' is 'lemma'",
+    "pos": "pos_required lists spaCy coarse POS tags (token.pos_) allowed at build time; in the browser (no spaCy) match surface tokens only and label results 'approximate'",
+    "multiword": "multiword cues are matched on lowercased token sequences before single-word cues"
+  },
+  "hedges": [
+    {"cue": "may", "match": "lower", "category": "modal", "pos_required": ["AUX"], "notes": "Not a hedge when it is the month 'May' (PROPN) or in a methods sentence ('participants may withdraw')."},
+    {"cue": "might", "match": "lower", "category": "modal", "pos_required": ["AUX"], "notes": ""},
+    {"cue": "could", "match": "lower", "category": "modal", "pos_required": ["AUX"], "notes": "Past ability ('students could log in') is not epistemic; check context in review."},
+    {"cue": "would", "match": "lower", "category": "modal", "pos_required": ["AUX"], "notes": "Low precision; keep only if the evaluation supports it."},
+    {"cue": "suggest", "match": "lemma", "category": "epistemic_verb", "pos_required": ["VERB"], "notes": "Frequent in findings sentences ('results suggest')."},
+    {"cue": "indicate", "match": "lemma", "category": "epistemic_verb", "pos_required": ["VERB"], "notes": "Borderline between hedge and neutral reporting."},
+    {"cue": "appear", "match": "lemma", "category": "epistemic_verb", "pos_required": ["VERB"], "notes": ""},
+    {"cue": "seem", "match": "lemma", "category": "epistemic_verb", "pos_required": ["VERB"], "notes": ""},
+    {"cue": "tend", "match": "lemma", "category": "epistemic_verb", "pos_required": ["VERB"], "notes": ""},
+    {"cue": "possibly", "match": "lower", "category": "epistemic_adverb", "pos_required": ["ADV"], "notes": ""},
+    {"cue": "perhaps", "match": "lower", "category": "epistemic_adverb", "pos_required": ["ADV"], "notes": ""},
+    {"cue": "likely", "match": "lower", "category": "epistemic_adverb_adjective", "pos_required": ["ADV", "ADJ"], "notes": ""},
+    {"cue": "probably", "match": "lower", "category": "epistemic_adverb", "pos_required": ["ADV"], "notes": ""},
+    {"cue": "potentially", "match": "lower", "category": "epistemic_adverb", "pos_required": ["ADV"], "notes": ""},
+    {"cue": "potential", "match": "lower", "category": "epistemic_adjective", "pos_required": ["ADJ"], "notes": "Most frequent hedge candidate in the 300-abstract sample (62) but mostly the NOUN 'the potential of AI', which is not hedging. Never match the NOUN."},
+    {"cue": "possible", "match": "lower", "category": "epistemic_adjective", "pos_required": ["ADJ"], "notes": ""},
+    {"cue": "to some extent", "match": "phrase", "category": "approximator", "pos_required": [], "notes": "Multiword."},
+    {"cue": "it is possible that", "match": "phrase", "category": "epistemic_phrase", "pos_required": [], "notes": "Multiword."}
+  ],
+  "boosters": [
+    {"cue": "clearly", "match": "lower", "category": "booster_adverb", "pos_required": ["ADV"], "notes": ""},
+    {"cue": "demonstrate", "match": "lemma", "category": "booster_verb", "pos_required": ["VERB"], "notes": ""},
+    {"cue": "show", "match": "lemma", "category": "booster_verb", "pos_required": ["VERB"], "notes": "Often neutral reporting ('we show how'); only count with a finding complement ('results show that'). Low precision in the sample."},
+    {"cue": "confirm", "match": "lemma", "category": "booster_verb", "pos_required": ["VERB"], "notes": ""},
+    {"cue": "prove", "match": "lemma", "category": "booster_verb", "pos_required": ["VERB"], "notes": ""},
+    {"cue": "significantly", "match": "lower", "category": "booster_adverb", "pos_required": ["ADV"], "notes": "Ambiguous between statistical significance and emphasis; tag but do not interpret."},
+    {"cue": "substantially", "match": "lower", "category": "booster_adverb", "pos_required": ["ADV"], "notes": ""},
+    {"cue": "undoubtedly", "match": "lower", "category": "booster_adverb", "pos_required": ["ADV"], "notes": ""},
+    {"cue": "certainly", "match": "lower", "category": "booster_adverb", "pos_required": ["ADV"], "notes": ""}
+  ],
+  "negators": [
+    {"cue": "not", "notes": "Exclude 'not only' (additive, not negation)."},
+    {"cue": "n't", "notes": "word_tokenize splits didn't -> did + n't; RegexpTokenizer destroys it (didn)."},
+    {"cue": "no", "notes": "Capitalised 'No' at sentence start is missed by NLTK mark_negation; lowercase first."},
+    {"cue": "never", "notes": ""},
+    {"cue": "none", "notes": ""},
+    {"cue": "nor", "notes": ""},
+    {"cue": "nothing", "notes": ""},
+    {"cue": "neither", "notes": ""},
+    {"cue": "without", "notes": "Added for EDUINTEL; not in NLTK's set."},
+    {"cue": "cannot", "notes": "Added for EDUINTEL; check tokenisation (spaCy splits 'cannot' into 'can' + 'not')."}
+  ],
+  "scope_terminators": [".", ":", ";", "!", "?", ",", "but", "however", "although", "whereas", "while"]
+}
