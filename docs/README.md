@@ -27,4 +27,11 @@ Research verified on **2026-12-03** against current official documentation, live
 4. **OpenAlex (CC0 metadata) is the primary source and ERIC the supplement.** Abstracts may be publisher-copyrighted, so they are shown with attribution and link-back, and there is no bulk export.
 5. **EDUINTEL is a descriptive research map, not a systematic review or meta-analysis.** It shows a PRISMA-*style* record flow and says clearly that it is not PRISMA-compliant.
 
-Later documents (Step 4 onward): `expert-roster.md`, `skill-matrix.md`, `agent-brains.md`, `team-validation.md`.
+## Team documents (Step 4 onward)
+
+| Document | Contents |
+|---|---|
+| [expert-roster.md](expert-roster.md) | The 18-agent team: roles, responsibilities, skills, models, personalities, boundaries, and why there is no DBA or backend engineer |
+| [skill-matrix.md](skill-matrix.md) | 39 deduplicated skills: definitions, levels, expert and working holders, agent × skill grid |
+
+Generated from `scripts/team/team_data.py`. Later steps add `agent-brains.md` and `team-validation.md`.
