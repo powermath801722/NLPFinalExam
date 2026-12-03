@@ -234,7 +234,7 @@ flowchart LR
   end
   subgraph BUILD["Netlify build VM (Ubuntu 24.04, CPython 3.13)"]
     P1["pip install -r requirements.txt<br/>(nltk==3.9.4, spacy==3.8.18,<br/>en_core_web_sm wheel URL)"] --> P2["python -m pipeline.build<br/>clean → NLTK (VADER, tokens, n-grams)<br/>→ spaCy (NER, noun chunks, lemmas, EntityRuler)<br/>→ aggregates (trends, topics, co-occurrence)"]
-    P2 --> OUT["site/ (publish dir)<br/>index.html, app.js, worker.mjs<br/>data/vX/index.json, records-*.json, aggregates.json<br/>data/vX/entity_patterns.json<br/>nltk_data/*.zip, build-info.json, _headers"]
+    P2 --> OUT["site/ (publish dir)<br/>index.html, js/app.js, js/pyodide-worker.mjs<br/>data/vX/index.json, records-*.json, aggregates.json<br/>data/vX/entity_patterns.json<br/>nltk_data/*.zip, build-info.json, _headers"]
   end
   subgraph CDN["Netlify CDN (static only, no code)"]
     OUT2["static files"]
@@ -365,7 +365,7 @@ Keep the first paint under about 1 MB by loading `index.json` and `aggregates.js
 
 # The worker script must be served as JS and revalidated (it pins the Pyodide version)
 [[headers]]
-  for = "/worker.mjs"
+  for = "/js/pyodide-worker.mjs"
   [headers.values]
     Content-Type = "text/javascript; charset=utf-8"
     Cache-Control = "public, max-age=0, must-revalidate"
@@ -387,8 +387,8 @@ Notes on this draft:
 
 ```js
 // app.js
-const worker = new Worker("/worker.mjs", { type: "module" });  // classic workers unsupported in Pyodide 314
-// worker.mjs
+const worker = new Worker("/js/pyodide-worker.mjs", { type: "module" });  // classic workers unsupported in Pyodide 314
+// js/pyodide-worker.mjs
 const INDEX_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 const { loadPyodide } = await import(INDEX_URL + "pyodide.mjs");
 const py = await loadPyodide({ indexURL: INDEX_URL });
