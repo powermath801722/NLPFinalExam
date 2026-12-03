@@ -23,7 +23,7 @@ Do not use it for:
 
 ## Procedure
 
-1. **Read the current docs before each pull.** OpenAlex pricing and limits changed during 2026. Documented budgets (help.openalex.org, read 2026-12-03): no key $0.10/day, free key $1/day; search calls $1 per 1,000; 10 req/s without a key, 30 req/s with one; `per_page` ≤ 100; cursor paging past page 1 needs a key. ERIC: `rows` ≤ 2000, no key, **no documented rate limit**, so throttle to about 1 request/s.
+1. **Read the current docs before each pull.** OpenAlex pricing and limits changed during 2026. Documented budgets (help.openalex.org, read 2026-12-03): no key USD 0.10/day, free key USD 1/day; search calls USD 1 per 1,000; 10 req/s without a key, 30 req/s with one; `per_page` ≤ 100; cursor paging past page 1 needs a key. ERIC: `rows` ≤ 2000, no key, **no documented rate limit**, so throttle to about 1 request/s.
 2. **Keys come from the environment only:** `OPENALEX_API_KEY` (and `S2_API_KEY` if used), from the shell or a git-ignored `.env`. Never hard-code, log or commit them. Strip `api_key` from every URL before it is written anywhere.
 3. **Register queries** in `data/metadata/queries.json` with a `query_id` (`oa-core-v1`, `oa-broad-v1`, `eric-v1`), the exact URL template and a description. Bump the version on any term or filter change.
 4. **Fetch serially** with exponential backoff on 429 and `Retry-After` honoured. Record the HTTP status of every page and the retry count.
