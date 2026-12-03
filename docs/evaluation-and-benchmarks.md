@@ -10,7 +10,7 @@ How will EDUINTEL measure, rather than assume, the quality of its NLP outputs, d
 
 | Component | Producing library / method | Metric(s) | Gold standard |
 |---|---|---|---|
-| Custom entities (AI_SYSTEM, EDU_TECH, RESEARCH_METHOD, LEARNING_OUTCOME, POPULATION, POLICY_FRAMEWORK) | spaCy EntityRuler + `en_core_web_sm` NER | Span-level precision / recall / F1, per label (spaCy `Scorer`, `ents_per_type`) | Hand-annotated entity spans on a held-out benchmark sample |
+| Custom entities (AI_SYSTEM, EDU_TECH, RESEARCH_METHOD, LEARNING_OUTCOME, POPULATION, POLICY_FRAMEWORK, DATASET) | spaCy EntityRuler + `en_core_web_sm` NER | Span-level precision / recall / F1, per label (spaCy `Scorer`, `ents_per_type`) | Hand-annotated entity spans on a held-out benchmark sample |
 | Standard entities (ORG, GPE, PERSON…) | spaCy `en_core_web_sm` | Same, per label | Same sample |
 | Study-design classifier (RCT, quasi-experimental, survey, qualitative, review, meta-analysis…) | Rule-based cue classifier (spaCy lemmas and matcher + NLTK tokens) | Accuracy, macro-F1, per-class P/R/F1, confusion matrix | One gold design label per abstract |
 | Research-dimension taxonomy (multi-label, 12 dimensions) | Lexicon/rule classifier | Micro and macro F1, per-label P/R/F1, Hamming loss | Gold multi-label set per abstract |
