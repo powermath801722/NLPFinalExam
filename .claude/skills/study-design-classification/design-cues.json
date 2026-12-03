@@ -1,0 +1,148 @@
+{
+  "version": "design_rules v0.1 (draft, unvalidated)",
+  "source": "docs/research-methodology.md §2.7; cue lists are recommendations to be tuned on the gold sample",
+  "note": "Cues are matched case-insensitively on lemmas/phrases (spaCy PhraseMatcher attr=LOWER or Matcher). A cue is cancelled when a counter-cue applies or when it is negated or in a future/previous-work scope sentence.",
+  "precedence": [
+    "meta_analysis",
+    "systematic_review",
+    "scoping_bibliometric_review",
+    "rct",
+    "quasi_experimental",
+    "mixed_methods",
+    "observational_correlational",
+    "survey",
+    "qualitative",
+    "case_study",
+    "design_based_research",
+    "system_development_evaluation",
+    "conceptual_theoretical",
+    "position_commentary"
+  ],
+  "confidence_rules": {
+    "high": "at least one explicit cue for the label survives negation/scope checks",
+    "medium": "two or more distinct indirect cues for the label",
+    "low": "exactly one indirect cue",
+    "unclassified": "no surviving cue for any label; a legitimate, displayed outcome"
+  },
+  "scope_downweight": {
+    "sentence_markers": ["future", "should", "need", "needed", "further research", "previous studies", "prior studies", "unlike previous", "recommend"],
+    "negation": ["no", "not", "non-", "without", "lack of", "absence of"],
+    "effect": "a cue in such a sentence does not count; spaCy 'neg' children of the cue head also cancel it"
+  },
+  "paradigm_map": {
+    "rct": "quantitative",
+    "quasi_experimental": "quantitative",
+    "observational_correlational": "quantitative",
+    "survey": "quantitative",
+    "qualitative": "qualitative",
+    "mixed_methods": "mixed",
+    "case_study": "varies",
+    "design_based_research": "varies",
+    "system_development_evaluation": "technical",
+    "systematic_review": "secondary",
+    "meta_analysis": "secondary",
+    "scoping_bibliometric_review": "secondary",
+    "conceptual_theoretical": "non_empirical",
+    "position_commentary": "non_empirical"
+  },
+  "labels": {
+    "rct": {
+      "display": "RCT / randomised experiment",
+      "explicit": ["randomized controlled trial", "randomised controlled trial", "cluster-randomized", "cluster randomised", "randomly assigned", "randomly allocated", "random assignment", "random allocation", "RCT"],
+      "indirect": ["control group", "treatment group", "experimental group", "pre-test", "post-test"],
+      "counter_cues": ["random sample", "randomly selected", "random sampling", "non-randomized", "non-randomised", "no random assignment", "future randomized", "previous RCTs"],
+      "confusions": "'random sample' is sampling, not assignment; 'randomly selected schools' with a non-random comparison is quasi-experimental"
+    },
+    "quasi_experimental": {
+      "display": "Quasi-experimental",
+      "explicit": ["quasi-experimental", "quasi experimental", "non-equivalent control group", "nonequivalent control group", "difference-in-differences", "regression discontinuity", "propensity score"],
+      "indirect": ["pretest-posttest", "pre-test and post-test", "pretest and posttest", "experimental and control groups", "intact classes", "comparison group"],
+      "counter_cues": ["randomly assigned", "no control group", "one-group"],
+      "confusions": "authors call it an 'experiment' without randomisation; one-group pre/post is weaker and stays low confidence"
+    },
+    "observational_correlational": {
+      "display": "Observational / correlational",
+      "explicit": ["correlational study", "cohort study", "longitudinal observational", "cross-sectional study"],
+      "indirect": ["correlated with", "associated with", "predicted", "structural equation model", "structural equation modeling", "PLS-SEM", "regression analysis", "log data", "learning analytics data"],
+      "counter_cues": [],
+      "confusions": "SEM papers use causal verbs ('influences', 'affects') on cross-sectional survey data; keep the design label and raise the causal-wording flag instead"
+    },
+    "survey": {
+      "display": "Survey (cross-sectional)",
+      "explicit": ["questionnaire survey", "online survey", "cross-sectional survey"],
+      "indirect": ["questionnaire", "Likert", "self-reported", "survey of", "respondents", "technology acceptance model", "TAM", "UTAUT"],
+      "counter_cues": ["literature survey", "survey of the literature"],
+      "confusions": "overlaps with correlational; 'a survey of the literature' is a review"
+    },
+    "qualitative": {
+      "display": "Qualitative",
+      "explicit": ["qualitative study", "thematic analysis", "grounded theory", "phenomenological", "ethnography", "ethnographic", "interpretative phenomenological analysis"],
+      "indirect": ["semi-structured interviews", "interviews", "focus groups", "focus group", "interpretative", "lived experience"],
+      "counter_cues": ["qualitative feedback", "open-ended survey items"],
+      "confusions": "'qualitative feedback' inside a quantitative study; open-ended items in a survey"
+    },
+    "mixed_methods": {
+      "display": "Mixed methods",
+      "explicit": ["mixed-methods", "mixed methods", "convergent parallel design", "explanatory sequential design", "exploratory sequential design"],
+      "indirect": ["both quantitative and qualitative", "quantitative and qualitative data"],
+      "counter_cues": [],
+      "confusions": "a quantitative study quoting one interview is not mixed methods; require an explicit cue for high confidence"
+    },
+    "case_study": {
+      "display": "Case study",
+      "explicit": ["case study", "single-case", "case-study approach"],
+      "indirect": ["single institution", "in one course", "we describe the implementation"],
+      "counter_cues": ["use case", "in the case of", "case-based learning"],
+      "confusions": "'case' used loosely; institutional reports"
+    },
+    "design_based_research": {
+      "display": "Design-based research",
+      "explicit": ["design-based research", "educational design research", "design-based implementation research"],
+      "indirect": ["iterative design cycles", "design iterations", "design-based"],
+      "counter_cues": [],
+      "confusions": "system-building papers with a small usability test belong to system development"
+    },
+    "system_development_evaluation": {
+      "display": "System development / technical evaluation",
+      "explicit": ["we propose a model", "we propose a system", "we develop a system", "we present a framework and evaluate"],
+      "indirect": ["accuracy", "F1", "outperforms", "baseline", "dataset", "classification", "precision and recall", "neural network"],
+      "counter_cues": [],
+      "confusions": "evaluates an algorithm, not a learning outcome; never read as evidence of an educational effect"
+    },
+    "systematic_review": {
+      "display": "Systematic review",
+      "explicit": ["systematic review", "systematic literature review", "PRISMA"],
+      "indirect": ["databases were searched", "inclusion criteria", "studies were included", "articles were included"],
+      "counter_cues": ["future systematic reviews", "previous systematic reviews"],
+      "confusions": "narrative reviews that call themselves systematic"
+    },
+    "meta_analysis": {
+      "display": "Meta-analysis",
+      "explicit": ["meta-analysis", "meta-analytic", "meta analysis"],
+      "indirect": ["random-effects model", "pooled effect size", "heterogeneity", "I2", "Hedges' g"],
+      "counter_cues": ["previous meta-analyses", "future meta-analyses"],
+      "confusions": "primary studies that report an effect size (Cohen's d) are not meta-analyses"
+    },
+    "scoping_bibliometric_review": {
+      "display": "Scoping / bibliometric / mapping review",
+      "explicit": ["scoping review", "bibliometric analysis", "bibliometric", "mapping study", "systematic mapping"],
+      "indirect": ["co-citation", "VOSviewer", "CiteSpace", "co-word analysis"],
+      "counter_cues": [],
+      "confusions": "overlaps with systematic review; precedence decides the displayed label"
+    },
+    "conceptual_theoretical": {
+      "display": "Conceptual / theoretical",
+      "explicit": ["conceptual paper", "theoretical paper", "conceptual framework is proposed"],
+      "indirect": ["we argue", "conceptual", "theoretical", "framework"],
+      "counter_cues": ["theoretical framework guided", "guided by the framework", "based on the framework"],
+      "confusions": "'framework' in empirical papers; requires absence of any empirical-design cue for medium confidence"
+    },
+    "position_commentary": {
+      "display": "Position paper / commentary / editorial",
+      "explicit": ["position paper", "commentary", "editorial", "perspective article", "viewpoint"],
+      "indirect": ["we call for", "this paper discusses opportunities and challenges", "perspective", "opinion"],
+      "counter_cues": [],
+      "confusions": "many highly cited GenAI papers (e.g. Kasneci et al. 2023) are of this type and contain no empirical data"
+    }
+  }
+}

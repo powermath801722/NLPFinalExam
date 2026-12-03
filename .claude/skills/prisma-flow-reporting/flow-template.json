@@ -1,0 +1,46 @@
+{
+  "schema": "eduintel-flow v1",
+  "layout_basis": "PRISMA 2020 flow diagram layout (Identification -> Screening -> Included); see https://www.prisma-statement.org/prisma-2020-flow-diagram",
+  "honesty_statement": "This diagram follows the layout of the PRISMA 2020 flow diagram so that readers can see how records were selected. EDUINTEL is not a PRISMA-compliant systematic review. It had no pre-registered protocol. Screening was automated, rule-based and applied to titles and abstracts only, with no independent human screeners. No full texts were assessed. No risk-of-bias or certainty-of-evidence assessment was carried out.",
+  "snapshot_date": "YYYY-MM-DD",
+  "pipeline_version": "X.Y.Z",
+  "generated_from": "record status fields (status, exclusion_reason, source_ids, query_id); never hand-edited",
+  "identification": {
+    "sources": [
+      {"source": "openalex", "query_ids": ["oa-core-v1"], "retrieved_at": "YYYY-MM-DDTHH:MM:SSZ", "reported_total": null, "records_retrieved": 0},
+      {"source": "eric", "query_ids": ["eric-v1"], "retrieved_at": "YYYY-MM-DDTHH:MM:SSZ", "reported_total": null, "records_retrieved": 0}
+    ],
+    "records_identified": 0,
+    "removed_before_screening": {
+      "duplicates_doi": 0,
+      "duplicates_title": 0,
+      "missing_abstract": 0,
+      "retracted": 0
+    }
+  },
+  "screening": {
+    "method": "automated, rule-based, title and abstract only (not human dual screening)",
+    "records_screened": 0,
+    "excluded": {
+      "abstract_under_50_words": 0,
+      "outside_year_window": 0,
+      "non_english": 0,
+      "excluded_document_type": 0,
+      "missing_ai_or_education_term": 0,
+      "ai_in_passing_below_threshold": 0
+    },
+    "relevance_threshold_tau": null,
+    "borderline_flagged": 0
+  },
+  "included": {
+    "records_in_map": 0,
+    "classified_to_at_least_one_dimension": 0,
+    "design_confidence_medium_or_high": 0
+  },
+  "checks": [
+    "records_identified == sum(sources[].records_retrieved)",
+    "records_screened == records_identified - sum(removed_before_screening)",
+    "records_in_map == records_screened - sum(excluded)",
+    "each excluded record counted once, under its first failing criterion"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eduintel/REPLACE-name.schema.json",
+  "title": "REPLACE: human-readable name of the file, e.g. Records index",
+  "description": "REPLACE: who reads this file (view / worker), when it is loaded, and its size budget. Copy to pipeline/export/schemas/<name>.schema.json.",
+  "type": "object",
+  "required": ["schema", "schema_version", "provenance", "data"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "eduintel/REPLACE-name" },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semver. Minor = additive optional field; major = rename/removal/type or meaning change."
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["snapshot", "corpus_sha256", "pipeline_version"],
+      "additionalProperties": false,
+      "properties": {
+        "snapshot": { "type": "string", "description": "Repo path of the dated snapshot in data/raw/." },
+        "corpus_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "pipeline_version": { "type": "string" },
+        "sources": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "data": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/record" }
+    }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "required": ["record_id", "title", "year", "source", "source_id", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "record_id": { "type": "string", "description": "OpenAlex W-id or ERIC id; stable across builds." },
+        "title": { "type": "string" },
+        "year": { "type": "integer", "minimum": 1900, "maximum": 2100 },
+        "source": { "enum": ["openalex", "eric"] },
+        "source_id": { "type": "string" },
+        "url": { "type": "string", "format": "uri", "description": "Link-back to the source record (attribution)." },
+        "design": {
+          "type": ["object", "null"],
+          "required": ["label", "confidence"],
+          "additionalProperties": false,
+          "properties": {
+            "label": { "type": "string", "description": "Study-design label or 'unclassified'." },
+            "confidence": { "enum": ["high", "medium", "low"] }
+          }
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "id", "start", "end"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "enum": ["AI_SYSTEM", "EDU_TECH", "RESEARCH_METHOD", "LEARNING_OUTCOME", "POPULATION", "POLICY_FRAMEWORK", "DATASET"] },
+              "id": { "type": "string", "description": "Canonical EntityRuler id." },
+              "start": { "type": "integer", "minimum": 0 },
+              "end": { "type": "integer", "minimum": 0, "description": "Exclusive character offset." }
+            }
+          }
+        },
+        "share_example": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "REPLACE or delete. Shares are 0-1, never percent."
+        }
+      }
+    }
+  }
+}

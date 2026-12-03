@@ -1,0 +1,32 @@
+{"label": "AI_SYSTEM", "pattern": "chatgpt", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "chat gpt", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "gpt-4", "id": "gpt_4"}
+{"label": "AI_SYSTEM", "pattern": "gpt4", "id": "gpt_4"}
+{"label": "AI_SYSTEM", "pattern": "khanmigo", "id": "khanmigo"}
+{"label": "AI_SYSTEM", "pattern": "intelligent tutoring system", "id": "intelligent_tutoring_system"}
+{"label": "AI_SYSTEM", "pattern": "intelligent tutoring systems", "id": "intelligent_tutoring_system"}
+{"label": "AI_SYSTEM", "pattern": [{"LOWER": {"IN": ["ai", "ai-based", "ai-powered"]}}, {"LOWER": {"IN": ["chatbot", "chatbots", "tutor", "tutors"]}}], "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": [{"LOWER": "large"}, {"LOWER": "language"}, {"LOWER": {"IN": ["model", "models"]}}], "id": "large_language_model"}
+{"label": "EDU_TECH", "pattern": "khan academy", "id": "khan_academy"}
+{"label": "EDU_TECH", "pattern": "duolingo", "id": "duolingo"}
+{"label": "EDU_TECH", "pattern": "learning management system", "id": "learning_management_system"}
+{"label": "EDU_TECH", "pattern": "moodle", "id": "moodle"}
+{"label": "RESEARCH_METHOD", "pattern": "randomized controlled trial", "id": "rct"}
+{"label": "RESEARCH_METHOD", "pattern": "randomised controlled trial", "id": "rct"}
+{"label": "RESEARCH_METHOD", "pattern": [{"LOWER": "quasi"}, {"ORTH": "-"}, {"LOWER": "experimental"}], "id": "quasi_experimental"}
+{"label": "RESEARCH_METHOD", "pattern": [{"LOWER": "meta"}, {"ORTH": "-"}, {"LOWER": {"IN": ["analysis", "analyses"]}}], "id": "meta_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "systematic review", "id": "systematic_review"}
+{"label": "LEARNING_OUTCOME", "pattern": "self-efficacy", "id": "self_efficacy"}
+{"label": "LEARNING_OUTCOME", "pattern": "critical thinking", "id": "critical_thinking"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning outcomes", "id": "learning_outcomes"}
+{"label": "LEARNING_OUTCOME", "pattern": "academic achievement", "id": "academic_achievement"}
+{"label": "POPULATION", "pattern": "k-12", "id": "k12"}
+{"label": "POPULATION", "pattern": [{"LEMMA": "undergraduate", "POS": "NOUN"}], "id": "undergraduate_students"}
+{"label": "POPULATION", "pattern": "pre-service teachers", "id": "preservice_teachers"}
+{"label": "POPULATION", "pattern": "higher education", "id": "higher_education"}
+{"label": "POLICY_FRAMEWORK", "pattern": "eu ai act", "id": "eu_ai_act"}
+{"label": "POLICY_FRAMEWORK", "pattern": "gdpr", "id": "gdpr"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ferpa", "id": "ferpa"}
+{"label": "DATASET", "pattern": "naep", "id": "naep"}
+{"label": "DATASET", "pattern": "pisa", "id": "pisa"}
+{"label": "DATASET", "pattern": "timss", "id": "timss"}
