@@ -17,7 +17,7 @@ from nlp.classification.claims import n_band
 
 PROFILE_CAPTION = "Descriptive counts from abstracts. Not a quality or certainty rating."
 N_BANDS = ("lt30", "30_99", "100_499", "ge500", "not_reported", "not_applicable")
-DIRECTIONS = ("positive", "mixed", "null", "negative", "unclear", "not_stated")
+DIRECTIONS = ("positive", "null", "negative", "mixed", "unclear", "not_stated")
 DESIGN_GROUPS = ("experimental", "non_experimental", "qualitative_or_mixed", "review", "non_empirical",
                  "technical", "unclassified")
 YEARS = tuple(range(2015, 2027))
