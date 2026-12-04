@@ -17,10 +17,20 @@ Reference notes for deploying EDUINTEL as a static site whose only Python runs i
 | [plans-and-credits.md](plans-and-credits.md) | Credit-based Free plan (300/month, hard limit), 15 credits per production deploy, free Deploy Previews, no build-minute metric, our budget. |
 | [annotated-netlify-toml.md](annotated-netlify-toml.md) | The ready-to-adapt, annotated `netlify.toml` for our architecture, plus a pre-deploy checklist. |
 
-## Open items (could not verify from official docs on 2026-12-03)
+## Re-check on 2026-12-04 (Netlify engineer, deploy-readiness step)
 
-- Default build timeout (a 2024 staff forum post says 15 minutes) and build VM memory/CPU.
-- Exact default Python version on the Noble image (docs say only `3.x`).
-- Which pip directories the Noble image caches between builds.
-- The full list of deploy-log section names (only "Building" confirmed, from a Netlify support guide).
-- Whether Pyodide 314.0.8 runs under a CSP without `'unsafe-eval'`.
+Re-fetched the official pages: Manage build dependencies (last updated 2026-10-03), Functions configuration, Functions overview (2026-11-10), Available software at build time, Build configuration overview, Manage deploys, Deploy overview, Protect deploys (2026-07-28), Troubleshooting tips, and the Netlify sitemap. Pyodide: downloading and deploying, loading packages, packages in Pyodide.
+
+- **Confirmed:** `PYTHON_VERSION`, `runtime.txt` and `Pipfile` are the documented Python pins; `.python-version` is not listed. `requirements.txt` is installed with `pip install`, before the build command. Functions tabs are TypeScript, JavaScript and Go only. Pyodide 314.0.8 loads from `https://cdn.jsdelivr.net/pyodide/v314.0.8/full/`, and `nltk` 3.9.4 is a built-in Pyodide package.
+- **Corrected:** `runtime-constraints-and-functions.md` and `python-build-environment.md` now state the re-check. Deleting old deploys is covered in `static-publishing-and-deploys.md`.
+- **Conflict:** failed-deploy retention is 30 days on one Netlify page and 6 months on another.
+
+## Open items (re-checked 2026-12-04; still unverified unless marked)
+
+- Default build timeout (a 2024 staff forum post says 15 minutes) and build VM memory/CPU. **Still UNVERIFIED:** no checked page states either, and the sitemap has no build-limits page.
+- Exact default Python version on the Noble image (docs say only `3.x`). Still UNVERIFIED beyond `3.x`.
+- Which pip directories the Noble image caches between builds. Still UNVERIFIED.
+- The full list of deploy-log section names (only "Building" confirmed, from a Netlify support guide). Still UNVERIFIED.
+- Whether Pyodide 314.0.8 runs under a CSP without `'unsafe-eval'`. The Pyodide docs say nothing about CSP. Our Chromium measurement (`reports/pyodide-performance.md`) covers only the policy in `netlify.toml`, with `'wasm-unsafe-eval'` and no `'unsafe-eval'`.
+- Whether a superseded deploy's permalink stays public before deletion (`docs/deploy.md` §10). **Still UNVERIFIED** as a direct statement.
+- Whether password protection covers old deploys and production (Protect deploys page does not say). **UNVERIFIED.**

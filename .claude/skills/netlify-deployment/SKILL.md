@@ -14,7 +14,7 @@ EDUINTEL is hosted entirely on Netlify with no runtime server. Netlify runs our 
 
 Use it for `netlify.toml`, the build environment, `requirements.txt` as Netlify consumes it, headers/caching/CSP, reading build logs and deploy verification. The internals of `pipeline/build.py` belong to `python-build-pipelines`. Do not use it to add Netlify Functions, Edge Functions or Netlify Server for analysis work: none of them can run Python.
 
-## Verified platform facts (Verified: 2026-12-03, see docs/netlify-architecture.md §2)
+## Verified platform facts (Verified: 2026-12-03; Python pin, Functions tabs and Pyodide package list re-checked 2026-12-04, see docs/deploy.md §16)
 
 - Python runs **only at build time**. The build command runs in Bash on the Ubuntu 24.04 (Noble) build image.
 - **Functions support TypeScript, JavaScript and Go only** (Go through the Lambda-compatible API). Edge Functions are Deno TS/JS with a 50 ms CPU limit per request. Python is not a Functions language.
@@ -28,7 +28,7 @@ Use it for `netlify.toml`, the build environment, `requirements.txt` as Netlify 
 ## Procedure
 
 1. **Consult.** `knowledge/netlify-engineer/README.md`, `docs/netlify-architecture.md` (§2, §4.5–4.6), `docs/technical-recommendations.md` §4.4.
-2. **Write `netlify.toml`** from [netlify.toml.example](netlify.toml.example): `[build] command = "python -m pipeline.build"`, `publish = "site"`; `[build.environment] PYTHON_VERSION = "3.13"`, `NLTK_DATA` = repo-local path; headers for `/data/*`, `/nltk_data/*`, the worker script and `/*`.
+2. **Write `netlify.toml`** from [netlify.toml.example](netlify.toml.example), which mirrors the repo-root file: `[build] command = "python -m pipeline.build"`, `publish = "site"`; `[build.environment] PYTHON_VERSION = "3.13"`. Do **not** set `NLTK_DATA`: `pipeline/build.py` finds `site/nltk_data` from its own path. Headers: `/*` (CSP, Referrer-Policy, nosniff, X-Frame-Options, Permissions-Policy) and `/js/*.mjs` (JavaScript Content-Type, revalidated). No `/data/*` or `/nltk_data/*` rule, because ADR-0001 keeps Netlify's default cache there.
 3. **Check `requirements.txt`** is at the base directory and pins `nltk==3.9.4`, exact spaCy 3.8.x, the `en_core_web_sm` 3.8.0 wheel URL, and scikit-learn. No `netlify/functions` Python code anywhere.
 4. **Simulate locally.** Run `python -m pipeline.build` in a fresh 3.13 venv; optionally `netlify build` with the Netlify CLI to mimic the build. Serve `site/` with `python -m http.server -d site` and smoke-test.
 5. **Deploy a preview, not production.** Use a Deploy Preview (pull request) or a draft deploy (`netlify deploy`, which goes to a draft URL by default). Check the build log: Python version line, pip install of the pins, each `[build] stage=` line, publish of `site/`.
@@ -39,8 +39,8 @@ Use it for `netlify.toml`, the build environment, `requirements.txt` as Netlify 
 ## EDUINTEL conventions
 
 - Build: `command = "python -m pipeline.build"`, `publish = "site"`, `PYTHON_VERSION = "3.13"`.
-- Cache: content-versioned `/data/*` and `/nltk_data/*` may be long-cached only if file names or URLs change when content changes; otherwise keep Netlify's default revalidation. The module worker script must be served as JavaScript and revalidated, because it pins the Pyodide version.
-- Security headers on `/*`: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`. A CSP must allow `https://cdn.jsdelivr.net` for script and connect, plus `'wasm-unsafe-eval'` for Pyodide ([UNVERIFIED] exact minimal CSP, test before enabling).
+- Cache: ADR-0001 (decision 2) keeps Netlify's default revalidating cache for `/data/*`, `/nltk_data/*`, `/py/*` and `/js/*`. **No `immutable` on any un-hashed path**, because a redeploy would leave browsers stale. The module worker script must be served as JavaScript and revalidated, because it pins the Pyodide version.
+- Security headers on `/*`: `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` (`docs/privacy.md` §4), `X-Frame-Options: DENY`. The CSP is enforced, not Report-Only. It allows `https://cdn.jsdelivr.net` for script and connect, plus `'wasm-unsafe-eval'` for Pyodide. The string was measured in headless Chromium with zero violations (`reports/pyodide-performance.md`). `tests/deploy` checks that `netlify.toml` carries that string.
 - Pyodide did not need COOP/COEP in the live test; do not add cross-origin isolation headers without a reason.
 
 ## Quality checklist

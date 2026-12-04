@@ -1,6 +1,8 @@
 # Runtime constraints: Functions, Edge Functions, Server, and why EDUINTEL uses none
 
-**Owner:** Netlify (`netlify-engineer`) · **Verified:** 2026-12-03 against docs.netlify.com
+**Owner:** Netlify (`netlify-engineer`) · **Verified:** 2026-12-03 against docs.netlify.com · **Re-checked:** 2026-12-04
+
+**Re-check 2026-12-04.** The [Functions configuration](https://docs.netlify.com/build/functions/configuration/) page has only TypeScript, JavaScript and Go tabs, and no Python tab. Its default values are 1024 MB memory, a 60 s synchronous limit and a 15 min background limit, and the 1024–4096 MB range applies to credit-based Pro and Enterprise plans. The [Functions overview](https://docs.netlify.com/build/functions/overview/) (last updated 2026-11-10) does not list languages at all, so the Configuration page is the source that confirms the language list. The Get started tabs cited below were not re-fetched.
 
 ## The rule
 

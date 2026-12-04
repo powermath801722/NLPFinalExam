@@ -1,4 +1,5 @@
 # Build report (pipeline-engineer)
+> **Superseded figures (Atlas, 2026-12-04).** The tables below describe the Phase 10 build of 3,638 records and 95 files. The final build adds a build-time English check (`inclusion_criteria` v1.1: 36 + 47 = 83 records excluded). It has **3,555 records and 94 files, 18,313,549 B (4,152,280 B gzip)**. It took 194.8 s in-process on the dev tree, and 227.4 s in a clean clone with a fresh venv (Step 7). The clean-clone build is byte-identical to the dev build except `build_info.json`. Authoritative numbers are in `site/data/build_info.json` and `site/data/flow.json`.
 
 Measured 2026-12-04 on the local `.venv` (Python 3.13.18, nltk 3.9.4, spaCy 3.8.18, en_core_web_sm 3.8.0, scikit-learn 1.9.1), snapshot `data/raw/snapshot-2026-12-04.json`. Command: `python -m pipeline.build` (n_process=2).
 

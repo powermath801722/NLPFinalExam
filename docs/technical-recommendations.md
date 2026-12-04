@@ -82,7 +82,7 @@ Which architecture lets EDUINTEL use NLTK and spaCy for what each does best, run
 ### 4.4 Build strategy
 
 * `netlify.toml`: `command = "python -m pipeline.build"`, `publish = "site"`, `[build.environment] PYTHON_VERSION = "3.13"`. (As built, `netlify.toml` sets no `NLTK_DATA`; `pipeline/build.py` defaults it to `<repo>/site/nltk_data`. Note by Meta, MA-011, 2026-12-04.)
-* NLTK data downloaded at build time into a project-local directory, with the exact package list pinned. The same zips are copied into `site/nltk_data/` for Pyodide.
+* NLTK data downloaded at build time into a project-local directory, with the exact package list pinned. The same zips are copied into `site/nltk_data/` for Pyodide. **[Superseded, Atlas 2026-12-04]:** the implemented build does **not** download NLTK data. The zips are vendored in `nlp/nltk_data/` with `SHA256SUMS`, and `pipeline/staging.py` copies them to `site/nltk_data/`. `pipeline.build` makes no network access (CLAUDE.md §6).
 * Build output stamped with the pipeline version, the snapshot date and a corpus hash (`site/data/build_info.json`).
 * The build fails loudly if the record count is 0, if the spaCy model is missing, or if any JSON fails schema validation.
 

@@ -68,6 +68,7 @@ These describe what was actually built. Where they disagree with the Step 3 rese
 | [annotation-agreement.md](../reports/annotation-agreement.md) | Agreement between the two AI-assisted annotation passes, and adjudication |
 | [nlp-evaluation.md](../reports/nlp-evaluation.md) | Benchmark runs 1 and 2 (n = 80, AI-assisted reference labels, not human gold) and dev-split error analysis |
 | [research-analysis.md](../reports/research-analysis.md) | Scholar: descriptive analysis of what the corpus studies, how, what authors report, where evidence is thin, and what it cannot establish |
+| [deploy-readiness.md](../reports/deploy-readiness.md) | Step 7: Netlify readiness checks (clean-environment build, published directory, three execution environments); not deployed |
 | [pyodide-performance.md](../reports/pyodide-performance.md) | Browser load time, size, parity and CSP measurements |
 | [test-report.md](../reports/test-report.md) | Phase 9 QA: pytest, browser, privacy canary, accessibility (axe), determinism |
 | [validity-audit.md](../reports/validity-audit.md) | Evidence (written with Scholar's perspective as a brief; Scholar did not co-author): overclaiming scan and validity audit of the built outputs |

@@ -4,7 +4,7 @@
 
 **Question this answers:** what must be true before a Netlify deploy, how the build runs, what the build measured, which deployment option the lead still has to choose, what to check after a deploy, and how to remove published content.
 
-**Labels.** **[VERIFIED date]** checked on an official Netlify or Pyodide page on that date (URLs in §16). **[MEASURED]** from a repository file or our own run, with the source named. **[FROM NOTE]** taken from a `knowledge/netlify-engineer/` note and not re-fetched today. **[RECOMMENDATION]** our proposal. **[UNVERIFIED]** could not be confirmed (what would confirm it is stated).
+**Labels.** **[VERIFIED date]** checked on an official Netlify or Pyodide page on that date (URLs in §17). Items tagged "previous session" were checked on 2026-12-04 earlier in this project and were **not** re-fetched in this refresh. **[MEASURED]** from a repository file or our own run, with the source named. **[FROM NOTE]** taken from a `knowledge/netlify-engineer/` note and not re-fetched today. **[RECOMMENDATION]** our proposal. **[UNVERIFIED]** could not be confirmed (what would confirm it is stated).
 
 ---
 
@@ -76,7 +76,7 @@ Netlify runs these steps on each deploy. Python runs at **build time only**.
 - **Local only, never deployed:** `site/py/__pycache__/` (git-ignored). A Netlify build uses a clean clone, so it is absent there.
 - The test `test_publish_directory_tracks_no_dev_or_raw_files` checks the tracked files.
 
-Headers are global. Netlify does not scope `[[headers]]` to a deploy context [VERIFIED 2026-12-04, [Custom headers](https://docs.netlify.com/manage/routing/headers/)].
+Headers are global. Netlify does not scope `[[headers]]` to a deploy context [FROM NOTE, verified 2026-12-03 against [Custom headers](https://docs.netlify.com/manage/routing/headers/); not re-fetched today].
 
 ### 3.3 Headers in `netlify.toml`
 
@@ -234,7 +234,7 @@ Step C was tested offline on 2026-12-04 against a mock header that carried the C
 4. After one analysis: `localStorage.length`, `sessionStorage.length` are 0 and `document.cookie` is empty, unless the user opted in.
 5. The analyser output carries the NLTK label described in the analyser view (`site/js/views/analyze.js`). Quality confirms the exact wording.
 
-**Browser test suite (Quality).** `tests/browser/test_pyodide_worker.mjs` and `tests/browser/test_site_smoke.mjs` exist. The Pyodide worker test serves `site/` from its own localhost server and injects its own `<meta>` CSP (its header comment, lines 1–12). It therefore does **not** test Netlify's headers. Whether `test_site_smoke.mjs` accepts a preview URL is **[UNVERIFIED]**. Quality should confirm before the preview run is called a test of the Netlify deploy. The privacy canary test (`docs/privacy.md`) is still to be written for the preview.
+**Browser test suite (Quality).** `tests/browser/test_pyodide_worker.mjs` and `tests/browser/test_site_smoke.mjs` exist. The Pyodide worker test serves `site/` from its own localhost server and injects its own `<meta>` CSP (its header comment, lines 1–12). It therefore does **not** test Netlify's headers. Whether `test_site_smoke.mjs` accepts a preview URL is **[UNVERIFIED]**. Quality should confirm before the preview run is called a test of the Netlify deploy. No privacy canary test exists in `tests/browser/` today (the directory holds the charts and Pyodide worker tests only, plus `test_site_smoke.mjs`), so the canary check in `docs/privacy.md` has no test yet.
 
 ---
 

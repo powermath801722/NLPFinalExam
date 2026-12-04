@@ -37,7 +37,7 @@ Labels: **[MEASURED]** (own run, method given), **[VERIFIED]** (checked at the s
 | Runtime model (no Python or spaCy at request time, no spaCy in Pyodide) | **Holds.** See finding 7. |
 | Script origins (only self and `cdn.jsdelivr.net`) | **Holds.** See finding 8. |
 | Build time on Netlify | **Likely feasible, not yet measured on Netlify.** The local run takes 170 to 228 s against an UNVERIFIED 15 min timeout. See finding 4. |
-| Build memory on Netlify | **Unknown capacity.** The build peaks at 1.69 GiB, and there is no switch to lower it under the fixed command. See finding 3. |
+| Build memory on Netlify | **Unknown capacity.** The build peaks at 1.65 GiB (1,690 MiB; corrected from "1.69 GiB" by Atlas 2026-12-04), and there is no switch to lower it under the fixed command. See finding 3. |
 | Model wheel download | **Feasible.** It comes from a GitHub release asset host at build time only. See finding 5. |
 | Data budgets | **Within budget.** 18.4 of 25 MB; the index is 1.30 of 1.5 MB. See finding 9. |
 | Reproducible output | **Defect.** The build is not byte-deterministic across processes. See finding 2. |
@@ -115,7 +115,7 @@ cues = sorted({tuple(c) for c in cues}, key=lambda c: (c[3], c[4], c[0], c[1]))[
 * Audit other `sorted({...}, key=...)` calls for partial keys.
 * Add a determinism test that runs the fixture build twice with different `PYTHONHASHSEED` values and compares the bytes.
 
-### 3. [major] Build memory: the peak is 1.69 GiB, Netlify's build memory is unknown, and there is no lever under the fixed command
+### 3. [major] Build memory: the peak is 1.65 GiB (1,690 MiB; corrected from "1.69 GiB" by Atlas 2026-12-04), Netlify's build memory is unknown, and there is no lever under the fixed command
 
 **Evidence [MEASURED, 2026-12-04].**
 * I ran the full build (`run(BuildConfig(site=<scratch>))`, `n_process=2`) on this machine (4 vCPU, 15 GiB).
@@ -124,7 +124,7 @@ cues = sorted({tuple(c) for c in cues}, key=lambda c: (c[3], c[4], c[0], c[1]))[
 
 **Gaps.**
 * Netlify's build memory and CPU are [UNVERIFIED]. No current docs page states them (`knowledge/netlify-engineer/python-build-environment.md`).
-* That note's line "spaCy `en_core_web_sm` needs well under 1 GB" is true for the model alone but **understates the full pipeline**. Proposed note update: "full `pipeline.build`, 1.69 GiB peak process-tree RSS with `n_process=2`, measured 2026-12-04".
+* That note's line "spaCy `en_core_web_sm` needs well under 1 GB" is true for the model alone but **understates the full pipeline**. Proposed note update: "full `pipeline.build`, 1.65 GiB (1,690 MiB; corrected from "1.69 GiB" by Atlas 2026-12-04) peak process-tree RSS with `n_process=2`, measured 2026-12-04".
 
 **Fix.**
 * Pipeline reads an optional `EDUINTEL_N_PROCESS` environment variable (default 2). Then `netlify.toml [build.environment]` can drop it to 1 without changing the fixed command.

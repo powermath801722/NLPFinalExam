@@ -1,6 +1,8 @@
 # Python on the Netlify build image (Noble)
 
-**Owner:** Netlify (`netlify-engineer`) · **Verified:** 2026-12-03 against docs.netlify.com and pypi.org
+**Owner:** Netlify (`netlify-engineer`) · **Verified:** 2026-12-03 against docs.netlify.com and pypi.org · **Re-checked:** 2026-12-04 (Manage build dependencies, last updated 2026-10-03; Available software; Build configuration overview)
+
+**Re-check 2026-12-04.** Confirmed: the Python pins are `PYTHON_VERSION`, `runtime.txt` and `Pipfile`; `.python-version` is not listed. The intro of Manage build dependencies says Netlify installs declared dependencies "before running your build command", and `requirements.txt` is installed with `pip install`. The Noble default remains `3.x`. Build timeout and build memory are still not stated on any page checked, and the sitemap has no build-limits page. EDUINTEL's measured figures are in `docs/deploy.md` §2.1 (194.8 s in-process; 1,690 MiB peak, n = 1).
 
 ## The build image
 

@@ -42,7 +42,18 @@ For us this applies to versioned data paths (for example `site/data/v2026-12-01/
 - **Deploy Preview**: built from a pull/merge request; **0 credits**. Netlify adds `X-Robots-Tag: noindex` to Deploy Previews ([Deploy Previews](https://docs.netlify.com/deploy/deploy-types/deploy-previews/)).
 - **Branch deploy**: any other branch, if enabled; **0 credits**.
 
-Deploy logs exist for every deploy. Failed and cancelled deploys are cleaned up automatically after a retention period; the docs are inconsistent about it (the deploy overview says 6 months, the manage-deploys page says 30 days, or 90 days on paid plans), so do not rely on old failed logs remaining available ([Manage deploys](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#automated-cleanup-for-failed-and-canceled-deploys)).
+Deploy logs exist for every deploy. Failed and cancelled deploys are cleaned up automatically after a retention period. **Re-checked 2026-12-04:** the [Manage deploys](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/) page says 30 days (90 on paid plans), and the [Deploy overview](https://docs.netlify.com/deploy/deploy-overview/) page still says "6 months old". The two pages conflict, so do not rely on old failed logs remaining available.
+
+### Deleting and superseded deploys (checked 2026-12-04, Manage deploys page)
+
+- **Automatic deletion:** all deploys are deleted after 30 days on the Free plan (90 on paid plans). Netlify never auto-deletes the published deploy, the most recent successful production deploy, or the most recent successful branch deploy per branch. Enterprise may change the period.
+- **Manual deletion:** a Developer or Team Owner can delete a deploy in the UI. The published deploy and in-progress deploys cannot be deleted. After deletion the permalink returns a generic 404, and the deploy log goes with it.
+- **Rollback republishes:** "Publish Deploy" republishes an older successful deploy instantly. Auto publishing then overwrites it on the next Git production deploy.
+- **Locking** stops auto publishing. It does not remove content.
+- **Permalinks:** "The web content at this URL never changes" (Deploy overview). Whether a superseded permalink stays public before deletion is **[UNVERIFIED]** as a direct statement. The retention rules imply it does.
+- **Password protection** covers "your project's deploys". The Protect deploys page does not say whether it applies to old or production deploys ([Protect deploys](https://docs.netlify.com/deploy/protect-deploys/), last updated 2026-07-28 per the page, read 2026-12-04).
+
+The EDUINTEL takedown runbook is in `docs/deploy.md` §10.
 
 ## How this applies to EDUINTEL
 

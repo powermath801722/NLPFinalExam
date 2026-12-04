@@ -663,3 +663,6 @@ No agents were editing during this run.
 
 ### Scholar: research-analysis.md revision 2 (final build), 2026-12-04
 - Every number was regenerated from `scripts/analysis/research_analysis.py` on the 3,555-record build. The script output is deterministic (two runs identical). A new section §7.2 covers the language heuristic. Atlas cross-checked the final report and README for stale numbers from the 3,638-record build (results below in the commit).
+
+### Step 7: Netlify deploy readiness, 2026-12-04
+- Report: `reports/deploy-readiness.md`. All 10 prompt checks are verified locally, including a clean-clone build with a fresh venv that is byte-identical to the dev build. Simulating a Netlify clone without the abstracts file fails loudly (exit 1, empty site/data), which is correct and blocked only by lead decision 1. Netlify rewrote `docs/deploy.md` against documentation fetched 2026-12-04. **No deploy, no Netlify site, no CLI run.**
