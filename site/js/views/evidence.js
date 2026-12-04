@@ -15,9 +15,9 @@ export async function render(route, ctx) {
   const designCols = a.by_design.map((x) => ({ id: x.key, label: x.key === "unclassified" ? "Unclassified" : designName(x.key) }));
   const popCols = a.by_population.map((x) => ({ id: x.key, label: popName(x.key) }));
   const heatDesign = h("div", { class: "chart-slot" }), heatPop = h("div", { class: "chart-slot" });
-  chart.heat(heatDesign, { rows, cols: designCols, cells: a.category_by_design, rowLabel: "Category", lowThreshold: 0, n: a.n_records, method: methodLabel(d.env.aggregates),
+  chart.heat(heatDesign, { title: "Category by primary study design", rows, cols: designCols, cells: a.category_by_design, rowLabel: "Category", lowThreshold: 0, n: a.n_records, method: methodLabel(d.env.aggregates),
     caption: `Records in this corpus by category and primary study design (n = ${fmt(a.n_records)}; a record can have several categories). Counts, not a quality rating.` });
-  chart.heat(heatPop, { rows, cols: popCols, cells: a.category_by_population, rowLabel: "Category", lowThreshold: 0, n: a.n_records, method: methodLabel(d.env.aggregates),
+  chart.heat(heatPop, { title: "Category by population label", rows, cols: popCols, cells: a.category_by_population, rowLabel: "Category", lowThreshold: 0, n: a.n_records, method: methodLabel(d.env.aggregates),
     caption: "Records in this corpus by category and population label. A record can name several populations." });
 
   const profiles = d.evidence_profile.profiles;

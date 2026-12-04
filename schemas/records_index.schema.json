@@ -10,7 +10,7 @@
     "export_owner": "pipeline-engineer",
     "consumers": "views/explorer.js, views/dashboard.js (record links), views/record.js (shard lookup), every view that lists records",
     "load": "first visit to any view that lists records; cached in memory",
-    "schema_version": "1.0.0"
+    "schema_version": "1.1.0"
   },
   "allOf": [
     {
@@ -162,7 +162,7 @@
                   "$ref": "_envelope.schema.json#/$defs/direction"
                 },
                 "uniqueItems": true,
-                "description": "Distinct directions of the record's finding sentences, sorted. Empty = no finding sentence."
+                "description": "Distinct directions of the record's finding sentences, sorted. Empty = no finding sentence. Includes 'unclear' since 1.1.0."
               },
               {
                 "type": "boolean"
@@ -212,7 +212,7 @@
   "examples": [
     {
       "schema": "eduintel/records_index",
-      "schema_version": "1.0.0",
+      "schema_version": "1.1.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",

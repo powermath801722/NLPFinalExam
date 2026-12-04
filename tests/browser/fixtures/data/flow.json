@@ -4,6 +4,10 @@
    {
     "passed": true,
     "rule": "records_identified == sum(sources[].records_retrieved)"
+   },
+   {
+    "passed": true,
+    "rule": "screening.excluded[k] == sum(stages[].excluded[k]) for every k"
    }
   ],
   "generated_from": "record status fields; never hand-edited",
@@ -42,7 +46,19 @@
    },
    "method": "automated, rule-based, title and abstract only",
    "records_screened": 15,
-   "relevance_threshold_tau": null
+   "relevance_threshold_tau": null,
+   "stages": [
+    {
+     "applied_by": "acquisition",
+     "applies_to": [
+      "openalex"
+     ],
+     "excluded": {},
+     "id": "metadata_rules",
+     "method": "automated metadata rules",
+     "records_screened": 1
+    }
+   ]
   }
  },
  "provenance": {
@@ -60,5 +76,5 @@
   ]
  },
  "schema": "eduintel/flow",
- "schema_version": "1.0.0"
+ "schema_version": "1.1.0"
 }

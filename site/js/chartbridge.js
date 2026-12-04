@@ -14,7 +14,10 @@ function charts() {
 }
 export const chartsAvailable = () => charts().then(Boolean);
 
+const stops = new WeakMap();
 async function draw(name, el, opts, fallback, extra) {
+  stops.get(el)?.();            // a redraw replaces the previous width observer
+  stops.delete(el);
   el.replaceChildren();
   const m = await charts();
   if (m && typeof m[name] === "function") {
@@ -22,7 +25,14 @@ async function draw(name, el, opts, fallback, extra) {
       const withSnap = opts && typeof opts === "object" && !Array.isArray(opts) && name !== "flowDiagram" ? { snapshot, ...opts } : opts;
       const out = name === "flowDiagram" ? m[name](el, opts, { snapshot, ...(extra ?? {}) }) : m[name](el, withSnap);
       if (out instanceof Node && !el.contains(out)) el.append(out);
-      if (el.childNodes.length) return el;
+      if (el.childNodes.length) {
+        // Re-render on container width change (rotation, window resize), as the charts layout depends on the measured width.
+        if (typeof m.autoResize === "function") {
+          const stop = m.autoResize(el, () => { if (el.isConnected) draw(name, el, opts, fallback, extra); else stops.get(el)?.(); });
+          stops.set(el, stop);
+        }
+        return el;
+      }
     } catch (e) {
       console.warn(`charts.${name} failed, using the data table instead:`, e);
       el.replaceChildren();

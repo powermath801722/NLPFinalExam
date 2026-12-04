@@ -423,3 +423,40 @@ def test_to_live_result_values_follow_analyze_text():
     assert live["tone"]["share_pos"] == full["measures"]["positive_evaluative"]["share"]
     assert live["tokens"]["mattr"] is None          # DOC is shorter than the 50-token window
     assert live["hedge_lexicon_version"] == "eduintel-hedges-1.0.0"
+
+
+# ---------------------------------------------------------------- Phase 10: offset-preserving fold
+
+
+def test_fold_chars_keeps_length_and_maps_dashes_and_quotes():
+    raw = "didn’t ‘x’ “y” a–b c—d e−f g′"
+    folded = core.fold_chars(raw)
+    assert len(folded) == len(raw)
+    assert folded == "didn't 'x' \"y\" a-b c-d e-f g'"
+
+
+def test_curly_apostrophe_negation_found_on_unnormalised_corpus_text():
+    # Regression (Phase 10 cross-review): build-time text is not normalised (spaCy offsets
+    # index the raw abstract), and word_tokenize split "didn’t" into didn / ’ / t, so the
+    # negation cue was lost at build time but found in the browser.
+    sent = "The chatbot didn’t improve writing scores."
+    hn = core.hedge_negation(sent)
+    assert [c["cue"] for c in hn["negations"]] == ["n't"]
+    c = hn["negations"][0]
+    assert sent[c["start"]:c["end"]] == "n’t"          # offsets index the ORIGINAL text
+    assert core.sentence_tone(sent) == core.sentence_tone("The chatbot didn't improve writing scores.")
+
+
+def test_build_path_equals_browser_path_when_sentences_are_shared():
+    # Same sentence offsets, raw (build) vs normalised (browser) text of equal length:
+    # tokens, tone and cues must agree.
+    raw = "Students didn’t use the tool. Results may suggest pre–post gains."
+    norm = core.normalize_text(raw)
+    assert len(norm) == len(raw)
+    spans = core.split_sentences(norm)
+    a = core.analyze_text(raw, spans)
+    b = core.analyze_text(norm, spans)
+    for k in ("counts", "top_terms", "lexical_diversity", "measures", "tone"):
+        assert a[k] == b[k], k
+    assert [(r["tone"], r["hedged"], r["negated"]) for r in a["sentences"]] == \
+        [(r["tone"], r["hedged"], r["negated"]) for r in b["sentences"]]

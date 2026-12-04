@@ -264,6 +264,93 @@
      }
     ],
     "title": "This project"
+   },
+   {
+    "id": "licences_and_attribution",
+    "items": [
+     {
+      "description": "Abstract: \"{abstract}\"\n© the authors or publisher; licence reported by the source: {licence_label}. Source: {doi_url_or_landing_url}",
+      "doi": null,
+      "kind": "attribution",
+      "licence": null,
+      "title": "Attribution text: abstract_block_open",
+      "url": "https://github.com/powermath801722/NLPFinalExam",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Excerpt from the abstract (not the full text): \"{excerpt}\"\n© the authors or publisher. Shown for scholarly analysis. See the source for terms.\nRead the full abstract at the source: {doi_url_or_landing_url}",
+      "doi": null,
+      "kind": "attribution",
+      "licence": null,
+      "title": "Attribution text: abstract_block_restricted",
+      "url": "https://github.com/powermath801722/NLPFinalExam",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "{first_three_authors_as_in_source}{ et al. if more}. ({year}). {title}. {venue}. {doi_url_or_landing_url}",
+      "doi": null,
+      "kind": "attribution",
+      "licence": null,
+      "title": "Attribution text: citation_line",
+      "url": "https://github.com/powermath801722/NLPFinalExam",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Includes records from ERIC (Education Resources Information Center), Institute of Education Sciences, U.S. Department of Education, https://eric.ed.gov/. Abstracts are the property of their authors or publishers.",
+      "doi": null,
+      "kind": "attribution",
+      "licence": null,
+      "title": "Attribution text: eric_acknowledgement",
+      "url": "https://github.com/powermath801722/NLPFinalExam",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Data from OpenAlex (openalex.org), CC0, and ERIC (eric.ed.gov). Abstracts belong to their authors or publishers; see each record's source link. Labels are EDUINTEL's own.",
+      "doi": null,
+      "kind": "attribution",
+      "licence": null,
+      "title": "Attribution text: footer_short",
+      "url": "https://github.com/powermath801722/NLPFinalExam",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Data from OpenAlex (openalex.org), CC0. Abstracts are reconstructed from OpenAlex's inverted index and remain the property of their authors or publishers.",
+      "doi": null,
+      "kind": "attribution",
+      "licence": null,
+      "title": "Attribution text: openalex_acknowledgement",
+      "url": "https://github.com/powermath801722/NLPFinalExam",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "https://github.com/powermath801722/NLPFinalExam/issues/new?labels=correction&title=Record+{record_id}",
+      "doi": null,
+      "kind": "attribution",
+      "licence": null,
+      "title": "Attribution text: report_problem_link_template",
+      "url": "https://github.com/powermath801722/NLPFinalExam",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Built with NLTK 3.9.4 and spaCy 3.8.x (pins from CLAUDE.md §2), VADER (Hutto & Gilbert 2014) and scikit-learn. Versions shown in site/data/build_info.json.",
+      "doi": null,
+      "kind": "attribution",
+      "licence": null,
+      "title": "Attribution text: software_acknowledgement",
+      "url": "https://github.com/powermath801722/NLPFinalExam",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Source: {source_names}, record {source_ids}. Retrieved {retrieved_at_date}. Metadata CC0 (OpenAlex) / freely available (ERIC). Labels are EDUINTEL's own (NLTK, spaCy, rule-based), not the authors'.",
+      "doi": null,
+      "kind": "attribution",
+      "licence": null,
+      "title": "Attribution text: source_line",
+      "url": "https://github.com/powermath801722/NLPFinalExam",
+      "verified": "2026-12-04"
+     }
+    ],
+    "title": "Licences and attribution strings"
    }
   ]
  },

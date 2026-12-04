@@ -6,8 +6,16 @@
 // no horizontal overflow (document wider than the viewport), landmarks present, and keyboard Tab reaches the skip link,
 // the nav and main. Plus targeted checks (explorer filters, record view, labels, analyze page, no inline styles).
 // Fixtures are development placeholders (tests/browser/fixtures/build_fixtures.py), not research data.
+//
+// No expected value is typed in: snapshot date, pipeline version, record count, evaluation n, attribution strings,
+// the records opened in the record view, the gap cells inspected and the author-search query are all read from the
+// JSON the page itself loads (site/data/ with --real, tests/browser/fixtures/data/ otherwise) or derived from it.
+// Author names are never printed (assertion messages and logs use ids and counts only).
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { startServer } from "./serve.mjs";
 
 const require = createRequire(import.meta.url);
@@ -15,9 +23,47 @@ const { chromium } = require("playwright");
 const REAL = process.argv.includes("--real");
 const Q = REAL ? "" : "?fixtures=1";
 
+// ----------------------------------------------------------------------------- expectations read from the data
+const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), REAL ? "../../site/data" : "fixtures/data");
+const J = (name) => JSON.parse(readFileSync(join(DATA_DIR, `${name}.json`), "utf8"));
+const fmtN = (n) => n.toLocaleString("en-US");
+const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const BI = J("build_info").provenance;
+const IDX = J("records_index").data;
+const ROWS = IDX.records.map((r) => Object.fromEntries(IDX.columns.map((c, i) => [c, r[i]])));
+const ROW = new Map(ROWS.map((r) => [r.record_id, r]));
+const N = IDX.n_records;
+assert.equal(ROWS.length, N, "records_index.n_records equals its row count");
+assert.equal(J("aggregates").data.n_records, N, "aggregates.n_records equals records_index.n_records");
+const ATTR = Object.fromEntries(J("resources").data.groups.find((g) => g.id === "licences_and_attribution").items.map((i) => [i.title.replace("Attribution text: ", ""), i.description]));
+const squash = (t) => t.replace(/\s+/g, " ").trim();
+
+/** One restricted-tier (excerpt) OpenAlex record with entities, cues and similar records; one open-tier record; one ERIC record. */
+function pickRecords() {
+  const out = { restricted: null, open: null, eric: null };
+  const shardDir = join(DATA_DIR, "records");
+  for (const f of readdirSync(shardDir).sort()) {
+    for (const r of JSON.parse(readFileSync(join(shardDir, f), "utf8")).data.records) {
+      const ad = r.abstract_display;
+      if (!ad) continue;
+      const eric = r.record_id.startsWith("ERIC:");
+      if (eric && !out.eric) out.eric = r;
+      if (!eric && ad.rights_tier === "open" && !out.open) out.open = r;
+      if (!eric && ad.rights_tier === "restricted" && ad.is_excerpt && !out.restricted && r.doi && r.entities.length && r.cues.length && r.similar.length) out.restricted = r;
+    }
+    if (out.restricted && out.open && out.eric) break;
+  }
+  for (const [k, v] of Object.entries(out)) assert.ok(v, `data has a ${k} record to test`);
+  return out;
+}
+const PICK = pickRecords();
+const REC = { restricted: PICK.restricted.record_id, open: PICK.open.record_id, eric: PICK.eric.record_id };
+const MISSING_ID = "W0000000";
+assert.ok(!ROW.has(MISSING_ID), "the not-found record id really is absent from the data");
+
 const ROUTES = ["/", "/explorer", "/evidence", "/outcomes", "/tutoring", "/critical-thinking", "/teachers", "/equity", "/ethics", "/integrity",
   "/methods", "/trends", "/researchers", "/graph", "/gaps", "/analyze", "/methodology", "/resources", "/privacy",
-  "/record/W9000001", "/record/ERIC:EJ9000007", "/record/W0000000", "/no-such-page"];
+  `/record/${REC.restricted}`, `/record/${REC.open}`, `/record/${REC.eric}`, `/record/${MISSING_ID}`, "/no-such-page"];
 const WIDTHS = [{ w: 1280, h: 800 }, { w: 360, h: 740 }];
 
 const results = []; let failures = 0;
@@ -37,7 +83,7 @@ async function newPage(width, height) {
   page.on("console", (m) => { if (["error", "warning"].includes(m.type())) problems.push(`console.${m.type()}: ${m.text()}`); });
   page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
   page.on("requestfailed", (r) => problems.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`));
-  page.on("response", (r) => { if (r.status() >= 400 && !r.url().includes("W0000000")) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
+  page.on("response", (r) => { if (r.status() >= 400 && !r.url().includes(MISSING_ID)) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
   return { page, problems, ctx };
 }
 const goto = async (page, route) => {
@@ -85,17 +131,22 @@ for (const { w, h } of WIDTHS) {
     await page.keyboard.press("Enter");
     assert.equal(await page.evaluate(() => document.activeElement.id), "main", "skip link focuses main");
     assert.ok((await page.evaluate(() => location.hash)).startsWith("#/explorer"), "skip link did not change the route");
-    // Tab through to the nav (open the menu with the keyboard at 360 px)
+    // After the skip link the browser's sequential focus starting point is #main (correct behaviour), so Tab continues
+    // inside main. To test the order from the top, start again in a fresh document.
+    await page.goto("about:blank");
+    await goto(page, "/explorer");
     const seen = new Set();
-    await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
-    for (let i = 0; i < 40; i++) {
+    const order = [];
+    for (let i = 0; i < 90; i++) {
       await page.keyboard.press("Tab");
       const info = await page.evaluate(() => { const a = document.activeElement; return { nav: !!a.closest("#site-nav"), main: !!a.closest("main"), toggle: a.id === "menu-toggle", tag: a.tagName }; });
       if (info.toggle && w < 1024) { await page.keyboard.press("Enter"); assert.equal(await page.getAttribute("#menu-toggle", "aria-expanded"), "true"); }
       if (info.nav) seen.add("nav"); if (info.main) seen.add("main");
+      order.push(info.main ? "main" : info.nav ? "nav" : "other");
       if (seen.has("nav") && seen.has("main")) break;
     }
     assert.ok(seen.has("nav"), "Tab reaches the nav"); assert.ok(seen.has("main"), "Tab reaches main");
+    assert.ok(order.indexOf("nav") < order.indexOf("main"), "the nav comes before main in Tab order");
     assert.deepEqual(problems, [], problems.join("\n"));
     await ctx.close();
   });
@@ -111,18 +162,19 @@ for (const { w, h } of WIDTHS) {
     assert.ok(await page.locator("header a[href='#/resources']").count());
     assert.ok(await page.locator("footer a[href='#/resources']").count());
   });
-  await check("footer shows snapshot date, pipeline version, licence note, Report a problem", async () => {
-    const t = await page.locator("footer").innerText();
-    for (const s of ["Data snapshot: 2026-12-05", "Pipeline version: 0.1.0", "OpenAlex", "CC0", "Report a problem", "not a systematic review"]) assert.ok(t.toLowerCase().includes(s.toLowerCase()), s);
+  await check("footer shows snapshot date, pipeline version and attribution from the data, Report a problem", async () => {
+    const t = squash(await page.locator("footer").innerText());
+    for (const s of [`Data snapshot: ${BI.snapshot_date}`, `Pipeline version: ${BI.pipeline_version}`, "OpenAlex", "CC0", "Report a problem", "not a systematic review"]) assert.ok(t.toLowerCase().includes(s.toLowerCase()), s);
+    assert.ok(t.includes(squash(ATTR.footer_short)), "footer carries resources.json attribution footer_short verbatim");
     assert.match(await page.locator("footer a[href*='github.com']").getAttribute("href"), /\/issues$/);
   });
-  await check("dashboard: panels labelled with a method; counts match fixtures (n = 12)", async () => {
+  await check("dashboard: panels labelled with a method; record count matches the data", async () => {
     const t = await page.locator("main").innerText();
-    assert.match(t, /Method: /); assert.match(t, /12\s*records in this corpus/i);
+    assert.match(t, /Method: /); assert.ok(new RegExp(`${esc(fmtN(N))}\\s*records in this corpus`, "i").test(t), `dashboard shows ${N} records in this corpus`);
     assert.ok(await page.locator(".badge--method").count() >= 4);
   });
   await check("no inline style attributes or inline scripts in generated markup (CSP style-src 'self')", async () => {
-    for (const r of ["/", "/explorer", "/evidence", "/record/W9000001", "/methodology", "/graph", "/gaps"]) {
+    for (const r of ["/", "/explorer", "/evidence", `/record/${REC.restricted}`, "/methodology", "/graph", "/gaps"]) {
       await goto(page, r);
       const n = await page.evaluate(() => document.querySelectorAll("[style]").length + [...document.scripts].filter((s) => !s.src).length);
       assert.equal(n, 0, `${r}: ${n} inline style/script`);
@@ -130,51 +182,72 @@ for (const { w, h } of WIDTHS) {
     assert.deepEqual(problems, [], problems.join("\n"));
   });
 
+  // Design with at least one but not all records, from the index (most common labelled design).
+  const designCount = new Map();
+  for (const r of ROWS) if (r.design !== "unclassified") designCount.set(r.design, (designCount.get(r.design) ?? 0) + 1);
+  const [DESIGN, DESIGN_N] = [...designCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+  assert.ok(DESIGN_N >= 1 && DESIGN_N < N);
+  const SOURCE = ROWS[0].sources[0];
+  const SEARCH_TITLE = ROW.get(REC.restricted).title;
+
   await check("explorer: filters, live count, URL state, reset", async () => {
     await goto(page, "/explorer");
-    assert.match(await page.locator(".count-line").first().innerText(), /12 of 12 records match/);
-    await page.getByLabel("Study design").selectOption("rct");
-    await page.waitForFunction(() => /^\d+ of 12 records match/.test(document.querySelector(".count-line").textContent));
-    const n = Number((await page.locator(".count-line").first().innerText()).match(/^(\d+)/)[1]);
-    assert.ok(n >= 1 && n < 12, `design filter reduced results to ${n}`);
-    assert.match(await page.evaluate(() => location.hash), /design=rct/);
-    await page.getByLabel("Search title, venue, topic or entity").fill("privacy");
+    assert.match(await page.locator(".count-line").first().innerText(), new RegExp(`^${esc(fmtN(N))} of ${esc(fmtN(N))} records match`));
+    await page.getByLabel("Study design").selectOption(DESIGN);
+    await page.waitForFunction((n) => document.querySelector(".count-line").textContent.startsWith(`${n} of`), fmtN(DESIGN_N));
+    assert.match(await page.locator(".count-line").first().innerText(), new RegExp(`^${esc(fmtN(DESIGN_N))} of ${esc(fmtN(N))} records match`), "design filter count equals the index count");
+    assert.match(await page.evaluate(() => location.hash), new RegExp(`design=${DESIGN}`));
+    await page.getByLabel("Search title, venue, topic or entity").fill("zzqxvnonword");
     await page.waitForTimeout(450);
-    assert.match(await page.locator(".count-line").first().innerText(), /^0 of 12|^1 of 12/);
+    assert.match(await page.locator(".count-line").first().innerText(), new RegExp(`^0 of ${esc(fmtN(N))}`));
     await page.getByRole("button", { name: "Reset filters" }).click();
-    assert.match(await page.locator(".count-line").first().innerText(), /12 of 12/);
+    assert.match(await page.locator(".count-line").first().innerText(), new RegExp(`^${esc(fmtN(N))} of ${esc(fmtN(N))}`));
+    // a real title finds its record
+    await page.getByLabel("Search title, venue, topic or entity").fill(SEARCH_TITLE);
+    await page.waitForSelector(`a[href="#/record/${REC.restricted}"]`, { timeout: 5000 });
     // every control has an accessible name
     const unlabeled = await page.evaluate(() => [...document.querySelectorAll("main input, main select, main textarea")].filter((el) => !(el.labels?.length || el.getAttribute("aria-label") || el.getAttribute("aria-labelledby"))).map((e) => e.name || e.id));
     assert.deepEqual(unlabeled, []);
     assert.equal(await page.locator("[role=status][aria-live], #live").count() >= 1, true);
   });
   await check("explorer deep link restores filters", async () => {
-    await goto(page, "/explorer?design=survey&source=openalex");
-    assert.equal(await page.getByLabel("Study design").inputValue(), "survey");
-    assert.equal(await page.getByLabel("Source").inputValue(), "openalex");
+    await goto(page, `/explorer?design=${DESIGN}&source=${SOURCE}`);
+    assert.equal(await page.getByLabel("Study design").inputValue(), DESIGN);
+    assert.equal(await page.getByLabel("Source").inputValue(), SOURCE);
   });
 
-  await check("record view: attribution, excerpt flag, cues table, entities, sentence roles, similar, source link", async () => {
-    await goto(page, "/record/W9000001");
-    const t = await page.locator("main").innerText();
+  await check("record view (restricted tier): excerpt wording, attribution, source link, cues, entities, roles, similar", async () => {
+    const d = PICK.restricted, ad = d.abstract_display;
+    await goto(page, `/record/${REC.restricted}`);
+    const main = await page.locator("main").innerText(); const t = squash(main);
     for (const s of ["Excerpt from the abstract (not the full text)", "not the full text", "Why this label?", "Sentence roles", "Similar records", "Report a problem with this record", "Study design", "confidence", "spaCy", "NLTK", "computed at build time"]) assert.ok(t.includes(s), `missing: ${s}`);
-    assert.ok(await page.locator("blockquote.abstract__text").count() === 1);
+    assert.ok(t.includes(squash(ad.attribution)), "abstract_display.attribution is shown verbatim");
+    assert.ok(!t.includes("Abstract:") || t.includes("Excerpt from the abstract"), "a restricted record is not labelled as the full abstract");
+    assert.equal(await page.locator("blockquote.abstract__text").count(), 1);
     assert.ok(await page.locator("mark.hl--ent").count() >= 1, "entity highlight");
-    assert.ok(await page.locator("a[href^='https://doi.org/10.9999/fixture.1']").count() >= 1, "DOI source link");
-    assert.ok((await page.locator("h1").first().innerText()).includes("Schema fixture 1"));
+    const hrefs = await page.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    assert.ok(hrefs.includes(`https://doi.org/${d.doi}`), "DOI link");
+    assert.ok(hrefs.includes(ad.source_url), "abstract_display.source_url link");
+    assert.equal((await page.locator("h1").first().innerText()).trim(), ROW.get(REC.restricted).title.trim());
     await page.locator("#hl-toggle").uncheck();
     assert.equal(await page.locator("#abstract-text.hl-on").count(), 0);
     assert.equal(await page.evaluate(() => document.activeElement === document.querySelector("h1")), false);
   });
-  await check("record view: ERIC id route and open-tier abstract wording", async () => {
-    await goto(page, "/record/W9000002");
-    assert.ok((await page.locator("main").innerText()).includes("Abstract:"));
-    await goto(page, "/record/ERIC:EJ9000007");
-    assert.ok((await page.locator("main").innerText()).includes("ERIC"));
+  await check("record view: open-tier abstract wording and ERIC record route", async () => {
+    const o = PICK.open.abstract_display, e = PICK.eric.abstract_display;
+    await goto(page, `/record/${REC.open}`);
+    let t = squash(await page.locator("main").innerText());
+    assert.ok(t.includes("Abstract:") && !t.includes("Excerpt from the abstract (not the full text)"), "open tier reads 'Abstract:' and is not called an excerpt");
+    assert.ok(t.includes(squash(o.attribution)), "open-tier attribution shown verbatim");
+    await goto(page, `/record/${REC.eric}`);
+    t = squash(await page.locator("main").innerText());
+    assert.ok(t.includes("ERIC") && t.includes(squash(e.attribution)), "ERIC record shows its attribution verbatim");
+    assert.ok((await page.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).includes(e.source_url), "ERIC source link");
+    assert.ok(t.includes(squash(ATTR.eric_acknowledgement)), "ERIC acknowledgement comes from resources.json");
   });
   await check("unknown record shows a friendly not-found with snapshot date", async () => {
-    await goto(page, "/record/W0000000");
-    assert.match(await page.locator("main").innerText(), /Record not found in this snapshot[\s\S]*2026-12-05/);
+    await goto(page, `/record/${MISSING_ID}`);
+    assert.match(await page.locator("main").innerText(), new RegExp(`Record not found in this snapshot[\\s\\S]*${esc(BI.snapshot_date)}`));
   });
   await check("focus moves to the h1 after in-app navigation", async () => {
     await goto(page, "/");
@@ -189,26 +262,56 @@ for (const { w, h } of WIDTHS) {
       ["/analyze", "Your text stays on your device"], ["/analyze", "not the spaCy model"], ["/researchers", "never ranked"], ["/trends", "partial year"], ["/resources", "Retracted"]];
     for (const [r, s] of want) { await goto(page, r); assert.ok((await page.locator("main").innerText()).toLowerCase().includes(s.toLowerCase()), `${r}: "${s}"`); }
   });
-  await check("methodology: displaCy sample rendered, no inline style, n shown with metrics", async () => {
+  await check("resources: attribution strings shown are the exported ones", async () => {
+    await goto(page, "/resources");
+    const t = squash(await page.locator("main").innerText());
+    for (const k of ["openalex_acknowledgement", "eric_acknowledgement", "software_acknowledgement"]) assert.ok(t.includes(squash(ATTR[k])), k);
+  });
+  await check("methodology: displaCy sample rendered, no inline style, n shown with metrics (from evaluation.json)", async () => {
     await goto(page, "/methodology");
     assert.ok(await page.locator(".displacy mark").count() >= 1);
-    assert.match(await page.locator("main").innerText(), /Scored 40 items in 10 documents/);
+    const t = await page.locator("main").innerText();
+    const evald = J("evaluation").data.components.filter((c) => c.status === "evaluated");
+    assert.ok(evald.length >= 1, "evaluation.json has evaluated components");
+    for (const c of evald) assert.ok(t.includes(`Scored ${fmtN(c.n_items)} items in ${fmtN(c.n_docs)} documents`), `${c.component}: n shown`);
   });
-  await check("categories sections use taxonomy categories (outcomes section lists learning_achievement label)", async () => {
+  await check("category sections list exactly the taxonomy categories whose view matches (outcomes section)", async () => {
+    const tx = J("taxonomy").data;
     await goto(page, "/outcomes");
     const t = await page.locator("main").innerText();
-    assert.ok(t.includes("Learning achievement")); assert.ok(t.includes("Evidence profile")); assert.ok(t.includes("Example records"));
+    const mine = tx.categories.filter((c) => c.view === "learning_outcomes_observatory");
+    assert.ok(mine.length >= 1);
+    for (const c of mine) assert.ok(t.includes(c.name), `category ${c.id} listed`);
+    assert.ok(t.includes("Evidence profile")); assert.ok(t.includes("Example records"));
+    const intro = t.match(/A view over these categories: ([^\n]*)/)?.[1] ?? "";
+    for (const c of tx.categories.filter((x) => x.view !== "learning_outcomes_observatory")) assert.ok(!intro.includes(c.name), `category ${c.id} (another section) is not in this section's list`);
   });
+
+  // ---- author search: query taken from author_index (a name token that exists); the query and names are never logged
   await check("researchers: institutions alphabetical; author search returns records only", async () => {
+    const inst = J("institutions").data;
+    const collator = new Intl.Collator("en", { sensitivity: "base" });
+    const sorted = [...inst.institutions].sort((a, b) => collator.compare(a.name, b.name) || a.ror.localeCompare(b.ror));
     await goto(page, "/researchers");
     const names = await page.locator("table tbody tr th").allInnerTexts();
-    const inst = names.filter((n) => /Institution|Institute|University/.test(n));
-    assert.deepEqual([...inst], [...inst].sort((a, b) => a.localeCompare(b)));
-    await page.getByLabel("Author name (surname or part of a name)").fill("fixture");
-    await page.waitForSelector("#author-results .card", { timeout: 5000 });
+    const firstPage = sorted.slice(0, 25).map((i) => i.name.trim());
+    assert.deepEqual(names.filter((n) => firstPage.includes(n.trim())).map((n) => n.trim()), firstPage, "first institutions page is alphabetical and complete");
+
+    const norm = (x) => x.normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const entries = J("author_index").data.entries;
+    const e = entries.find((x) => x.display.length >= 8 && x.record_ids.length >= 1 && x.record_ids.length <= 8 && x.key.split(" ").some((w) => w.length >= 5));
+    assert.ok(e, "author_index has a usable entry");
+    const query = e.key.split(" ").find((w) => w.length >= 5);
+    const ids = new Set(); for (const x of entries) if (x.key.includes(norm(query))) x.record_ids.forEach((id) => ids.add(id));
+    const expected = [...ids].filter((id) => ROW.has(id)).length;
+    assert.ok(expected >= 1);
+    await page.getByLabel("Author name (surname or part of a name)").fill(query);
+    await page.waitForSelector("#author-results .card", { timeout: 10000 });
+    assert.equal(await page.locator("#author-results .card").count(), Math.min(expected, 50), "result cards equal the records in author_index for this query (max 50)");
     const t = await page.locator("#author-results").innerText();
-    assert.ok(!/A\. Fixture|B\. Placeholder/.test(t), "no author names listed outside citations");
-    assert.match(await page.locator("#author-results").locator("xpath=preceding-sibling::p[1]").innerText(), /records have a citation/);
+    assert.ok(!t.includes(e.display), "the author's name is not listed in the results (records only)");
+    const status = await page.locator("#author-results").locator("xpath=preceding-sibling::p[1]").innerText();
+    assert.equal(status, `${fmtN(expected)} records have a citation matching this text`);
   });
   await check("graph: table shows >=5 records per pair; ego network selector", async () => {
     await goto(page, "/graph");
@@ -216,26 +319,39 @@ for (const { w, h } of WIDTHS) {
     await page.getByRole("button", { name: /Show records/ }).first().click();
     assert.match(await page.locator(".subpanel").first().innerText(), /records mention both/);
   });
-  await check("gaps: cell inspector and on-demand future work", async () => {
-    await goto(page, "/gaps");
-    await page.getByRole("button", { name: /future-work sentences/ }).click();
-    await page.waitForFunction(() => document.querySelector(".subpanel")?.textContent.match(/future-work|authors|No future-work/i));
-  });
 
-  await check("gaps: signal 'none' is never flagged; only low/zero_count_vs_expected are", async () => {
+  // ---- gaps: cells are read from gap_matrix.json; the build exports two grids (population x category, design group x category)
+  const GM = J("gap_matrix").data;
+  const FLAGGED = new Set(["low_count_vs_expected", "zero_count_vs_expected"]);
+  const axisOf = (c) => (c.design_group === "all" ? `population:${c.population}` : `design_group:${c.design_group}`);
+  await check("gaps: heatmaps mark exactly the flagged cells of gap_matrix.json", async () => {
     await goto(page, "/gaps");
-    const data = await (await fetch(`http://127.0.0.1:${port}/__fixtures__/data/gap_matrix.json`)).json();
-    const cells = data.data.cells;
-    assert.ok(cells.some((c) => c.signal === "none"), "fixture has a 'none' cell");
-    const flagged = cells.filter((c) => ["low_count_vs_expected", "zero_count_vs_expected"].includes(c.signal)).length;
-    assert.ok(flagged >= 1 && flagged < cells.length);
-    const pops = await page.locator("select").first().locator("option").evaluateAll((o) => o.map((x) => x.value));
-    let shown = 0;
-    for (const p of pops) { await page.locator("select").first().selectOption(p); shown += await page.locator(".chart--heatmap", { hasText: /potential gap/i }).locator("[data-flag='true'], .c-flag").count(); }
-    const total = cells.length;
-    assert.ok(shown < total, `flag marks (${shown}) must be fewer than cells (${total})`);
-    await page.locator("select").nth(1).selectOption({ index: 0 });
-    assert.match(await page.locator(".subpanel").first().innerText(), /Flag\s*(not flagged|Potential gap)/);
+    const marks = await page.locator(".chart--heatmap rect.c-flag:not(.c-seq-0)").count();
+    const flagged = GM.cells.filter((c) => FLAGGED.has(c.signal)).length;
+    assert.equal(marks, flagged, `flag marks (${marks}) equal flagged cells in the data (${flagged}); ${GM.cells.length} cells in total`);
+    assert.equal(await page.locator(".chart--heatmap").count(), 2, "population grid and design-group grid");
+  });
+  await check("gaps: cell inspector shows counts, flag state per signal, and future-work sentences on demand", async () => {
+    await goto(page, "/gaps");
+    const open = async (c) => { await page.locator("select").first().selectOption(c.category); await page.locator("select").nth(1).selectOption(axisOf(c)); };
+    // one example of every signal present in the data, flagged or not
+    const bySignal = new Map(); for (const c of GM.cells) if (!bySignal.has(c.signal)) bySignal.set(c.signal, c);
+    assert.ok(bySignal.size >= 2, "data has several signal kinds");
+    for (const [signal, c] of bySignal) {
+      await open(c);
+      const text = await page.locator(".subpanel").first().innerText();
+      assert.match(text, new RegExp(`Records in this corpus\\s*${esc(fmtN(c.n))}\\b`), `count shown for a '${signal}' cell`);
+      assert.match(text, FLAGGED.has(signal) ? /Flag\s*Potential gap/ : /Flag\s*not flagged/, `flag line for signal '${signal}'`);
+    }
+    // a cell with future-work sentences attached
+    const fw = J("future_work").data.items; const fwRefs = new Set(fw.map((i) => i.ref));
+    const c = GM.cells.find((x) => x.n > 0 && x.future_work_refs.some((r) => fwRefs.has(r)));
+    assert.ok(c, "a cell with future-work sentences exists");
+    await open(c);
+    await page.getByRole("button", { name: /future-work sentences/ }).click();
+    await page.waitForSelector(".subpanel blockquote", { timeout: 10000 });
+    const want = Math.min(20, c.future_work_refs.filter((r) => fwRefs.has(r)).length);
+    assert.equal(await page.locator(".subpanel blockquote").count(), want, "one quote per attached future-work sentence (max 20)");
   });
 
   // analyze page: renders and shows status without any network dependency on jsDelivr being reachable

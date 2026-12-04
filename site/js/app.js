@@ -1,7 +1,7 @@
 // Boot, nav, footer and view rendering. No inline scripts, no analytics, no storage of user text.
 import { h, link, external, note, announce } from "./dom.js";
 import { loadJSON, DataError, USE_FIXTURES } from "./data.js";
-import { SECTIONS, setTaxonomy, ATTRIBUTION, ISSUES_URL, NOT_A_REVIEW } from "./labels.js";
+import { SECTIONS, setTaxonomy, setAttribution, attribution, ISSUES_URL, NOT_A_REVIEW } from "./labels.js";
 import { startRouter, href } from "./router.js";
 import { setSnapshot } from "./chartbridge.js";
 
@@ -33,7 +33,7 @@ function buildFooter() {
       h("strong", {}, "Data snapshot: "), p ? p.snapshot_date : "not available", " · ",
       h("strong", {}, "Pipeline version: "), p ? p.pipeline_version : "not available",
       USE_FIXTURES ? h("strong", { class: "dev-flag" }, " · DEVELOPMENT FIXTURES, NOT RESEARCH DATA") : null),
-    h("p", {}, ATTRIBUTION.footer_short),
+    h("p", {}, attribution("footer_short")),
     h("p", {}, NOT_A_REVIEW),
     h("p", { class: "footer-links" },
       link("#/resources", "Resources"), " · ", link("#/privacy", "Privacy notice"), " · ",
@@ -105,6 +105,8 @@ async function boot() {
     ctx.buildInfo = bi; ctx.taxonomy = tx.data;
     setTaxonomy(tx.data);
     setSnapshot(bi.provenance.snapshot_date);
+    // Attribution strings (resources.json). Not fatal: the footer then says the text is unavailable.
+    try { setAttribution((await loadJSON("resources")).data); } catch (e) { console.warn("resources.json not loaded; attribution strings unavailable", e); }
   } catch (e) {
     console.error(e);
     buildFooter();

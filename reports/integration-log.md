@@ -352,3 +352,22 @@ ADR-0006 also records:
   - Evidence: validity audit of the built outputs.
   - Architect: schema deviations and deploy feasibility.
   - Lex: NLTK↔spaCy cross-review.
+
+### Handoff: Ethics (licensing, provenance, privacy review), received 2026-12-04
+- Report: `reports/review-licensing-provenance.md`.
+  - 0 of 2,489 restricted excerpts exceed 100 words, and 0 records lack attribution.
+  - The flow arithmetic reproduces: 4,000 → 3,969 → 3,802 → 3,638.
+  - Privacy is clean apart from minor wording gaps.
+- On the failing test: cases 1–2 are a small real cross-record exposure (about 123–130 words of record B), so they are over our voluntary threshold. Case 3 (title) is not a leak. Ethics found the test is **non-deterministic**: offenders vary with PYTHONHASHSEED.
+- **Atlas decision:** fix the **data**, not the test.
+  - Excerpt sentences avoid runs shared across restricted records.
+  - Where an abstract opens with its own CC0 title, the excerpt includes that opening.
+  - The test is made deterministic and *stricter*: a set of ids per shingle, and a new cumulative 100-word budget test.
+  - The denied exemption is not applied.
+  - Also: `takedowns.json` and the build check (finding 10), and author_index minimisation of 5 non-name entries (finding 6). All routed to Pipeline.
+- Remaining for the lead:
+  - item 1 (abstracts and Netlify);
+  - item 7 (history);
+  - a LICENSE choice (item 2);
+  - the jsDelivr privacy URL is UNVERIFIED (host not allowed this session).
+- Routed for Phase 11: privacy-page wording and host-policy links (Interface); manifest `dirty_worktree` disclosure and stale `licences.json` (Curator, Phase 11).

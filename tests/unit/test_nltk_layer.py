@@ -282,3 +282,72 @@ def test_distribution_histogram_counts_sum_to_n(stats):
     comp = stats["tone_by_year"]["overall_compound"]
     assert sum(b["n"] for b in comp["histogram"]) == comp["n"]
     assert comp["histogram"][0]["lo"] == -1.0 and comp["histogram"][-1]["hi"] == 1.0
+
+
+# ---------------------------------------------------------------- Phase 10: adapter owns 1.1.0 fields
+
+
+def test_to_nltk_stats_data_fills_all_1_1_0_fields(stats):
+    data = layer.to_nltk_stats_data(stats)
+    assert data["min_records_per_year"] == layer.MIN_RECORDS_PER_YEAR == 20
+    # every year row carries the suppression flag (fixture years all have < 20 records)
+    assert [y["suppressed"] for y in data["terms_by_year"]] == [True, True, True]
+    assert [r["suppressed"] for r in data["cue_rates"]] == [True, True, True]
+    assert [r["suppressed"] for r in data["tone_by_year"]["rows"]] == [True, True, True]
+    assert data["tone_by_year"]["rows"] == stats["tone_by_year"]["rows"]
+    assert "exploratory" in data["tone_by_year"]["caveat"]
+    assert "intervention works" in data["tone_by_year"]["caveat"]
+    # trigrams with the query bigram are listed apart, never merged
+    assert data["trigrams"]["items"] == [
+        {"ngram": r["ngram"], "score": r["llr"], "freq": r["freq"], "n_docs": r["docs"],
+         "pmi": r["pmi"], "student_t": r["t_score"]}
+        for r in stats["collocations"]["trigrams"]]
+    for it in data["trigrams_with_query_bigram"]["items"]:
+        assert "artificial" in it["ngram"] and "intelligence" in it["ngram"]
+    cats = data["domain_term_categories"]
+    assert [c["category"] for c in cats] == [c["category"] for c in core.DOMAIN_TERMS["categories"]]
+    assert sum(len(c["terms"]) for c in cats) == sum(len(c["terms"])
+                                                     for c in core.DOMAIN_TERMS["categories"])
+
+
+def test_to_nltk_stats_data_never_copies_raw_kwic(stats):
+    assert "kwic" not in layer.to_nltk_stats_data(stats)
+    filtered = {**stats["kwic"], "terms": [{**t, "lines": t["lines"][:1]}
+                                           for t in stats["kwic"]["terms"]]}
+    assert layer.to_nltk_stats_data(stats, kwic=filtered)["kwic"] is filtered
+
+
+def test_to_nltk_stats_data_suppression_threshold_boundary():
+    recs = [{"record_id": f"W{i}", "publication_year": 2024 if i < 20 else 2025,
+             "abstract": "Tutors may help students. Results were not significant."}
+            for i in range(39)]
+    data = layer.to_nltk_stats_data(layer.corpus_stats(recs))
+    sup = {r["year"]: r["suppressed"] for r in data["tone_by_year"]["rows"]}
+    assert sup == {2024: False, 2025: True}          # 20 records kept, 19 suppressed
+    assert {r["key"]: r["suppressed"] for r in data["cue_rates"]} == sup
+
+
+def test_to_nltk_stats_data_with_kwic_validates_schema_1_1_0(stats):
+    data = layer.to_nltk_stats_data(stats, kwic=stats["kwic"])
+    doc = {"schema": "eduintel/nltk_stats", "schema_version": "1.1.0",
+           "provenance": {"snapshot": "data/raw/snapshot-2026-12-04.json",
+                          "snapshot_date": "2026-12-04", "corpus_sha256": "0" * 64,
+                          "pipeline_version": "test", "sources": ["OpenAlex (CC0 metadata)"],
+                          "generated_by": ["NLTK"]},
+           "data": data}
+    errors = sorted(_validator("nltk_stats.schema.json").iter_errors(doc), key=str)
+    assert not errors, [e.message for e in errors[:5]]
+
+
+def test_to_nltk_stats_data_splits_query_trigrams_non_vacuously():
+    # 6 records, each with "generative artificial intelligence" and "peer feedback loops"
+    recs = [{"record_id": f"W{i}", "publication_year": 2024,
+             "abstract": f"Generative artificial intelligence supports writing {i}. "
+                         "Teachers studied peer feedback loops."}
+            for i in range(6)]
+    data = layer.to_nltk_stats_data(layer.corpus_stats(recs, min_freq=5, min_docs=3))
+    q = [it["ngram"] for it in data["trigrams_with_query_bigram"]["items"]]
+    other = [it["ngram"] for it in data["trigrams"]["items"]]
+    assert ["generative", "artificial", "intelligence"] in q
+    assert ["peer", "feedback", "loops"] in other
+    assert not any("artificial" in g and "intelligence" in g for g in other)

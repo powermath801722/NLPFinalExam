@@ -43,7 +43,7 @@ export async function render(route, ctx) {
   const dsp = sp.displacy_samples;
   const vSlot = h("div", { class: "chart-slot" });
   const hist = nl.vader.compound.histogram;
-  if (hist.length) chart.dist(vSlot, { bins: hist, stats: nl.vader.compound, xLabel: "VADER compound score of a sentence (-1 to +1)", yLabel: "Number of sentences", unit: "sentences", method: methodLabel(d.env.nltk_stats), exploratory: true,
+  if (hist.length) chart.dist(vSlot, { title: "Distribution of sentence-level VADER compound scores", bins: hist, stats: nl.vader.compound, xLabel: "VADER compound score of a sentence (-1 to +1)", yLabel: "Number of sentences", unit: "sentences", method: methodLabel(d.env.nltk_stats), exploratory: true,
     caveat: nl.vader.caveat, markers: nl.vader.thresholds.map((x) => ({ x, label: `${x > 0 ? "+" : ""}${x}` })),
     caption: `Distribution of sentence-level VADER compound scores (n = ${fmt(nl.vader.n_sents)} sentences). Exploratory tone; not whether an intervention works.` });
 
@@ -80,7 +80,7 @@ export async function render(route, ctx) {
 }
 function confusionSlot(c, ev, env) {
   const slot = h("div", { class: "chart-slot" });
-  chart.confusion(slot, { labels: c.confusion.labels.map((l) => l.replace(/_/g, " ")), matrix: c.confusion.matrix, method: methodLabel(env),
+  chart.confusion(slot, { title: `Confusion matrix: ${COMPONENT[c.component] ?? c.component}`, labels: c.confusion.labels.map((l) => l.replace(/_/g, " ")), matrix: c.confusion.matrix, method: methodLabel(env),
     provenance: c.label_provenance.text, caption: `Confusion matrix for ${COMPONENT[c.component] ?? c.component} (n = ${fmt(c.n_items)} items).` });
   return slot;
 }

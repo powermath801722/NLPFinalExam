@@ -551,55 +551,75 @@ def corpus_stats(records: Iterable[dict[str, Any]], *, top_k: int = 50, min_freq
 # --------------------------------------------------------------------------------------
 
 
-def to_nltk_stats_data(stats: dict[str, Any]) -> dict[str, Any]:
+def to_nltk_stats_data(stats: dict[str, Any], *,
+                       kwic: dict[str, Any] | None = None) -> dict[str, Any]:
     """Map :func:`corpus_stats` output to the ``data`` payload of ``nltk_stats.schema.json``.
 
-    Lossy by design of schema v1.0.0: KWIC samples, tone by year, the separate
-    "trigrams with the query bigram" list, domain-term categories and ``suppressed``
-    flags are not representable there (see the handoff to software-architect). Trigram
-    lists are merged and re-sorted by LLR. ``domain_terms`` lists tracked lexicon terms
-    with at least one occurrence.
+    Fills every field of schema 1.1.0 that the NLTK layer computes, so the export step only
+    wraps the envelope (Phase 10 cross-review: Pipeline previously re-mapped the 1.1.0
+    fields itself):
+
+    * ``min_records_per_year`` and a ``suppressed`` flag on every year row of
+      ``terms_by_year``, ``cue_rates`` and ``tone_by_year`` (rows below the threshold keep
+      their counts and shares but must be shown greyed, never as a trend point);
+    * ``trigrams`` WITHOUT and ``trigrams_with_query_bigram`` WITH "artificial
+      intelligence" (two lists, each sorted by LLR desc, ties by n-gram);
+    * ``tone_by_year`` (sentence-level VADER label counts/shares; exploratory caveat);
+    * ``domain_term_categories`` (tracked lexicon terms by category, all terms listed);
+    * ``domain_terms``: the flat list of tracked terms with at least one occurrence.
+
+    Args:
+        stats: the dict returned by :func:`corpus_stats`.
+        kwic: the KWIC payload AFTER the export step's licensing filter
+            (``pipeline.export.quotes.filter_kwic``). ``stats["kwic"]`` holds raw abstract
+            context and is never copied here; when ``kwic`` is ``None`` the optional
+            ``kwic`` field is omitted.
+    Returns:
+        A JSON-serialisable dict that validates against ``schemas/nltk_stats.schema.json``.
     """
     def items(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         return [{"ngram": r["ngram"], "score": r["llr"], "freq": r["freq"],
                  "n_docs": r["docs"], "pmi": r["pmi"], "student_t": r["t_score"]}
                 for r in rows]
 
+    def ngram_block(rows: list[dict[str, Any]]) -> dict[str, Any]:
+        return {"measure": "likelihood_ratio", "min_freq": cm["min_freq"],
+                "min_docs": cm["min_docs"], "items": items(rows)}
+
     col = stats["collocations"]
     cm = col["meta"]
-    tri = sorted(col["trigrams"] + col["trigrams_with_query_bigram"],
-                 key=lambda r: (-r["llr"], r["ngram"]))[:cm["top_k"] or None]
     ld = stats["lexical_diversity"]
     tone = stats["tone_by_year"]
     rows = tone["rows"]
     n_s = sum(r["n_sentences"] for r in rows)
     lex = core.LEXICONS
-    return {
+    data: dict[str, Any] = {
         "stoplists_version": f"nltk-english-minus-negators+{lex['domain_stopwords']['name']}-"
                              f"{lex['domain_stopwords']['version']}",
         "lexicon_version": f"{lex['hedges']['name']}-{lex['hedges']['version']}",
         "n_docs": stats["meta"]["n_records_analyzed"],
         "n_tokens": stats["meta"]["n_word_tokens"],
+        "min_records_per_year": stats["meta"]["min_records_per_year"],
         "top_terms": [{"term": t["term"], "count": t["count"], "n_docs": t["docs"],
                        "per_1k": t["per_1k"] or 0.0} for t in stats["top_terms"]],
         "terms_by_year": [{
             "year": y["year"], "n_docs": y["n_records"], "n_tokens": y["n_word_tokens"],
+            "suppressed": y["suppressed"],
             "top": [{"term": tid, "count": v["count"], "n_docs": v["docs"],
                      "per_1k": v["per_1k"] or 0.0}
                     for tid, v in sorted(y["terms"].items(),
                                          key=lambda kv: (-kv[1]["count"], kv[0]))
                     if v["count"] > 0],
         } for y in stats["terms_by_year"]["years"]],
-        "bigrams": {"measure": "likelihood_ratio", "min_freq": cm["min_freq"],
-                    "min_docs": cm["min_docs"], "items": items(col["bigrams"])},
-        "trigrams": {"measure": "likelihood_ratio", "min_freq": cm["min_freq"],
-                     "min_docs": cm["min_docs"], "items": items(tri)},
+        "bigrams": ngram_block(col["bigrams"]),
+        "trigrams": ngram_block(col["trigrams"]),
+        "trigrams_with_query_bigram": ngram_block(col["trigrams_with_query_bigram"]),
         "lexical_diversity": {"ttr": ld["ttr"], "mattr": ld["mattr"], "mtld": ld["mtld"],
                               "mattr_window": ld["mattr_window"]},
         "cue_rates": [{"group": "year", "key": r["year"], "n_records": r["n_records"],
                        "n_sents": r["n_sentences"], "hedge_rate": r["hedged_share"],
                        "booster_rate": r["boosted_share"],
-                       "negation_rate": r["negated_share"]}
+                       "negation_rate": r["negated_share"], "suppressed": r["suppressed"]}
                       for r in stats["hedging_negation_by_year"]["rows"]],
         "vader": {
             "unit": "sentence", "n_sents": n_s, "thresholds": [core.NEG_THRESHOLD,
@@ -609,11 +629,22 @@ def to_nltk_stats_data(stats: dict[str, Any]) -> dict[str, Any]:
             "share_neutral": core._share(sum(r["n_neutral"] for r in rows), n_s),
             "compound": tone["overall_compound"], "caveat": tone["caveat"],
         },
+        "tone_by_year": {"rows": [dict(r) for r in rows], "caveat": tone["caveat"]},
         "domain_terms": [{"term": t["id"], "n_docs": t["docs"], "count": t["count"],
                           "source": "lexicon"}
                          for c in stats["domain_terms"]["categories"] for t in c["terms"]
                          if t["count"] > 0],
+        "domain_term_categories": [
+            {"category": c["category"], "label": c["label"],
+             "n_records_any": c["n_records_any"], "share_records_any": c["share_records_any"],
+             "terms": [{"id": t["id"], "label": t["label"], "count": t["count"],
+                        "per_1k": t["per_1k"], "n_docs": t["docs"],
+                        "share_records": t["share_records"]} for t in c["terms"]]}
+            for c in stats["domain_terms"]["categories"]],
     }
+    if kwic is not None:
+        data["kwic"] = kwic
+    return data
 
 
 __all__ = ["DEFAULT_KWIC_TERMS", "LAYER_VERSION", "corpus_stats", "export_lexicons",

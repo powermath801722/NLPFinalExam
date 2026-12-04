@@ -34,11 +34,11 @@ export function profileCard(p, env, { level = 3 } = {}) {
   const dirBars = h("div", { class: "chart-slot" });
   const method = methodLabel(env);
   const mk = (k, label) => ({ label, value: k.n, n: k.n });
-  chart.bar(designBars, { data: p.by_design.map((k) => mk(k, k.key === "unclassified" ? "Unclassified" : designName(k.key))), xLabel: "Study design", yLabel: "Records", n: p.n_records,
+  chart.bar(designBars, { title: `${catName(p.category)}: records by study design`, data: p.by_design.map((k) => mk(k, k.key === "unclassified" ? "Unclassified" : designName(k.key))), xLabel: "Study design", yLabel: "Records", n: p.n_records,
     caption: `Records labelled "${catName(p.category)}" by study design (n = ${fmt(p.n_records)}).`, method });
-  chart.bar(bandBars, { data: p.by_n_band.map((k) => mk(k, `Sample size: ${N_BAND[k.key] ?? humanize(k.key)}`)), xLabel: "Reported sample size", yLabel: "Records", n: p.n_records,
+  chart.bar(bandBars, { title: `${catName(p.category)}: records by reported sample size`, data: p.by_n_band.map((k) => mk(k, `Sample size: ${N_BAND[k.key] ?? humanize(k.key)}`)), xLabel: "Reported sample size", yLabel: "Records", n: p.n_records,
     caption: `Records by reported sample-size band, as stated in abstracts (n = ${fmt(p.n_records)}).`, method });
-  chart.bar(dirBars, { data: p.by_direction.map((k) => mk(k, dirName(k.key))), xLabel: "Direction reported in finding sentences", yLabel: "Records", n: p.n_records, multiLabel: true,
+  chart.bar(dirBars, { title: `${catName(p.category)}: direction reported in finding sentences`, data: p.by_direction.map((k) => mk(k, dirName(k.key))), xLabel: "Direction reported in finding sentences", yLabel: "Records", n: p.n_records, multiLabel: true,
     caption: `Direction of findings as worded by the authors (n = ${fmt(p.n_records)}). Not a verdict on effectiveness.`, method });
   return h("article", { class: "profile" },
     h(`h${level}`, {}, catName(p.category), " ", h("span", { class: "count" }, `(${fmt(p.n_records)} records in this corpus)`)),

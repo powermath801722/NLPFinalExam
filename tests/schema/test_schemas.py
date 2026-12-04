@@ -229,6 +229,32 @@ def _mutations() -> list[tuple[str, str, Any]]:
     def nan_like(d: dict) -> None:
         d["data"]["records"][0]["nltk"]["ttr"] = "NaN"
 
+    def gap_cell_wrong_sentinel(d: dict) -> None:
+        cell = next(c for c in d["data"]["cells"] if c["grid"] == "category_by_design_group")
+        cell["grid"] = "category_by_population"  # design_group is a real id, not 'all'
+
+    def gap_unknown_grid(d: dict) -> None:
+        d["data"]["cells"][0]["grid"] = "category_by_population_by_design_group"
+
+    def named_without_cues(d: dict) -> None:
+        d["data"]["items"][0].update({"named_by_authors": True, "named_cues": []})
+
+    def named_cues_without_flag(d: dict) -> None:
+        d["data"]["items"][0].pop("named_by_authors")
+        d["data"]["items"][0]["named_cues"] = ["k12"]
+
+    def nltk_path_outside_nltk_data(d: dict) -> None:
+        d["data"]["nltk_data"][0]["path"] = "data/vader_lexicon.zip"
+
+    def nltk_path_traversal(d: dict) -> None:
+        d["data"]["nltk_data"][0]["path"] = "nltk_data//vader_lexicon.zip"
+
+    def stage_at_request_time(d: dict) -> None:
+        d["data"]["screening"]["stages"][0]["applied_by"] = "netlify_function"
+
+    def unknown_direction(d: dict) -> None:
+        d["data"]["groups"][0]["items"][0]["direction"] = "inconclusive"
+
     return [
         ("aggregates", "envelope without provenance", drop_provenance),
         ("trends", "schema name of another file", wrong_schema_name),
@@ -255,6 +281,14 @@ def _mutations() -> list[tuple[str, str, Any]]:
         ("spacy_stats", "PERSON names listed", person_names),
         ("spacy_stats", "null record_id on a non-synthetic sample", corpus_sample_without_record),
         ("entity_patterns", "gates without gate_contexts", gates_without_contexts),
+        ("gap_matrix", "population-grid cell without the 'all' design sentinel", gap_cell_wrong_sentinel),
+        ("gap_matrix", "unknown grid", gap_unknown_grid),
+        ("future_work", "named_by_authors without named cues", named_without_cues),
+        ("future_work", "named cues without named_by_authors", named_cues_without_flag),
+        ("build_info", "NLTK zip path outside nltk_data/", nltk_path_outside_nltk_data),
+        ("build_info", "NLTK zip path with an empty segment", nltk_path_traversal),
+        ("flow", "screening stage run outside acquisition or build", stage_at_request_time),
+        ("conflicts", "direction outside the shared enum", unknown_direction),
     ]
 
 
@@ -443,3 +477,57 @@ def test_built_gates_reference_known_contexts() -> None:
     data = _load(path)["data"]
     missing = sorted(set(data.get("gates", {}).values()) - set(data.get("gate_contexts", {})))
     assert not missing, f"gates refer to unknown gate_contexts: {missing}"
+
+
+# --------------------------------------------------------------------------- 1.1.0 contract checks on built data
+# Each check applies once the built file declares the minor version that introduced the rule, so a
+# build made before the change (1.0.0 files) still passes, and the next build is held to the rule.
+
+def _minor(doc: dict[str, Any]) -> tuple[int, int]:
+    major, minor, *_ = (int(x) for x in doc["schema_version"].split("."))
+    return major, minor
+
+
+def _built(name: str) -> dict[str, Any]:
+    path = DATA_DIR / f"{name}.json"
+    if not path.exists():
+        pytest.skip(f"site/data/{name}.json not built")
+    return _load(path)
+
+
+def test_built_nltk_data_paths_resolve() -> None:
+    """build_info >= 1.1.0: path is 'nltk_data/' + package + '.zip' and the zip is in the publish directory."""
+    doc = _built("build_info")
+    if _minor(doc) < (1, 1):
+        pytest.skip("build_info built before 1.1.0 (flat path rule)")
+    for entry in doc["data"]["nltk_data"]:
+        assert entry["path"] == f"nltk_data/{entry['package']}.zip", entry
+        assert (REPO / "site" / entry["path"]).is_file(), f"site/{entry['path']} missing"
+
+
+def test_built_gap_cells_name_their_grid() -> None:
+    """gap_matrix >= 1.1.0: every cell names its grid; each grid covers its full row x column set."""
+    doc = _built("gap_matrix")
+    if _minor(doc) < (1, 1):
+        pytest.skip("gap_matrix built before 1.1.0 (no grid field)")
+    data = doc["data"]
+    assert all("grid" in c for c in data["cells"])
+    pop = {(c["category"], c["population"]) for c in data["cells"] if c["grid"] == "category_by_population"}
+    des = {(c["category"], c["design_group"]) for c in data["cells"] if c["grid"] == "category_by_design_group"}
+    rows = set(data["rows"])
+    assert {r for r, _ in pop} <= rows and {r for r, _ in des} <= rows
+    assert {p for _, p in pop} <= set(data["populations"])
+    assert {g for _, g in des} <= set(data["design_groups"])
+
+
+def test_built_flow_stages_sum_to_excluded() -> None:
+    """flow >= 1.1.0 with stages: screening.excluded is the per-key sum over stages."""
+    doc = _built("flow")
+    stages = doc["data"]["screening"].get("stages")
+    if not stages:
+        pytest.skip("flow has no screening stages")
+    total: dict[str, int] = {}
+    for st in stages:
+        for k, v in st["excluded"].items():
+            total[k] = total.get(k, 0) + v
+    assert total == doc["data"]["screening"]["excluded"]

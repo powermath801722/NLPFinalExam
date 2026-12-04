@@ -12,11 +12,11 @@ export async function render(route, ctx) {
   const flowSlot = h("div", { class: "chart-slot" }), designSlot = h("div", { class: "chart-slot" }), popSlot = h("div", { class: "chart-slot" }), heatSlot = h("div", { class: "chart-slot" });
   const m = methodLabel(d.env.aggregates);
   chart.flow(flowSlot, d.flow);
-  chart.bar(designSlot, { data: a.by_design.map((x) => ({ label: x.key === "unclassified" ? "Unclassified" : designName(x.key), value: x.n, n: x.n })), xLabel: "Primary study design", yLabel: "Records", method: m, n: a.n_records,
+  chart.bar(designSlot, { title: "Records by primary study design", data: a.by_design.map((x) => ({ label: x.key === "unclassified" ? "Unclassified" : designName(x.key), value: x.n, n: x.n })), xLabel: "Primary study design", yLabel: "Records", method: m, n: a.n_records,
     caption: `Primary study design per record (n = ${fmt(a.n_records)}); ${fmt(a.n_unclassified_design)} records are unclassified. Rule-based labels from abstracts, not a quality rating.` });
-  chart.bar(popSlot, { data: a.by_population.map((x) => ({ label: popName(x.key), value: x.n, n: x.n })), xLabel: "Population named in the abstract", yLabel: "Records", method: m, n: a.n_records, multiLabel: true,
+  chart.bar(popSlot, { title: "Records by population named in the abstract", data: a.by_population.map((x) => ({ label: popName(x.key), value: x.n, n: x.n })), xLabel: "Population named in the abstract", yLabel: "Records", method: m, n: a.n_records, multiLabel: true,
     caption: "Records naming each population. A record can name several; many name none." });
-  chart.heat(heatSlot, { rows: a.by_category.map((c) => ({ id: c.key, label: catName(c.key) })), cols: a.by_design.map((x) => ({ id: x.key, label: x.key === "unclassified" ? "Unclassified" : designName(x.key) })),
+  chart.heat(heatSlot, { title: "Category by primary study design", rows: a.by_category.map((c) => ({ id: c.key, label: catName(c.key) })), cols: a.by_design.map((x) => ({ id: x.key, label: x.key === "unclassified" ? "Unclassified" : designName(x.key) })),
     cells: a.category_by_design, rowLabel: "Category", lowThreshold: 0, n: a.n_records, method: m, caption: "Records by category and primary study design. Counts only." });
 
   const profiles = d.evidence_profile.profiles, slot = h("div", {}), selId = uid("sel");

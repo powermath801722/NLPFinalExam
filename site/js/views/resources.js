@@ -1,7 +1,7 @@
 // 18. Research Sources & Resources: resources.json, licences, dataset provenance, retracted list.
 import { h, fmt, panel, note, table, link, external, safeUrl, humanize } from "../dom.js";
 import { loadMany, methodLabel } from "../data.js";
-import { ATTRIBUTION, ISSUES_URL, NOT_A_REVIEW } from "../labels.js";
+import { attribution, ISSUES_URL, NOT_A_REVIEW } from "../labels.js";
 import * as chart from "../chartbridge.js";
 
 export async function render(route, ctx) {
@@ -20,7 +20,7 @@ export async function render(route, ctx) {
         { key: "rep", label: "Total reported by source", numeric: true, render: (s) => (s.reported_total == null ? "not reported" : fmt(s.reported_total)) }, { key: "n", label: "Records retrieved", numeric: true, render: (s) => fmt(s.records_retrieved) }], rows: d.flow.identification.sources }),
       note(d.flow.honesty_statement), flowSlot),
     panel({ title: "Licences and attribution", method: "curated specification" },
-      h("ul", {}, [ATTRIBUTION.openalex, ATTRIBUTION.eric, ATTRIBUTION.software].map((t) => h("li", {}, t))),
+      h("ul", {}, ["openalex_acknowledgement", "eric_acknowledgement", "software_acknowledgement"].map((k) => h("li", {}, attribution(k)))),
       h("p", {}, "Abstract text is shown only as an attributed excerpt (or in full when the source reports an open licence) with a link to the source. EDUINTEL offers no bulk abstract download. Licences for EDUINTEL's own code and derived data have not been declared in this repository at the time of this build; the project lead decides."),
       h("p", {}, "Retractions, takedowns and corrections: ", external(ISSUES_URL, "open an issue"), " with the label ", h("code", {}, "correction"), ", ", h("code", {}, "takedown"), " or ", h("code", {}, "privacy"), ". See the ", link("#/privacy", "privacy notice"), ".")),
     ...d.resources.groups.map((g) => panel({ title: g.title, level: 2, method: "curated specification", id: `res-${g.id}` },

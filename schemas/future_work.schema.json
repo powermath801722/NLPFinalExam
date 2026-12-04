@@ -10,7 +10,7 @@
     "export_owner": "pipeline-engineer",
     "consumers": "views/gaps.js",
     "load": "lazy, when a gap cell or the future-work list is opened",
-    "schema_version": "1.0.0"
+    "schema_version": "1.1.0"
   },
   "allOf": [
     {
@@ -72,6 +72,18 @@
                   "$ref": "_envelope.schema.json#/$defs/snake_id"
                 },
                 "uniqueItems": true
+              },
+              "named_by_authors": {
+                "type": "boolean",
+                "description": "Since 1.1.0. True when the sentence itself names a population or design (gap_matrix_spec future_work_harvesting.named_cells). The view lists these first in a cell whose column is in named_cues."
+              },
+              "named_cues": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/snake_id"
+                },
+                "uniqueItems": true,
+                "description": "Since 1.1.0. Population or design-cue ids named in the sentence, sorted; empty when named_by_authors is false."
               }
             },
             "required": [
@@ -83,6 +95,54 @@
               "sent",
               "start",
               "text"
+            ],
+            "dependentRequired": {
+              "named_by_authors": [
+                "named_cues"
+              ],
+              "named_cues": [
+                "named_by_authors"
+              ]
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "named_by_authors"
+                  ],
+                  "properties": {
+                    "named_by_authors": {
+                      "const": true
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "named_cues": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "named_by_authors"
+                  ],
+                  "properties": {
+                    "named_by_authors": {
+                      "const": false
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "named_cues": {
+                      "maxItems": 0
+                    }
+                  }
+                }
+              }
             ]
           },
           "description": "Sorted by ref."
@@ -97,7 +157,7 @@
   "examples": [
     {
       "schema": "eduintel/future_work",
-      "schema_version": "1.0.0",
+      "schema_version": "1.1.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",
@@ -125,7 +185,9 @@
             "categories": [
               "example_category"
             ],
-            "populations": []
+            "populations": [],
+            "named_by_authors": false,
+            "named_cues": []
           }
         ]
       }

@@ -137,9 +137,10 @@
         "mixed",
         "null",
         "negative",
+        "unclear",
         "not_stated"
       ],
-      "description": "Direction of a reported finding sentence, as worded by the authors. 'null' = no difference reported (a string, not JSON null)."
+      "description": "Direction of a reported finding, as worded by the authors (data/metadata/claim_cues.json finding_direction). 'null' = no difference reported (a string, not JSON null). 'unclear' = a finding sentence exists but its direction cannot be resolved. 'not_stated' = no finding sentence (record level only). 'unclear' added 2026-12-04 (files referencing this enum moved to 1.1.0)."
     },
     "custom_entity_label": {
       "enum": [

@@ -277,20 +277,31 @@ conflicts = envelope("conflicts", {"caption": "Findings reported in both directi
 
 cells = []
 cat_rows = sorted(cat_ct)[:6]
+GROUPS = ("experimental", "observational", "review")
+
+
+def gap_cell(c, p, g, rs, flag_zero):
+    # Real build shape (pipeline gap_matrix): two grids, so one axis of every cell is "all". Non-flag signal is null.
+    n = len(rs)
+    return {"category": c, "population": p, "design_group": g, "n": n, "expected": 1.5,
+            "low_conf_share": 0.5 if n == 1 else (0.0 if n else None),
+            "signal": "zero_count_vs_expected" if n == 0 and flag_zero else ("unreliable_cell" if n == 1 else None),
+            "possible_artefacts": ["English-only inclusion", "abstract-only matching"], "future_work_refs": [],
+            "record_ids": [s[0] for s in rs], "verification": {"status": "not_checked", "by": None, "date": None, "note": None}}
+
+
 for c in cat_rows:
+    in_cat = [s for s in SPEC if c in [x for x, _ in s[6]]]
     for p, _ in POPS:
-        for g in ("experimental", "observational", "review"):
-            rs = [s for s in SPEC if c in [x for x, _ in s[6]] and p in s[9] and DESIGN_GROUP[s[7]] == g]
-            cells.append({"category": c, "population": p, "design_group": g, "n": len(rs), "expected": 1.5,
-                          "low_conf_share": 0.5 if rs and len(rs) == 1 else (0.0 if rs else None),
-                          "signal": "zero_count_vs_expected" if len(rs) == 0 and p == "k12" else ("unreliable_cell" if rs and len(rs) == 1 else "none"),
-                          "possible_artefacts": ["English-only inclusion", "abstract-only matching"], "future_work_refs": [],
-                          "record_ids": [s[0] for s in rs], "verification": {"status": "not_checked", "by": None, "date": None, "note": None}})
+        cells.append(gap_cell(c, p, "all", [s for s in in_cat if p in s[9]], p == "k12"))
+    for g in GROUPS:
+        cells.append(gap_cell(c, "all", g, [s for s in in_cat if DESIGN_GROUP[s[7]] == g], g == "review"))
+cells.sort(key=lambda x: (x["category"], x["population"], x["design_group"]))
 gap_matrix = envelope("gap_matrix", {
     "label": "Potential gap in this corpus, requiring human verification",
     "flag_rule": "Flag when n is well below expected and the row is not dominated by low-confidence labels.",
-    "rows": cat_rows, "populations": [p for p, _ in POPS], "design_groups": ["experimental", "observational", "review"],
-    "row_unclassified": [{"key": c, "n": 0} for c in cat_rows], "cells": cells}, ["rule-based classifier"])
+    "rows": cat_rows, "populations": [p for p, _ in POPS], "design_groups": list(GROUPS),
+    "row_unclassified": [{"key": f"population:{p}", "n": 0} for p, _ in POPS] + [{"key": f"design:{x}", "n": 0} for x in GROUPS], "cells": cells}, ["rule-based classifier"])
 
 fw_items = []
 for s, (row, rec) in zip(SPEC, built):
@@ -298,6 +309,8 @@ for s, (row, rec) in zip(SPEC, built):
         if r[3] == "future_work":
             fw_items.append({"ref": f"{s[0]}#s{r[0]}", "record_id": s[0], "sent": r[0], "start": r[1], "end": r[2],
                              "text": rec["abstract_display"]["text"][r[1]:r[2]], "categories": [c for c, _ in s[6]], "populations": s[9]})
+for cell in cells:
+    cell["future_work_refs"] = [i["ref"] for i in fw_items if cell["category"] in i["categories"] and (cell["population"] == "all" or cell["population"] in i["populations"])][:20]
 future_work = envelope("future_work", {"caption": "Future-work sentences quoted from abstracts (authors' words). Potential directions, not verified gaps.", "items": fw_items}, ["rule-based classifier", "spaCy"])
 
 # ---------------------------------------------------------------------------------------------
@@ -373,8 +386,13 @@ evaluated["error_examples"] = []
 evaluation["data"]["components"] = [comp, evaluated]
 evaluation["data"]["benchmark"].update(n_docs=10, n_benchmark_runs=1)
 resources_src = json.loads((REPO / "data/metadata/resources.json").read_text("utf-8"))
+licences_src = json.loads((REPO / "data/metadata/licences.json").read_text("utf-8"))
+attribution_items = [{"title": f"Attribution text: {k}", "url": "https://github.com/powermath801722/NLPFinalExam", "description": v,
+                      "kind": "attribution", "doi": None, "licence": None, "verified": licences_src["verification_date"]}
+                     for k, v in sorted(licences_src["attribution"].items())]
 resources = envelope("resources", {"groups": [
-    {"id": g["id"], "title": g.get("title") or g["id"].replace("_", " ").title(), "items": g["items"]} for g in resources_src["groups"]]}, ["curated specification"])
+    {"id": g["id"], "title": g.get("title") or g["id"].replace("_", " ").title(), "items": g["items"]} for g in resources_src["groups"]]
+    + [{"id": "licences_and_attribution", "title": "Licences and attribution strings", "items": attribution_items}]}, ["curated specification"])
 
 FILES = {"build_info": build_info, "taxonomy": taxonomy, "records_index": records_index, "aggregates": aggregates, "trends": trends,
          "nltk_stats": nltk_stats, "spacy_stats": spacy_stats, "entity_patterns": ep, "lexicons": lex, "tfidf": tfidf, "topics": topics,

@@ -1,4 +1,4 @@
-// Sections 4-10: one module, parameterised by the section (taxonomy categories[].view; fallback: specified primary list).
+// Sections 4-10: one module, parameterised by the section (taxonomy categories[].view).
 import { h, fmt, panel, note, link, table, humanize } from "../dom.js";
 import { loadMany, loadIndex, methodLabel } from "../data.js";
 import { catName, designName, sectionCategories, NOT_A_REVIEW } from "../labels.js";
@@ -16,14 +16,14 @@ export async function render(route, ctx) {
   const count = (id) => a.by_category.find((c) => c.key === id)?.n ?? 0;
 
   const bars = h("div", { class: "chart-slot" }), trend = h("div", { class: "chart-slot" });
-  chart.bar(bars, { data: cats.map((id) => ({ label: catName(id), value: count(id), n: count(id), href: href("/explorer", { cat: id }) })),
+  chart.bar(bars, { title: `Records per category, ${section.title}`, data: cats.map((id) => ({ label: catName(id), value: count(id), n: count(id), href: href("/explorer", { cat: id }) })),
     xLabel: "Category", yLabel: "Records", method: methodLabel(d.env.aggregates), n: inSection.length, multiLabel: true,
     caption: `${fmt(inSection.length)} records in this corpus carry at least one of these categories (titles and abstracts, snapshot ${ctx.buildInfo.provenance.snapshot_date}). Records can carry several labels.` });
 
   const partial = d.trends.partial_years ?? [];
   const series = d.trends.series.filter((s) => s.dimension === "category" && cats.includes(s.key));
   const suppressed = [...new Set(series.flatMap((s) => s.points.filter((p) => p.suppressed).map((p) => p.year)))].sort();
-  chart.line(trend, { series: series.map((s) => ({ name: catName(s.key), points: s.points.map((p) => ({ x: p.year, y: p.suppressed ? null : p.share, n: p.n, partial: p.partial_year, suppressed: p.suppressed })) })),
+  chart.line(trend, { title: `Share of each year's records, ${section.title}`, series: series.map((s) => ({ name: catName(s.key), points: s.points.map((p) => ({ x: p.year, y: p.suppressed ? null : p.share, n: p.n, partial: p.partial_year, suppressed: p.suppressed })) })),
     xLabel: "Publication year", yLabel: "Share of that year's records", yFormat: "share", minN: d.trends.min_n_year, n: d.trends.year_totals.reduce((x, y) => x + y.n, 0), method: methodLabel(d.env.trends),
     caption: `Share of each year's included records. ${partial.length ? `${partial.join(", ")} is incomplete (indexing lag). ` : ""}${suppressed.length ? `Years with fewer than ${d.trends.min_n_year} records in total are suppressed (${suppressed.join(", ")}). ` : ""}Not a forecast.` });
 

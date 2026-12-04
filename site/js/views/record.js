@@ -3,7 +3,7 @@
 import { h, fmt, num, panel, note, table, link, external, safeUrl, confBadge, badge, humanize, uid } from "../dom.js";
 import { loadRecord, loadIndex, methodLabel, loadJSON } from "../data.js";
 import { recordHref } from "../router.js";
-import { catName, designName, popName, roleName, dirName, entName, entLabelName, reportProblemUrl, ATTRIBUTION, taxonomy } from "../labels.js";
+import { catName, designName, popName, roleName, dirName, entName, entLabelName, reportProblemUrl, attribution, fillTemplate, ATTRIBUTION } from "../labels.js";
 import { sourceName } from "./shared.js";
 
 const CUE_NAME = { role: "sentence role", hedge: "hedge (uncertainty wording)", booster: "booster (strong wording)", negation: "negation", verb_class: "claim verb class",
@@ -36,7 +36,7 @@ export async function render(route, ctx) {
   const toggle = h("input", { type: "checkbox", checked: true, id: "hl-toggle" });
   toggle.addEventListener("change", () => abstractBody.classList.toggle("hl-on", toggle.checked));
   abstractBody.append(
-    h("p", { class: "abstract__label" }, ad ? (ad.is_excerpt ? "Excerpt from the abstract (not the full text):" : "Abstract:") : null),
+    h("p", { class: "abstract__label" }, ad ? blockLabel(ad.is_excerpt) : null),
     ad ? quote : note("No abstract text is displayed for this record."),
     ad ? h("p", { class: "attribution" }, ad.attribution) : null,
     srcUrl ? h("p", { class: "attribution" }, ad?.is_excerpt ? "Read the full abstract at the source: " : "Source: ", external(srcUrl, srcUrl)) : null);
@@ -101,10 +101,18 @@ export async function render(route, ctx) {
     panel({ title: "Similar records", method: "scikit-learn (TF-IDF cosine, computed at build time)", caption: "Records with similar vocabulary. Not a recommendation and not a ranking of quality." },
       d.similar.length ? h("ul", { class: "plain" }, d.similar.map((s) => { const r = index.byId.get(s.record_id); return h("li", {}, link(recordHref(s.record_id), r?.title ?? s.record_id), ` (similarity ${num(s.score)})`); })) : note("No similar records were listed for this record.")),
     panel({ title: "Source and attribution" },
-      h("p", {}, `Source: ${d.source_records.map((s) => `${sourceName(s.source)}, record ${s.source_id}`).join("; ")}. Retrieved ${d.source_records[0].retrieved_at.slice(0, 10)}. ${ATTRIBUTION.source_line}`),
+      h("p", {}, fillTemplate(attribution("source_line"), {
+        source_names: [...new Set(d.source_records.map((s) => sourceName(s.source)))].join(" and "), source_ids: d.source_records.map((s) => s.source_id).join("; "),
+        retrieved_at_date: d.source_records.map((s) => s.retrieved_at.slice(0, 10)).filter((x, i, a) => a.indexOf(x) === i).join(", ") })),
       h("p", {}, external(reportProblemUrl(row.record_id), "Report a problem with this record")),
-      d.source_records.some((s) => s.source === "eric") ? h("p", { class: "caption" }, ATTRIBUTION.eric) : null,
-      d.source_records.some((s) => s.source === "openalex") ? h("p", { class: "caption" }, ATTRIBUTION.openalex) : null));
+      d.source_records.some((s) => s.source === "eric") ? h("p", { class: "caption" }, attribution("eric_acknowledgement")) : null,
+      d.source_records.some((s) => s.source === "openalex") ? h("p", { class: "caption" }, attribution("openalex_acknowledgement")) : null));
+}
+
+/** Heading of the abstract block, taken from the exported attribution templates (text before the quoted abstract). */
+function blockLabel(isExcerpt) {
+  const tpl = ATTRIBUTION[isExcerpt ? "abstract_block_restricted" : "abstract_block_open"];
+  return (tpl ? tpl.split(/["\u201c{]/)[0].trim() : "") || (isExcerpt ? "Excerpt from the abstract:" : "Abstract:");
 }
 
 function kv(k, v) { return h("div", { class: "kv" }, h("dt", {}, k), h("dd", {}, v)); }

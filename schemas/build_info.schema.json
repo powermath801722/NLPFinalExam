@@ -10,7 +10,7 @@
     "export_owner": "pipeline-engineer",
     "consumers": "app.js (footer, version banner), views/methodology.js, tests",
     "load": "page load (tiny)",
-    "schema_version": "1.0.0"
+    "schema_version": "1.1.0"
   },
   "allOf": [
     {
@@ -117,11 +117,13 @@
             "properties": {
               "package": {
                 "type": "string",
-                "minLength": 1
+                "pattern": "^[a-z0-9_]+(/[a-z0-9_]+)*$",
+                "description": "NLTK resource name in the nested NLTK data layout, e.g. 'corpora/stopwords'."
               },
               "path": {
                 "type": "string",
-                "pattern": "^nltk_data/[a-z0-9_]+\\.zip$"
+                "pattern": "^nltk_data/[a-z0-9_]+(/[a-z0-9_]+)*\\.zip$",
+                "description": "Path of the zip under the site root, equal to 'nltk_data/' + package + '.zip' (e.g. nltk_data/corpora/stopwords.zip); the browser fetches '/' + path. 1.0.0 allowed only a flat file name; 1.1.0 allows the nested layout the worker uses."
               },
               "bytes": {
                 "$ref": "_envelope.schema.json#/$defs/count"
@@ -286,7 +288,7 @@
   "examples": [
     {
       "schema": "eduintel/build_info",
-      "schema_version": "1.0.0",
+      "schema_version": "1.1.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",
@@ -319,8 +321,8 @@
         },
         "nltk_data": [
           {
-            "package": "vader_lexicon",
-            "path": "nltk_data/vader_lexicon.zip",
+            "package": "sentiment/vader_lexicon",
+            "path": "nltk_data/sentiment/vader_lexicon.zip",
             "bytes": 1,
             "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
           }

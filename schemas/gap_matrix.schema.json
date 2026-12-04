@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://eduintel.invalid/schemas/gap_matrix.schema.json",
-  "title": "Gap matrix: category x population x design group",
-  "description": "Every cell, including zero cells, with expected counts, confidence mix, artefact reasons and verification status. An empty or low cell is a potential gap in this corpus requiring human verification, never a proven gap.",
+  "title": "Gap matrix: two grids, category x population and category x design group",
+  "description": "Two 2-D grids from data/metadata/gap_matrix_spec.json: category x population and category x design group (not a 3-D cube). Each cell carries 'grid'; the axis a grid does not use holds the sentinel 'all'. Every cell, including zero cells, with expected counts, confidence mix, artefact reasons and verification status. An empty or low cell is a potential gap in this corpus requiring human verification, never a proven gap.",
   "x-eduintel": {
     "file": "site/data/gap_matrix.json",
     "budget_bytes": 500000,
@@ -10,7 +10,7 @@
     "export_owner": "pipeline-engineer",
     "consumers": "views/gaps.js (Research Gap Observatory)",
     "load": "on entering the view",
-    "schema_version": "1.0.0"
+    "schema_version": "1.1.0"
   },
   "allOf": [
     {
@@ -68,14 +68,23 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "grid": {
+                "enum": [
+                  "category_by_population",
+                  "category_by_design_group"
+                ],
+                "description": "Which grid the cell belongs to (since 1.1.0; the build always writes it)."
+              },
               "category": {
                 "$ref": "_envelope.schema.json#/$defs/snake_id"
               },
               "population": {
-                "$ref": "_envelope.schema.json#/$defs/snake_id"
+                "$ref": "_envelope.schema.json#/$defs/snake_id",
+                "description": "A population id from data.populations, or 'all' in the category_by_design_group grid."
               },
               "design_group": {
-                "$ref": "_envelope.schema.json#/$defs/snake_id"
+                "$ref": "_envelope.schema.json#/$defs/snake_id",
+                "description": "A design group id from data.design_groups, or 'all' in the category_by_population grid."
               },
               "n": {
                 "$ref": "_envelope.schema.json#/$defs/count"
@@ -131,7 +140,7 @@
                   "$ref": "_envelope.schema.json#/$defs/record_id"
                 },
                 "uniqueItems": true,
-                "description": "Records in the cell (click-through)."
+                "description": "Records in the cell for click-through, listed only when n <= 12 (MAX_IDS_PER_CELL in nlp/advanced/gaps.py); otherwise empty, and the view filters records_index by category and the cell's column."
               },
               "verification": {
                 "type": "object",
@@ -198,9 +207,59 @@
               "record_ids",
               "signal",
               "verification"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "grid"
+                  ],
+                  "properties": {
+                    "grid": {
+                      "const": "category_by_population"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "design_group": {
+                      "const": "all"
+                    },
+                    "population": {
+                      "not": {
+                        "const": "all"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "grid"
+                  ],
+                  "properties": {
+                    "grid": {
+                      "const": "category_by_design_group"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "population": {
+                      "const": "all"
+                    },
+                    "design_group": {
+                      "not": {
+                        "const": "all"
+                      }
+                    }
+                  }
+                }
+              }
             ]
           },
-          "description": "All cells, sorted by category, population, design_group."
+          "description": "All cells of both grids, sorted by category, population, design_group (so 'all' sorts with the ids)."
         }
       },
       "required": [
@@ -217,7 +276,7 @@
   "examples": [
     {
       "schema": "eduintel/gap_matrix",
-      "schema_version": "1.0.0",
+      "schema_version": "1.1.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",
@@ -252,7 +311,7 @@
         "cells": [
           {
             "category": "example_category",
-            "population": "k12",
+            "population": "all",
             "design_group": "experimental",
             "n": 0,
             "expected": 0.5,
@@ -268,7 +327,29 @@
               "by": null,
               "date": null,
               "note": null
-            }
+            },
+            "grid": "category_by_design_group"
+          },
+          {
+            "category": "example_category",
+            "population": "k12",
+            "design_group": "all",
+            "n": 0,
+            "expected": 0.5,
+            "low_conf_share": null,
+            "signal": null,
+            "possible_artefacts": [
+              "English-only inclusion"
+            ],
+            "future_work_refs": [],
+            "record_ids": [],
+            "verification": {
+              "status": "not_checked",
+              "by": null,
+              "date": null,
+              "note": null
+            },
+            "grid": "category_by_population"
           }
         ]
       }

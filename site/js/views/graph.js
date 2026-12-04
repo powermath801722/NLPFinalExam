@@ -39,7 +39,7 @@ export async function render(route, ctx) {
     const e = g.ego_networks.find((x) => x.center === sel.value);
     if (!e) return;
     const edges = g.edges.filter((x) => e.edges.some(([a, b]) => (a === x.source && b === x.target) || (a === x.target && b === x.source)));
-    chart.ego(egoSlot, { center: nodeBy.get(e.center) ?? { id: e.center, display: nm(e.center) }, nodes: e.node_ids.map((id) => nodeBy.get(id) ?? { id, display: nm(id) }), edges,
+    chart.ego(egoSlot, { title: `Entities co-occurring with ${nm(e.center)}`, center: nodeBy.get(e.center) ?? { id: e.center, display: nm(e.center) }, nodes: e.node_ids.map((id) => nodeBy.get(id) ?? { id, display: nm(id) }), edges,
       caption: `Entities that co-occur with ${nm(e.center)} in at least ${g.min_support} abstracts: ${COOCCURRENCE_CAPTION}. Distances and positions carry no meaning.`, method: m });
   };
   sel.addEventListener("change", drawEgo);

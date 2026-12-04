@@ -510,8 +510,31 @@ def tokenize(text: str, sentences: list[tuple[int, int]] | None = None) -> list[
     return out
 
 
+#: One-to-one character fold applied before tokenising, VADER and cue matching. It is the
+#: dash/quote part of :func:`normalize_text`, restricted to single-character replacements so
+#: string length and therefore every character offset is unchanged. Corpus text arrives
+#: un-normalised with spaCy offsets (ADR-0002), so without this ``didn’t`` would tokenise
+#: as ``didn`` ``’`` ``t`` and lose its negation cue at build time while the browser (which
+#: normalises first) kept it (Phase 10 cross-review, measured on the 2026-12-04 snapshot).
+_FOLD_TABLE = str.maketrans(
+    {**{chr(c): "-" for c in range(0x2010, 0x2016)}, "\u2212": "-",
+     **{c: "'" for c in "\u2018\u2019\u201a\u201b\u2032"},
+     **{c: '"' for c in "\u201c\u201d\u201e\u201f\u2033"}})
+
+
+def fold_chars(text: str) -> str:
+    """Map Unicode dashes and curly quotes to ASCII, one character for one (offsets kept).
+
+    Args:
+        text: any string.
+    Returns:
+        A string of exactly the same length as ``text``.
+    """
+    return text.translate(_FOLD_TABLE)
+
+
 def _sentence_tokens(sentence: str) -> list[str]:
-    return word_tokenize(sentence, preserve_line=True) if sentence.strip() else []
+    return word_tokenize(fold_chars(sentence), preserve_line=True) if sentence.strip() else []
 
 
 _WORD_RE = re.compile(r"[a-z0-9]")
@@ -580,7 +603,7 @@ def sentence_tone(sentence: str) -> dict[str, Any]:
         is ``evaluative_positive`` (compound >= 0.05), ``evaluative_negative``
         (<= -0.05) or ``neutral_descriptive``. Not evidence of effectiveness.
     """
-    s = _sia().polarity_scores(sentence or "")
+    s = _sia().polarity_scores(fold_chars(sentence or ""))
     compound = round(float(s["compound"]), 4)
     return {"compound": compound, "pos": round(float(s["pos"]), 4),
             "neg": round(float(s["neg"]), 4), "neu": round(float(s["neu"]), 4),
@@ -713,7 +736,7 @@ def hedge_negation(sentence: str) -> dict[str, Any]:
     """
     tokens = _sentence_tokens(sentence or "")
     low = [t.lower() for t in tokens]
-    spans = _align(sentence or "", tokens)
+    spans = _align(fold_chars(sentence or ""), tokens)
     hedges = _match_cues(tokens, low, spans, HEDGES, "hedges")
     boosters = _match_cues(tokens, low, spans, BOOSTERS, "boosters")
     negs = _negations(tokens, low, spans)
@@ -1012,8 +1035,8 @@ __all__ = [
     "LABEL_NEGATIVE", "LABEL_NEUTRAL", "LABEL_POSITIVE", "LEXICONS", "LEXDIV_MIN_TOKENS",
     "MATTR_WINDOW", "MTLD_THRESHOLD", "NEGATORS", "NEG_THRESHOLD", "POS_THRESHOLD",
     "PARITY_NOTE", "PUNKT_EXTRA_ABBREVIATIONS", "analyze_sentences", "analyze_text",
-    "configure_nltk_data", "content_stoplist", "content_tokens", "hedge_negation", "is_content_word",
-    "lexical_diversity", "nltk_data_dir", "nltk_stopwords", "normalize_text",
+    "configure_nltk_data", "content_stoplist", "content_tokens", "fold_chars",
+    "hedge_negation", "is_content_word", "lexical_diversity", "nltk_data_dir", "nltk_stopwords", "normalize_text",
     "sentence_tone", "split_sentences", "to_live_result", "tokenize", "tone_label",
     "word_tokens",
 ]

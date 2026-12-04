@@ -10,7 +10,7 @@
     "export_owner": "pipeline-engineer",
     "consumers": "views/record.js, evidence passages in conflicts/gaps views",
     "load": "lazy, on opening a record",
-    "schema_version": "1.0.0"
+    "schema_version": "1.1.0"
   },
   "allOf": [
     {
@@ -722,7 +722,7 @@
   "examples": [
     {
       "schema": "eduintel/records_shard",
-      "schema_version": "1.0.0",
+      "schema_version": "1.1.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",
