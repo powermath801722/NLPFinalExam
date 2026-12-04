@@ -836,7 +836,8 @@ def corpus_spacy_stats(per_record_outputs: Iterable[Mapping[str, Any]], *, top_n
     ids with ``mentions`` and ``n_records``), ``ai_system_kinds``, ``categories`` (the project
     lead's 11 entity categories with their source), ``ner_vs_ruler``,
     ``institution_subtypes``, ``person`` (count only), ``ner_label_counts``,
-    ``pos_distribution``, ``top_concepts``, ``claims``, ``dep_label_distribution`` and
+    ``pos_distribution``, ``top_concepts``, ``claims`` (``n``, ``n_records``, ``by_verb``,
+    ``by_pattern``, ``by_pattern_class``, ``by_claim_type``), ``dep_label_distribution`` and
     ``versions``. Counts are mentions unless the key says ``n_records`` (records with >= 1
     mention). None of these counts is evidence that an intervention works.
     """
@@ -858,6 +859,7 @@ def corpus_spacy_stats(per_record_outputs: Iterable[Mapping[str, Any]], *, top_n
     concept_mentions: Counter[str] = Counter()
     claims_by_verb: dict[str, Counter[str]] = defaultdict(Counter)
     claims_by_pattern: Counter[str] = Counter()
+    claims_by_pattern_class: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
     claims_by_type: Counter[str] = Counter()
     claim_records = 0
     kind_mentions: Counter[str] = Counter()
@@ -911,6 +913,11 @@ def corpus_spacy_stats(per_record_outputs: Iterable[Mapping[str, Any]], *, top_n
             v["hedged"] += int(c["hedged"])
             v["attributed"] += int(c["attributed"])
             claims_by_pattern[c["pattern"]] += 1
+            row = claims_by_pattern_class[(c["pattern"], c["verb_class"])]
+            row["n"] += 1
+            row["n_negated"] += int(c["negated"])
+            row["n_hedged"] += int(c["hedged"])
+            row["n_attributed"] += int(c["attributed"])
             claims_by_type[c["claim_type"]] += 1
 
     def entity_row(cid: str) -> dict[str, Any]:
@@ -973,6 +980,10 @@ def corpus_spacy_stats(per_record_outputs: Iterable[Mapping[str, Any]], *, top_n
         "claims": {"n": n_claims, "n_records": claim_records,
                    "by_verb": {v: dict(sorted(c.items())) for v, c in sorted(claims_by_verb.items())},
                    "by_pattern": dict(sorted(claims_by_pattern.items())),
+                   "by_pattern_class": [
+                       {"pattern": pat, "verb_class": vc, "n": c["n"], "n_negated": c["n_negated"],
+                        "n_hedged": c["n_hedged"], "n_attributed": c["n_attributed"]}
+                       for (pat, vc), c in sorted(claims_by_pattern_class.items())],
                    "by_claim_type": dict(sorted(claims_by_type.items())),
                    "note": "extracted claim phrasing; " + CLAIM_NOTE},
         "dep_label_distribution": _distribution(deps),
@@ -984,7 +995,36 @@ def corpus_spacy_stats(per_record_outputs: Iterable[Mapping[str, Any]], *, top_n
 # displaCy samples
 # --------------------------------------------------------------------------------------
 
-def _stable_dep_svg(doc: Doc, key: str) -> str:
+_MARK_RE = re.compile(
+    r'<mark class="entity" style="[^"]*">(\s*)(.*?)(\s*)<span style="[^"]*">([A-Z_]+)</span>',
+    re.DOTALL)
+_STYLE_ATTR_RE = re.compile(r'\s+style="[^"]*"')
+_SVG_SIZE_RE = re.compile(r'<svg ([^>]*?)width="([0-9.]+)" height="([0-9.]+)"')
+
+
+def _ents_html_without_styles(html: str) -> str:
+    """Replace displaCy's inline styles by classes (``entity entity-<LABEL>``, ``entity-label``).
+
+    Keeps the label text in the markup (colour is never the only carrier of meaning) and
+    makes the HTML compatible with a ``style-src 'self'`` Content-Security-Policy.
+    """
+    html = _MARK_RE.sub(lambda m: (f'<mark class="entity entity-{m[4]}">{m[1]}{m[2]}{m[3]}'
+                                   f'<span class="entity-label">{m[4]}</span>'), html)
+    html = html.replace('<div class="entities" style="line-height: 2.5; direction: ltr">',
+                        '<div class="entities" dir="ltr">')
+    return _STYLE_ATTR_RE.sub("", html)
+
+
+def _dep_svg_without_styles(svg: str) -> str:
+    """Drop inline styles from a displaCy dependency SVG and add a ``viewBox`` for scaling."""
+    svg = svg.replace('<text dy="1.25em" style="font-size: 0.8em; letter-spacing: 1px">',
+                      '<text dy="1.25em" class="displacy-label-text">')
+    svg = _SVG_SIZE_RE.sub(lambda m: f'<svg {m[1]}viewBox="0 0 {m[2]} {m[3]}" width="{m[2]}" '
+                                     f'height="{m[3]}"', svg, count=1)
+    return _STYLE_ATTR_RE.sub("", svg)
+
+
+def _stable_dep_svg(doc: Doc | Span, key: str) -> str:
     """Render a compact dependency SVG with displaCy's random uuid replaced by ``key``."""
     svg = displacy.render(doc, style="dep", page=False, jupyter=False,
                           options={"compact": True, "distance": 110, "bg": "transparent",
@@ -994,35 +1034,53 @@ def _stable_dep_svg(doc: Doc, key: str) -> str:
     return svg
 
 
-def render_displacy_samples(nlp: Language, sentences: Sequence[str] | None = None, *,
-                            max_bytes_per_sample: int = DISPLACY_MAX_BYTES_PER_SAMPLE
-                            ) -> list[dict[str, Any]]:
+def _sample_key(text: str) -> str:
+    return "dx-" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def render_displacy_samples(nlp: Language,
+                            sentences: Sequence[str | Mapping[str, Any]] | None = None, *,
+                            max_bytes_per_sample: int = DISPLACY_MAX_BYTES_PER_SAMPLE,
+                            strip_styles: bool = True) -> list[dict[str, Any]]:
     """Render entity HTML and dependency SVG for a few curated sentences (build time only).
 
-    ``sentences`` defaults to the four synthetic sentences in ``DISPLACY_SAMPLES`` (custom
-    labels, a negated claim, a hedged/attributed claim and a known sm error). Output items:
-    ``{id, text, caption, synthetic, ents_html, dep_svg, arcs, bytes}`` where ``id`` is
-    ``displacy-<n>``; displaCy's random uuid is replaced by that id so builds are
-    byte-identical. If ``len(ents_html) + len(dep_svg)`` exceeds ``max_bytes_per_sample``
-    the SVG is dropped (``dep_svg: None``) and ``over_budget: True`` is set. ``arcs`` is a
-    text alternative ``[[child, dep, head], ...]`` (punctuation omitted).
+    ``sentences``: strings, or mappings ``{text, record_id?, sent?, caption?}`` (as returned by
+    :func:`select_displacy_sentences`). Defaults to the four synthetic sentences in
+    ``DISPLACY_SAMPLES`` (custom labels, a negated claim, a hedged/attributed claim and a
+    known sm error).
+
+    Output items: ``{id, text, caption, synthetic, record_id, sent, ents_html, dep_svg, arcs,
+    bytes, over_budget}``. ``id`` is ``dx-<sha256(text)[:12]>`` and replaces displaCy's random
+    uuid, so builds are byte-identical and ids are unique per sentence. With
+    ``strip_styles`` (default) inline ``style`` attributes are replaced by classes (CSP).
+    If ``ents_html`` + ``dep_svg`` exceed ``max_bytes_per_sample`` bytes, the SVG is dropped
+    (``dep_svg: None``, ``over_budget: True``). ``arcs`` is a text alternative
+    ``[[child, dep, head], ...]`` (punctuation omitted). The markup shows model output,
+    errors included.
     """
     if sentences is None:
-        items = list(DISPLACY_SAMPLES)
-        synthetic = True
+        items: list[Mapping[str, Any]] = [{"text": t, "caption": c, "synthetic": True}
+                                          for t, c in DISPLACY_SAMPLES]
     else:
-        items = [(s, "") for s in sentences]
-        synthetic = False
+        items = [{"text": s} if isinstance(s, str) else s for s in sentences]
     out: list[dict[str, Any]] = []
-    for n, (text, caption) in enumerate(items, 1):
-        sid = f"displacy-{n}"
+    for spec in items:
+        text = spec["text"]
+        sid = _sample_key(text)
         doc = nlp(text)
         ents_html = displacy.render(doc, style="ent", page=False, jupyter=False,
                                     options={"ents": list(LABEL_COLORS), "colors": LABEL_COLORS})
         dep_svg: str | None = _stable_dep_svg(doc, sid)
+        if strip_styles:
+            ents_html = _ents_html_without_styles(ents_html)
+            dep_svg = _dep_svg_without_styles(dep_svg)
         size = len(ents_html.encode("utf-8")) + len(dep_svg.encode("utf-8"))
-        item: dict[str, Any] = {"id": sid, "text": text, "caption": caption, "synthetic": synthetic,
-                                "ents_html": ents_html, "over_budget": False}
+        item: dict[str, Any] = {
+            "id": sid, "text": text, "caption": spec.get("caption", ""),
+            "synthetic": bool(spec.get("synthetic", spec.get("record_id") is None)),
+            "record_id": spec.get("record_id"), "sent": spec.get("sent"),
+            "ents_html": ents_html, "over_budget": False,
+        }
         if size > max_bytes_per_sample:
             dep_svg = None
             item["over_budget"] = True
@@ -1035,19 +1093,166 @@ def render_displacy_samples(nlp: Language, sentences: Sequence[str] | None = Non
     return out
 
 
+#: (category, caption) for corpus sample selection, in display order
+_SAMPLE_CATEGORIES: tuple[tuple[str, str], ...] = (
+    ("ai_outcome", "Claim phrasing: an AI system or educational technology as subject of a "
+                   "change verb with a learning-outcome object."),
+    ("negated", "Negated claim phrasing (a negator on the verb or in the matrix clause)."),
+    ("hedged_or_attributed", "Hedged or attributed claim phrasing (modal, 'suggest', or a "
+                             "reported belief): wording, not a finding."),
+    ("entities", "Several EntityRuler labels in one sentence."),
+)
+DISPLACY_CAPTION_SUFFIX = (" spaCy en_core_web_sm 3.8.0 + EDUINTEL EntityRuler; model output, may "
+                           "be wrong; surface phrasing, not causal evidence.")
+
+
+def select_displacy_sentences(records: Iterable[Mapping[str, Any]],
+                              outputs: Iterable[Mapping[str, Any]], *,
+                              eligible: Any = None, max_words: int = 30,
+                              open_tier_only: bool = True) -> list[dict[str, Any]]:
+    """Deterministically pick up to 4 short corpus sentences for displaCy samples.
+
+    One sentence per category in ``_SAMPLE_CATEGORIES`` (AI -> outcome claim, negated claim,
+    hedged/attributed claim, >= 3 custom labels), scanning records in ``record_id`` order and
+    sentences in order; a sentence is used at most once. Only sentences of at most
+    ``max_words`` words, from records with ``abstract_rights_tier == "open"`` (when
+    ``open_tier_only`` and the field exists) and accepted by ``eligible(record_id)``
+    (default :func:`is_tuning_partition`, i.e. Validation's dev split) are considered.
+
+    Returns ``[{record_id, sent, text, caption, category}]`` (``text`` sliced from the
+    abstract with the ADR-0002 offsets).
+    """
+    accept = is_tuning_partition if eligible is None else eligible
+    by_id = {r["record_id"]: r for r in records}
+    picked: dict[str, dict[str, Any]] = {}
+    used: set[tuple[str, int]] = set()
+    for out in sorted(outputs, key=lambda o: o["record_id"]):
+        rid = out["record_id"]
+        rec = by_id.get(rid)
+        if rec is None or not out.get("text_source") or not accept(rid):
+            continue
+        if open_tier_only and rec.get("abstract_rights_tier", "open") != "open":
+            continue
+        text = rec["abstract"]
+        sents = out["sentences"]
+
+        def short(i: int) -> bool:
+            s, e = sents[i]
+            return len(text[s:e].split()) <= max_words
+
+        candidates: dict[str, list[int]] = defaultdict(list)
+        for c in out["claims"]:
+            if c["negated"]:
+                candidates["negated"].append(c["sent"])
+            elif c["hedged"] or c["attributed"]:
+                candidates["hedged_or_attributed"].append(c["sent"])
+            elif c["claim_type"] == "ai_to_outcome":
+                candidates["ai_outcome"].append(c["sent"])
+        labels_by_sent: dict[int, set[str]] = defaultdict(set)
+        starts = [s for s, _ in sents]
+        for e in out["ents"]:
+            if e["source"] == "ruler":
+                labels_by_sent[bisect.bisect_right(starts, e["start"]) - 1].add(e["label"])
+        candidates["entities"] = sorted(i for i, labs in labels_by_sent.items() if len(labs) >= 3)
+        for cat, caption in _SAMPLE_CATEGORIES:
+            if cat in picked:
+                continue
+            for i in sorted(set(candidates.get(cat, []))):
+                if 0 <= i < len(sents) and (rid, i) not in used and short(i):
+                    s, e = sents[i]
+                    picked[cat] = {"record_id": rid, "sent": i, "text": text[s:e], "category": cat,
+                                   "caption": caption + DISPLACY_CAPTION_SUFFIX}
+                    used.add((rid, i))
+                    break
+        if len(picked) == len(_SAMPLE_CATEGORIES):
+            break
+    return [picked[c] for c, _ in _SAMPLE_CATEGORIES if c in picked]
+
+
+# --------------------------------------------------------------------------------------
+# Projections onto the site/data contracts (schemas/*.schema.json, ADR-0006)
+# --------------------------------------------------------------------------------------
+
+SHARD_CLAIM_KEYS: tuple[str, ...] = ("sent", "subj", "subj_ent", "verb", "obj", "obj_ent", "pattern",
+                                     "verb_class", "negated", "hedged", "attributed", "confidence")
+SPACY_STATS_CAPTION = ("spaCy en_core_web_sm 3.8.0 with an EDUINTEL EntityRuler before ner. Counts "
+                       "are mentions in abstracts, not evidence that an intervention works; "
+                       "claims are surface phrasing, not causal evidence. Accuracy on this corpus: "
+                       "see the evaluation page (published OntoNotes scores do not apply).")
+
+
+def shard_fields(output: Mapping[str, Any], max_concepts: int = 15) -> dict[str, Any]:
+    """Project one per-record output onto the ``records_shard`` schema 1.x fields.
+
+    Returns ``{"n_sentences_total", "entities" (rows [start, end, label, id, source]),
+    "concepts" (keys, at most ``max_concepts``), "claims" (only ``SHARD_CLAIM_KEYS``)}``.
+    Offsets index the **full** abstract; Pipeline must filter/shift them when it displays an
+    excerpt (restricted tier). Sentence rows are built by Pipeline (they join NLTK cues).
+    """
+    return {
+        "n_sentences_total": len(output["sentences"]),
+        "entities": [[e["start"], e["end"], e["label"], e["id"], e["source"]] for e in output["ents"]],
+        "concepts": [c["key"] for c in output["concepts"][:max_concepts]],
+        "claims": [{k: c[k] for k in SHARD_CLAIM_KEYS} for c in output["claims"]],
+    }
+
+
+def spacy_stats_data(stats: Mapping[str, Any], displacy_samples: Sequence[Mapping[str, Any]] = (), *,
+                     max_top_entities: int = 200, max_concepts: int = 300) -> dict[str, Any]:
+    """Project :func:`corpus_spacy_stats` output (+ rendered samples) onto ``spacy_stats`` schema 1.0.0.
+
+    Only samples with a ``record_id`` are included (the schema requires one); each yields an
+    ``ent`` and, if present, a ``dep`` item. Fields the 1.0.0 schema has no place for
+    (``categories``, ``institution_subtypes``, ``person``, ``dep_label_distribution``,
+    ``claims.by_verb``, ``ai_system_kinds``) are not included; see the handoff for the
+    requested minor schema bump.
+    """
+    kinds = load_entity_kinds()
+    samples: list[dict[str, Any]] = []
+    for s in displacy_samples:
+        if not s.get("record_id"):
+            continue
+        for style, key in (("ent", "ents_html"), ("dep", "dep_svg")):
+            if s.get(key):
+                samples.append({"record_id": s["record_id"], "sent": s["sent"], "text": s["text"],
+                                "style": style, "markup": s[key], "caption": s["caption"]})
+    return {
+        "model": MODEL_NAME,
+        "patterns_version": stats["versions"]["patterns_version"],
+        "entity_counts_by_label": [{"label": lab, "n_mentions": v["mentions"], "n_records": v["n_records"]}
+                                   for lab, v in sorted(stats["entity_counts_by_label"].items())],
+        "top_entities": [{"id": r["id"], "label": r["label"],
+                          "display": kinds.get(r["id"], {}).get("display", r["id"]),
+                          "n_mentions": r["mentions"], "n_records": r["n_records"]}
+                         for r in stats["top_entities"][:max_top_entities]],
+        "source_counts": {"ruler": stats["ner_vs_ruler"]["ruler"], "ner": stats["ner_vs_ruler"]["ner"]},
+        "pos_distribution": [{"pos": pos, "n": v["count"], "share": v["share"]}
+                             for pos, v in sorted(stats["pos_distribution"].items())],
+        "concepts": [{"concept": c["key"], "n_records": c["n_records"]}
+                     for c in stats["top_concepts"][:max_concepts]],
+        "claim_patterns": [dict(row) for row in stats["claims"]["by_pattern_class"]],
+        "displacy_samples": samples,
+        "caption": SPACY_STATS_CAPTION,
+    }
+
+
 # --------------------------------------------------------------------------------------
 # Browser export
 # --------------------------------------------------------------------------------------
 
-def export_patterns_for_browser(patterns_path: Path = PATTERNS_PATH,
-                                kinds_path: Path = KINDS_PATH) -> dict[str, Any]:
-    """Return the ``data`` payload for ``site/data/entity_patterns.json`` (Pipeline adds the envelope).
+def export_patterns_for_browser(patterns_path: Path = PATTERNS_PATH, *,
+                                include_extensions: bool = False) -> dict[str, Any]:
+    """Return the ``data`` payload of ``site/data/entity_patterns.json`` (schema 1.0.0; Pipeline adds the envelope).
 
-    Shape: ``{"meta": {patterns_version, spacy, case: "lower", note, source_label, skipped,
-    gates, gate_contexts, n_phrases, n_token_patterns}, "phrases": [{label, id, text}],
-    "token_patterns": [{label, id, pattern}], "kinds": {id: {label, kind, display, generic}}}``.
-    Token patterns using attributes other than LOWER/ORTH/TEXT (e.g. LEMMA/POS) cannot run
-    without spaCy and are listed in ``meta.skipped``. Lists are sorted for stable output.
+    Shape (``schemas/entity_patterns.schema.json``): ``{"patterns_version", "spacy",
+    "case": "lower", "note", "skipped": [{label, id, reason}], "phrases": [{label, id, text}],
+    "token_patterns": [{label, id, pattern}]}``. Token patterns using attributes other than
+    LOWER/ORTH/TEXT (e.g. LEMMA/POS) cannot run without spaCy and go to ``skipped``. Lists
+    are sorted (label, id, text) for stable output.
+
+    ``include_extensions=True`` adds ``gates`` and ``gate_contexts`` (the ambiguity gate, so
+    the JS matcher applies the same rule). They are **not** in schema 1.0.0; enable only
+    after the Architect adds them (requested minor bump).
     """
     phrases: list[dict[str, str]] = []
     tokens: list[dict[str, Any]] = []
@@ -1061,17 +1266,16 @@ def export_patterns_for_browser(patterns_path: Path = PATTERNS_PATH,
             skipped.append({"label": p["label"], "id": p["id"], "reason": "needs spaCy LEMMA/POS"})
     phrases.sort(key=lambda d: (d["label"], d["id"], d["text"]))
     tokens.sort(key=lambda d: (d["label"], d["id"], json.dumps(d["pattern"], sort_keys=True)))
-    kinds = load_entity_kinds(kinds_path)
-    return {
-        "meta": {"patterns_version": patterns_version(patterns_path), "spacy": spacy.__version__,
-                 "case": "lower", "note": BROWSER_NOTE, "source_label": "js-pattern-matcher",
-                 "skipped": skipped, "gates": dict(sorted(GATED_SURFACES.items())),
-                 "gate_contexts": dict(sorted(GATE_CONTEXTS.items())),
-                 "n_phrases": len(phrases), "n_token_patterns": len(tokens)},
-        "phrases": phrases,
-        "token_patterns": tokens,
-        "kinds": {k: dict(sorted(v.items())) for k, v in sorted(kinds.items())},
+    skipped.sort(key=lambda d: (d["label"], d["id"]))
+    data: dict[str, Any] = {
+        "patterns_version": patterns_version(patterns_path), "spacy": spacy.__version__,
+        "case": "lower", "note": BROWSER_NOTE, "skipped": skipped,
+        "phrases": phrases, "token_patterns": tokens,
     }
+    if include_extensions:
+        data["gates"] = dict(sorted(GATED_SURFACES.items()))
+        data["gate_contexts"] = dict(sorted(GATE_CONTEXTS.items()))
+    return data
 
 
 # --------------------------------------------------------------------------------------

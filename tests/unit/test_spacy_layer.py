@@ -392,36 +392,108 @@ def test_displacy_samples_stable_and_within_budget(nlp):
     a = L.render_displacy_samples(nlp)
     b = L.render_displacy_samples(nlp)
     assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
-    assert [s["id"] for s in a] == ["displacy-1", "displacy-2", "displacy-3", "displacy-4"]
+    assert len(a) == 4 and len({s["id"] for s in a}) == 4
     for s in a:
-        assert {"text", "ents_html", "dep_svg", "caption", "arcs", "bytes"} <= set(s)
-        assert s["dep_svg"].startswith("<svg") and s["id"] in s["dep_svg"]
+        assert {"text", "ents_html", "dep_svg", "caption", "arcs", "bytes", "synthetic"} <= set(s)
+        assert s["synthetic"] is True and s["record_id"] is None
+        assert s["dep_svg"].startswith("<svg") and s["id"] in s["dep_svg"] and "viewBox=" in s["dep_svg"]
         assert not re.search(r"[0-9a-f]{32}", s["dep_svg"])
+        assert "style=" not in s["dep_svg"] and "style=" not in s["ents_html"]  # CSP style-src 'self'
         assert s["bytes"] <= L.DISPLACY_MAX_BYTES_PER_SAMPLE and s["over_budget"] is False
-    assert "AI_SYSTEM" in a[3]["ents_html"] and "PERSON" not in a[3]["ents_html"]
+    assert 'class="entity entity-AI_SYSTEM"' in a[3]["ents_html"]
+    assert '<span class="entity-label">AI_SYSTEM</span>' in a[3]["ents_html"]
+    assert "PERSON" not in a[3]["ents_html"]
     tiny = L.render_displacy_samples(nlp, ["ChatGPT helped."], max_bytes_per_sample=100)
     assert tiny[0]["dep_svg"] is None and tiny[0]["over_budget"] is True
 
 
-# ------------------------------------------------------------------ browser export
+SELECT_RECORDS = [
+    {"record_id": "W2", "abstract_rights_tier": "open",
+     "abstract": "Background is given here. ChatGPT did not improve students' writing performance."},
+    {"record_id": "W1", "abstract_rights_tier": "open",
+     "abstract": "ChatGPT improved students' writing performance. "
+                 "Teachers feared that chatbots could reduce critical thinking."},
+    {"record_id": "W3", "abstract_rights_tier": "restricted",
+     "abstract": "Khanmigo improved K-12 students' critical thinking in a quasi-experimental study."},
+    {"record_id": "W4", "abstract_rights_tier": "open",
+     "abstract": "In a quasi-experimental study, EFL learners used ChatGPT."},
+]
 
-def test_browser_export_shape():
+
+def test_select_displacy_sentences_deterministic(nlp):
+    outs = list(L.process_records(SELECT_RECORDS, nlp=nlp))
+    picked = L.select_displacy_sentences(SELECT_RECORDS, outs, eligible=lambda rid: True)
+    assert [(p["category"], p["record_id"], p["sent"]) for p in picked] == [
+        ("ai_outcome", "W1", 0), ("negated", "W2", 1), ("hedged_or_attributed", "W1", 1),
+        ("entities", "W4", 0)]
+    assert picked[1]["text"] == "ChatGPT did not improve students' writing performance."
+    assert all("W3" != p["record_id"] for p in picked)  # restricted tier skipped
+    assert L.select_displacy_sentences(SELECT_RECORDS, outs, eligible=lambda rid: False) == []
+
+
+# ------------------------------------------------------------------ site/data contracts
+
+def _schema_errors(name: str, data) -> list[str]:
+    jsonschema = pytest.importorskip("jsonschema")
+    referencing = pytest.importorskip("referencing")
+    from referencing.jsonschema import DRAFT202012
+
+    schemas = {p.name: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "schemas").glob("*.schema.json")}
+    registry = referencing.Registry().with_resources(
+        [(sch["$id"], referencing.Resource.from_contents(sch, default_specification=DRAFT202012))
+         for sch in schemas.values()])
+    instance = {"schema": f"eduintel/{name}", "schema_version": "1.0.0",
+                "provenance": {"snapshot": "data/raw/snapshot-2026-12-04.json", "snapshot_date": "2026-12-04",
+                               "corpus_sha256": "0" * 64, "pipeline_version": "test",
+                               "sources": ["OpenAlex (CC0 metadata)"], "generated_by": ["spaCy"]},
+                "data": data}
+    validator = jsonschema.Draft202012Validator(schemas[f"{name}.schema.json"], registry=registry)
+    return [f"{list(e.absolute_path)}: {e.message}" for e in validator.iter_errors(instance)]
+
+
+def test_browser_export_shape_and_schema():
     data = L.export_patterns_for_browser()
-    assert set(data) == {"meta", "phrases", "token_patterns", "kinds"}
-    meta = data["meta"]
-    assert meta["case"] == "lower" and meta["source_label"] == "js-pattern-matcher"
-    assert meta["note"] == "spaCy patterns applied in-browser by a JS matcher — not the spaCy model"
-    assert meta["patterns_version"] == L.patterns_version()
-    assert meta["n_phrases"] + meta["n_token_patterns"] + len(meta["skipped"]) == len(L.read_patterns())
-    assert meta["gates"]["claude"] == "ai" and set(meta["gate_contexts"]) == {"ai", "lms"}
+    assert set(data) == {"patterns_version", "spacy", "case", "note", "skipped", "phrases", "token_patterns"}
+    assert data["case"] == "lower"
+    assert data["note"] == "spaCy patterns applied in-browser by a JS matcher — not the spaCy model"
+    assert data["patterns_version"] == L.patterns_version()
+    assert len(data["phrases"]) + len(data["token_patterns"]) + len(data["skipped"]) == len(L.read_patterns())
     assert data["phrases"] == sorted(data["phrases"], key=lambda d: (d["label"], d["id"], d["text"]))
     for p in data["phrases"]:
         assert set(p) == {"label", "id", "text"} and p["text"] == p["text"].lower()
-        assert p["id"] in data["kinds"]
     for t in data["token_patterns"]:
         assert all(set(tok) <= {"LOWER", "ORTH", "TEXT"} for tok in t["pattern"])
     assert {"text": "chatgpt", "label": "AI_SYSTEM", "id": "chatgpt"} in data["phrases"]
     assert json.dumps(data, sort_keys=True) == json.dumps(L.export_patterns_for_browser(), sort_keys=True)
+    assert _schema_errors("entity_patterns", data) == []
+    ext = L.export_patterns_for_browser(include_extensions=True)
+    assert ext["gates"]["claude"] == "ai" and set(ext["gate_contexts"]) == {"ai", "lms"}
+
+
+def test_spacy_stats_data_matches_schema(nlp):
+    outs = list(L.process_records(FIXTURE + SELECT_RECORDS, nlp=nlp))
+    stats = L.corpus_spacy_stats(outs)
+    picked = L.select_displacy_sentences(SELECT_RECORDS, outs, eligible=lambda rid: True)
+    samples = L.render_displacy_samples(nlp, picked)
+    data = L.spacy_stats_data(stats, samples + L.render_displacy_samples(nlp))
+    assert _schema_errors("spacy_stats", data) == []
+    assert len(data["displacy_samples"]) == 2 * len(picked)  # synthetic samples have no record_id
+    assert {r["pattern"] for r in data["claim_patterns"]} >= {"SURFACE_SEQ", "SVO_ACTIVE"}
+    assert sum(r["n"] for r in data["claim_patterns"]) == stats["claims"]["n"]
+    assert all(r["label"] in L.CUSTOM_LABELS for r in data["top_entities"])
+
+
+def test_shard_fields_match_schema_parts(nlp):
+    out = run(nlp, "ChatGPT improved students' writing performance at Stanford University.", rid="W9")
+    f = L.shard_fields(out)
+    assert f["n_sentences_total"] == 1
+    assert f["entities"][0] == [0, 7, "AI_SYSTEM", "chatgpt", "ruler"]
+    assert all(row[2] != "PERSON" and len(row) == 5 for row in f["entities"])
+    assert set(f["claims"][0]) == set(L.SHARD_CLAIM_KEYS)
+    schema = json.loads((ROOT / "schemas" / "records_shard.schema.json").read_text(encoding="utf-8"))
+    claim_props = schema["properties"]["data"]["properties"]["records"]["items"]["properties"]["claims"]["items"]
+    assert set(claim_props["properties"]) == set(L.SHARD_CLAIM_KEYS)
+    assert set(claim_props["required"]) <= set(L.SHARD_CLAIM_KEYS)
 
 
 def test_js_matcher_against_real_export(tmp_path):
@@ -433,4 +505,4 @@ def test_js_matcher_against_real_export(tmp_path):
     proc = subprocess.run([node, str(ROOT / "tests" / "js" / "test_pattern_matcher.mjs"), str(path)],
                           capture_output=True, text=True, timeout=60, cwd=ROOT)
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "# 11 passed" in proc.stdout
+    assert "# 12 passed" in proc.stdout

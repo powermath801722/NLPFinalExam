@@ -15,10 +15,9 @@ function test(name, fn) {
 const pick = (hits) => hits.map((h) => [h.text, h.label, h.id]);
 
 const MINI = {
-  meta: {
-    gates: { claude: "ai", canvas: "lms" },
-    gate_contexts: { ai: "\\b(?:ai|chatbots?|large language models?)\\b", lms: "\\b(?:lms|online|course)\\b" },
-  },
+  patterns_version: "test", spacy: "3.8.18", case: "lower", note: "test", skipped: [],
+  gates: { claude: "ai", canvas: "lms" },
+  gate_contexts: { ai: "\\b(?:ai|chatbots?|large language models?)\\b", lms: "\\b(?:lms|online|course)\\b" },
   phrases: [
     { label: "AI_SYSTEM", id: "chatgpt", text: "chatgpt" },
     { label: "AI_SYSTEM", id: "gpt_4", text: "gpt-4" },
@@ -87,6 +86,11 @@ test("ambiguity gates need context", () => {
     ["Claude", "AI_SYSTEM", "claude"],
     ["Canvas", "EDU_TECH", "canvas_lms"],
   ]);
+});
+
+test("without gate fields (schema 1.0.0 export) ambiguous names are not gated", () => {
+  const { gates, gate_contexts, ...ungated } = MINI;
+  assert.deepEqual(pick(matchEntities("Claude Monet", ungated)), [["Claude", "AI_SYSTEM", "claude"]]);
 });
 
 test("empty and non-string input", () => {

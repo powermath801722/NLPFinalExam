@@ -9,12 +9,13 @@
 // Policy mirrors the build-time EntityRuler (phrase_matcher_attr = LOWER):
 //   * case-insensitive (lower case), whole tokens only (word boundaries);
 //   * longest match first (in tokens), then earliest; no overlapping hits;
-//   * ambiguous bare names (meta.gates, e.g. "claude", "canvas") are kept only when the
-//     text also matches the gate's context regex (meta.gate_contexts), as in the
-//     eduintel_ambiguity_gate spaCy component.
+//   * ambiguous bare names (optional `gates`, e.g. "claude", "canvas") are kept only when
+//     the text also matches the gate's context regex (`gate_contexts`), as in the
+//     eduintel_ambiguity_gate spaCy component. entity_patterns schema 1.0.0 has no gate
+//     fields yet, so without them every pattern is applied ungated.
 // Known differences from spaCy: this tokenizer is not spaCy's tokenizer (it splits every
 // hyphen, e.g. "GPT-4-based" still yields "GPT-4"), and patterns that need LEMMA/POS are
-// skipped at export time (listed in meta.skipped).
+// skipped at export time (listed in `skipped`).
 // Derived from .claude/skills/entity-ruler-patterns/js-matcher-reference.mjs.
 
 export const SOURCE = "js-pattern-matcher";
@@ -86,10 +87,9 @@ export function compilePatterns(patterns) {
   const tokenPatterns = (P.token_patterns || []).map((p) => ({
     label: p.label, id: p.id, tests: p.pattern.map(specTest),
   }));
-  const meta = P.meta || {};
-  const gates = new Map(Object.entries(meta.gates || {}));
+  const gates = new Map(Object.entries(P.gates || {}));
   const contexts = new Map(
-    Object.entries(meta.gate_contexts || {}).map(([k, src]) => [k, new RegExp(src, "iu")]),
+    Object.entries(P.gate_contexts || {}).map(([k, src]) => [k, new RegExp(src, "iu")]),
   );
   const compiled = { byFirst, tokenPatterns, gates, contexts, kinds: P.kinds || {} };
   compiledCache.set(P, compiled);
@@ -99,7 +99,8 @@ export function compilePatterns(patterns) {
 /**
  * Find entity mentions in `text` with the exported EntityRuler patterns.
  * @param {string} text  pasted text
- * @param {object} patterns  `data` payload (or full envelope) of /data/entity_patterns.json
+ * @param {object} patterns  `data` payload (or full envelope) of /data/entity_patterns.json;
+ *   optional `kinds` ({id: {kind, display}}, e.g. from taxonomy.json) adds kind/display
  * @returns {Array<{start:number,end:number,text:string,label:string,id:string,
  *                  kind:(string|null),display:(string|null),source:string}>} sorted by start
  */
