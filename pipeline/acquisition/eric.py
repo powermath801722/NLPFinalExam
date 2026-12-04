@@ -25,7 +25,7 @@ FIELDS = ("id,title,author,description,subject,publicationdateyear,publicationty
 def page_url(start: int) -> str:
     """URL for the ERIC page starting at record ``start``."""
     q = urllib.parse.urlencode({"search": SEARCH, "format": "json", "rows": str(ROWS), "start": str(start),
-                                "fields": FIELDS}, quote_via=urllib.parse.quote, safe=':,()[]"')
+                                "fields": FIELDS}, quote_via=urllib.parse.quote, safe=':()')
     return BASE + "?" + q
 
 

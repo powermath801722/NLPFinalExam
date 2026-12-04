@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/institutions.schema.json",
+  "title": "Institution and country aggregates (alphabetical, never ranked)",
+  "description": "Records per ROR institution and per country, as reported in affiliations (ADR-0005). Sorted alphabetically; the UI offers search or an alphabetical table only, never a top-N.",
+  "x-eduintel": {
+    "file": "site/data/institutions.json",
+    "budget_bytes": 1000000,
+    "content_owner": "dataset-expert (policy: research-ethics)",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/researchers.js (Researcher & Institution Explorer)",
+    "load": "on entering the view"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/institutions"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ordering": {
+          "const": "alphabetical"
+        },
+        "caption": {
+          "type": "string",
+          "pattern": "as reported in affiliations"
+        },
+        "coverage_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "institutions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ror": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^https://ror\\.org/[0-9a-z]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "country_code": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "n_records": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "record_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/record_id"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "country_code",
+              "n_records",
+              "name",
+              "record_ids",
+              "ror"
+            ]
+          },
+          "description": "Sorted by casefolded name, then ror."
+        },
+        "countries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "country_code": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "n_records": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              }
+            },
+            "required": [
+              "country_code",
+              "n_records",
+              "name"
+            ]
+          },
+          "description": "Sorted by country_code."
+        }
+      },
+      "required": [
+        "caption",
+        "countries",
+        "coverage_note",
+        "institutions",
+        "ordering"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/institutions",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "source metadata"
+        ]
+      },
+      "data": {
+        "ordering": "alphabetical",
+        "caption": "Institutions and countries as reported in affiliations. Indexing coverage is uneven.",
+        "coverage_note": "ERIC records carry no ROR affiliations.",
+        "institutions": [
+          {
+            "ror": "https://ror.org/000000000",
+            "name": "Example Institution",
+            "country_code": "XX",
+            "n_records": 1,
+            "record_ids": [
+              "W1"
+            ]
+          }
+        ],
+        "countries": [
+          {
+            "country_code": "XX",
+            "name": "Example",
+            "n_records": 1
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

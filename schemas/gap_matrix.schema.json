@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/gap_matrix.schema.json",
+  "title": "Gap matrix: category x population x design group",
+  "description": "Every cell, including zero cells, with expected counts, confidence mix, artefact reasons and verification status. An empty or low cell is a potential gap in this corpus requiring human verification, never a proven gap.",
+  "x-eduintel": {
+    "file": "site/data/gap_matrix.json",
+    "budget_bytes": 500000,
+    "content_owner": "evidence-expert",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/gaps.js (Research Gap Observatory)",
+    "load": "on entering the view"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/gap_matrix"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "const": "Potential gap in this corpus, requiring human verification"
+        },
+        "flag_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/snake_id"
+          }
+        },
+        "populations": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/snake_id"
+          }
+        },
+        "design_groups": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/snake_id"
+          }
+        },
+        "row_unclassified": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/keyed_count"
+          },
+          "description": "Per category: records with unclassified population or design."
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "population": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "design_group": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "n": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "expected": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "low_conf_share": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/share"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "signal": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/snake_id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "possible_artefacts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "future_work_refs": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/sentence_ref"
+                },
+                "maxItems": 20
+              },
+              "record_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/record_id"
+                },
+                "uniqueItems": true,
+                "description": "Records in the cell (click-through)."
+              },
+              "verification": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "not_checked",
+                      "confirmed_in_corpus_and_search",
+                      "retrieval_artefact",
+                      "classifier_artefact"
+                    ]
+                  },
+                  "by": {
+                    "anyOf": [
+                      {
+                        "$ref": "_envelope.schema.json#/$defs/snake_id"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Agent id or role, never a personal name."
+                  },
+                  "date": {
+                    "anyOf": [
+                      {
+                        "$ref": "_envelope.schema.json#/$defs/date"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "by",
+                  "date",
+                  "note",
+                  "status"
+                ]
+              }
+            },
+            "required": [
+              "category",
+              "design_group",
+              "expected",
+              "future_work_refs",
+              "low_conf_share",
+              "n",
+              "population",
+              "possible_artefacts",
+              "record_ids",
+              "signal",
+              "verification"
+            ]
+          },
+          "description": "All cells, sorted by category, population, design_group."
+        }
+      },
+      "required": [
+        "cells",
+        "design_groups",
+        "flag_rule",
+        "label",
+        "populations",
+        "row_unclassified",
+        "rows"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/gap_matrix",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "rule-based classifier"
+        ]
+      },
+      "data": {
+        "label": "Potential gap in this corpus, requiring human verification",
+        "flag_rule": "Flag when n is well below expected and the row is not dominated by low-confidence labels.",
+        "rows": [
+          "example_category"
+        ],
+        "populations": [
+          "k12"
+        ],
+        "design_groups": [
+          "experimental"
+        ],
+        "row_unclassified": [
+          {
+            "key": "example_category",
+            "n": 0
+          }
+        ],
+        "cells": [
+          {
+            "category": "example_category",
+            "population": "k12",
+            "design_group": "experimental",
+            "n": 0,
+            "expected": 0.5,
+            "low_conf_share": null,
+            "signal": null,
+            "possible_artefacts": [
+              "English-only inclusion"
+            ],
+            "future_work_refs": [],
+            "record_ids": [],
+            "verification": {
+              "status": "not_checked",
+              "by": null,
+              "date": null,
+              "note": null
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

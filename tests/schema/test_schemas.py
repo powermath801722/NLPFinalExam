@@ -1,0 +1,266 @@
+"""Contract tests for the EDUINTEL static JSON schemas (ADR-0001, ADR-0006).
+
+Two parts:
+
+1. Schema checks that ALWAYS run: every ``schemas/*.schema.json`` is a valid
+   JSON Schema draft 2020-12 document, follows the envelope conventions, has a
+   size budget, accepts its own embedded ``examples`` and rejects known-bad
+   instances.
+2. Data checks that run only when the build has produced ``site/data/``:
+   every JSON file there validates against its schema and fits its budget.
+   Only this existence-dependent part is skipped when nothing is built yet.
+
+Run: ``.venv/bin/python -m pytest tests/schema -q``
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import re
+from pathlib import Path
+from typing import Any, Iterator
+
+import pytest
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+from referencing.jsonschema import DRAFT202012
+
+REPO = Path(__file__).resolve().parents[2]
+SCHEMA_DIR = REPO / "schemas"
+DATA_DIR = REPO / "site" / "data"
+BASE_URI = "https://eduintel.invalid/schemas/"
+TOTAL_DATA_BUDGET = 25_000_000  # bytes, raw; docs/architecture.md section 5
+NON_FILE_SCHEMAS = {"_envelope", "live_result"}  # no site/data file of their own
+FORBIDDEN_FIELDS = {
+    "quality_score", "certainty", "effect_size", "evidence_score", "works",
+    "risk_of_bias", "rank", "ranking", "author_count", "h_index",
+}
+SHARD_RE = re.compile(r"^records/shard-[0-9]{3}\.json$")
+
+SCHEMA_PATHS = sorted(SCHEMA_DIR.glob("*.schema.json"))
+
+
+def _stem(path: Path) -> str:
+    return path.name.removesuffix(".schema.json")
+
+
+def _load(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+SCHEMAS: dict[str, dict[str, Any]] = {_stem(p): _load(p) for p in SCHEMA_PATHS}
+FILE_SCHEMAS = sorted(name for name in SCHEMAS if name not in NON_FILE_SCHEMAS)
+
+
+def build_registry() -> Registry:
+    """Register every schema under its $id so relative $refs resolve offline."""
+    resources = [
+        (schema["$id"], Resource.from_contents(schema, default_specification=DRAFT202012))
+        for schema in SCHEMAS.values()
+    ]
+    return Registry().with_resources(resources)
+
+
+REGISTRY = build_registry()
+
+
+def validator_for(name: str) -> Draft202012Validator:
+    return Draft202012Validator(SCHEMAS[name], registry=REGISTRY)
+
+
+def errors_for(name: str, instance: Any) -> list[str]:
+    return [
+        f"/{'/'.join(map(str, e.absolute_path))}: {e.message}"
+        for e in validator_for(name).iter_errors(instance)
+    ]
+
+
+def schema_name_for_data_file(rel: str) -> str:
+    """Map a path relative to site/data/ to its schema stem."""
+    if SHARD_RE.match(rel):
+        return "records_shard"
+    return rel.removesuffix(".json")
+
+
+def walk_property_names(node: Any) -> Iterator[str]:
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "properties" and isinstance(value, dict):
+                yield from value.keys()
+            if key not in {"examples", "const", "enum"}:
+                yield from walk_property_names(value)
+    elif isinstance(node, list):
+        for item in node:
+            yield from walk_property_names(item)
+
+
+# --------------------------------------------------------------------------- part 1: schemas (always run)
+
+def test_schema_directory_is_populated() -> None:
+    assert SCHEMA_PATHS, f"no schemas found in {SCHEMA_DIR}"
+    assert "_envelope" in SCHEMAS
+
+
+@pytest.mark.parametrize("path", SCHEMA_PATHS, ids=_stem)
+def test_schema_is_valid_draft_2020_12(path: Path) -> None:
+    schema = _load(path)
+    assert schema.get("$schema") == "https://json-schema.org/draft/2020-12/schema"
+    Draft202012Validator.check_schema(schema)
+
+
+@pytest.mark.parametrize("name", sorted(SCHEMAS))
+def test_schema_id_matches_file_name(name: str) -> None:
+    assert SCHEMAS[name]["$id"] == f"{BASE_URI}{name}.schema.json"
+
+
+@pytest.mark.parametrize("name", FILE_SCHEMAS)
+def test_file_schema_uses_envelope_and_declares_budget(name: str) -> None:
+    schema = SCHEMAS[name]
+    assert {"$ref": "_envelope.schema.json"} in schema.get("allOf", []), "must extend the ADR-0001 envelope"
+    assert schema["properties"]["schema"] == {"const": f"eduintel/{name}"}
+    meta = schema["x-eduintel"]
+    assert isinstance(meta["budget_bytes"], int) and meta["budget_bytes"] > 0
+    assert meta["file"].startswith("site/data/")
+    assert meta["content_owner"] and meta["consumers"] and meta["load"]
+
+
+def test_budgets_from_the_brief() -> None:
+    assert SCHEMAS["records_index"]["x-eduintel"]["budget_bytes"] <= 1_500_000
+    assert SCHEMAS["records_shard"]["x-eduintel"]["budget_bytes"] <= 500_000
+    budget_sum = sum(SCHEMAS[n]["x-eduintel"]["budget_bytes"] for n in FILE_SCHEMAS if n != "records_shard")
+    assert budget_sum < TOTAL_DATA_BUDGET, "single-file budgets must leave room for the shards"
+
+
+@pytest.mark.parametrize("name", sorted(SCHEMAS))
+def test_embedded_examples_validate(name: str) -> None:
+    examples = SCHEMAS[name].get("examples", [])
+    assert examples, "every schema carries at least one example instance"
+    for example in examples:
+        assert errors_for(name, example) == []
+
+
+@pytest.mark.parametrize("name", sorted(SCHEMAS))
+def test_no_forbidden_fields(name: str) -> None:
+    found = FORBIDDEN_FIELDS.intersection(walk_property_names(SCHEMAS[name]))
+    assert not found, f"forbidden verdict/ranking fields in schema: {sorted(found)}"
+
+
+def _example(name: str) -> dict[str, Any]:
+    return copy.deepcopy(SCHEMAS[name]["examples"][0])
+
+
+def _mutations() -> list[tuple[str, str, Any]]:
+    """(schema, description, mutate-function) triples that must be rejected."""
+
+    def drop_provenance(d: dict) -> None:
+        del d["provenance"]
+
+    def wrong_schema_name(d: dict) -> None:
+        d["schema"] = "eduintel/aggregates"
+
+    def bad_hash(d: dict) -> None:
+        d["provenance"]["corpus_sha256"] = "abc"
+
+    def extra_index_key(d: dict) -> None:
+        d["data"]["records"][0]["yaer"] = 2024
+
+    def bad_record_id(d: dict) -> None:
+        d["data"]["records"][0]["record_id"] = "ERIC:EJ123"
+
+    def percent_share(d: dict) -> None:
+        d["data"]["series"][0]["points"][0]["share"] = 45
+
+    def low_support_edge(d: dict) -> None:
+        d["data"]["edges"][0]["n_records"] = 4
+
+    def causal_graph(d: dict) -> None:
+        d["data"]["causal"] = True
+
+    def person_entity(d: dict) -> None:
+        d["data"]["records"][0]["entities"] = [{"start": 0, "end": 3, "label": "PERSON", "id": None, "source": "ner"}]
+
+    def ai_labels_without_disclosure(d: dict) -> None:
+        d["data"]["components"][0]["label_provenance"]["text"] = "gold labels"
+
+    def ranked_institutions(d: dict) -> None:
+        d["data"]["ordering"] = "by_count"
+
+    def quality_score(d: dict) -> None:
+        d["data"]["profiles"][0]["quality_score"] = 3
+
+    def wrong_pyodide(d: dict) -> None:
+        d["data"]["versions"]["pyodide"] = "0.27.0"
+
+    def no_prisma_disclaimer(d: dict) -> None:
+        d["data"]["honesty_statement"] = "Follows PRISMA."
+
+    def nan_like(d: dict) -> None:
+        d["data"]["records"][0]["nltk"]["ttr"] = "NaN"
+
+    return [
+        ("aggregates", "envelope without provenance", drop_provenance),
+        ("trends", "schema name of another file", wrong_schema_name),
+        ("topics", "invalid corpus hash", bad_hash),
+        ("records_index", "misspelled key", extra_index_key),
+        ("records_index", "prefixed ERIC id", bad_record_id),
+        ("trends", "percent instead of 0-1 share", percent_share),
+        ("graph", "edge below minimum support 5", low_support_edge),
+        ("graph", "graph claiming causality", causal_graph),
+        ("records_shard", "PERSON entity exported", person_entity),
+        ("evaluation", "AI-assisted labels without disclosure", ai_labels_without_disclosure),
+        ("institutions", "ranked institutions", ranked_institutions),
+        ("evidence_profile", "quality score field", quality_score),
+        ("build_info", "wrong Pyodide version", wrong_pyodide),
+        ("flow", "missing not-PRISMA statement", no_prisma_disclaimer),
+        ("records_shard", "NaN written as a string", nan_like),
+    ]
+
+
+@pytest.mark.parametrize(("name", "case", "mutate"), _mutations(), ids=[m[1] for m in _mutations()])
+def test_known_bad_instances_are_rejected(name: str, case: str, mutate: Any) -> None:
+    instance = _example(name)
+    mutate(instance)
+    assert errors_for(name, instance), f"{name}: '{case}' was accepted but must be rejected"
+
+
+# --------------------------------------------------------------------------- part 2: built data (only if built)
+
+DATA_FILES = sorted(DATA_DIR.rglob("*.json")) if DATA_DIR.is_dir() else []
+NOT_BUILT = "site/data/ has no JSON files yet (run `python -m pipeline.build`); data validation skipped"
+
+
+@pytest.mark.parametrize("path", DATA_FILES or [None], ids=lambda p: p.relative_to(DATA_DIR).as_posix() if p else "not-built")
+def test_built_file_matches_schema_and_budget(path: Path | None) -> None:
+    if path is None:
+        pytest.skip(NOT_BUILT)
+    rel = path.relative_to(DATA_DIR).as_posix()
+    name = schema_name_for_data_file(rel)
+    assert name in FILE_SCHEMAS, f"site/data/{rel} has no schema (expected schemas/{name}.schema.json)"
+    raw = path.read_bytes()
+    instance = json.loads(raw.decode("utf-8"))
+    errors = errors_for(name, instance)
+    assert not errors, f"site/data/{rel} violates {name}: " + "; ".join(errors[:20])
+    budget = SCHEMAS[name]["x-eduintel"]["budget_bytes"]
+    assert len(raw) <= budget, f"site/data/{rel} is {len(raw)} B, budget {budget} B"
+
+
+def test_built_data_total_budget() -> None:
+    if not DATA_FILES:
+        pytest.skip(NOT_BUILT)
+    total = sum(p.stat().st_size for p in DATA_DIR.rglob("*") if p.is_file())
+    assert total <= TOTAL_DATA_BUDGET, f"site/data/ is {total} B, budget {TOTAL_DATA_BUDGET} B"
+
+
+def test_built_index_and_shards_agree() -> None:
+    if not DATA_FILES:
+        pytest.skip(NOT_BUILT)
+    index = _load(DATA_DIR / "records_index.json")["data"]
+    shard_ids: dict[int, list[str]] = {}
+    for path in sorted((DATA_DIR / "records").glob("shard-*.json")):
+        shard = _load(path)["data"]
+        assert path.name == f"shard-{shard['shard']:03d}.json"
+        shard_ids[shard["shard"]] = [r["record_id"] for r in shard["records"]]
+    for row in index["records"]:
+        assert row["record_id"] in shard_ids.get(row["shard"], []), f"{row['record_id']} missing from shard {row['shard']}"
+    assert sum(len(v) for v in shard_ids.values()) == index["n_records"] == len(index["records"])

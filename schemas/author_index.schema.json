@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/author_index.schema.json",
+  "title": "Bibliographic author search index (records only, no counts)",
+  "description": "Maps a normalised author name to the ids of records listing that name in their citation (ADR-0005). Library-catalogue search only: no per-person counts, ranks or profiles. Split from institutions.json so the only file holding author names outside record citations can be audited alone (ADR-0006).",
+  "x-eduintel": {
+    "file": "site/data/author_index.json",
+    "budget_bytes": 1500000,
+    "content_owner": "dataset-expert (policy: research-ethics)",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/researchers.js",
+    "load": "lazy, on the first author-search keystroke"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/author_index"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalisation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              },
+              "record_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/record_id"
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            },
+            "required": [
+              "display",
+              "key",
+              "record_ids"
+            ]
+          },
+          "description": "Sorted by key, then display."
+        }
+      },
+      "required": [
+        "caption",
+        "entries",
+        "normalisation"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/author_index",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "source metadata"
+        ]
+      },
+      "data": {
+        "caption": "Search returns the records whose citation lists the name. No author statistics are shown.",
+        "normalisation": "NFKD, accents removed, casefolded, punctuation collapsed to single spaces",
+        "entries": [
+          {
+            "key": "a example",
+            "display": "A. Example",
+            "record_ids": [
+              "W1"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/graph.schema.json",
+  "title": "Entity co-occurrence table and ego networks",
+  "description": "Abstract-level co-occurrence of canonical EntityRuler ids with minimum support 5 and the ego networks of the 15 most frequent entities (ADR-0005). Caption: co-occurrence in abstracts, not causation.",
+  "x-eduintel": {
+    "file": "site/data/graph.json",
+    "budget_bytes": 1000000,
+    "content_owner": "knowledge-graph-expert",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/graph.js",
+    "load": "on entering the Knowledge Graph view"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/graph"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit": {
+          "const": "abstract"
+        },
+        "n_docs": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "min_support": {
+          "type": "integer",
+          "minimum": 5
+        },
+        "causal": {
+          "const": false
+        },
+        "caption": {
+          "const": "co-occurrence in abstracts, not causation"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "label": {
+                "$ref": "_envelope.schema.json#/$defs/custom_entity_label"
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              },
+              "n_records": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              }
+            },
+            "required": [
+              "display",
+              "id",
+              "label",
+              "n_records"
+            ]
+          },
+          "description": "Sorted by id."
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "target": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "type": {
+                "const": "co_occurs_in_abstract"
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 5,
+                "description": "Number of abstracts mentioning both (equals n_records)."
+              },
+              "npmi": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "n_records": {
+                "type": "integer",
+                "minimum": 5,
+                "description": "Minimum support 5 records (ADR-0005)."
+              },
+              "records": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/record_id"
+                },
+                "minItems": 5,
+                "uniqueItems": true,
+                "description": "All supporting record ids, sorted (ADR-0005)."
+              }
+            },
+            "required": [
+              "n_records",
+              "npmi",
+              "records",
+              "source",
+              "target",
+              "type",
+              "weight"
+            ],
+            "description": "Undirected edge; source < target lexicographically."
+          },
+          "description": "Sorted by source, target."
+        },
+        "ego_networks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "center": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "rank_basis": {
+                "const": "n_records"
+              },
+              "node_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/snake_id"
+                },
+                "uniqueItems": true
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/snake_id"
+                    },
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/snake_id"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2
+                },
+                "description": "[source, target] keys into edges."
+              }
+            },
+            "required": [
+              "center",
+              "edges",
+              "node_ids",
+              "rank_basis"
+            ]
+          },
+          "maxItems": 15,
+          "description": "The 15 most frequent entities (ADR-0005)."
+        }
+      },
+      "required": [
+        "caption",
+        "causal",
+        "edges",
+        "ego_networks",
+        "min_support",
+        "n_docs",
+        "nodes",
+        "unit"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/graph",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "spaCy"
+        ]
+      },
+      "data": {
+        "unit": "abstract",
+        "n_docs": 5,
+        "min_support": 5,
+        "causal": false,
+        "caption": "co-occurrence in abstracts, not causation",
+        "nodes": [
+          {
+            "id": "chatgpt",
+            "label": "AI_SYSTEM",
+            "display": "ChatGPT",
+            "n_records": 5
+          },
+          {
+            "id": "higher_education",
+            "label": "POPULATION",
+            "display": "Higher education",
+            "n_records": 5
+          }
+        ],
+        "edges": [
+          {
+            "source": "chatgpt",
+            "target": "higher_education",
+            "type": "co_occurs_in_abstract",
+            "weight": 5,
+            "npmi": 1.0,
+            "n_records": 5,
+            "records": [
+              "W1",
+              "W2",
+              "W3",
+              "W4",
+              "W5"
+            ]
+          }
+        ],
+        "ego_networks": [
+          {
+            "center": "chatgpt",
+            "rank_basis": "n_records",
+            "node_ids": [
+              "chatgpt",
+              "higher_education"
+            ],
+            "edges": [
+              [
+                "chatgpt",
+                "higher_education"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

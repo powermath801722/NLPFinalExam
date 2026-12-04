@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/lexicons.schema.json",
+  "title": "Lexicons and rule specs for the in-browser analyser",
+  "description": "The same hedge/booster/negation lexicons, stoplists and rule specs the build used, so 'Analyze Your Own Research' applies identical rules (ADR-0006). Lemma/POS conditions cannot be applied in the browser; the UI labels browser matches as approximate.",
+  "x-eduintel": {
+    "file": "site/data/lexicons.json",
+    "budget_bytes": 200000,
+    "content_owner": "nltk-expert (hedges, stoplists), evidence-expert (claim_cues), methodology-expert (design_rules)",
+    "export_owner": "pipeline-engineer",
+    "consumers": "js/pyodide-worker.mjs (passes lexicons into site/py/live_nltk.py)",
+    "load": "lazy, when the Analyze view opens"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/lexicons"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hedge_lexicon_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hedges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cue": {
+                "type": "string",
+                "minLength": 1
+              },
+              "match": {
+                "enum": [
+                  "lower",
+                  "lemma",
+                  "phrase"
+                ]
+              },
+              "category": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "category",
+              "cue",
+              "match"
+            ]
+          }
+        },
+        "boosters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cue": {
+                "type": "string",
+                "minLength": 1
+              },
+              "match": {
+                "enum": [
+                  "lower",
+                  "lemma",
+                  "phrase"
+                ]
+              },
+              "category": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "category",
+              "cue",
+              "match"
+            ]
+          }
+        },
+        "negators": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "scope_terminators": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "stopwords_domain": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "stopwords_query": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "claim_cues": {
+          "type": "object",
+          "required": [
+            "version"
+          ],
+          "properties": {
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Copy of a curated spec file in data/metadata/; its inner shape is owned and validated by the spec owner."
+        },
+        "design_rules": {
+          "type": "object",
+          "required": [
+            "version"
+          ],
+          "properties": {
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Copy of a curated spec file in data/metadata/; its inner shape is owned and validated by the spec owner."
+        }
+      },
+      "required": [
+        "boosters",
+        "claim_cues",
+        "design_rules",
+        "hedge_lexicon_version",
+        "hedges",
+        "negators",
+        "scope_terminators",
+        "stopwords_domain",
+        "stopwords_query"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/lexicons",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "curated specification"
+        ]
+      },
+      "data": {
+        "hedge_lexicon_version": "eduintel-hedge-v1",
+        "hedges": [
+          {
+            "cue": "suggest",
+            "match": "lemma",
+            "category": "epistemic_verb"
+          }
+        ],
+        "boosters": [],
+        "negators": [
+          "not"
+        ],
+        "scope_terminators": [
+          "but"
+        ],
+        "stopwords_domain": [
+          "study"
+        ],
+        "stopwords_query": [
+          "ai"
+        ],
+        "claim_cues": {
+          "version": "claims v1.0"
+        },
+        "design_rules": {
+          "version": "design_rules v1.0"
+        }
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

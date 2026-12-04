@@ -1,0 +1,1196 @@
+{
+ "academic_achievement": {
+  "display": "Academic achievement / performance",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "academic_integrity_policy": {
+  "display": "Academic integrity policies",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "action_research": {
+  "display": "Action research",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "adaptive_learning": {
+  "display": "Adaptive learning systems",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "adult_learners": {
+  "display": "Adult learners",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "ai_bill_of_rights": {
+  "display": "Blueprint for an AI Bill of Rights",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "ai_chatbot": {
+  "display": "Chatbots / conversational agents (general)",
+  "generic": true,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "ai_in_education": {
+  "display": "AI in education (AIEd)",
+  "generic": true,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "ai_literacy": {
+  "display": "AI literacy",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "ai_text_detector": {
+  "display": "AI-generated text detectors",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "ai_tutor": {
+  "display": "AI tutors",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "aleks": {
+  "display": "ALEKS",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "anova": {
+  "display": "ANOVA / ANCOVA",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "anxiety": {
+  "display": "Learning anxiety",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "artificial_intelligence": {
+  "display": "Artificial intelligence (general)",
+  "generic": true,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "asap_aes": {
+  "display": "ASAP essay dataset",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "assistments": {
+  "display": "ASSISTments",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "augmented_reality": {
+  "display": "Augmented / mixed reality",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "automated_essay_scoring": {
+  "display": "Automated essay scoring",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "automated_writing_evaluation": {
+  "display": "Automated writing evaluation",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "autotutor": {
+  "display": "AutoTutor",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "bard": {
+  "display": "Google Bard (renamed Gemini in 2024)",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "beijing_consensus": {
+  "display": "Beijing Consensus on AI and Education",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "bert": {
+  "display": "BERT (and variants)",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "bibliometric_analysis": {
+  "display": "Bibliometric analysis",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "blackboard_lms": {
+  "display": "Blackboard LMS",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "brightspace": {
+  "display": "D2L Brightspace",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "canvas_lms": {
+  "display": "Canvas LMS",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "case_study": {
+  "display": "Case study",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "chatgpt": {
+  "display": "ChatGPT",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "classroom_observation": {
+  "display": "Classroom observation",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "claude": {
+  "display": "Claude (Anthropic)",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "cognitive_load": {
+  "display": "Cognitive load",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "cognitive_tutor": {
+  "display": "Cognitive Tutor / MATHia",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "common_core": {
+  "display": "Common Core State Standards",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "computational_thinking": {
+  "display": "Computational thinking",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "computer_assisted_language_learning": {
+  "display": "Computer-assisted language learning",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "computer_science_students": {
+  "display": "Computer science students",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "conceptual_understanding": {
+  "display": "Conceptual understanding",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "content_analysis": {
+  "display": "Content analysis",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "copilot": {
+  "display": "Microsoft Copilot / Bing Chat",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "coppa": {
+  "display": "COPPA",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "coursera": {
+  "display": "Coursera",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "creativity": {
+  "display": "Creativity",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "critical_thinking": {
+  "display": "Critical thinking",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "cross_sectional": {
+  "display": "Cross-sectional study",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "dall_e": {
+  "display": "DALL-E",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "deep_learning": {
+  "display": "Deep learning / neural networks",
+  "generic": true,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "deepseek": {
+  "display": "DeepSeek",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "delphi": {
+  "display": "Delphi method",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "design_based_research": {
+  "display": "Design-based research",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "desmos": {
+  "display": "Desmos",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "digcomp": {
+  "display": "DigComp / DigCompEdu",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "digital_literacy": {
+  "display": "Digital literacy",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "discourse_analysis": {
+  "display": "Discourse analysis",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "dropout": {
+  "display": "Dropout / completion",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "duolingo": {
+  "display": "Duolingo",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "early_childhood": {
+  "display": "Early childhood / preschool",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "ecls_k": {
+  "display": "ECLS-K",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "ednet": {
+  "display": "EdNet",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "educational_data_mining": {
+  "display": "Educational data mining",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "educational_robot": {
+  "display": "Educational / social robots",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "educational_technology": {
+  "display": "Educational technology (general)",
+  "generic": true,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "edx": {
+  "display": "edX",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "efl_learners": {
+  "display": "EFL learners",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "elearning": {
+  "display": "E-learning / online learning platforms",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "engagement": {
+  "display": "Engagement",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "engineering_students": {
+  "display": "Engineering students",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "eric_database": {
+  "display": "ERIC (bibliographic database)",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "ernie_bot": {
+  "display": "ERNIE Bot",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "esl_learners": {
+  "display": "ESL / L2 learners",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "essa": {
+  "display": "Every Student Succeeds Act",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "ethnography": {
+  "display": "Ethnography",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "eu_ai_act": {
+  "display": "EU AI Act",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "experimental_design": {
+  "display": "Experimental design",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "eye_tracking": {
+  "display": "Eye tracking",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "factor_analysis": {
+  "display": "Factor analysis",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "ferpa": {
+  "display": "FERPA",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "focus_group": {
+  "display": "Focus groups",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "futurelearn": {
+  "display": "FutureLearn",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "game_based_learning": {
+  "display": "Game-based learning / gamification",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "gaokao": {
+  "display": "Gaokao",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "gdpr": {
+  "display": "GDPR",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "gemini": {
+  "display": "Gemini (Google)",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "generative_ai": {
+  "display": "Generative AI (general)",
+  "generic": true,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "geogebra": {
+  "display": "GeoGebra",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "github_copilot": {
+  "display": "GitHub Copilot",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "google_classroom": {
+  "display": "Google Classroom",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "gpt": {
+  "display": "GPT (model family, unspecified)",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "gpt_3": {
+  "display": "GPT-3",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "gpt_3_5": {
+  "display": "GPT-3.5",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "gpt_4": {
+  "display": "GPT-4",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "gpt_4o": {
+  "display": "GPT-4o",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "gpt_5": {
+  "display": "GPT-5",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "graduate_students": {
+  "display": "Graduate / postgraduate students",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "grammarly": {
+  "display": "Grammarly",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "grok": {
+  "display": "Grok",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "grounded_theory": {
+  "display": "Grounded theory",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "gsm8k": {
+  "display": "GSM8K benchmark",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "higher_education": {
+  "display": "Higher education",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "ielts": {
+  "display": "IELTS",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "india_nep_2020": {
+  "display": "India National Education Policy 2020",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "inservice_teachers": {
+  "display": "In-service teachers",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "institutional_ai_policy": {
+  "display": "Institutional AI policies / guidelines",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "intelligent_tutoring_system": {
+  "display": "Intelligent tutoring systems",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "interview": {
+  "display": "Interviews",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "iste_standards": {
+  "display": "ISTE Standards",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "k12": {
+  "display": "K-12",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "kahoot": {
+  "display": "Kahoot!",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "kdd_cup_2010": {
+  "display": "KDD Cup 2010",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "khan_academy": {
+  "display": "Khan Academy",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "khanmigo": {
+  "display": "Khanmigo (Khan Academy)",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "language_proficiency": {
+  "display": "Language proficiency",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "large_language_model": {
+  "display": "Large language models (general)",
+  "generic": true,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "learner_autonomy": {
+  "display": "Learner autonomy",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "learning_analytics": {
+  "display": "Learning analytics",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "learning_management_system": {
+  "display": "Learning management systems (general)",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "learning_outcomes": {
+  "display": "Learning outcomes / gains (general)",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "literature_review": {
+  "display": "Literature review (narrative)",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "llama": {
+  "display": "LLaMA (Meta)",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "longitudinal_study": {
+  "display": "Longitudinal study",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "machine_learning": {
+  "display": "Machine learning (general)",
+  "generic": true,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "machine_translation": {
+  "display": "Machine translation",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "medical_students": {
+  "display": "Medical students",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "meta_analysis": {
+  "display": "Meta-analysis",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "metacognition": {
+  "display": "Metacognition",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "metaverse": {
+  "display": "Metaverse",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "middle_school": {
+  "display": "Middle school",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "midjourney": {
+  "display": "Midjourney",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "mistral": {
+  "display": "Mistral / Mixtral",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "mixed_methods": {
+  "display": "Mixed methods",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "mmlu": {
+  "display": "MMLU benchmark",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "mobile_learning": {
+  "display": "Mobile learning",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "mooc": {
+  "display": "MOOCs",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "moodle": {
+  "display": "Moodle",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "motivation": {
+  "display": "Motivation",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "naep": {
+  "display": "NAEP",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "natural_language_processing": {
+  "display": "Natural language processing",
+  "generic": true,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "nursing_students": {
+  "display": "Nursing students",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "oecd_ai_principles": {
+  "display": "OECD AI Principles",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "oulad": {
+  "display": "Open University Learning Analytics Dataset",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "padlet": {
+  "display": "Padlet",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "palm": {
+  "display": "PaLM",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "pedagogical_agent": {
+  "display": "Pedagogical agents",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "perplexity_ai": {
+  "display": "Perplexity AI",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "persuade_corpus": {
+  "display": "PERSUADE corpus",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "phenomenology": {
+  "display": "Phenomenological study",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "piaac": {
+  "display": "PIAAC",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "pirls": {
+  "display": "PIRLS",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "pisa": {
+  "display": "PISA",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "plagiarism_detection": {
+  "display": "Plagiarism detection software",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "preservice_teachers": {
+  "display": "Pre-service teachers",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "pretest_posttest": {
+  "display": "Pretest-posttest design",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "primary_school": {
+  "display": "Primary / elementary school",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "prisma": {
+  "display": "PRISMA reporting guideline",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "problem_solving": {
+  "display": "Problem solving",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "programming_skills": {
+  "display": "Programming skills",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "pubmed": {
+  "display": "PubMed (bibliographic database)",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "qualitative_research": {
+  "display": "Qualitative research (general)",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "quantitative_research": {
+  "display": "Quantitative research (general)",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "quasi_experimental": {
+  "display": "Quasi-experimental design",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "quillbot": {
+  "display": "QuillBot",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "quizlet": {
+  "display": "Quizlet",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "qwen": {
+  "display": "Qwen",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "randomized_controlled_trial": {
+  "display": "Randomized controlled trial",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "reading_comprehension": {
+  "display": "Reading comprehension",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "recommender_system": {
+  "display": "Recommender systems",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "regression_analysis": {
+  "display": "Regression analysis",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "retention": {
+  "display": "Retention (knowledge or student)",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "satisfaction": {
+  "display": "Learner satisfaction",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "scoping_review": {
+  "display": "Scoping review",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "scopus": {
+  "display": "Scopus (bibliographic database)",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "secondary_school": {
+  "display": "Secondary / high school",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "self_efficacy": {
+  "display": "Self-efficacy",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "self_regulated_learning": {
+  "display": "Self-regulated learning",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "stable_diffusion": {
+  "display": "Stable Diffusion",
+  "generic": false,
+  "kind": "generative_ai_model",
+  "label": "AI_SYSTEM"
+ },
+ "structural_equation_modeling": {
+  "display": "Structural equation modelling",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "students_with_disabilities": {
+  "display": "Students with disabilities / SEN",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "survey": {
+  "display": "Survey / questionnaire",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "systematic_review": {
+  "display": "Systematic review",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "talis": {
+  "display": "TALIS",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "technology_acceptance_model": {
+  "display": "Technology acceptance model / UTAUT (theoretical framework)",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "test_scores": {
+  "display": "Test / exam scores",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "thematic_analysis": {
+  "display": "Thematic analysis",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "think_aloud": {
+  "display": "Think-aloud protocol",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
+ "timss": {
+  "display": "TIMSS",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "toefl": {
+  "display": "TOEFL (incl. TOEFL11 corpus)",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "turnitin": {
+  "display": "Turnitin",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "udemy": {
+  "display": "Udemy",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "undergraduate_students": {
+  "display": "Undergraduate / university students",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
+ },
+ "unesco_ai_competency_framework": {
+  "display": "UNESCO AI competency frameworks",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "unesco_ai_ethics_recommendation": {
+  "display": "UNESCO Recommendation on the Ethics of AI",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "unesco_genai_guidance": {
+  "display": "UNESCO Guidance for Generative AI in Education and Research",
+  "generic": false,
+  "kind": "policy_framework",
+  "label": "POLICY_FRAMEWORK"
+ },
+ "usmle": {
+  "display": "USMLE questions",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "virtual_assistant": {
+  "display": "Virtual / voice assistants",
+  "generic": false,
+  "kind": "ai_system",
+  "label": "AI_SYSTEM"
+ },
+ "virtual_reality": {
+  "display": "Virtual reality",
+  "generic": false,
+  "kind": "educational_technology",
+  "label": "EDU_TECH"
+ },
+ "vocabulary_learning": {
+  "display": "Vocabulary learning",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ },
+ "web_of_science": {
+  "display": "Web of Science (bibliographic database)",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
+ "writing_performance": {
+  "display": "Writing performance / quality",
+  "generic": false,
+  "kind": "learning_outcome",
+  "label": "LEARNING_OUTCOME"
+ }
+}

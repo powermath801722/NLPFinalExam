@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/future_work.schema.json",
+  "title": "Authors' future-work sentences",
+  "description": "Verbatim 'future research should...' sentences with citation link, grouped by category and population for the Gap Observatory. An author's suggestion is not evidence that nothing exists.",
+  "x-eduintel": {
+    "file": "site/data/future_work.json",
+    "budget_bytes": 1500000,
+    "content_owner": "evidence-expert",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/gaps.js",
+    "load": "lazy, when a gap cell or the future-work list is opened"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/future_work"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ref": {
+                "$ref": "_envelope.schema.json#/$defs/sentence_ref"
+              },
+              "record_id": {
+                "$ref": "_envelope.schema.json#/$defs/record_id"
+              },
+              "sent": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "start": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "end": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "categories": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/snake_id"
+                },
+                "uniqueItems": true
+              },
+              "populations": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/snake_id"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories",
+              "end",
+              "populations",
+              "record_id",
+              "ref",
+              "sent",
+              "start",
+              "text"
+            ]
+          },
+          "description": "Sorted by ref."
+        }
+      },
+      "required": [
+        "caption",
+        "items"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/future_work",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "rule-based classifier",
+          "spaCy"
+        ]
+      },
+      "data": {
+        "caption": "Future-work sentences quoted from abstracts (authors' words). Potential directions, not verified gaps.",
+        "items": [
+          {
+            "ref": "W1#s1",
+            "record_id": "W1",
+            "sent": 1,
+            "start": 22,
+            "end": 43,
+            "text": "Example sentence two.",
+            "categories": [
+              "example_category"
+            ],
+            "populations": []
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

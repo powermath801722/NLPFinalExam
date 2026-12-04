@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/taxonomy.schema.json",
+  "title": "Controlled vocabularies for the UI",
+  "description": "Display names and definitions for every id the other files use: taxonomy categories (Scholar), design labels (Method), populations, sentence roles and directions (Evidence), entity labels (Syntax). Exported from data/metadata specs.",
+  "x-eduintel": {
+    "file": "site/data/taxonomy.json",
+    "budget_bytes": 200000,
+    "content_owner": "academic-research (categories), methodology-expert (designs), evidence-expert (roles), spacy-expert (entity labels)",
+    "export_owner": "pipeline-engineer",
+    "consumers": "every view (labels, filters, legends)",
+    "load": "page load (small)"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/taxonomy"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "taxonomy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "design_rules_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_cues_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "definition": {
+                "type": "string",
+                "minLength": 1
+              },
+              "inclusion": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "exclusion": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "view": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/snake_id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Dedicated app view, if any (e.g. learning_outcomes)."
+              }
+            },
+            "required": [
+              "definition",
+              "exclusion",
+              "id",
+              "inclusion",
+              "name",
+              "view"
+            ]
+          },
+          "description": "Taxonomy categories in display order.",
+          "minItems": 1
+        },
+        "design_labels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paradigm": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/snake_id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "precedence": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              }
+            },
+            "required": [
+              "display",
+              "id",
+              "paradigm",
+              "precedence"
+            ]
+          }
+        },
+        "design_groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              },
+              "design_labels": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/snake_id"
+                }
+              }
+            },
+            "required": [
+              "design_labels",
+              "display",
+              "id"
+            ]
+          },
+          "description": "Coarse groups used by the gap matrix."
+        },
+        "populations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "description",
+              "display",
+              "id"
+            ]
+          }
+        },
+        "sentence_roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "description",
+              "display",
+              "id"
+            ]
+          }
+        },
+        "directions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/direction"
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "description",
+              "display",
+              "id"
+            ]
+          }
+        },
+        "entity_labels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/custom_entity_label"
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "description",
+              "display",
+              "id"
+            ]
+          }
+        }
+      },
+      "required": [
+        "categories",
+        "claim_cues_version",
+        "design_groups",
+        "design_labels",
+        "design_rules_version",
+        "directions",
+        "entity_labels",
+        "populations",
+        "sentence_roles",
+        "taxonomy_version"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/taxonomy",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "curated specification"
+        ]
+      },
+      "data": {
+        "taxonomy_version": "taxonomy v1.0",
+        "design_rules_version": "design_rules v1.0",
+        "claim_cues_version": "claims v1.0",
+        "categories": [
+          {
+            "id": "example_category",
+            "name": "Example category",
+            "definition": "Placeholder.",
+            "inclusion": [],
+            "exclusion": [],
+            "view": null
+          }
+        ],
+        "design_labels": [
+          {
+            "id": "rct",
+            "display": "Randomised controlled trial",
+            "paradigm": "quantitative",
+            "precedence": 4
+          }
+        ],
+        "design_groups": [
+          {
+            "id": "experimental",
+            "display": "Experimental",
+            "design_labels": [
+              "rct"
+            ]
+          }
+        ],
+        "populations": [
+          {
+            "id": "k12",
+            "display": "K-12",
+            "description": null
+          }
+        ],
+        "sentence_roles": [
+          {
+            "id": "finding",
+            "display": "Reported finding (authors' words)",
+            "description": null
+          }
+        ],
+        "directions": [
+          {
+            "id": "null",
+            "display": "No difference reported",
+            "description": null
+          }
+        ],
+        "entity_labels": [
+          {
+            "id": "AI_SYSTEM",
+            "display": "AI system",
+            "description": null
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

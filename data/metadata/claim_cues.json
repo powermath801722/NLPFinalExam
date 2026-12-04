@@ -1,0 +1,534 @@
+{
+  "spec": "eduintel/claim_cues",
+  "version": "claim_cues v1.0.0",
+  "schema_version": "1.0.0",
+  "status": "specification, not yet evaluated. Every cue list is a seed. Per-role, per-direction and per-flag precision and recall must be measured on the held-out benchmark (ADR-0004) before any output is shown without the 'Accuracy not yet evaluated' notice.",
+  "created": "2026-12-04",
+  "owner": "evidence-expert",
+  "implementer": "pipeline-engineer",
+  "implements_in": "nlp/classification/claims.py",
+  "reviewers": ["academic-research", "methodology-expert", "nlp-evaluator", "nltk-expert", "spacy-expert"],
+  "basis": [
+    "docs/research-methodology.md §2.9 (verb class and causal-wording flag), §2.10 (sample size), §2.11 (conflicts, no vote counting), §3.3, §4.2-4.4",
+    "docs/advanced-nlp-methods.md §2.10 (claim and evidence extraction cues)",
+    "docs/adr/0002-shared-contracts.md (spaCy owns sentence offsets)",
+    "docs/adr/0004-ownership-and-benchmark-integrity.md (Evidence writes the spec, Pipeline implements, benchmark held out)",
+    "knowledge/evidence-expert/correlation-causation-confounding.md (design-to-claim compatibility table, causal and associational cues, traps)",
+    "knowledge/evidence-expert/causal-language-and-spin.md (tag, do not judge; detectable spin cues)",
+    "knowledge/evidence-expert/conflicting-results-heterogeneity.md (side-by-side conflict view, comparator and measure as moderators)",
+    "knowledge/academic-research/abstract-interpretation.md (sentence roles, structured abstracts)",
+    ".claude/skills/hedging-negation-analysis/lexicon-seed.json v0.1.0 (hedges, boosters, negators, scope terminators; owned by Lex)"
+  ],
+  "principles": [
+    "Tag wording, never judge studies. Every output is a feature of the abstract text with the matched cue spans and character offsets.",
+    "One rhetorical role per sentence. Features (verb class, hedges, boosters, negation, direction) are orthogonal to role.",
+    "Reported direction is computed only for sentences whose role is 'finding'. Interpretation sentences get a separate 'interpretation_direction' that never enters evidence profiles or conflict views.",
+    "No code path produces an effect size, quality score, certainty, evidence score or 'works' value. VADER tone is never an input to any rule in this file.",
+    "Hedges and negators are never removed by preprocessing before these rules run. Rules run on original-case, unfiltered sentence text.",
+    "Rule files must not contain benchmark text (ADR-0004). All examples and test cases in this file are constructed for illustration and are not taken from corpus records."
+  ],
+  "depends_on": {
+    "sentence_offsets": "spaCy sentence boundaries per ADR-0002: {\"record_id\": ..., \"sentences\": [[start, end], ...]}",
+    "hedge_booster_negator_lexicon": "nlp/lexicons/eduintel-hedge-v1.json (owner: nltk-expert), seeded from .claude/skills/hedging-negation-analysis/lexicon-seed.json. This spec references it and adds only claim-specific cues; it does not redefine hedges.",
+    "design_labels": "data/metadata/design_rules.json (owner: methodology-expert). Fields used: design_labels, design_primary, design_confidence. Label ids below follow .claude/skills/study-design-classification/design-cues.json and must be reconciled with design_rules.json when it is published.",
+    "category_labels": "data/metadata/taxonomy.json (owner: academic-research). Fields used: category id, confidence.",
+    "outcome_entities": "spaCy EntityRuler label LEARNING_OUTCOME with snake_case ids (owner: spacy-expert, ADR-0002 §3).",
+    "sample_size_extraction": "If data/metadata/design_rules.json defines sample-size extraction, that definition wins and only the banding rule in evidence_profile_spec.json applies. Otherwise use sample_size_cues below."
+  },
+  "matching": {
+    "phrase": "Case-insensitive match on lower-cased token sequences (spaCy PhraseMatcher attr=LOWER). Multiword cues are matched before single tokens.",
+    "lemma": "Match on token.lemma_ lower-cased (spaCy Matcher). A cue written as 'improve' matches improve/improves/improved/improving.",
+    "regex": "Python re with re.IGNORECASE on the sentence text; report character offsets relative to the cleaned abstract.",
+    "heading": "Case-sensitive or upper-case section labels at sentence start, optionally followed by ':' (structured abstracts).",
+    "browser_mode": "Without spaCy (browser JS matcher), lemma cues are expanded to the listed surface forms, POS gates are skipped, and every output is labelled 'approximate (rule matching, not the spaCy model)'."
+  },
+  "sentence_roles": {
+    "labels": ["background", "objective", "method", "finding", "interpretation", "recommendation", "limitation", "future_work"],
+    "label_note": "The brief listed seven roles. 'recommendation' (practice or policy advice, deontic modals) is added because the abstract-interpretation skill and knowledge/academic-research/abstract-interpretation.md separate it from interpretation, and the spin cue 'recommendation without support' depends on it. Consumers that need seven roles may merge recommendation into interpretation for display only.",
+    "display": {
+      "background": "Background (authors' framing)",
+      "objective": "Aim or question",
+      "method": "Method",
+      "finding": "Reported finding (authors' words)",
+      "interpretation": "Authors' interpretation",
+      "recommendation": "Authors' recommendation",
+      "limitation": "Limitation stated by the authors",
+      "future_work": "Future research suggested by the authors"
+    },
+    "structured_headings": {
+      "rule": "If a sentence starts with a heading, the heading sets the role with role_basis 'heading' and role_confidence 'high', unless a higher-precedence cue in steps 2-4 of assignment_procedure matches inside the sentence (for example a 'Future research should' sentence under CONCLUSIONS is future_work). The heading persists for following sentences until the next heading. Record 'structured_abstract': true on the record.",
+      "map": {
+        "background": ["BACKGROUND", "INTRODUCTION", "CONTEXT", "RATIONALE", "PROBLEM"],
+        "objective": ["OBJECTIVE", "OBJECTIVES", "AIM", "AIMS", "PURPOSE", "GOAL", "RESEARCH QUESTION", "RESEARCH QUESTIONS"],
+        "method": ["METHOD", "METHODS", "METHODOLOGY", "DESIGN", "PARTICIPANTS", "SETTING", "MATERIALS AND METHODS", "DESIGN/METHODOLOGY/APPROACH", "APPROACH", "PROCEDURE", "DATA SOURCES", "STUDY SELECTION"],
+        "finding": ["RESULTS", "RESULT", "FINDINGS", "MAIN RESULTS", "OUTCOMES"],
+        "interpretation": ["CONCLUSION", "CONCLUSIONS", "DISCUSSION", "INTERPRETATION", "ORIGINALITY/VALUE", "ORIGINALITY", "VALUE", "SIGNIFICANCE"],
+        "recommendation": ["IMPLICATIONS", "PRACTICAL IMPLICATIONS", "IMPLICATIONS FOR PRACTICE", "POLICY IMPLICATIONS", "RECOMMENDATIONS"],
+        "limitation": ["LIMITATIONS", "RESEARCH LIMITATIONS", "RESEARCH LIMITATIONS/IMPLICATIONS"]
+      },
+      "regex": "^\\s*(?P<heading>[A-Z][A-Z /&-]{2,40})\\s*[:.]\\s+"
+    },
+    "roles": {
+      "future_work": {
+        "definition": "The authors say what future research should do or what remains to be studied.",
+        "phrase_cues": ["future research", "future studies", "future work", "further research", "further studies", "further investigation", "further work", "more research is needed", "more studies are needed", "research is needed", "studies are needed", "warrants further", "merits further", "remains to be investigated", "remains to be explored", "should be investigated in future", "future longitudinal", "future randomized", "future randomised", "future research directions", "avenues for future", "directions for future"],
+        "regex_cues": ["\\b(future|further|additional|more)\\s+(\\w+\\s+){0,2}(research|studies|work|investigation|trials)\\s+(should|could|might|may|is needed|are needed|is required|are required|is warranted|are warranted)"],
+        "counter_cues": ["previous studies", "prior research has", "unlike previous"],
+        "confidence": "high when a phrase cue matches"
+      },
+      "limitation": {
+        "definition": "The authors name a weakness of their own study that may affect its results or generalisability.",
+        "phrase_cues": ["a limitation", "limitations of this study", "limitations of the study", "limitations of our study", "this study has limitations", "this study has several limitations", "limitations include", "is limited by", "was limited by", "were limited by", "limited sample", "small sample", "small sample size", "single institution", "single university", "single school", "one university", "convenience sample", "self-selected", "self-reported data", "short duration", "short intervention", "novelty effect", "should be interpreted with caution", "interpreted with caution", "caution is needed", "cannot be generalized", "cannot be generalised", "may not generalize", "may not generalise", "limited generalizability", "limited generalisability", "generalizability is limited", "generalisability is limited", "lack of a control group", "no control group", "non-randomized design", "cross-sectional design limits", "causal conclusions cannot be drawn", "causality cannot be inferred", "cannot establish causality"],
+        "lemma_cues": ["limitation"],
+        "counter_cues": ["limitations of ai", "limitations of chatgpt", "limitations of large language models", "limitations of llms", "limitations of the tool", "limitations of generative ai", "limitations of existing", "overcome the limitations", "address the limitations of"],
+        "counter_rule": "A counter cue in the same sentence cancels the lemma cue 'limitation' (the sentence describes limits of a technology, not of the study). It does not cancel multiword study-limitation phrases such as 'small sample'.",
+        "subtypes": {
+          "sample_size": ["small sample", "limited sample", "limited number of participants", "small number of participants"],
+          "sampling_generalisability": ["single institution", "single university", "single school", "one university", "one course", "convenience sample", "self-selected", "may not generalize", "may not generalise", "limited generalizability", "limited generalisability", "cannot be generalized", "cannot be generalised"],
+          "design": ["no control group", "lack of a control group", "non-randomized", "non-randomised", "cross-sectional", "causal conclusions cannot be drawn", "causality cannot be inferred", "cannot establish causality"],
+          "measurement": ["self-reported", "self-report", "researcher-developed", "perceptions only"],
+          "duration": ["short duration", "short intervention", "novelty effect", "long-term effects", "short-term"],
+          "other": []
+        },
+        "confidence": "high for multiword phrase cues; medium for the lemma 'limitation' alone"
+      },
+      "recommendation": {
+        "definition": "Practice or policy advice addressed to educators, institutions, developers or policymakers.",
+        "regex_cues": ["\\b(teachers|educators|instructors|institutions|universities|schools|policymakers|policy makers|administrators|developers|designers|practitioners|stakeholders|governments|students|educational leaders)\\s+(should|must|need to|ought to|are encouraged to|are advised to)\\b", "\\b(it is|we)\\s+(recommend|recommended|suggest that (teachers|educators|institutions|schools|policymakers))", "\\bwe recommend\\b", "\\bthere is a need for (policies|guidelines|training|professional development)\\b"],
+        "phrase_cues": ["practical implications", "implications for practice", "implications for policy", "recommendations for", "should be integrated", "should be adopted", "should be implemented", "should be encouraged", "should be provided"],
+        "counter_cues_send_to": {"future research": "future_work", "future studies": "future_work", "further research": "future_work"},
+        "confidence": "high for regex cues with an explicit addressee; medium for phrase cues"
+      },
+      "objective": {
+        "definition": "The aim, research question or scope of the study.",
+        "phrase_cues": ["this study aims", "this study aimed", "this study examines", "this study examined", "this study investigates", "this study investigated", "this study explores", "this study explored", "this paper examines", "this paper investigates", "this paper explores", "this paper presents", "this paper proposes", "this article examines", "this article explores", "this research examines", "this research investigates", "the aim of this", "the purpose of this", "the objective of this", "the goal of this", "we examine", "we examined", "we investigate", "we investigated", "we explore", "we explored", "we ask whether", "research questions", "the present study", "the current study"],
+        "rule_note": "'the present study' and 'the current study' are objective cues only if the sentence also contains aim|examine|investigate|explore|address|assess|evaluate|seek; otherwise they are ignored (they also start finding sentences).",
+        "confidence": "high"
+      },
+      "finding": {
+        "definition": "A result the authors report from their own data (or, for reviews, from the reviewed studies), usually with a comparison, a statistic or a past-tense reporting verb.",
+        "phrase_cues": ["results showed", "results show", "results revealed", "results reveal", "results indicated", "results demonstrated", "the results showed", "the findings showed", "findings showed", "findings revealed", "findings indicated", "analysis showed", "analysis revealed", "analyses showed", "analyses revealed", "we found", "we observed", "it was found", "was found", "were found", "was observed", "were observed", "there was a significant", "there were significant", "there was no significant", "there were no significant", "no significant difference", "no significant differences", "did not differ", "outperformed", "scored higher", "scored lower", "significantly higher", "significantly lower", "significantly better", "significantly worse", "significantly improved", "significantly increased", "significantly reduced", "significantly decreased", "was associated with", "were associated with", "was correlated with", "were correlated with", "was positively associated", "was negatively associated", "was a significant predictor", "were significant predictors", "significantly predicted", "the pooled effect", "the overall effect size", "participants reported", "students reported", "teachers reported", "respondents reported", "themes emerged", "three themes", "four themes", "five themes", "the analysis identified"],
+        "regex_cues": {
+          "statistic": "(\\bp\\s*[<>=≤≥]\\s*0?\\.\\d+|\\b[dg]\\s*=\\s*-?0?\\.\\d+|\\bt\\s*\\(\\s*\\d+\\s*\\)\\s*=|\\bF\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\)\\s*=|\\bχ2|\\bchi-square|\\br\\s*=\\s*-?0?\\.\\d+|\\bβ\\s*=|\\bOR\\s*=|95%\\s*CI|\\bSMD\\s*=|\\bη2|\\beta squared)",
+          "percent_result": "\\b\\d{1,3}(\\.\\d+)?\\s?%\\s+of\\s+(students|participants|teachers|respondents|learners)",
+          "past_change_with_significance": "\\b(significantly|statistically significant(ly)?)\\b.{0,60}\\b(improved|increased|decreased|reduced|enhanced|differed|higher|lower|better|worse)\\b|\\b(improved|increased|decreased|reduced|enhanced)\\b.{0,40}\\bsignificantly\\b",
+          "negated_change_result": "\\b(did not|didn't|does not|was not|were not|failed to)\\s+(significantly\\s+)?(improve|increase|enhance|reduce|decrease|affect|change|differ|predict|influence)"
+        },
+        "lemma_cues_past_tense_change": {
+          "lemmas": ["improve", "increase", "enhance", "reduce", "decrease", "outperform", "boost", "raise", "lower", "decline", "drop", "rise"],
+          "condition": "Counts as a finding cue only when the token is past tense (tag_ VBD, or VBN with an auxiliary 'was/were/had') AND the sentence contains no matrix hedge verb (suggest, imply) and no modal (may, might, could, can, would) governing the verb. Confidence medium."
+        },
+        "perception_finding_cues": ["perceived", "reported that", "expressed", "found the", "rated", "were satisfied", "satisfaction", "attitudes toward", "attitudes towards", "perceptions of"],
+        "perception_note": "Perception cues alone make a finding only in sentences that also contain a past-tense reporting verb ('students reported', 'participants perceived'). They set feature measure_type_cue 'self_report'.",
+        "counter_cues": ["previous studies found", "previous studies have found", "prior research found", "prior studies showed", "earlier studies", "has been shown", "have been shown", "studies have shown", "research has shown", "it is well known", "is known to"],
+        "counter_rule": "A counter cue means the sentence reports someone else's result: assign 'background' (role_basis 'counter_cue'), not 'finding'. Exception: a record whose design group is 'review' may report pooled results with 'studies showed' or 'included studies reported'; for reviews, these phrases are finding cues.",
+        "review_finding_cues": ["included studies", "the reviewed studies", "the pooled", "pooled effect", "overall effect", "the meta-analysis revealed", "the review found", "of the included", "most studies reported", "studies reported"],
+        "confidence": "high for phrase cues, statistic regex and structured RESULTS heading; medium for lemma_cues_past_tense_change and perception cues"
+      },
+      "interpretation": {
+        "definition": "What the authors say their results mean, including generalisations, hedged claims and conclusions.",
+        "phrase_cues": ["these results suggest", "these findings suggest", "the results suggest", "the findings suggest", "results suggest", "findings suggest", "this suggests", "suggesting that", "these results indicate that", "these findings indicate that", "these findings imply", "this implies", "implying that", "these results highlight", "the findings highlight", "underscores", "underline the", "in conclusion", "we conclude", "it can be concluded", "this study concludes", "the study concludes", "overall, the", "taken together", "has the potential to", "have the potential to", "holds promise", "is a promising", "are promising", "can be an effective", "can be used to", "provides evidence", "provide evidence", "provides insights", "provide insights", "sheds light", "contributes to", "this study contributes", "these results support", "support the use of", "demonstrates the potential", "demonstrate the potential"],
+        "lemma_cues_matrix": {
+          "lemmas": ["suggest", "imply", "indicate", "highlight", "underscore", "conclude", "point"],
+          "condition": "The cue is the root verb of the sentence or of the main clause (spaCy dep ROOT or conj of ROOT). 'indicate' counts only if present tense, or if its complement contains a modal (can, may, could, might). 'point' only as 'point to'."
+        },
+        "modal_generalisation": {
+          "rule": "A present-tense sentence with a modal (can, may, might, could) governing a change or benefit verb (improve, enhance, support, foster, promote, transform, help, benefit, increase, reduce) and no statistic regex match is an interpretation cue (medium).",
+          "exclude": "Modals in method context ('participants could choose', 'students may withdraw'): the subject is participants|students|teachers|respondents AND the verb is choose|withdraw|opt|select|access|use|complete."
+        },
+        "confidence": "high for phrase cues and matrix lemma cues; medium for modal_generalisation"
+      },
+      "method": {
+        "definition": "Design, sample, setting, data collection, instruments, intervention or analysis.",
+        "phrase_cues": ["participants were", "participants included", "were recruited", "were randomly assigned", "randomly assigned", "were assigned to", "data were collected", "data was collected", "were collected through", "were collected via", "using a questionnaire", "using a survey", "an online survey", "a questionnaire was", "semi-structured interviews", "focus groups", "focus group interviews", "thematic analysis", "content analysis", "were analyzed using", "were analysed using", "was analyzed using", "was analysed using", "structural equation modeling", "structural equation modelling", "pls-sem", "regression analysis", "a quasi-experimental", "a randomized controlled trial", "a randomised controlled trial", "a mixed-methods", "a mixed methods", "pre-test and post-test", "pretest and posttest", "pre-test", "post-test", "pretest", "posttest", "the experimental group", "the control group", "an experimental group", "a control group", "we conducted", "was conducted", "were conducted", "we developed", "was developed", "we designed", "we searched", "databases were searched", "were searched", "following prisma", "prisma guidelines", "inclusion criteria", "were included in", "a total of", "sample consisted", "the sample comprised", "drawing on", "grounded in", "guided by"],
+        "regex_cues": ["\\b[Nn]\\s*=\\s*\\d[\\d,]*", "\\b\\d[\\d,]*\\s+(participants|students|learners|undergraduates|pupils|teachers|respondents|educators|instructors|children|adolescents|employees|nurses|preservice teachers|pre-service teachers)\\b(?!\\s+(scored|reported|perceived|showed|outperformed|improved))"],
+        "rule_note": "Method cues have lower precedence than finding cues: 'Students in the experimental group (n = 60) scored higher' is a finding.",
+        "confidence": "high for design and data-collection phrases; medium for sample-count regex alone"
+      },
+      "background": {
+        "definition": "Context, motivation, prior work or the research problem.",
+        "phrase_cues": ["in recent years", "recent years have", "has become increasingly", "have become increasingly", "is increasingly", "are increasingly", "has been increasingly", "with the rise of", "with the advent of", "with the emergence of", "with the rapid development", "the rapid development of", "has attracted", "has gained", "has received", "growing interest", "growing body", "little is known", "remains unclear", "remain unclear", "is still unclear", "few studies have", "limited research", "there is a lack of", "research gap", "previous studies", "prior research", "prior studies", "existing research", "existing studies", "it is well known", "has been shown", "have been shown", "is transforming", "are transforming", "has transformed", "concerns have been raised", "raises concerns"],
+        "confidence": "medium (background cues are lower precision; they lose to every other role except method)"
+      }
+    },
+    "assignment_procedure": [
+      "1. Heading: if a structured heading applies (see structured_headings.rule), take it as the provisional role.",
+      "2. future_work cues (any match) -> future_work. Overrides heading.",
+      "3. limitation cues not cancelled by counter cues -> limitation. Overrides heading. Exception: if the limitation cue occurs only inside a concessive subordinate clause opened by 'despite', 'although', 'though', 'while' or 'even though', it does not set the role; it is stored as secondary_role 'limitation'.",
+      "4. recommendation cues -> recommendation (counter cues send 'future research should' to future_work).",
+      "5. If no heading applied: objective cues -> objective.",
+      "6. If no heading applied: finding and interpretation cues are resolved together by main clause. (a) Matrix interpretation cue (lemma_cues_matrix as ROOT, or interpretation phrase cue at sentence start) -> interpretation, and any finding cue in the complement is stored in secondary cues. (b) Finding cue in the main clause and an interpretation cue only in a participial or subordinate clause ('..., suggesting that ...', '..., which indicates ...') -> finding with secondary_role 'interpretation'. (c) Only finding cues -> finding. (d) Only interpretation cues -> interpretation.",
+      "7. If no heading applied: method cues -> method.",
+      "8. If no heading applied: background cues -> background.",
+      "9. Fallback by position (role_basis 'position', role_confidence 'low'): see positional_heuristics.fallback. The fallback NEVER assigns 'finding'; a finding requires an explicit cue or a RESULTS heading."
+    ],
+    "positional_heuristics": {
+      "definitions": "i = 0-based sentence index; n = number of sentences in the abstract; r = i / max(n - 1, 1). Title is not a sentence of the abstract.",
+      "priors_for_ties": [
+        "When two roles at the same precedence step both match (for example two cues of equal confidence in step 6), prefer: background if r <= 0.2; objective if i <= 2; method if 0.2 < r < 0.6; finding if 0.4 <= r < 0.85; interpretation, recommendation or future_work if r >= 0.75.",
+        "Priors only break ties; they never override a cue."
+      ],
+      "fallback": [
+        "i == 0 and n >= 3 -> background",
+        "r < 0.35 -> background",
+        "0.35 <= r < 0.75 -> method if any digit or method lemma (sample, participant, data, instrument, survey, interview) appears, else background",
+        "r >= 0.75 -> interpretation",
+        "n <= 2 (very short abstract) -> background for i == 0, interpretation otherwise"
+      ],
+      "known_bias": "Structured abstracts make role cues easier to find than unstructured ones (knowledge/academic-research/abstract-interpretation.md). The record field structured_abstract must be stored so evaluation can be stratified by it."
+    }
+  },
+  "sentence_features": {
+    "hedges": {
+      "source": "nlp/lexicons/eduintel-hedge-v1.json 'hedges' (owner: nltk-expert), with its POS gates (for example 'may' only as AUX, 'potential' only as ADJ).",
+      "claim_rule": "hedged = true if a hedge cue occurs in the sentence AND the sentence role is finding, interpretation or recommendation. Hedges in method sentences ('participants may withdraw') are recorded but hedged stays false.",
+      "effect_on_direction": "A hedge never changes the reported direction. It sets hedged = true, which the UI shows as a 'hedged wording' badge."
+    },
+    "boosters": {
+      "source": "nlp/lexicons/eduintel-hedge-v1.json 'boosters'.",
+      "statistical_exception": "'significantly' and 'significant' in a finding sentence that also matches the statistic regex, or is followed within 4 tokens by different|difference|higher|lower|effect|predictor|correlation|association, are statistical terms, not boosters.",
+      "flag": "booster_in_interpretation: a booster (after the statistical exception) in an interpretation or recommendation sentence. Display: 'strong wording in the authors' conclusion'."
+    },
+    "negation": {
+      "negators": "nlp/lexicons/eduintel-hedge-v1.json 'negators' minus 'without' (see exclusions).",
+      "scope": "Lower-case first. A negator opens a scope that ends at . : ; ! ? , and at but, however, although, whereas, while (lexicon 'scope_terminators'). At build time also use the spaCy 'neg' child of the change verb and the matrix-clause check (a negator 'no' or 'not' attached to found|find|observe|evidence|show|reveal|detect whose clausal complement contains the change verb).",
+      "exclusions": [
+        "'not only' is additive, not negation.",
+        "'without' is excluded from direction negation (it usually describes a group: 'students without AI access').",
+        "'no' directly followed by a group noun phrase ('no-AI group', 'no intervention group', 'no-treatment control') is a group label, not negation.",
+        "Negation inside a counter-cue span (for example 'no control group' as a limitation or design cue) does not negate a finding."
+      ],
+      "output": "negated = true if a negation scope covers the change cue or the direction cue. Store negation_cues with offsets."
+    },
+    "comparison_cues": {
+      "comparator_phrases": ["compared with", "compared to", "in comparison with", "relative to", "than the control", "than those in", "than students who", "than the comparison", "control group", "comparison group", "business as usual", "business-as-usual", "traditional instruction", "traditional teaching", "conventional instruction", "conventional teaching", "teacher-led", "human tutor", "human tutors", "human tutoring", "human feedback", "teacher feedback", "peer feedback", "no-ai", "without ai", "non-ai", "active control", "waitlist", "wait-list"],
+      "control_subject_phrases": ["the control group", "control group", "the comparison group", "comparison group", "control students", "the control condition", "students in the control", "the traditional group", "the non-ai group", "the human tutoring group", "human tutors"],
+      "within_group_cues": ["from pre-test to post-test", "from pretest to posttest", "pre- to post-", "pre to post", "before and after", "between pre-test and post-test", "post-test scores were higher than pre-test"],
+      "outputs": "comparator_text: the matched comparator phrase (first match, verbatim span). no_comparison_group_cue (record level): true if the abstract has within_group_cues or a pre-test/post-test method cue but no comparator_phrases."
+    },
+    "outcome_measure_type": {
+      "standardised": ["standardized test", "standardised test", "standardized assessment", "standardised assessment", "state test", "state assessment", "national exam", "national examination", "pisa", "naep", "timss", "pirls", "sat scores", "act scores", "gpa", "final exam", "final examination", "course grades"],
+      "researcher_made": ["researcher-developed", "researcher-designed", "researcher-made", "self-designed", "self-developed test", "teacher-made test", "author-developed", "developed by the researchers", "a custom test", "an achievement test developed"],
+      "self_report": ["self-reported", "self-report", "questionnaire", "likert", "perceived", "perception", "perceptions", "satisfaction", "attitude", "attitudes", "self-efficacy scale", "survey responses"],
+      "rule": "Multi-valued; store every type matched with offsets; 'not_stated' when none matched. 'final exam' and 'course grades' are listed as standardised only in the sense of 'not researcher-made for the study'; display label 'course or external assessment'.",
+      "display": {"standardised": "standardised or external assessment cue", "researcher_made": "researcher-made measure cue", "self_report": "self-report or perception measure cue", "not_stated": "measure not stated"}
+    },
+    "sem_context": {
+      "cues": ["structural equation", "sem", "pls-sem", "path analysis", "path coefficient", "technology acceptance model", "tam", "utaut", "utaut2", "theory of planned behavior", "theory of planned behaviour", "mediating effect", "moderating effect", "mediation", "moderation"],
+      "rule": "Record-level feature. 'sem' and 'tam' match only as whole upper-case tokens in the original text. When true, causal-wording flags carry the extra display note 'statistical path language (for example a significant path or effect in a structural equation model) is not evidence of a causal effect'."
+    },
+    "longitudinal_cues": {
+      "phrases": ["longitudinal", "follow-up", "follow up", "delayed post-test", "delayed posttest", "retention test", "panel data", "cohort study", "over two semesters", "over three semesters", "over two years", "over three years", "over a semester", "over an academic year", "over the academic year", "across two years", "across three years"],
+      "regex": ["\\b\\d+[- ](month|year)[- ]follow[- ]?up\\b", "\\bover\\s+(\\d+|two|three|four|five|six)\\s+(semesters|years|terms)\\b"],
+      "scope": "Counted only in objective, method and finding sentences (not in future_work, where 'future longitudinal studies' is a call, not a design).",
+      "use": "Feeds the gap matrix structural signal few_longitudinal (gap_matrix_spec.json)."
+    },
+    "sample_size_cues": {
+      "note": "Fallback only; superseded by design_rules.json if it defines sample extraction.",
+      "regex": ["\\b[Nn]\\s*=\\s*(?P<n>\\d[\\d,]*)", "\\b(a total of|total of|sample of|sample consisted of|comprising|involving|including)\\s+(?P<n>\\d[\\d,]*)\\s+(?P<unit>[a-z-]+(\\s[a-z-]+)?)", "\\b(?P<n>\\d[\\d,]*)\\s+(?P<unit>participants|students|learners|undergraduates|undergraduate students|graduate students|pupils|teachers|pre-service teachers|preservice teachers|in-service teachers|respondents|educators|instructors|faculty members|children|adolescents|employees|workers|nurses|nursing students|medical students|parents|principals|schools|classes|classrooms|universities|institutions|essays|texts|posts|tweets|responses|studies|articles|papers|records)\\b"],
+      "participant_units": ["participants", "students", "learners", "undergraduates", "undergraduate students", "graduate students", "pupils", "teachers", "pre-service teachers", "preservice teachers", "in-service teachers", "respondents", "educators", "instructors", "faculty members", "children", "adolescents", "employees", "workers", "nurses", "nursing students", "medical students", "parents", "principals"],
+      "non_participant_units": ["schools", "classes", "classrooms", "universities", "institutions", "essays", "texts", "posts", "tweets", "responses", "studies", "articles", "papers", "records"],
+      "exclusions": ["numbers that are years (1900-2099) not followed by a unit", "percentages", "'grade 5', 'grade 10' and ordinal grades", "durations ('12 weeks', '8 sessions')", "scale points ('5-point Likert')", "counts inside future_work or background sentences"],
+      "rule": "Store every match with n, unit and offsets. The record's banded N is the LARGEST participant-unit count in method or finding sentences. Counts are never summed within or across records. Non-participant counts are stored but not banded."
+    }
+  },
+  "finding_direction": {
+    "scope": "Computed only for sentences with role 'finding'. Interpretation sentences get interpretation_direction with the same rules; it is stored for the spin cue below and never used in evidence profiles or conflict views.",
+    "labels": ["positive", "negative", "mixed", "null", "unclear"],
+    "definitions": {
+      "positive": "The authors report a favourable difference or change for the studied AI condition or construct (for example higher scores, better performance, reduced anxiety).",
+      "negative": "The authors report an unfavourable difference or change (for example lower scores, more cheating, worse performance), or that the comparison condition outperformed the AI condition.",
+      "null": "The authors report no (significant) difference, no effect, no change or no evidence of an effect.",
+      "mixed": "One sentence reports more than one of positive, negative and null (for example 'engagement increased but achievement did not differ').",
+      "unclear": "A finding sentence with no direction cue, or with a cue whose favourability cannot be resolved (for example change in an outcome of ambiguous desirability such as cognitive load, or a purely descriptive or thematic finding)."
+    },
+    "display": {
+      "positive": "Authors report a favourable result",
+      "negative": "Authors report an unfavourable result",
+      "null": "Authors report no difference or no effect",
+      "mixed": "Authors report more than one direction",
+      "unclear": "Direction unclear",
+      "not_stated": "No result sentence found"
+    },
+    "display_note": "Never display the bare words 'positive' or 'negative' as a verdict on AI. Always use the display strings, which attribute the direction to the authors.",
+    "cues": {
+      "null": {
+        "phrases": ["no significant difference", "no significant differences", "no statistically significant difference", "no statistically significant differences", "not significantly different", "did not differ significantly", "did not significantly differ", "did not differ", "no significant effect", "no significant effects", "no significant impact", "no significant improvement", "no significant change", "no significant changes", "no significant relationship", "no significant association", "no significant correlation", "not statistically significant", "was not significant", "were not significant", "non-significant", "nonsignificant", "no effect", "no effects", "no difference", "no differences", "no evidence that", "no evidence of", "remained unchanged", "remained stable", "comparable to", "comparable with", "similar to those", "similar between", "on par with", "equivalent to"],
+        "regex": ["\\bp\\s*[>≥]\\s*0?\\.0?5\\b", "\\bn\\.s\\.", "\\b(did not|didn't|does not|was not|were not|failed to)\\s+(significantly\\s+)?(improve|increase|enhance|boost|raise|affect|change|influence|predict|differ|reduce|decrease|lower|harm|hinder|impair|undermine)"],
+        "note": "Negated change verbs map to null, not to the opposite direction: 'did not improve' is null (no reported improvement), 'did not reduce anxiety' is null, 'did not harm learning' is null. A negative direction requires an explicit unfavourable cue."
+      },
+      "change_up": {
+        "lemmas": ["increase", "rise", "raise", "boost", "gain", "grow", "higher", "greater", "more", "elevate", "heighten"],
+        "phrases": ["higher than", "greater than", "more than", "an increase in", "increases in", "gains in", "significant gains", "grew", "rose"]
+      },
+      "change_down": {
+        "lemmas": ["decrease", "reduce", "decline", "drop", "lower", "less", "fewer", "diminish", "fall"],
+        "phrases": ["lower than", "less than", "fewer than", "a decrease in", "a reduction in", "a decline in", "declined", "dropped"]
+      },
+      "favourable": {
+        "lemmas": ["improve", "enhance", "benefit", "outperform", "facilitate", "foster", "promote", "strengthen", "support", "help", "succeed"],
+        "phrases": ["better than", "more effective", "superior to", "positive effect", "positive effects", "positive impact", "positive influence", "significant improvement", "improvement in", "improvements in", "beneficial", "benefited", "outperformed", "was effective", "were effective", "proved effective", "was helpful", "were helpful", "found it helpful", "found the tool helpful", "found the chatbot helpful", "useful"],
+        "pos_gate": "'support' and 'help' count only as verbs whose subject is the AI condition or tool; 'useful' and 'helpful' only in perception findings (they also set measure_type_cue self_report)."
+      },
+      "unfavourable": {
+        "lemmas": ["worsen", "harm", "hinder", "impair", "undermine", "deteriorate", "underperform", "hamper", "impede", "jeopardize", "jeopardise"],
+        "phrases": ["worse than", "less effective", "inferior to", "negative effect", "negative effects", "negative impact", "negative influence", "detrimental", "adverse", "adverse effect", "adverse effects", "performed worse", "scored lower than", "a decline in performance", "lower performance"]
+      },
+      "mixed_markers": {
+        "phrases": ["mixed results", "mixed findings", "mixed effects", "inconsistent results", "inconsistent findings", "partially supported", "partly supported", "varied across", "but not", "whereas", "while"],
+        "rule": "mixed if the sentence contains two clauses (split at but|whereas|while|however|although|; ) whose clause directions differ among positive, negative and null; or if a 'mixed results' type phrase matches. 'while' and 'whereas' alone are only clause splitters, not mixed cues."
+      },
+      "statistical_sign_exclusion": "The words positive, negative, positively and negatively inside 'positive/negative correlation', 'positively/negatively correlated', 'positively/negatively associated', 'positive/negative relationship', 'positive/negative predictor' and 'positively/negatively predicted' describe a statistical sign, not favourability. They are NOT direction cues. Such a sentence gets a direction only from a separate change, favourable, unfavourable or null cue (for example 'associated with higher self-efficacy' -> positive via 'higher'); a statistical sign alone gives 'unclear'."
+    },
+    "outcome_desirability": {
+      "undesirable_outcome_terms": ["anxiety", "test anxiety", "stress", "burnout", "cheating", "plagiarism", "academic misconduct", "academic dishonesty", "misconduct", "dishonesty", "workload", "dropout", "drop-out", "attrition rate", "failure rate", "fail rate", "errors", "error rate", "misconceptions", "procrastination", "boredom", "frustration", "overreliance", "over-reliance", "dependence", "dependency", "achievement gap", "disparities", "disparity", "bias", "inequity", "inequality", "loneliness", "off-task behavior", "off-task behaviour", "time to completion"],
+      "ambiguous_outcome_terms": ["cognitive load", "mental effort", "time on task", "time spent", "usage", "use", "number of attempts", "help-seeking", "revision time"],
+      "rule": [
+        "Find the outcome phrase that the change cue modifies (spaCy: dobj/nsubj/pobj of the change verb, or the noun modified by the comparative adjective). If not resolvable, use the nearest noun phrase within 6 tokens.",
+        "change_up x desirable-or-unlisted outcome -> positive; change_down x desirable-or-unlisted outcome -> negative.",
+        "change_up x undesirable outcome -> negative; change_down x undesirable outcome -> positive (for example 'reduced anxiety' is favourable; this fixes the VADER pitfall documented in the vader-evaluative-language skill).",
+        "any change x ambiguous outcome -> unclear.",
+        "favourable cue -> positive; unfavourable cue -> negative, regardless of outcome term ('improved', 'outperformed' are inherently favourable).",
+        "Comparator inversion: if the subject of the change or favourable cue matches control_subject_phrases ('the control group outperformed ...', 'human tutors scored higher'), invert positive <-> negative.",
+        "Null cues take precedence over change cues in the same clause ('no significant increase' is null)."
+      ]
+    },
+    "negation_handling": [
+      "Negated favourable or change_up/change_down cue -> null (not the opposite direction). 'did not improve', 'did not significantly increase', 'did not reduce anxiety' are null.",
+      "Negated unfavourable cue -> null. 'did not harm learning', 'no negative effect', 'we found no evidence that the tool harmed learning' are null.",
+      "Matrix-clause negation ('no evidence that X improved Y', 'failed to find that') -> null.",
+      "A null phrase already contains its negator ('no significant difference'); do not apply negation a second time.",
+      "'not only ... but also' is not negation.",
+      "Double negation ('not without benefits') -> unclear."
+    ],
+    "direction_confidence": {
+      "high": "A null phrase, an explicit favourable/unfavourable phrase, or a change cue with resolved outcome desirability AND a statistic or 'significant(ly)' in the same clause.",
+      "medium": "A direction cue with resolved desirability but no statistic or significance word; or a perception finding ('students found the chatbot helpful').",
+      "low": "Outcome resolved only by the nearest-noun-phrase fallback, or comparator inversion applied without a parse, or browser (approximate) mode."
+    },
+    "record_level": {
+      "field": "record_direction",
+      "rule": [
+        "No sentence with role 'finding' -> not_stated.",
+        "Ignore finding sentences with direction 'unclear' when at least one finding sentence has another direction.",
+        "All finding sentences 'unclear' -> unclear.",
+        "Exactly one distinct direction among the remaining sentences -> that direction.",
+        "A 'mixed' sentence, or more than one distinct direction among positive, negative and null -> mixed."
+      ],
+      "note": "record_direction summarises the wording of the abstract's result sentences. It is not the paper's verdict, and it collapses different outcomes and comparisons. It is used only for the descriptive by_direction facet of the evidence profile; the conflict view uses per-outcome directions."
+    },
+    "record_outcome_level": {
+      "field": "outcome_directions",
+      "rule": "For each LEARNING_OUTCOME entity id that occurs inside a finding sentence span, apply the record_level rule to the finding sentences containing that entity. Output [{\"outcome\": id, \"direction\": ..., \"sentence_ids\": [...], \"confidence\": min confidence of contributing sentences}]."
+    }
+  },
+  "verb_class": {
+    "labels": ["causal", "associational", "descriptive"],
+    "scope": "Assigned to every sentence; used for flags only in finding, interpretation and recommendation sentences.",
+    "causal": {
+      "lemmas": ["improve", "increase", "enhance", "reduce", "decrease", "boost", "foster", "promote", "cause", "affect", "influence", "impact", "benefit", "hinder", "impair", "undermine", "transform", "facilitate", "strengthen", "worsen", "raise", "lower"],
+      "phrases": ["lead to", "leads to", "led to", "leading to", "result in", "results in", "resulted in", "resulting in", "contribute to", "contributes to", "contributed to", "due to", "because of", "as a result of", "attributable to", "attributed to", "effect of", "effects of", "impact of", "impacts of", "influence of", "is effective in", "are effective in", "was effective in", "were effective in", "effective at", "effective for", "made students", "makes students", "enables students to", "enabled students to"],
+      "patterns": ["effect(s)? of X on Y: noun 'effect|impact|influence' + prep 'of' + prep 'on' within 10 tokens", "X (improve|increase|enhance|reduce|...) Y: lemma as VERB with nsubj and dobj (dependency-relation-extraction skill SVO_ACTIVE)"],
+      "weak_causal": ["affect", "influence", "impact", "facilitate", "support"],
+      "weak_note": "Weak causal cues ('influence', 'impact' used loosely) are stored with weak = true. They raise the flag only together with a non-weak causal cue or a 'significant(ly)' modifier, to protect precision."
+    },
+    "associational": {
+      "phrases": ["associated with", "association between", "associations between", "correlated with", "correlation between", "correlations between", "related to", "relationship between", "relationships between", "linked to", "link between", "linked with", "covaried with", "co-occurred with", "was a significant predictor", "were significant predictors", "predictor of", "predictors of"],
+      "lemmas": ["correlate", "associate", "predict", "relate", "covary"],
+      "lemma_gate": "'predict' and 'relate' only as verbs with a clausal or nominal object; 'related to' in 'AI-related' compounds is ignored."
+    },
+    "descriptive": "Everything else, including comparatives without a causal verb ('the AI group scored higher than the control group') and nominalised change ('an increase in scores'), unless a causal phrase ('due to', 'as a result of', 'attributed to') is present.",
+    "precedence": "If both causal and associational cues match, verb_class = causal and both cue sets are stored (the flag depends on causal wording).",
+    "traps": [
+      "SEM and path-model language ('X had a significant effect on Y' in a PLS-SEM survey) is causal wording; the flag fires, with the sem_context note.",
+      "Negated causal wording ('did not improve') keeps verb_class causal but does not raise the causal-language flag (it reports absence of an effect).",
+      "Hedged causal wording ('may enhance') keeps verb_class causal, raises the flag, and carries hedged = true.",
+      "Causal verbs in objective sentences ('this study examines the effect of ChatGPT on writing') state a question, not a claim; no flag.",
+      "Causal verbs in background sentences describe others' claims; no flag.",
+      "Causal verbs whose subject is a person and object a behaviour of the same people in a method sentence ('students used ChatGPT to improve their drafts') describe intent; method role, no flag."
+    ]
+  },
+  "flags": {
+    "note": "Flags are reading cues about the wording of the abstract. They are never verdicts on the study, its authors or its validity. Each flag stores the triggering sentence ids, cue spans and the design fields it was computed from.",
+    "design_groups_used": {
+      "experimental": ["rct", "quasi_experimental"],
+      "review": ["systematic_review", "meta_analysis", "scoping_bibliometric_review"],
+      "non_experimental": ["observational_correlational", "survey", "qualitative", "mixed_methods", "case_study", "design_based_research", "system_development_evaluation", "conceptual_theoretical", "position_commentary"],
+      "reconcile_note": "Ids follow the study-design-classification skill (design-cues.json). If design_rules.json uses different ids, Pipeline maps them here and Evidence re-approves the mapping. A 'regression_discontinuity' label, if Method adds one, belongs in 'experimental' for this flag (WWC treats RDD like RCT; knowledge/evidence-expert/education-evidence-standards-wwc.md)."
+    },
+    "causal_language_nonexperimental": {
+      "condition": "At least one sentence with role in {finding, interpretation, recommendation}, verb_class 'causal' (not only weak cues), negated = false; AND none of the record's design_labels is in design_groups_used.experimental or design_groups_used.review; AND design_primary is not 'unclassified'; AND design_confidence is 'high' or 'medium'.",
+      "display": "Causal wording in an abstract classified as non-experimental",
+      "tooltip": "The authors use cause-and-effect wording (for example '{cue}') in a {role_display} sentence, but EDUINTEL's rule-based classifier labelled the study design as {design_display}. Designs without a comparison created by the researchers usually cannot separate an effect from other explanations. This is a cue for careful reading, not a judgement of the study; the classifier can be wrong.",
+      "severity": "display_warning",
+      "never": "Never shown as an error, red badge, score, or 'misleading' label."
+    },
+    "causal_language_design_uncertain": {
+      "condition": "Same sentence condition as above, AND (design_primary is 'unclassified' OR design_confidence is 'low').",
+      "display": "Causal wording; study design could not be determined from the abstract",
+      "severity": "info"
+    },
+    "causal_language_no_comparison_cue": {
+      "condition": "Same sentence condition, AND design_labels include quasi_experimental but not rct, AND record-level no_comparison_group_cue is true.",
+      "display": "Causal wording with a before-after comparison only (no comparison group detected)",
+      "tooltip": "Change from pre-test to post-test without a comparison group can also come from practice, maturation or other teaching.",
+      "severity": "info"
+    },
+    "causal_language_review_report": {
+      "condition": "Same sentence condition, AND a design label is in design_groups_used.review.",
+      "display": "Causal wording reported by a review",
+      "tooltip": "Whether a review can support causal wording depends on the designs it included, which EDUINTEL cannot check from the abstract.",
+      "severity": "info"
+    },
+    "interpretation_direction_differs": {
+      "condition": "record_direction is null or negative, AND at least one interpretation or recommendation sentence has interpretation_direction 'positive' (high or medium confidence).",
+      "display": "The authors' conclusion is more favourable than the reported result sentences",
+      "tooltip": "Detected from wording only. Abstracts may omit results that support the conclusion. Pattern described as 'spin' by Boutron et al. (2010), doi:10.1001/jama.2010.651.",
+      "severity": "info"
+    },
+    "booster_in_interpretation": {
+      "condition": "See sentence_features.boosters.flag.",
+      "display": "Strong wording in the authors' conclusion",
+      "severity": "info"
+    },
+    "perception_as_outcome": {
+      "condition": "All finding sentences with a direction other than unclear have measure_type_cue self_report only, AND an interpretation sentence contains a favourable cue with 'effective', 'effectiveness', 'improve' or 'enhance'.",
+      "display": "Conclusion about effectiveness based on reported perceptions",
+      "severity": "info"
+    },
+    "display_gate": "Until nlp-evaluator publishes per-flag precision in site/data/evaluation.json, every flag is shown with 'Accuracy not yet evaluated'. Recommendation (not a verified threshold): show causal_language_nonexperimental by default only if its benchmark precision is at least 0.80 with n reported; otherwise show it collapsed under 'experimental cues'."
+  },
+  "conflict_detection": {
+    "purpose": "Show findings reported in different directions for the same category and outcome side by side, with the design and context of each, without netting, averaging or counting votes.",
+    "unit": "(category_id, outcome_entity_id), where category_id comes from taxonomy.json labels with confidence high or medium, and outcome_entity_id is a LEARNING_OUTCOME entity id inside a finding sentence. Optional second unit for the gap matrix: (category_id, population_id).",
+    "eligible_records": "Included, non-retracted records whose outcome_directions contain the outcome with direction in {positive, negative, null, mixed} and confidence high or medium. Records with design group 'review' are listed in a separate band and do not count toward minimum support.",
+    "sides": {
+      "positive": "Reported as favourable by the authors",
+      "null_or_negative": "Reported as no difference, no effect or unfavourable by the authors",
+      "mixed": "Reported in more than one direction within the same record"
+    },
+    "minimum_support": {
+      "rule": "A reported conflict exists when at least 2 distinct primary-study records are on the positive side AND at least 2 distinct primary-study records are on the null_or_negative side (4 or more eligible primary-study records in total).",
+      "rationale": "One record per side is too easily produced by a single misclassified sentence. The thresholds are heuristic defaults (Recommendation), versioned with this file, and must be stated on the page.",
+      "below_threshold": "Pairs with 1 record on one side are not called conflicts. They may appear in the record list as 'Findings in other directions also reported (1 record)'."
+    },
+    "entry_fields": ["record_id", "citation (authors' surnames as in the bibliographic record, year, title, venue)", "doi_or_source_url", "sentence_id with offsets (verbatim quote of the finding sentence)", "direction and direction_confidence", "hedged", "design_primary and design_confidence", "n_band and the stated N with unit (never summed)", "population labels", "comparator_text or 'comparison not stated'", "outcome_measure_type", "publication_year", "flags on the record"],
+    "differences_to_check": {
+      "rule": "For the conflict, list each field among design group, population, comparator_text presence, outcome_measure_type, n_band and publication-year range whose value sets differ between the positive and null_or_negative sides. Display as plain descriptive text.",
+      "display_template": "The two sides differ in: {fields}. Differences like these can explain different results (knowledge/evidence-expert/conflicting-results-heterogeneity.md)."
+    },
+    "ordering": "Within each side: publication_year descending, then record_id ascending. Never by citation count, direction count or tone.",
+    "display_rules": [
+      "Columns in fixed order: positive, null_or_negative, mixed; reviews in a separate band below.",
+      "Column headers carry no counts. No totals, ratios, percentages, bars or 'winner' comparing the sides.",
+      "Every entry links to its record card and source (DOI or landing page). Both sides always link to their sources.",
+      "Quotes are verbatim, in quotation styling, labelled 'reported finding (authors' words)'; EDUINTEL labels are separate badges.",
+      "No VADER tone appears in this view."
+    ],
+    "caption": "Findings reported in both directions. These sentences come from different studies that may differ in comparison condition, outcome measure, design, sample and context, which can explain the differences. This view does not weigh, net or count the evidence, and it does not say which result is correct. Directions were detected from abstract wording by rule-based NLP (claim_cues v1.0.0) and can be wrong.",
+    "empty_state": "No reported conflict detected for this category in this corpus. This does not mean the findings agree: many result sentences have no detectable outcome or direction.",
+    "output": "site/data/conflicts.json (envelope per ADR-0001; schema by software-architect). Shape: {\"category\": id, \"outcome\": id, \"rule\": \"claim_cues v1.0.0 min 2+2\", \"positive\": [entry], \"null_or_negative\": [entry], \"mixed\": [entry], \"reviews\": [entry], \"differences_to_check\": [field], \"caption\": str}"
+  },
+  "output_shape": {
+    "per_sentence": {
+      "record_id": "W123",
+      "sent": 4,
+      "start": 512,
+      "end": 640,
+      "role": "interpretation",
+      "role_basis": "cue | heading | position | counter_cue",
+      "role_confidence": "high | medium | low",
+      "secondary_role": null,
+      "role_cues": [{"text": "suggest", "start": 520, "end": 527, "rule": "ROLE_INTERP_MATRIX"}],
+      "verb_class": "causal",
+      "verb_cues": [{"text": "enhance", "start": 600, "end": 607, "rule": "VERB_CAUSAL", "weak": false}],
+      "direction": null,
+      "interpretation_direction": "positive",
+      "direction_cues": [],
+      "direction_confidence": null,
+      "hedged": true,
+      "hedges": [{"text": "may", "start": 590, "end": 593}],
+      "boosters": [],
+      "negated": false,
+      "negation_cues": [],
+      "outcome_entities": ["learning_outcomes"],
+      "comparator_text": null,
+      "measure_type_cues": [],
+      "flags": ["causal_language_nonexperimental"],
+      "rules_version": "claim_cues v1.0.0"
+    },
+    "per_record": {
+      "structured_abstract": false,
+      "record_direction": "positive | negative | mixed | null | unclear | not_stated",
+      "outcome_directions": [{"outcome": "learning_outcomes", "direction": "null", "sentence_ids": [5], "confidence": "high"}],
+      "limitation_sentence_present": true,
+      "limitation_subtypes": ["sample_size"],
+      "future_work_sentence_ids": [9],
+      "no_comparison_group_cue": false,
+      "sem_context": false,
+      "longitudinal_cue": false,
+      "measure_types": ["self_report"],
+      "sample_sizes": [{"n": 120, "unit": "students", "sent": 2, "start": 300, "end": 312}],
+      "n_band": "100_499",
+      "record_flags": ["causal_language_nonexperimental"],
+      "claim_rules_version": "claim_cues v1.0.0"
+    },
+    "text_note": "Per-sentence output stores offsets; sentence text is read from the record (no separate bulk text export, CLAUDE.md §7).",
+    "forbidden_fields": ["effect_size", "quality_score", "risk_of_bias", "certainty", "evidence_score", "evidence_strength", "works", "verdict", "sentiment_direction"]
+  },
+  "ui_wording": {
+    "allowed": ["N records in this corpus report a favourable result for X (authors' words)", "reported finding (authors' words)", "authors' interpretation", "limitation stated by the authors", "findings reported in both directions", "causal wording in an abstract classified as non-experimental", "design cues detected in the abstract"],
+    "forbidden": ["research shows", "studies prove", "evidence shows", "AI improves", "AI works", "effective / not effective (as EDUINTEL's judgement)", "strong evidence", "moderate evidence", "weak evidence", "high certainty", "low certainty", "high quality", "low quality", "misleading", "spin: yes", "EDUINTEL found", "the literature agrees", "consensus", "most studies show"]
+  },
+  "evaluation": {
+    "owner": "nlp-evaluator (Evidence is never the sole annotator; ADR-0004)",
+    "sample": "About 300 benchmark sentences stratified by role and by structured vs unstructured abstracts, plus the record-level flags of the 60-100 benchmark abstracts.",
+    "metrics": ["per-role precision, recall, F1 with n per class", "direction confusion matrix over positive/negative/mixed/null/unclear with n", "per-flag precision with n (recall reported where definable)", "verb_class precision on hard negatives (SEM 'effects', negated causal verbs, hedged causal verbs)", "Cohen's kappa between the two independent passes"],
+    "disclosure": "If any pass is AI-assisted: 'AI-assisted reference labels, not human gold'.",
+    "status_until_evaluated": "Accuracy not yet evaluated"
+  },
+  "test_cases": {
+    "note": "Constructed sentences, not corpus or benchmark text. Expected values are the spec's intended behaviour for unit tests in tests/unit/test_claims.py (owner: pipeline-engineer). 'design' is the record context used for flags.",
+    "cases": [
+      {"id": "TC01", "text": "Results showed that students in the experimental group scored significantly higher than those in the control group (p < .01).", "expected": {"role": "finding", "direction": "positive", "verb_class": "descriptive", "negated": false, "direction_confidence": "high"}},
+      {"id": "TC02", "text": "No significant differences were found between the two groups in post-test scores.", "expected": {"role": "finding", "direction": "null", "negated": true}},
+      {"id": "TC03", "text": "The chatbot did not significantly improve writing performance.", "design": {"design_labels": ["survey"], "design_primary": "survey", "design_confidence": "high"}, "expected": {"role": "finding", "direction": "null", "verb_class": "causal", "negated": true, "flags": []}},
+      {"id": "TC04", "text": "These findings suggest that AI tutors may enhance learning outcomes.", "design": {"design_labels": ["survey"], "design_primary": "survey", "design_confidence": "high"}, "expected": {"role": "interpretation", "direction": null, "interpretation_direction": "positive", "verb_class": "causal", "hedged": true, "flags": ["causal_language_nonexperimental"]}},
+      {"id": "TC05", "text": "These findings suggest that AI tutors may enhance learning outcomes.", "design": {"design_labels": ["rct"], "design_primary": "rct", "design_confidence": "high"}, "expected": {"role": "interpretation", "hedged": true, "flags": []}},
+      {"id": "TC06", "text": "These findings suggest that AI tutors may enhance learning outcomes.", "design": {"design_labels": [], "design_primary": "unclassified", "design_confidence": "unclassified"}, "expected": {"role": "interpretation", "flags": ["causal_language_design_uncertain"]}},
+      {"id": "TC07", "text": "Students' use of ChatGPT was associated with higher self-efficacy.", "design": {"design_labels": ["survey"], "design_primary": "survey", "design_confidence": "high"}, "expected": {"role": "finding", "direction": "positive", "verb_class": "associational", "flags": []}},
+      {"id": "TC08", "text": "The intervention significantly reduced students' test anxiety.", "design": {"design_labels": ["quasi_experimental"], "design_primary": "quasi_experimental", "design_confidence": "high"}, "expected": {"role": "finding", "direction": "positive", "verb_class": "causal", "flags": []}},
+      {"id": "TC09", "text": "Cheating rates were significantly higher in the AI condition.", "expected": {"role": "finding", "direction": "negative"}},
+      {"id": "TC10", "text": "The control group outperformed the AI-assisted group on the final test.", "expected": {"role": "finding", "direction": "negative"}},
+      {"id": "TC11", "text": "We found no evidence that the tool harmed learning.", "expected": {"role": "finding", "direction": "null", "negated": true}},
+      {"id": "TC12", "text": "Engagement increased significantly, but no significant difference in achievement was observed.", "expected": {"role": "finding", "direction": "mixed"}},
+      {"id": "TC13", "text": "Not only did the tool support revision, it also significantly improved feedback uptake.", "expected": {"role": "finding", "direction": "positive", "negated": false}},
+      {"id": "TC14", "text": "Students who used the AI tutor performed worse on the delayed post-test.", "expected": {"role": "finding", "direction": "negative", "longitudinal_cue": true}},
+      {"id": "TC15", "text": "Future research should examine long-term effects in K-12 settings.", "expected": {"role": "future_work", "direction": null, "flags": [], "population_counts_for_record": false}},
+      {"id": "TC16", "text": "This study was limited by a small sample from a single university.", "expected": {"role": "limitation", "limitation_subtypes": ["sample_size", "sampling_generalisability"]}},
+      {"id": "TC17", "text": "This study examines the effect of generative AI on undergraduate writing.", "design": {"design_labels": ["survey"], "design_primary": "survey", "design_confidence": "high"}, "expected": {"role": "objective", "verb_class": "causal", "flags": []}},
+      {"id": "TC18", "text": "Teachers should receive training before adopting AI tools in their classrooms.", "expected": {"role": "recommendation"}},
+      {"id": "TC19", "text": "In recent years, generative AI has been increasingly used in education.", "expected": {"role": "background"}},
+      {"id": "TC20", "text": "Data were collected through semi-structured interviews with 24 teachers.", "expected": {"role": "method", "sample_sizes": [{"n": 24, "unit": "teachers"}], "n_band": "lt30"}},
+      {"id": "TC21", "text": "Participants reported that they found the chatbot helpful for brainstorming.", "expected": {"role": "finding", "direction": "positive", "direction_confidence": "medium", "measure_type_cues": ["self_report"]}},
+      {"id": "TC22", "text": "Self-efficacy was positively correlated with anxiety (r = .32, p < .01).", "expected": {"role": "finding", "direction": "unclear", "verb_class": "associational", "note": "'positively correlated' is a statistical sign, not favourability; with no other direction cue the direction is unclear."}},
+      {"id": "TC23", "text": "Cognitive load decreased significantly in the AI condition.", "expected": {"role": "finding", "direction": "unclear"}},
+      {"id": "TC24", "text": "Previous studies have shown that intelligent tutoring systems improve learning.", "expected": {"role": "background", "flags": []}},
+      {"id": "TC25", "text": "RESULTS: Learners in the AI condition completed more tasks than those in the comparison group.", "expected": {"role": "finding", "role_basis": "heading", "direction": "positive"}},
+      {"id": "TC26", "text": "This paper discusses the limitations of large language models for assessment.", "expected": {"role": "objective"}},
+      {"id": "TC27", "text": "Use of the AI assistant had a significant effect on perceived usefulness in the PLS-SEM model.", "design": {"design_labels": ["survey"], "design_primary": "survey", "design_confidence": "high"}, "expected": {"role": "finding", "verb_class": "causal", "flags": ["causal_language_nonexperimental"], "sem_context": true}}
+    ],
+    "record_direction_cases": [
+      {"sentence_directions": ["positive", "null"], "expected": "mixed"},
+      {"sentence_directions": ["positive", "unclear"], "expected": "positive"},
+      {"sentence_directions": ["null", "negative"], "expected": "mixed"},
+      {"sentence_directions": ["unclear"], "expected": "unclear"},
+      {"sentence_directions": [], "expected": "not_stated"},
+      {"sentence_directions": ["mixed"], "expected": "mixed"}
+    ],
+    "interpretation_direction_case": {"record_direction": "null", "interpretation_directions": ["positive"], "expected_record_flags": ["interpretation_direction_differs"]}
+  },
+  "changelog": [
+    {"version": "claim_cues v1.0.0", "date": "2026-12-04", "author": "evidence-expert", "change": "Initial specification (Step 6, Phases 2 and 5). Not yet evaluated."}
+  ]
+}

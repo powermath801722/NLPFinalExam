@@ -35,6 +35,13 @@ def _r(x: float) -> float:
     return round(float(x), ROUND)
 
 
+def _raw_prf(tp: int, fp: int, fn: int) -> tuple[float, float, float]:
+    """Unrounded (p, r, f); used for averages so rounding never accumulates."""
+    p = tp / (tp + fp) if tp + fp else 0.0
+    r = tp / (tp + fn) if tp + fn else 0.0
+    return p, r, (2 * p * r / (p + r) if p + r else 0.0)
+
+
 def prf_from_counts(tp: int, fp: int, fn: int) -> dict:
     """P/R/F1 from raw counts.
 
@@ -44,13 +51,11 @@ def prf_from_counts(tp: int, fp: int, fn: int) -> dict:
     if min(tp, fp, fn) < 0:
         raise ValueError(f"negative count: tp={tp} fp={fp} fn={fn}")
     undefined: list[str] = []
-    p = tp / (tp + fp) if tp + fp else 0.0
-    r = tp / (tp + fn) if tp + fn else 0.0
+    p, r, f = _raw_prf(tp, fp, fn)
     if tp + fp == 0:
         undefined.append("precision")
     if tp + fn == 0:
         undefined.append("recall")
-    f = 2 * p * r / (p + r) if p + r else 0.0
     return {"p": _r(p), "r": _r(r), "f": _r(f), "tp": tp, "fp": fp, "fn": fn,
             "support": tp + fn, "n_pred": tp + fp, "undefined": undefined}
 
@@ -61,9 +66,10 @@ def _averages(per: dict[str, dict]) -> dict:
     fp = sum(v["fp"] for v in per.values())
     fn = sum(v["fn"] for v in per.values())
     k = len(per)
-    macro = {"p": _r(sum(v["p"] for v in per.values()) / k) if k else 0.0,
-             "r": _r(sum(v["r"] for v in per.values()) / k) if k else 0.0,
-             "f": _r(sum(v["f"] for v in per.values()) / k) if k else 0.0,
+    raw = [_raw_prf(v["tp"], v["fp"], v["fn"]) for v in per.values()]
+    macro = {"p": _r(sum(x[0] for x in raw) / k) if k else 0.0,
+             "r": _r(sum(x[1] for x in raw) / k) if k else 0.0,
+             "f": _r(sum(x[2] for x in raw) / k) if k else 0.0,
              "n_labels": k}
     return {"micro": prf_from_counts(tp, fp, fn), "macro": macro}
 

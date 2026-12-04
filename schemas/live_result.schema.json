@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/live_result.schema.json",
+  "title": "Pyodide worker result for 'Analyze Your Own Research' (ADR-0002)",
+  "description": "The `result` field of the worker -> page message {type: 'result', id, result}. Not a site/data file and has no envelope. Produced in the browser by site/py/live_nltk.py (NLTK 3.9.4 in Pyodide 314.0.8); never sent over the network. Entity matches come separately from js/pattern-matcher.js on the main thread.",
+  "x-eduintel": {
+    "file": null,
+    "content_owner": "pyodide-engineer",
+    "consumers": "views/analyze.js",
+    "load": "computed in your browser"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "method_label",
+    "parity_note",
+    "nltk_version",
+    "n_chars",
+    "sentences",
+    "tokens",
+    "top_terms",
+    "tone",
+    "hedge_lexicon_version"
+  ],
+  "properties": {
+    "method_label": {
+      "const": "computed in your browser"
+    },
+    "parity_note": {
+      "const": "Computed in your browser with NLTK. Sentences split by NLTK Punkt; the corpus uses spaCy sentence boundaries, so results can differ slightly."
+    },
+    "nltk_version": {
+      "const": "3.9.4"
+    },
+    "hedge_lexicon_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "n_chars": {
+      "$ref": "_envelope.schema.json#/$defs/count"
+    },
+    "sentences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "$ref": "_envelope.schema.json#/$defs/count"
+          },
+          "end": {
+            "$ref": "_envelope.schema.json#/$defs/count"
+          },
+          "tone": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "hedges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "cue": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "start": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "end": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                }
+              },
+              "required": [
+                "cue",
+                "end",
+                "start"
+              ]
+            }
+          },
+          "boosters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "cue": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "start": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "end": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                }
+              },
+              "required": [
+                "cue",
+                "end",
+                "start"
+              ]
+            }
+          },
+          "negated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "boosters",
+          "end",
+          "hedges",
+          "negated",
+          "start",
+          "tone"
+        ]
+      },
+      "description": "Offsets into the submitted text; the text itself is not echoed back."
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "n_tokens": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "n_types": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "ttr": {
+          "anyOf": [
+            {
+              "$ref": "_envelope.schema.json#/$defs/share"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mattr": {
+          "anyOf": [
+            {
+              "$ref": "_envelope.schema.json#/$defs/share"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mtld": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "mattr",
+        "mtld",
+        "n_tokens",
+        "n_types",
+        "ttr"
+      ]
+    },
+    "top_terms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "count": {
+            "$ref": "_envelope.schema.json#/$defs/count"
+          }
+        },
+        "required": [
+          "count",
+          "term"
+        ]
+      },
+      "maxItems": 30
+    },
+    "tone": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "n_sents": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "share_pos": {
+          "anyOf": [
+            {
+              "$ref": "_envelope.schema.json#/$defs/share"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "share_neg": {
+          "anyOf": [
+            {
+              "$ref": "_envelope.schema.json#/$defs/share"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "caveat": {
+          "type": "string",
+          "pattern": "exploratory"
+        }
+      },
+      "required": [
+        "caveat",
+        "mean",
+        "n_sents",
+        "share_neg",
+        "share_pos"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "method_label": "computed in your browser",
+      "parity_note": "Computed in your browser with NLTK. Sentences split by NLTK Punkt; the corpus uses spaCy sentence boundaries, so results can differ slightly.",
+      "nltk_version": "3.9.4",
+      "hedge_lexicon_version": "eduintel-hedge-v1",
+      "n_chars": 21,
+      "sentences": [
+        {
+          "start": 0,
+          "end": 21,
+          "tone": 0.0,
+          "hedges": [],
+          "boosters": [],
+          "negated": false
+        }
+      ],
+      "tokens": {
+        "n_tokens": 4,
+        "n_types": 4,
+        "ttr": 1.0,
+        "mattr": null,
+        "mtld": null
+      },
+      "top_terms": [
+        {
+          "term": "example",
+          "count": 1
+        }
+      ],
+      "tone": {
+        "n_sents": 1,
+        "mean": 0.0,
+        "share_pos": 0.0,
+        "share_neg": 0.0,
+        "caveat": "Evaluative tone (VADER) is exploratory; it does not measure whether anything works."
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

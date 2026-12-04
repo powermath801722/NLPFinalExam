@@ -244,16 +244,17 @@ def deduplicate(records: list[dict], snapshot_date: str) -> tuple[list[dict], li
             x = parent[x]
         return x
 
-    def try_union(i: int, j: int) -> bool:
+    def try_union(i: int, j: int) -> str:
+        """Return "new" (groups joined), "same" (already one group) or "blocked" (two DOIs)."""
         ri, rj = find(i), find(j)
         if ri == rj:
-            return True
+            return "same"
         if len(group_dois[ri] | group_dois[rj]) > 1:
-            return False
+            return "blocked"
         keep, drop = (ri, rj) if ri < rj else (rj, ri)
         parent[drop] = keep
         group_dois[keep] = group_dois[ri] | group_dois[rj]
-        return True
+        return "new"
 
     log: list[dict] = []
 
@@ -294,9 +295,13 @@ def deduplicate(records: list[dict], snapshot_date: str) -> tuple[list[dict], li
     review_entries = []
     for i, j, res in pending:
         if res["decision"] == "merge":
-            if try_union(i, j):
+            outcome = try_union(i, j)
+            if outcome == "new":
                 title_merges += 1
                 title_entries.append((i, j, res))
+            elif outcome == "same":  # already joined through another pair: logged, not counted as a merge
+                review_entries.append(entry(i, j, dict(res, decision="merge_transitive"),
+                                            note="already in the same group via another merge"))
             else:
                 review_entries.append(entry(i, j, dict(res, decision="review"), note="blocked: group would hold two DOIs"))
         else:  # review, or distinct-but-close (logged only)
@@ -336,6 +341,7 @@ def deduplicate(records: list[dict], snapshot_date: str) -> tuple[list[dict], li
     counts = {
         "duplicates_doi": sum(1 for e in log if e["decision"] == "merge" and e["rule"] == "doi_exact"),
         "duplicates_title": sum(1 for e in log if e["decision"] == "merge" and e["rule"] != "doi_exact"),
+        "merge_transitive_pairs": sum(1 for e in log if e["decision"] == "merge_transitive"),
         "review_pending": sum(1 for e in log if e["decision"] == "review"),
         "distinct_close_logged": sum(1 for e in log if e["decision"] == "distinct"),
         "records_in": len(recs),

@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/build_info.schema.json",
+  "title": "Build information, versions, counts, timings and sizes",
+  "description": "The only file with volatile values (timestamp, durations). Also carries the performance data (merged per ADR-0006). Read by the footer, the NLP Methodology & Validation view and QA.",
+  "x-eduintel": {
+    "file": "site/data/build_info.json",
+    "budget_bytes": 50000,
+    "content_owner": "pipeline-engineer",
+    "export_owner": "pipeline-engineer",
+    "consumers": "app.js (footer, version banner), views/methodology.js, tests",
+    "load": "page load (tiny)"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/build_info"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "built_at": {
+          "$ref": "_envelope.schema.json#/$defs/datetime"
+        },
+        "context": {
+          "enum": [
+            "production",
+            "deploy-preview",
+            "branch-deploy",
+            "dev",
+            "local"
+          ],
+          "description": "Netlify CONTEXT, or 'local' outside Netlify."
+        },
+        "commit_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{7,40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "versions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "python": {
+              "type": "string",
+              "pattern": "^3\\.13\\.[0-9]+$"
+            },
+            "nltk": {
+              "const": "3.9.4"
+            },
+            "spacy": {
+              "type": "string",
+              "pattern": "^3\\.8\\.[0-9]+$"
+            },
+            "en_core_web_sm": {
+              "const": "3.8.0"
+            },
+            "scikit_learn": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+            },
+            "jsonschema": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+            },
+            "pyodide": {
+              "const": "314.0.8"
+            },
+            "pyodide_nltk": {
+              "const": "3.9.4"
+            }
+          },
+          "required": [
+            "en_core_web_sm",
+            "jsonschema",
+            "nltk",
+            "pyodide",
+            "pyodide_nltk",
+            "python",
+            "scikit_learn",
+            "spacy"
+          ]
+        },
+        "spec_versions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/spec_name"
+          },
+          "description": "Version string of every spec/lexicon consumed (taxonomy, design_rules, claim_cues, hedge lexicon, entity patterns, ...)."
+        },
+        "nltk_data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "package": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^nltk_data/[a-z0-9_]+\\.zip$"
+              },
+              "bytes": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "sha256": {
+                "$ref": "_envelope.schema.json#/$defs/sha256"
+              }
+            },
+            "required": [
+              "bytes",
+              "package",
+              "path",
+              "sha256"
+            ]
+          },
+          "description": "Zips published in site/nltk_data/ for the Pyodide worker."
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "n_records": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "n_shards": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "records_per_shard": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "n_sentences": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "n_entity_mentions": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "n_retracted_excluded": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "n_errors_tolerated": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            }
+          },
+          "required": [
+            "n_entity_mentions",
+            "n_errors_tolerated",
+            "n_records",
+            "n_retracted_excluded",
+            "n_sentences",
+            "n_shards",
+            "records_per_shard"
+          ]
+        },
+        "durations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "stage": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "n": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "n",
+              "seconds",
+              "stage"
+            ]
+          },
+          "description": "Per-stage wall-clock durations in build order."
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^data/[a-z0-9_/.-]+\\.json$"
+              },
+              "schema": {
+                "type": "string",
+                "pattern": "^eduintel/[a-z][a-z0-9_]*$"
+              },
+              "bytes": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "gzip_bytes": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "budget_bytes": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              }
+            },
+            "required": [
+              "budget_bytes",
+              "bytes",
+              "gzip_bytes",
+              "path",
+              "schema"
+            ]
+          },
+          "description": "Every other file in site/data/ (sorted by path), with raw and gzip sizes and its budget."
+        },
+        "totals": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "data_bytes": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "data_gzip_bytes": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "data_budget_bytes": {
+              "const": 25000000
+            },
+            "n_files": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            }
+          },
+          "required": [
+            "data_budget_bytes",
+            "data_bytes",
+            "data_gzip_bytes",
+            "n_files"
+          ]
+        }
+      },
+      "required": [
+        "built_at",
+        "commit_ref",
+        "context",
+        "counts",
+        "durations",
+        "files",
+        "nltk_data",
+        "spec_versions",
+        "totals",
+        "versions"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/build_info",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "source metadata"
+        ]
+      },
+      "data": {
+        "built_at": "2026-12-05T10:00:00Z",
+        "context": "local",
+        "commit_ref": null,
+        "versions": {
+          "python": "3.13.1",
+          "nltk": "3.9.4",
+          "spacy": "3.8.0",
+          "en_core_web_sm": "3.8.0",
+          "scikit_learn": "1.0.0",
+          "jsonschema": "4.0.0",
+          "pyodide": "314.0.8",
+          "pyodide_nltk": "3.9.4"
+        },
+        "spec_versions": {
+          "taxonomy": "taxonomy v1.0"
+        },
+        "nltk_data": [
+          {
+            "package": "vader_lexicon",
+            "path": "nltk_data/vader_lexicon.zip",
+            "bytes": 1,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "counts": {
+          "n_records": 1,
+          "n_shards": 1,
+          "records_per_shard": 100,
+          "n_sentences": 0,
+          "n_entity_mentions": 0,
+          "n_retracted_excluded": 0,
+          "n_errors_tolerated": 0
+        },
+        "durations": [
+          {
+            "stage": "preflight",
+            "seconds": 0.1,
+            "n": null
+          }
+        ],
+        "files": [
+          {
+            "path": "data/records_index.json",
+            "schema": "eduintel/records_index",
+            "bytes": 1,
+            "gzip_bytes": 1,
+            "budget_bytes": 1500000
+          }
+        ],
+        "totals": {
+          "data_bytes": 1,
+          "data_gzip_bytes": 1,
+          "data_budget_bytes": 25000000,
+          "n_files": 1
+        }
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records.",
+  "$defs": {
+    "spec_name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    }
+  }
+}

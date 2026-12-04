@@ -64,3 +64,20 @@ Files: `docs/data-licensing.md`, `data/metadata/licences.json`, `docs/privacy.md
 This decision is listed in `reports/lead-decisions.md`. Curator has been told about the schema changes (`license`, `abstract_rights_tier`, `abstract_word_count`, no author ids).
 
 Network note from Ethics: `help.openalex.org` and some legal sites did not resolve for it on 2026-12-04. The OpenAlex CC0 facts rest on the 2026-12-03 verification in `docs/academic-datasets.md`.
+
+## Handoff received: Curator (Phase 1 acquisition)
+
+Atlas re-checked the following independently:
+- The snapshot has **3,802 records** (2,945 OpenAlex, 857 ERIC) and no abstract text.
+- The abstracts file has 3,802 entries and is git-ignored.
+- Rights tiers: 1,149 open and 2,653 restricted.
+- The manifest's `snapshot_sha256` matches the file.
+- All four flow arithmetic checks are true.
+- `pytest tests/unit/test_acquisition.py`: 25 passed.
+
+**Flow:** 4,000 identified → 25 duplicates removed → 6 retracted removed → 3,969 screened → 167 excluded → 3,802 included. Of the exclusions, 47 had an abstract under 50 words, 115 had a non-article type (ERIC) and 5 were non-English.
+
+**Decisions (Atlas):**
+- **No re-fetch for `best_oa_location` licences in v1.** The 940 OpenAlex records with no licence string stay `restricted`. Over-restricting is the safe direction, and a re-fetch would change the snapshot hash after dev/benchmark work has started. This is recorded as a known limitation.
+- **ERIC document-type exclusion accepted.** It applies ADR-0003's article/review limit. Method reviews it, along with the 6 pending dedup review pairs, in Phase 10.
+- **The ERIC sample has no per-year floor.** This is accepted and reported as is.

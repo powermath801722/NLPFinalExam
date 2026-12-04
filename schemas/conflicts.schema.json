@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/conflicts.schema.json",
+  "title": "Findings reported in both directions",
+  "description": "Per category (and population), finding sentences with opposite reported directions shown side by side. Never netted, averaged or vote-counted.",
+  "x-eduintel": {
+    "file": "site/data/conflicts.json",
+    "budget_bytes": 1000000,
+    "content_owner": "evidence-expert",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/evidence.js, the 7 category views",
+    "load": "on entering those views"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/conflicts"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "population": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/snake_id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "n_records": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "record_id": {
+                      "$ref": "_envelope.schema.json#/$defs/record_id"
+                    },
+                    "sent": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "start": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "end": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "direction": {
+                      "$ref": "_envelope.schema.json#/$defs/direction"
+                    },
+                    "design": {
+                      "$ref": "_envelope.schema.json#/$defs/snake_id"
+                    },
+                    "design_confidence": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/confidence"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "sample_n": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "hedged": {
+                      "type": "boolean"
+                    },
+                    "negated": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "design",
+                    "design_confidence",
+                    "direction",
+                    "end",
+                    "hedged",
+                    "negated",
+                    "record_id",
+                    "sample_n",
+                    "sent",
+                    "start",
+                    "text"
+                  ],
+                  "description": "Verbatim finding sentence (excerpt, quoted with citation and link-back)."
+                },
+                "maxItems": 60,
+                "description": "Sorted by direction, then record_id, sent."
+              }
+            },
+            "required": [
+              "category",
+              "items",
+              "n_records",
+              "population"
+            ]
+          },
+          "description": "Sorted by category, population."
+        }
+      },
+      "required": [
+        "caption",
+        "groups"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/conflicts",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "rule-based classifier",
+          "spaCy"
+        ]
+      },
+      "data": {
+        "caption": "Findings reported in both directions (authors' words). Not netted or averaged.",
+        "groups": [
+          {
+            "category": "example_category",
+            "population": null,
+            "n_records": 1,
+            "items": [
+              {
+                "record_id": "W1",
+                "sent": 1,
+                "start": 22,
+                "end": 43,
+                "text": "Example sentence two.",
+                "direction": "positive",
+                "design": "unclassified",
+                "design_confidence": null,
+                "sample_n": null,
+                "hedged": false,
+                "negated": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

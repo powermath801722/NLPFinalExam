@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/tfidf.schema.json",
+  "title": "Distinctive terms (TF-IDF) per category and per period",
+  "description": "Mean TF-IDF weight of terms in a group relative to the corpus (scikit-learn TfidfVectorizer over spaCy lemmas). Descriptive vocabulary, not importance or evidence.",
+  "x-eduintel": {
+    "file": "site/data/tfidf.json",
+    "budget_bytes": 200000,
+    "content_owner": "pipeline-engineer (statistics review: nltk-expert)",
+    "export_owner": "pipeline-engineer",
+    "consumers": "category views, views/trends.js",
+    "load": "on entering those views"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/tfidf"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min_df": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_df": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "ngram_range": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "items": false,
+              "minItems": 2
+            },
+            "top_n": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "max_df",
+            "min_df",
+            "ngram_range",
+            "top_n"
+          ]
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from_year": {
+                "$ref": "_envelope.schema.json#/$defs/year"
+              },
+              "to_year": {
+                "$ref": "_envelope.schema.json#/$defs/year"
+              }
+            },
+            "required": [
+              "from_year",
+              "key",
+              "to_year"
+            ]
+          }
+        },
+        "by_category": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "n_docs": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "terms": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/term_score"
+                },
+                "maxItems": 50,
+                "description": "Sorted by score desc, ties by term."
+              }
+            },
+            "required": [
+              "key",
+              "n_docs",
+              "terms"
+            ]
+          }
+        },
+        "by_period": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "n_docs": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "terms": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/term_score"
+                },
+                "maxItems": 50,
+                "description": "Sorted by score desc, ties by term."
+              }
+            },
+            "required": [
+              "key",
+              "n_docs",
+              "terms"
+            ]
+          }
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "by_category",
+        "by_period",
+        "caption",
+        "params",
+        "periods"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/tfidf",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "scikit-learn",
+          "spaCy"
+        ]
+      },
+      "data": {
+        "params": {
+          "min_df": 3,
+          "max_df": 0.8,
+          "ngram_range": [
+            1,
+            2
+          ],
+          "top_n": 25
+        },
+        "periods": [
+          {
+            "key": "2023-2026",
+            "from_year": 2023,
+            "to_year": 2026
+          }
+        ],
+        "by_category": [
+          {
+            "key": "example_category",
+            "n_docs": 1,
+            "terms": [
+              {
+                "term": "example",
+                "score": 0.1
+              }
+            ]
+          }
+        ],
+        "by_period": [],
+        "caption": "Distinctive vocabulary of each group, not a measure of importance."
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/evidence_profile.schema.json",
+  "title": "Evidence profile per taxonomy category",
+  "description": "Descriptive counts from abstracts per category: designs, sample-size bands, paradigms, reported directions and reading cues. Not a quality or certainty rating; no score, certainty, effect-size or 'works' field exists by design.",
+  "x-eduintel": {
+    "file": "site/data/evidence_profile.json",
+    "budget_bytes": 100000,
+    "content_owner": "evidence-expert",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/evidence.js (Evidence Landscape), the 7 category views",
+    "load": "on entering those views"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/evidence_profile"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "caption": {
+          "const": "Descriptive counts from abstracts. Not a quality or certainty rating."
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "n_records": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "by_design": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/keyed_count"
+                }
+              },
+              "by_paradigm": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/keyed_count"
+                }
+              },
+              "by_n_band": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "enum": [
+                        "lt30",
+                        "30_99",
+                        "100_499",
+                        "ge500",
+                        "not_stated"
+                      ]
+                    },
+                    "n": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "n"
+                  ]
+                }
+              },
+              "by_direction": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "$ref": "_envelope.schema.json#/$defs/direction"
+                    },
+                    "n": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "n"
+                  ]
+                },
+                "description": "Records with at least one finding sentence in each direction."
+              },
+              "causal_wording_non_experimental": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "limitation_stated": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "limitation_not_detected": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              }
+            },
+            "required": [
+              "by_design",
+              "by_direction",
+              "by_n_band",
+              "by_paradigm",
+              "category",
+              "causal_wording_non_experimental",
+              "limitation_not_detected",
+              "limitation_stated",
+              "n_records"
+            ]
+          },
+          "description": "One profile per category, sorted by category."
+        }
+      },
+      "required": [
+        "caption",
+        "profiles"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/evidence_profile",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "rule-based classifier",
+          "spaCy",
+          "NLTK"
+        ]
+      },
+      "data": {
+        "caption": "Descriptive counts from abstracts. Not a quality or certainty rating.",
+        "profiles": [
+          {
+            "category": "example_category",
+            "n_records": 1,
+            "by_design": [
+              {
+                "key": "unclassified",
+                "n": 1
+              }
+            ],
+            "by_paradigm": [],
+            "by_n_band": [
+              {
+                "key": "not_stated",
+                "n": 1
+              }
+            ],
+            "by_direction": [
+              {
+                "key": "positive",
+                "n": 1
+              }
+            ],
+            "causal_wording_non_experimental": 0,
+            "limitation_stated": 0,
+            "limitation_not_detected": 1
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/entity_patterns.schema.json",
+  "title": "EntityRuler patterns for the in-browser JS matcher",
+  "description": "Exported spaCy EntityRuler patterns. Applied in the browser by site/js/pattern-matcher.js, labelled 'spaCy patterns applied in-browser by a JS matcher - not the spaCy model'. LEMMA/POS patterns cannot run in JS and are listed in skipped.",
+  "x-eduintel": {
+    "file": "site/data/entity_patterns.json",
+    "budget_bytes": 300000,
+    "content_owner": "spacy-expert",
+    "export_owner": "pipeline-engineer",
+    "consumers": "js/pattern-matcher.js (Analyze Your Own Research)",
+    "load": "lazy, when the Analyze view opens"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/entity_patterns"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "patterns_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "spacy": {
+          "type": "string",
+          "pattern": "^3\\.8\\.[0-9]+$"
+        },
+        "case": {
+          "const": "lower"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "$ref": "_envelope.schema.json#/$defs/custom_entity_label"
+              },
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "reason"
+            ]
+          }
+        },
+        "phrases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "$ref": "_envelope.schema.json#/$defs/custom_entity_label"
+              },
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "text"
+            ]
+          },
+          "description": "Sorted by label, id, text."
+        },
+        "token_patterns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "$ref": "_envelope.schema.json#/$defs/custom_entity_label"
+              },
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "pattern": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "propertyNames": {
+                    "enum": [
+                      "LOWER",
+                      "ORTH",
+                      "TEXT",
+                      "OP",
+                      "IS_PUNCT",
+                      "IS_DIGIT",
+                      "LIKE_NUM"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "boolean",
+                      "object"
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "pattern"
+            ]
+          }
+        },
+        "concepts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "label": {
+                "$ref": "_envelope.schema.json#/$defs/custom_entity_label"
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "display",
+              "id",
+              "label"
+            ]
+          },
+          "description": "Display name per canonical id (from nlp/patterns/concepts.json)."
+        }
+      },
+      "required": [
+        "case",
+        "concepts",
+        "note",
+        "patterns_version",
+        "phrases",
+        "skipped",
+        "spacy",
+        "token_patterns"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/entity_patterns",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "spaCy",
+          "curated specification"
+        ]
+      },
+      "data": {
+        "patterns_version": "patterns v1.0",
+        "spacy": "3.8.0",
+        "case": "lower",
+        "note": "spaCy patterns applied in-browser by a JS matcher - not the spaCy model.",
+        "skipped": [],
+        "phrases": [
+          {
+            "label": "AI_SYSTEM",
+            "id": "chatgpt",
+            "text": "chatgpt"
+          }
+        ],
+        "token_patterns": [
+          {
+            "label": "RESEARCH_METHOD",
+            "id": "meta_analysis",
+            "pattern": [
+              {
+                "LOWER": "meta"
+              },
+              {
+                "ORTH": "-"
+              },
+              {
+                "LOWER": "analysis"
+              }
+            ]
+          }
+        ],
+        "concepts": [
+          {
+            "id": "chatgpt",
+            "label": "AI_SYSTEM",
+            "display": "ChatGPT"
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

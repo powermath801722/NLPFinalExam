@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/resources.schema.json",
+  "title": "Research sources and resources (grouped links)",
+  "description": "Curated links: data sources and licences, libraries, methodological references and anchor syntheses. Every item has a verification date.",
+  "x-eduintel": {
+    "file": "site/data/resources.json",
+    "budget_bytes": 100000,
+    "content_owner": "academic-research (licences: research-ethics)",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/resources.js (Research Sources & Resources), footer attribution",
+    "load": "on entering the view"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/resources"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "url": {
+                      "$ref": "_envelope.schema.json#/$defs/url"
+                    },
+                    "description": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "kind": {
+                      "$ref": "_envelope.schema.json#/$defs/snake_id"
+                    },
+                    "doi": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/doi"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "licence": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "verified": {
+                      "$ref": "_envelope.schema.json#/$defs/date"
+                    }
+                  },
+                  "required": [
+                    "description",
+                    "doi",
+                    "kind",
+                    "licence",
+                    "title",
+                    "url",
+                    "verified"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "items",
+              "title"
+            ]
+          }
+        }
+      },
+      "required": [
+        "groups"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/resources",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "curated specification"
+        ]
+      },
+      "data": {
+        "groups": [
+          {
+            "id": "data_sources",
+            "title": "Data sources",
+            "items": [
+              {
+                "title": "OpenAlex",
+                "url": "https://openalex.org/",
+                "description": "Bibliographic metadata (CC0).",
+                "kind": "data_source",
+                "doi": null,
+                "licence": "CC0",
+                "verified": "2026-12-03"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

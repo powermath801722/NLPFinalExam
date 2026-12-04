@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/spacy_stats.schema.json",
+  "title": "spaCy corpus statistics and displaCy samples",
+  "description": "Structural and semantic layer (spaCy): entity counts, canonical entities, NER vs EntityRuler, POS distribution, noun-chunk concepts, dependency claim-pattern counts and a small curated set of pre-rendered displaCy samples.",
+  "x-eduintel": {
+    "file": "site/data/spacy_stats.json",
+    "budget_bytes": 600000,
+    "content_owner": "spacy-expert",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/methodology.js (spaCy panel), views/dashboard.js (top entities), views/graph.js (entity names)",
+    "load": "on entering those views"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/spacy_stats"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "const": "en_core_web_sm"
+        },
+        "patterns_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_counts_by_label": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "$ref": "_envelope.schema.json#/$defs/entity_label"
+              },
+              "n_mentions": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "n_records": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              }
+            },
+            "required": [
+              "label",
+              "n_mentions",
+              "n_records"
+            ]
+          }
+        },
+        "top_entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "label": {
+                "$ref": "_envelope.schema.json#/$defs/custom_entity_label"
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              },
+              "n_mentions": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "n_records": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              }
+            },
+            "required": [
+              "display",
+              "id",
+              "label",
+              "n_mentions",
+              "n_records"
+            ]
+          },
+          "maxItems": 200,
+          "description": "Canonical EntityRuler ids only (never PERSON or free NER text); sorted by n_records desc, ties by id."
+        },
+        "source_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ruler": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "ner": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            }
+          },
+          "required": [
+            "ner",
+            "ruler"
+          ],
+          "description": "Entity mentions by producing component."
+        },
+        "pos_distribution": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pos": {
+                "type": "string",
+                "pattern": "^[A-Z]+$"
+              },
+              "n": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "share": {
+                "$ref": "_envelope.schema.json#/$defs/share"
+              }
+            },
+            "required": [
+              "n",
+              "pos",
+              "share"
+            ]
+          }
+        },
+        "concepts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "concept": {
+                "type": "string",
+                "minLength": 1
+              },
+              "n_records": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              }
+            },
+            "required": [
+              "concept",
+              "n_records"
+            ]
+          },
+          "maxItems": 300,
+          "description": "Noun-chunk concepts, sorted by n_records desc."
+        },
+        "claim_patterns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]*$"
+              },
+              "verb_class": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/snake_id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "n": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "n_negated": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "n_hedged": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "n_attributed": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              }
+            },
+            "required": [
+              "n",
+              "n_attributed",
+              "n_hedged",
+              "n_negated",
+              "pattern",
+              "verb_class"
+            ]
+          }
+        },
+        "displacy_samples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "record_id": {
+                "$ref": "_envelope.schema.json#/$defs/record_id"
+              },
+              "sent": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "style": {
+                "enum": [
+                  "ent",
+                  "dep"
+                ]
+              },
+              "markup": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000,
+                "description": "Build-generated displaCy HTML/SVG; inline style attributes stripped and replaced by classes (CSP style-src 'self'); text HTML-escaped."
+              },
+              "caption": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "caption",
+              "markup",
+              "record_id",
+              "sent",
+              "style",
+              "text"
+            ]
+          },
+          "maxItems": 40,
+          "description": "Curated sample only (about 30 sentences, ADR-0006)."
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "caption",
+        "claim_patterns",
+        "concepts",
+        "displacy_samples",
+        "entity_counts_by_label",
+        "model",
+        "patterns_version",
+        "pos_distribution",
+        "source_counts",
+        "top_entities"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/spacy_stats",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "spaCy"
+        ]
+      },
+      "data": {
+        "model": "en_core_web_sm",
+        "patterns_version": "patterns v1.0",
+        "entity_counts_by_label": [
+          {
+            "label": "AI_SYSTEM",
+            "n_mentions": 1,
+            "n_records": 1
+          }
+        ],
+        "top_entities": [
+          {
+            "id": "chatgpt",
+            "label": "AI_SYSTEM",
+            "display": "ChatGPT",
+            "n_mentions": 1,
+            "n_records": 1
+          }
+        ],
+        "source_counts": {
+          "ruler": 1,
+          "ner": 0
+        },
+        "pos_distribution": [
+          {
+            "pos": "NOUN",
+            "n": 3,
+            "share": 0.375
+          }
+        ],
+        "concepts": [],
+        "claim_patterns": [],
+        "displacy_samples": [],
+        "caption": "spaCy en_core_web_sm 3.8.0 with EntityRuler before ner. Accuracy on this corpus: see evaluation."
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}
