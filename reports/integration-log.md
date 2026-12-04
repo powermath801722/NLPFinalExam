@@ -708,3 +708,7 @@ No agents were editing during this run.
 - Distinctive motif: the app's own method tags (NLTK, spaCy, rule-based, measured, caution) on every slide, with a chalk-green and highlighter palette.
 - Sources slide with OpenAlex-verified DOIs, plus an AI disclosure.
 - Checks: `validate.py` passed, rendered and visually QA'd (title overlap and slide 5 wrap fixed), content QA clean.
+
+### Push to main, 2026-12-04
+- `main` is at `13b5859`: one squashed commit on top of the Step 5 `main`. Its tree is byte-identical to the verified dev HEAD (`git diff` is empty), and none of the intermediate commits that carried abstract text are in `main`'s history.
+- **No Netlify deploy.** Next: the lead's review and decisions (reports/lead-decisions.md).
