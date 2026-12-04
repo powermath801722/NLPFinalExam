@@ -453,11 +453,12 @@ def extract_concepts(doc: Doc, max_concepts: int = 25) -> list[dict[str, Any]]:
 
 
 def _phrase(tok: Token) -> tuple[int, int]:
-    """Token index range [first, last] of a head plus its compound/amod/nummod/poss left children."""
+    """Token index range [first, last]: the head plus the subtrees of its compound/amod/nummod/poss
+    left children (never relative clauses or prepositional phrases)."""
     first = tok.i
     for child in tok.lefts:
         if child.dep_ in _PHRASE_DEPS:
-            first = min(first, child.left_edge.i if child.dep_ == "poss" else child.i)
+            first = min(first, child.left_edge.i)
     return first, tok.i
 
 

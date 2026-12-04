@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://eduintel.invalid/schemas/records_shard.schema.json",
   "title": "Record detail shard",
-  "description": "Full detail for up to records_per_shard records (sorted by record_id; shard n holds the index rows with shard = n). sentences, cues and entities are row tables whose column names are in data.columns. Loaded only when a record card or an evidence passage is opened.",
+  "description": "Detail fields for up to records_per_shard records (sorted by record_id; shard n holds the index rows with shard = n). Each field lives in exactly one file: list fields (title, year, venue, DOI, categories, primary design, populations, citations) are only in records_index.json, and the record view joins the index row with the shard record. sentences, cues and entities are row tables whose column names are in data.columns. Loaded only when a record card or an evidence passage is opened.",
   "x-eduintel": {
     "file": "site/data/records/shard-NNN.json",
     "budget_bytes": 500000,
@@ -31,6 +31,18 @@
           "type": "string",
           "minLength": 1,
           "description": "Shown under every abstract, e.g. '(c) the authors/publisher; displayed for scholarly analysis; see source for terms'."
+        },
+        "licence_notes": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "_envelope.schema.json#/$defs/source"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minProperties": 1,
+          "description": "Licence/attribution note per source (from data/metadata/licences.json, owner research-ethics)."
         },
         "captions": {
           "type": "object",
@@ -112,37 +124,6 @@
               "record_id": {
                 "$ref": "_envelope.schema.json#/$defs/record_id"
               },
-              "title": {
-                "type": "string",
-                "minLength": 1
-              },
-              "year": {
-                "$ref": "_envelope.schema.json#/$defs/year"
-              },
-              "type": {
-                "$ref": "_envelope.schema.json#/$defs/snake_id"
-              },
-              "venue": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "doi": {
-                "anyOf": [
-                  {
-                    "$ref": "_envelope.schema.json#/$defs/doi"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
               "authors": {
                 "type": "array",
                 "items": {
@@ -194,26 +175,6 @@
                 "$ref": "_envelope.schema.json#/$defs/url",
                 "description": "Primary link-back: DOI resolver if a DOI exists, else the source landing page."
               },
-              "is_open_access": {
-                "anyOf": [
-                  {
-                    "type": "boolean"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "cited_by_count": {
-                "anyOf": [
-                  {
-                    "$ref": "_envelope.schema.json#/$defs/count"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
               "n_in_corpus_citations": {
                 "anyOf": [
                   {
@@ -236,23 +197,19 @@
                         "minLength": 1
                       },
                       "source": {
-                        "$ref": "_envelope.schema.json#/$defs/source"
-                      },
-                      "licence_note": {
-                        "type": "string",
-                        "minLength": 1
+                        "$ref": "_envelope.schema.json#/$defs/source",
+                        "description": "Source whose abstract is shown; its licence note is data.licence_notes[source]."
                       },
                       "reconstructed": {
                         "type": "boolean"
                       }
                     },
                     "required": [
-                      "licence_note",
                       "reconstructed",
                       "source",
                       "text"
                     ],
-                    "description": "Cleaned abstract text that every offset refers to. Displayed only with citation, link-back and the shard's attribution_notice; never bulk-exported. null when removed (takedown); then sentences, cues, entities and claims are empty."
+                    "description": "Cleaned abstract text that every offset refers to. Displayed only with citation, link-back, data.attribution_notice and data.licence_notes[source]; never bulk-exported. null when removed (takedown); then sentences, cues, entities and claims are empty."
                   },
                   {
                     "type": "null"
@@ -498,76 +455,23 @@
                 },
                 "description": "Dependency-matched claim phrasing (spaCy). Surface phrasing, not causal evidence (see captions.claims)."
               },
-              "categories": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {
-                    "id": {
-                      "$ref": "_envelope.schema.json#/$defs/snake_id"
-                    },
-                    "confidence": {
-                      "$ref": "_envelope.schema.json#/$defs/confidence"
-                    }
-                  },
-                  "required": [
-                    "confidence",
-                    "id"
-                  ]
-                },
-                "description": "Sorted by id; empty = unclassified."
-              },
-              "design": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "label": {
-                    "$ref": "_envelope.schema.json#/$defs/snake_id"
-                  },
-                  "confidence": {
-                    "anyOf": [
-                      {
-                        "$ref": "_envelope.schema.json#/$defs/confidence"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "labels": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "_envelope.schema.json#/$defs/snake_id"
-                    },
-                    "uniqueItems": true,
-                    "description": "All design labels detected (precedence applies only for display)."
-                  },
-                  "paradigm": {
-                    "anyOf": [
-                      {
-                        "$ref": "_envelope.schema.json#/$defs/snake_id"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "confidence",
-                  "label",
-                  "labels",
-                  "paradigm"
-                ],
-                "description": "Study design (primary label, all labels, paradigm). Evidence passages are the cues with kind = design."
-              },
-              "populations": {
+              "design_labels": {
                 "type": "array",
                 "items": {
                   "$ref": "_envelope.schema.json#/$defs/snake_id"
                 },
-                "uniqueItems": true
+                "uniqueItems": true,
+                "description": "All design labels detected (the primary label and its confidence are in the index row; precedence applies only for display). Evidence passages are the cues with kind = design."
+              },
+              "design_paradigm": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/snake_id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "sample_size": {
                 "anyOf": [
@@ -743,28 +647,20 @@
               "abstract",
               "authors",
               "authors_truncated",
-              "categories",
-              "cited_by_count",
               "claims",
               "concepts",
               "cues",
-              "design",
-              "doi",
+              "design_labels",
+              "design_paradigm",
               "entities",
-              "is_open_access",
               "n_in_corpus_citations",
               "nltk",
-              "populations",
               "record_id",
               "sample_size",
               "sentences",
               "similar",
               "source_records",
-              "title",
-              "type",
-              "url",
-              "venue",
-              "year"
+              "url"
             ]
           },
           "minItems": 1
@@ -774,6 +670,7 @@
         "attribution_notice",
         "captions",
         "columns",
+        "licence_notes",
         "records",
         "shard"
       ]
@@ -803,6 +700,9 @@
       "data": {
         "shard": 0,
         "attribution_notice": "(c) the authors/publisher; displayed for scholarly analysis; see source for terms.",
+        "licence_notes": {
+          "openalex": "Metadata from OpenAlex (CC0). Abstract reconstructed from abstract_inverted_index; the text may be copyrighted by the authors or publisher."
+        },
         "captions": {
           "tone": "Evaluative tone (VADER, exploratory): lexicon tone per sentence, not finding direction or effectiveness.",
           "claims": "Extracted claim phrasing: surface wording, not causal evidence.",
@@ -839,11 +739,6 @@
         "records": [
           {
             "record_id": "W1",
-            "title": "Example record title (schema fixture)",
-            "year": 2024,
-            "type": "article",
-            "venue": "Example Venue",
-            "doi": "10.1234/example.1",
             "authors": [
               "A. Example"
             ],
@@ -858,13 +753,10 @@
               }
             ],
             "url": "https://doi.org/10.1234/example.1",
-            "is_open_access": null,
-            "cited_by_count": 0,
             "n_in_corpus_citations": 0,
             "abstract": {
               "text": "Example sentence one. Example sentence two.",
               "source": "openalex",
-              "licence_note": "Abstract text may be copyrighted by the authors or publisher.",
               "reconstructed": true
             },
             "sentences": [
@@ -906,19 +798,8 @@
               "example sentence"
             ],
             "claims": [],
-            "categories": [
-              {
-                "id": "example_category",
-                "confidence": "high"
-              }
-            ],
-            "design": {
-              "label": "unclassified",
-              "confidence": null,
-              "labels": [],
-              "paradigm": null
-            },
-            "populations": [],
+            "design_labels": [],
+            "design_paradigm": null,
             "sample_size": null,
             "nltk": {
               "n_tokens": 8,
