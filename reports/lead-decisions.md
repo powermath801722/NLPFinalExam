@@ -28,3 +28,14 @@ These are collected during Step 6 and raised before any Netlify deploy, as instr
      - (b) Delete and recreate the dev branch.
      - (c) Accept it, if you choose to commit the abstracts anyway (decision 1).
    - When `main` is updated, I'll squash-merge only the final tree, so these historical blobs never reach `main`.
+
+## 8. Human check of the AI-assisted benchmark labels (added 2026-12-04)
+
+**Context.** Two AI passes were adjudicated into the gold labels. Agreement between the passes is high (kappa 0.83–0.92), but both passes are AI, and the adjudicator also wrote pass A, so its decisions lean toward A (75% of decisions). No human has checked any labels yet (n = 0).
+
+**Options.**
+- **(a)** You spot-check 20 randomly drawn benchmark records against `data/annotations/GUIDELINES.md`. The result (agreement with gold) is reported alongside the scores.
+- **(b)** A third party re-adjudicates a sample of the 670 decisions to measure adjudicator bias.
+- **(c)** Accept as is. The site and reports already say "AI-assisted reference labels, not human gold".
+
+**Default if no decision:** (c), with the disclosure kept.
