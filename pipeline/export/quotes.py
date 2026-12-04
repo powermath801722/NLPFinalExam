@@ -1,0 +1,54 @@
+"""Licensing filters for corpus-level files that quote abstract text (KWIC lines, displaCy samples).
+
+For a restricted-tier record a quote may only appear if it lies inside the excerpt that is
+displayed for that record (so no restricted text beyond the 100-word excerpt reaches ``site/``).
+Open-tier quotes pass unchanged. Dropped quotes are counted, never replaced.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Mapping
+
+from pipeline.export.common import Display
+
+
+def filter_kwic(kwic: Mapping[str, Any], displays: Mapping[str, Display | None],
+                restricted: Mapping[str, bool]) -> tuple[dict[str, Any], int]:
+    """Return (kwic payload with only displayable lines, number of dropped lines)."""
+    dropped = 0
+    terms = []
+    for t in kwic["terms"]:
+        lines = []
+        for ln in t["lines"]:
+            rid = ln["record_id"]
+            disp = displays.get(rid)
+            if not restricted.get(rid, True):
+                lines.append(ln)
+                continue
+            shown = disp.text if disp else ""
+            span = ln["left"] + ln["match"] + ln["right"]
+            pos = shown.find(span)
+            if disp is None or pos < 0 or disp.rebase(ln["start"], ln["end"]) is None:
+                dropped += 1
+                continue
+            s = pos + len(ln["left"])
+            lines.append({**ln, "start": s, "end": s + len(ln["match"])})
+        terms.append({**t, "lines": lines})
+    return {**kwic, "terms": terms}, dropped
+
+
+def filter_displacy(samples: list[Mapping[str, Any]], displays: Mapping[str, Display | None],
+                    restricted: Mapping[str, bool]) -> tuple[list[Mapping[str, Any]], int]:
+    """Keep synthetic samples, open-tier samples and restricted samples whose text is inside the excerpt."""
+    kept, dropped = [], 0
+    for s in samples:
+        rid = s.get("record_id")
+        if rid is None or not restricted.get(rid, True):
+            kept.append(s)
+            continue
+        disp = displays.get(rid)
+        if disp is not None and s["text"] in disp.text:
+            kept.append(s)
+        else:
+            dropped += 1
+    return kept, dropped
