@@ -563,3 +563,13 @@ ADR-0006 also records:
   - MA-017: Quality restores the aria-label query.
   - MA-018: Lex and Evidence will confirm in writing.
   - MA-019: Curator discloses it in the dataset report.
+
+### Handoff: Pipeline (build-time language check), received 2026-12-04
+- `inclusion_criteria` is now v1.1, with a build check on the English criterion:
+  - **Rule A (script):** exclude if more than 50% of alphabetic characters are non-Latin. This removes 36 records.
+  - **Rule B (English function-word ratio):** exclude if the ratio is below 0.05 over 20 or more Latin tokens. This removes 47 records.
+  - All 83 excluded records are OpenAlex; ERIC loses none.
+- **Map: 3,638 → 3,555 records.** Two separate-process builds are byte-identical except `build_info`.
+- Flow: five screening stages, and `non_english` = 5 + 36 + 47 = 88. The flow checks are rewritten to be rule-accurate.
+- NMF now selects k=10 (stability 0.867). The Indonesian topic is gone. The change comes from the corpus, not from tuning.
+- Benchmark: 4 frozen ids are now outside the map (2 language, 2 ERIC screening), so predictions exist for 76 of 80. Counted run 3 follows.
