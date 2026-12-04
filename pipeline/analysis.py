@@ -11,6 +11,7 @@ Doc kept just long enough to build the token view the classifiers need.
 
 from __future__ import annotations
 
+import re
 import time
 from typing import Any, Mapping, Sequence
 
@@ -20,6 +21,29 @@ from nlp.classification.common import (Lemmatizer, TextDoc, load_spec, textdoc_f
 from nlp.classification.populations import PopulationDetector
 from nlp.classification.study_design import DesignClassifier
 from nlp.classification.taxonomy import TaxonomyClassifier
+
+# Trailing publisher boilerplate: a copyright marker followed by a year or "the author(s)" (so "Copyright law and
+# AI tools ..." is untouched), or an ERIC bracketed editorial note at the end ("[This paper was published in ...]").
+COPYRIGHT_TAIL = re.compile(r"\s*(?:\u00a9|\(c\)|copyright\s*\u00a9?)\s*(?:\d{4}|the\s+authors?\b).*$",
+                            re.IGNORECASE | re.DOTALL)
+NOTE_TAIL = re.compile(r"\s*\[(?:this|the|paper|reprinted|published|for|full|note|originally|a\s+version)\b[^\[\]]{0,400}\]\s*$",
+                       re.IGNORECASE)
+
+
+def strip_boilerplate(text: str) -> tuple[str, int]:
+    """Text to analyse and the number of trailing boilerplate pieces removed.
+
+    Only a suffix is ever removed, so every offset into the analysed text is also valid in the full
+    abstract (ADR-0002). The abstract shown to users is never changed by this function.
+    """
+    n = 0
+    while True:
+        m = COPYRIGHT_TAIL.search(text) or NOTE_TAIL.search(text)
+        if m is None or m.start() == 0:
+            return text, n
+        text = text[:m.start()].rstrip()
+        n += 1
+
 
 LIGHT_DISABLE = ["parser", "ner", "entity_ruler", "eduintel_ambiguity_gate"]
 
@@ -59,7 +83,7 @@ class Analyzer:
                                             sample_matches=ss) if td else None
         roles = [s["role"] for s in claims["sentences"]] if claims else []
         pops = self.populations.detect_record(title, td, roles)
-        nl = nltk_layer.record_nlp(rid, rec["abstract"], out["sentences"]) if td else None
+        nl = nltk_layer.record_nlp(rid, td.text, out["sentences"]) if td else None
         return {"rec": dict(rec), "out": out, "td": td, "tax": tax, "design": design, "ss": ss,
                 "claims": claims, "pops": pops, "nltk": nl}
 
@@ -70,8 +94,11 @@ def analyze_corpus(records: Sequence[Mapping[str, Any]], nlp: Any, *, n_process:
     an = Analyzer(nlp)
     timings: dict[str, float] = {}
     t0 = time.perf_counter()
-    texts = [(r["abstract"] if isinstance(r.get("abstract"), str) and r["abstract"].strip() else "", i)
-             for i, r in enumerate(records)]
+    stripped = [strip_boilerplate(r["abstract"]) if isinstance(r.get("abstract"), str) and r["abstract"].strip()
+                else ("", 0) for r in records]
+    timings["boilerplate_stripped_pieces"] = float(sum(n for _, n in stripped))
+    timings["boilerplate_stripped_records"] = float(sum(1 for _, n in stripped if n))
+    texts = [(s, i) for i, (s, _) in enumerate(stripped)]
     bundles: list[dict[str, Any] | None] = [None] * len(records)
     outs: list[dict[str, Any]] = [None] * len(records)  # type: ignore[list-item]
     tds: list[TextDoc | None] = [None] * len(records)

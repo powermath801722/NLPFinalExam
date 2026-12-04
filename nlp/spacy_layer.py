@@ -882,9 +882,11 @@ def corpus_spacy_stats(per_record_outputs: Iterable[Mapping[str, Any]], *, top_n
                 if e.get("kind"):
                     kind_mentions[e["kind"]] += 1
                     seen_kinds.add(e["kind"])
-            elif e["label"] == "ORG" and e.get("kind"):
-                subtype_mentions[e["kind"]] += 1
-                seen_sub.add(e["kind"])
+            else:
+                source_counts["ner"] += 1  # emitted NER spans only (never PERSON or numeric)
+                if e["label"] == "ORG" and e.get("kind"):
+                    subtype_mentions[e["kind"]] += 1
+                    seen_sub.add(e["kind"])
         for lab in seen_labels:
             label_docs[lab] += 1
         for cid in seen_ids:
@@ -895,7 +897,7 @@ def corpus_spacy_stats(per_record_outputs: Iterable[Mapping[str, Any]], *, top_n
             kind_docs[k] += 1
         ner_counts = rec.get("ner_label_counts", {})
         ner_all.update(ner_counts)
-        source_counts["ner"] += sum(ner_counts.values())
+        source_counts["ner_all_labels"] += sum(ner_counts.values())
         pc = int(rec.get("person_count", 0))
         person_mentions += pc
         person_docs += 1 if pc else 0
@@ -951,7 +953,8 @@ def corpus_spacy_stats(per_record_outputs: Iterable[Mapping[str, Any]], *, top_n
         "student_populations": cat(label_mentions["POPULATION"], label_docs["POPULATION"]),
         "policy_frameworks": cat(label_mentions["POLICY_FRAMEWORK"], label_docs["POLICY_FRAMEWORK"]),
     }
-    total_ent = source_counts["ruler"] + source_counts["ner"]
+    total_ent = source_counts["ruler"] + source_counts["ner"]  # = all emitted entities
+    total_all = source_counts["ruler"] + source_counts["ner_all_labels"]
     n_claims = sum(claims_by_pattern.values())
     return {
         "n_records": n_records,
@@ -966,8 +969,12 @@ def corpus_spacy_stats(per_record_outputs: Iterable[Mapping[str, Any]], *, top_n
         "ner_vs_ruler": {"ruler": source_counts["ruler"], "ner": source_counts["ner"],
                          "ruler_share": _share(source_counts["ruler"], total_ent),
                          "ner_share": _share(source_counts["ner"], total_ent),
-                         "note": "ner counts every OntoNotes span, including PERSON and numeric "
-                                 "labels that are not emitted in ents"},
+                         "ner_all_labels": source_counts["ner_all_labels"],
+                         "ruler_share_all_labels": _share(source_counts["ruler"], total_all),
+                         "note": "ner and ruler_share use emitted entities only (ents: custom labels "
+                                 "plus ORG/GPE/NORP/LOC/FAC/LAW/PRODUCT/EVENT/WORK_OF_ART/LANGUAGE); "
+                                 "ner_all_labels and ruler_share_all_labels also count PERSON and "
+                                 "numeric/temporal NER spans, which are counted but never emitted"},
         "institution_subtypes": {k: cat(subtype_mentions[k], subtype_docs[k])
                                  for k in ("university", "educational_institution", "other_org")},
         "person": {"mentions": person_mentions, "n_records": person_docs,
@@ -1188,7 +1195,9 @@ SHARD_CLAIM_KEYS: tuple[str, ...] = ("sent", "subj", "subj_ent", "verb", "obj", 
 SPACY_STATS_CAPTION = ("spaCy en_core_web_sm 3.8.0 with an EDUINTEL EntityRuler before ner. Counts "
                        "are mentions in abstracts, not evidence that an intervention works; "
                        "claims are surface phrasing, not causal evidence. Accuracy on this corpus: "
-                       "see the evaluation page (published OntoNotes scores do not apply).")
+                       "see the evaluation page (published OntoNotes scores do not apply). "
+                       "source_counts count emitted entities only (PERSON and numeric NER spans are "
+                       "excluded), so ruler / (ruler + ner) is the ruler's share of displayed entities.")
 
 
 def shard_fields(output: Mapping[str, Any], max_concepts: int = 15) -> dict[str, Any]:
@@ -1217,6 +1226,9 @@ def spacy_stats_data(stats: Mapping[str, Any], displacy_samples: Sequence[Mappin
     "Synthetic". Optional 1.1.0 blocks (``categories``, ``person``, ``institution_subtypes``,
     ``ai_system_kinds``, ``dep_label_distribution``, ``claims``) use ``n_mentions`` and
     sorted lists; no surface text of PERSON or ORG spans is ever included.
+    ``source_counts`` counts **emitted** entities only (``ruler`` + ``ner`` equals the sum of
+    ``entity_counts_by_label``); the all-label NER count stays in ``corpus_spacy_stats``
+    (``ner_vs_ruler.ner_all_labels``) because schema 1.1.0 has no field for it.
     """
     kinds = load_entity_kinds()
 

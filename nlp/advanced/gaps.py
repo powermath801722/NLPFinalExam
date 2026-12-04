@@ -194,14 +194,11 @@ def gap_matrix_data(rows: Sequence[Mapping[str, Any]], category_ids: Sequence[st
         n_row = len(row_ids.get(c, ()))
         if n_row and row_low[c] / n_row < 0.5 and row_unspec[c] / n_row < 0.6 and row_unclass[c] / n_row < 0.6:
             rows_reliable.append(c)
-    summary = {"n_cells": len(cells_out), "n_cells_excluded_column": sum(1 for c in cells_out if c["signal"] == "excluded_column"),
-               "n_cells_sparse_row": sum(1 for c in cells_out if c["signal"] == "sparse_row"),
-               "n_cells_eligible": len(eligible), "n_cells_meeting_count_rule": len(meets_count),
-               "n_cells_hatched_low_confidence": sum(1 for c in eligible if c["low_conf_share"] is not None
-                                                      and c["low_conf_share"] >= hatch),
-               "n_cells_flagged": sum(1 for c in cells_out if c["signal"] in flagged),
-               "n_rows_reliable": len(rows_reliable), "rows_reliable": sorted(rows_reliable),
-               "corpus_too_small": too_small}
+    summary = {"cells_eligible": len(eligible), "cells_meeting_count_rule": len(meets_count),
+               "cells_hatched_low_confidence": sum(1 for c in eligible if c["low_conf_share"] is not None
+                                                   and c["low_conf_share"] >= hatch),
+               "cells_flagged": sum(1 for c in cells_out if c["signal"] in flagged),
+               "rows_reliable": sorted(rows_reliable)}
     return {"label": LABEL, "summary": summary, "flag_rule": flag_rule, "rows": list(category_ids), "populations": list(POP_COLUMNS),
             "design_groups": list(DESIGN_COLUMNS), "row_unclassified": unclass, "cells": cells_out}
 

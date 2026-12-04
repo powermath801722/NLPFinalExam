@@ -252,6 +252,27 @@ def _mutations() -> list[tuple[str, str, Any]]:
     def stage_at_request_time(d: dict) -> None:
         d["data"]["screening"]["stages"][0]["applied_by"] = "netlify_function"
 
+    def merged_n_band_value(d: dict) -> None:
+        d["data"]["profiles"][0]["by_n_band"][0]["key"] = "not_known"
+
+    def profile_share_positive(d: dict) -> None:
+        d["data"]["profiles"][0]["share_positive"] = 0.5
+
+    def limitation_rate(d: dict) -> None:
+        d["data"]["profiles"][0]["reporting_cues"]["limitation_by_design_group"][0]["rate"] = 0.5
+
+    def conflict_source_without_citation(d: dict) -> None:
+        del d["data"]["groups"][0]["items"][0]["citation"]
+
+    def conflict_side_with_share(d: dict) -> None:
+        d["data"]["groups"][0]["sides"][0]["share"] = 0.5
+
+    def gap_summary_score(d: dict) -> None:
+        d["data"]["summary"]["gap_score"] = 1
+
+    def empty_eval_spec_versions(d: dict) -> None:
+        d["data"]["spec_versions"] = {}
+
     def unclassified_key_without_axis(d: dict) -> None:
         d["data"]["row_unclassified"][0]["key"] = "k12"
 
@@ -293,6 +314,13 @@ def _mutations() -> list[tuple[str, str, Any]]:
         ("flow", "screening stage run outside acquisition or build", stage_at_request_time),
         ("conflicts", "direction outside the shared enum", unknown_direction),
         ("gap_matrix", "row_unclassified key without its population:/design: axis", unclassified_key_without_axis),
+        ("evidence_profile", "n band outside the spec values", merged_n_band_value),
+        ("evidence_profile", "vote-count share field", profile_share_positive),
+        ("evidence_profile", "limitation shown as a rate", limitation_rate),
+        ("conflicts", "source link without its citation", conflict_source_without_citation),
+        ("conflicts", "side with a share instead of counts", conflict_side_with_share),
+        ("gap_matrix", "gap score in the summary", gap_summary_score),
+        ("evaluation", "empty spec_versions", empty_eval_spec_versions),
     ]
 
 
@@ -539,3 +567,71 @@ def test_built_flow_stages_sum_to_excluded() -> None:
         for k, v in st["excluded"].items():
             total[k] = total.get(k, 0) + v
     assert total == doc["data"]["screening"]["excluded"]
+
+
+# --------------------------------------------------------------------------- 1.2.0 contract checks on built data
+
+PROFILE_DIRECTIONS = ["positive", "null", "negative", "mixed", "unclear", "not_stated"]
+PROFILE_N_BANDS = ["lt30", "30_99", "100_499", "ge500", "not_reported", "not_applicable"]
+
+
+def test_built_evidence_profiles_are_complete() -> None:
+    """evidence_profile >= 1.2.0: every facet lists every value (zeros included) in the spec order, each facet sums
+    to n_records, cross tables are complete, and the minimum-n flags follow the spec (evidence_profile_spec)."""
+    doc = _built("evidence_profile")
+    if _minor(doc) < (1, 2):
+        pytest.skip("evidence_profile built before 1.2.0")
+    groups = _built("gap_matrix")["data"]["design_groups"]
+    for p in doc["data"]["profiles"]:
+        cat, n = p["category"], p["n_records"]
+        assert [x["key"] for x in p["by_n_band"]] == PROFILE_N_BANDS, cat
+        assert [x["key"] for x in p["by_direction"]] == PROFILE_DIRECTIONS, cat
+        assert [x["key"] for x in p["label_confidence"]] == ["high", "medium", "low"], cat
+        assert [x["key"] for x in p["by_design_confidence"]] == ["high", "medium", "low", "unclassified"], cat
+        assert [x["key"] for x in p["by_design_group"]] == groups, cat
+        for facet in ("by_n_band", "by_direction", "by_design", "by_design_group", "label_confidence",
+                      "by_design_confidence", "by_paradigm"):
+            assert sum(x["n"] for x in p[facet]) == n, f"{cat}.{facet} does not sum to n_records"
+        years = [y["year"] for y in p["by_year"]]
+        assert years == list(range(years[0], years[-1] + 1)) and sum(y["n"] for y in p["by_year"]) == n, cat
+        assert {(c["row"], c["col"]) for c in p["n_band_by_direction"]} == \
+            {(b, d) for b in PROFILE_N_BANDS for d in PROFILE_DIRECTIONS}, cat
+        assert {(c["row"], c["col"]) for c in p["design_group_by_direction"]} == \
+            {(g, d) for g in groups for d in PROFILE_DIRECTIONS}, cat
+        assert p["chartable"] == (n >= 5) and p["cross_tables_shown"] == (n >= 20), cat
+        assert p["reporting_cues"]["causal_language_nonexperimental"] == p["causal_wording_non_experimental"], cat
+
+
+def test_built_conflict_sides_match_items() -> None:
+    """conflicts >= 1.2.0: every item links its source; sides count exactly the listed items."""
+    doc = _built("conflicts")
+    if _minor(doc) < (1, 2):
+        pytest.skip("conflicts built before 1.2.0")
+    for g in doc["data"]["groups"]:
+        assert all({"doi", "source_url", "citation"} <= set(i) for i in g["items"]), g["category"]
+        shown = {}
+        for i in g["items"]:
+            shown[i["direction"]] = shown.get(i["direction"], 0) + 1
+        assert {s["direction"]: s["n_shown"] for s in g["sides"]} == shown, g["category"]
+        assert all(s["n_shown"] <= s["n_total"] for s in g["sides"]), g["category"]
+
+
+def test_built_gap_summary_matches_cells() -> None:
+    """gap_matrix >= 1.2.0: the summary exists and its flagged count equals the flagged cells."""
+    doc = _built("gap_matrix")
+    if _minor(doc) < (1, 2):
+        pytest.skip("gap_matrix built before 1.2.0")
+    data = doc["data"]
+    flagged = sum(1 for c in data["cells"] if c["signal"] in ("low_count_vs_expected", "zero_count_vs_expected"))
+    sm = data["summary"]
+    assert sm["cells_flagged"] == flagged
+    assert sm["cells_hatched_low_confidence"] <= sm["cells_eligible"] <= len(data["cells"])
+    assert set(sm["rows_reliable"]) <= set(data["rows"])
+
+
+def test_built_evaluation_names_its_rule_versions() -> None:
+    """evaluation >= 1.2.0: the scored rule versions are recorded."""
+    doc = _built("evaluation")
+    if _minor(doc) < (1, 2):
+        pytest.skip("evaluation built before 1.2.0")
+    assert doc["data"].get("spec_versions"), "evaluation.json does not record the scored spec versions"

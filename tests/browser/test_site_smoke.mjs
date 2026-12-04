@@ -355,6 +355,112 @@ for (const { w, h } of WIDTHS) {
     assert.equal(await page.locator(".subpanel blockquote").count(), want, "one quote per attached future-work sentence (max 20)");
   });
 
+  // ---- Phase 10 validity-audit fixes (P10-02/03/04/05/06/08/09/10/13, Lex findings) ----
+  // Pipeline fields that may not be exported yet (doi, citation, sides n_total/n_shown, kwic dropped count) are injected with a
+  // route handler so the renderer is tested independently of the build; the data as built is checked as well.
+  const patched = async (file, mutate, fn) => {
+    const { page: p, problems: pr, ctx: c } = await newPage(1280, 900);
+    await c.route(`**/${file}.json`, async (route) => { const resp = await route.fetch(); const j = await resp.json(); mutate(j); await route.fulfill({ response: resp, json: j }); });
+    try { await fn(p); assert.deepEqual(pr, [], pr.join("\n")); } finally { await c.close(); }
+  };
+  const TX = J("taxonomy").data;
+  const hasUnclearTx = TX.directions.some((d) => d.id === "unclear");
+  const UNCLEAR_LABEL = TX.directions.find((d) => d.id === "unclear")?.display ?? "Result sentence(s) found; direction unclear";
+  const CONFLICTS = J("conflicts").data;
+
+  await check("P10-02 conflicts: no counts in column headings or aria-labels (as built)", async () => {
+    await goto(page, "/evidence");
+    const heads = await page.locator(".conflict__col h4").allTextContents();
+    const labels = await page.locator(".conflict__col").evaluateAll((e) => e.map((x) => x.getAttribute("aria-label")));
+    assert.ok(heads.length >= 1 || CONFLICTS.groups.length === 0, "conflict columns rendered");
+    for (const t of [...heads, ...labels]) assert.ok(!/\d/.test(t), "no digit in a direction heading or aria-label");
+  });
+  await check("P10-02/03 conflicts: per-side 'n records shown of N' (no comparison), citation and DOI link per entry (fields injected)", async () => {
+    const dois = new Map();
+    await patched("conflicts", (j) => { j.data.groups.forEach((g, gi) => { g.sides = {}; for (const d of new Set(g.items.map((i) => i.direction))) g.sides[d] = { n_total: 100 + gi, n_shown: g.items.filter((i) => i.direction === d).length };
+      g.items.forEach((i, k) => { i.doi = `10.1234/inj.${gi}.${k}`; i.citation = `Injected citation ${gi}.${k}`; dois.set(i.doi, i.citation); }); }); }, async (p) => {
+      await goto(p, "/evidence");
+      const hrefs = await p.locator(".conflict li a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+      for (const doi of dois.keys()) assert.ok(hrefs.includes(`https://doi.org/${doi}`), "every entry shows its DOI link");
+      const t = await p.locator(".conflict").evaluateAll((e) => e.map((x) => x.textContent).join(" "));
+      for (const cit of dois.values()) assert.ok(t.includes(cit), "every entry shows its citation");
+      assert.match(t, /\d+ records shown of 1\d\d/);
+      assert.ok(!/ vs\.? | versus |outnumber/i.test(t), "no comparison wording between sides");
+      assert.ok(t.includes("Reported finding (authors' words)"));
+    });
+  });
+  await check("P10-03 conflicts: entries without exported source fields still link the record card; exported DOIs are shown (as built)", async () => {
+    await goto(page, "/evidence");
+    const n = await page.locator(".conflict li.quote").count();
+    const linked = await page.locator(".conflict li.quote a[href^='#/record/']").count();
+    assert.equal(linked, n, "each entry opens its record");
+    const withDoi = CONFLICTS.groups.flatMap((g) => g.items).filter((i) => i.doi);
+    if (withDoi.length) { const hrefs = await page.locator(".conflict li a").evaluateAll((as) => as.map((a) => a.getAttribute("href"))); for (const i of withDoi) assert.ok(hrefs.includes(`https://doi.org/${i.doi}`)); }
+  });
+  await check("P10-04 trends: the data caption (seeded sample, not a census) is shown; banner says so too", async () => {
+    await goto(page, "/trends");
+    assert.ok(squash(await page.locator("main").innerText()).includes(squash(J("trends").data.caption)), "trends.json caption shown verbatim");
+    assert.match(await page.locator(".map-banner").innerText(), /seeded sample[^.]*not a census/i);
+  });
+  await check("P10-05 gaps: page carries 'Apparent gaps in this corpus' and explains how many cells are marked (P10-09), design-grid caveat (P10-10)", async () => {
+    await goto(page, "/gaps");
+    const heads = await page.locator("main h2").allTextContents();
+    assert.ok(heads.filter((x) => x.startsWith("Apparent gaps in this corpus")).length >= 2, "both grids titled");
+    const t = squash(await page.locator("main").innerText());
+    const flagged = GM.cells.filter((c) => FLAGGED.has(c.signal)).length;
+    assert.ok(t.includes(`In this build ${fmtN(GM.summary?.n_flagged ?? flagged)} of ${fmtN(GM.cells.length)} cells are marked`), "marked-cell count explained");
+    assert.ok(t.includes("not a shortcoming"), "design-grid caveat shown");
+  });
+  await check("P10-06 'unclear' direction label is never 'No result sentence found'; label text shown (unclear injected into one profile)", async () => {
+    const cat = J("evidence_profile").data.profiles[0].category;
+    await patched("evidence_profile", (j) => { const p = j.data.profiles.find((x) => x.category === cat); p.by_direction = [...p.by_direction.filter((k) => k.key !== "unclear"), { key: "unclear", n: 3 }]; }, async (p) => {
+      await goto(p, "/evidence");
+      await p.locator("main select").first().selectOption(cat);
+      await p.waitForTimeout(400);
+      const t = await p.locator("main").evaluate((m) => m.textContent);
+      assert.ok(t.includes(UNCLEAR_LABEL), `unclear shown as '${UNCLEAR_LABEL}'`);
+    });
+    await goto(page, "/evidence");
+    const t = await page.locator("main").evaluate((m) => m.textContent);
+    if (!hasUnclearTx) assert.ok(!t.includes("No result sentence found"), "without an 'unclear' direction in taxonomy.json the page must not claim 'no result sentence'");
+  });
+  await check("P10-13 thin categories show a 'thin evidence base' notice with n; direction and causal counts carry accuracy status", async () => {
+    const count = (id) => ROWS.filter((r) => r.categories.some(([c]) => c === id)).length;
+    const high = (id) => ROWS.filter((r) => r.categories.some(([c, conf]) => c === id && conf === "high")).length;
+    const cats = J("evidence_profile").data.profiles.map((p) => p.category);
+    const thin = cats.find((c) => count(c) < 50 || high(c) === 0);
+    assert.ok(thin, "data has a thin category");
+    await goto(page, "/evidence");
+    await page.locator("main select").first().selectOption(thin);
+    await page.waitForSelector(".note--thin", { timeout: 5000 });
+    assert.ok((await page.locator(".note--thin").first().innerText()).includes(`Thin evidence base in this corpus (n = ${fmtN(count(thin))})`));
+    const t = await page.locator("main").innerText();
+    assert.ok(/Accuracy not yet evaluated|Accuracy \(AI-assisted reference labels, not human gold\)/.test(t), "accuracy status beside direction/causal counts");
+    const solid = cats.find((c) => count(c) >= 50 && high(c) > 0);
+    if (solid) { await page.locator("main select").first().selectOption(solid); await page.waitForTimeout(300); assert.equal(await page.locator(".note--thin").count(), 0, "no thin notice for a well-covered category"); }
+  });
+  await check("P10-13 'Unclassified' bar and 'Population not stated' column are shown", async () => {
+    await goto(page, "/");
+    assert.ok((await page.locator("main").evaluate((m) => m.textContent)).includes("Unclassified (no category)"));
+    await goto(page, "/evidence");
+    assert.ok((await page.locator("main").evaluate((m) => m.textContent)).includes("Population not stated"));
+  });
+  await check("conflict panel title and scope note (P10-08)", async () => {
+    await goto(page, "/evidence");
+    const t = squash(await page.locator("main").innerText());
+    assert.ok(t.includes("Findings worded in different directions within a category") && t.includes("not necessarily about the same effect"));
+  });
+  await check("record view: cue caption says highlighted cues are lexical matches (Lex 8)", async () => {
+    await goto(page, `/record/${REC.restricted}`);
+    assert.ok(squash(await page.locator("main").innerText()).includes("Highlighted cues are lexical matches (NLTK); the hedged/negated flags apply only where the cue scopes over the claim (rule-based classifier)."));
+  });
+  await check("methodology: KWIC panel shows the withheld-lines count (field injected)", async () => {
+    await patched("nltk_stats", (j) => { j.data.kwic = { context_chars: 40, max_lines: 5, selection: "x", display_note: "note", n_dropped: 7, terms: [{ term: "chatgpt", label: "ChatGPT", n_matches: 2, n_records: 1, lines: [{ record_id: REC.open, start: 0, end: 3, left: "a", match: "ChatGPT", right: "b" }] }] }; }, async (p) => {
+      await goto(p, "/methodology");
+      assert.ok(squash(await p.locator("main").innerText()).includes("7 lines withheld to respect abstract licences"));
+    });
+  });
+
   // analyze page: renders and shows status without any network dependency on jsDelivr being reachable
   await check("analyze: labelled input, privacy notice associated, file input, button state", async () => {
     await page.route("https://cdn.jsdelivr.net/**", (r) => r.abort());   // never depend on the CDN in a smoke test

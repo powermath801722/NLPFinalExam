@@ -23,7 +23,7 @@ export const SECTIONS = [
   { n: 18, path: "/resources", slug: "resources", title: "Research Sources & Resources", module: "resources", group: "Tools and reference" },
 ];
 
-export const NOT_A_REVIEW = "EDUINTEL is a descriptive research map of the literature on AI in education. It is not a systematic review, meta-analysis or PRISMA-compliant review, and it does not say whether any intervention works.";
+export const NOT_A_REVIEW = "EDUINTEL is a descriptive research map of the literature on AI in education. It is not a systematic review, meta-analysis or PRISMA-compliant review, and it does not say whether any intervention works. The corpus is a seeded sample of indexed literature, not a census.";
 export const ENTITY_MATCHER_LABEL = "spaCy patterns applied in-browser by a JS matcher — not the spaCy model";
 export const AI_LABEL_DISCLOSURE = "AI-assisted reference labels, not human gold";
 export const EVIDENCE_CAPTION = "Descriptive counts from abstracts. Not a quality or certainty rating.";
@@ -69,8 +69,10 @@ export const catName = (id) => T.cat.get(id) ?? humanize(id);
 export const designName = (id) => T.design.get(id) ?? humanize(id);
 export const popName = (id) => T.pop.get(id) ?? humanize(id);
 export const roleName = (id) => T.role.get(id) ?? humanize(id);
-const DIR_FALLBACK = { unclear: "Direction unclear" };   // used until taxonomy.json exports a display for it
-export const dirName = (id) => T.dir.get(id) ?? DIR_FALLBACK[id] ?? humanize(id);
+const DIR_FALLBACK = { unclear: "Result sentence(s) found; direction unclear" };   // used until taxonomy.json exports a display for it
+const NO_UNCLEAR_YET = "No direction detected (no result sentence found, or direction unclear)";
+/** Without an `unclear` direction in taxonomy.json, "not_stated" also covers sentences whose direction was unclear, so it must not say "no result sentence". */
+export const dirName = (id) => (id === "not_stated" && T.raw && !T.dir.has("unclear") ? NO_UNCLEAR_YET : T.dir.get(id) ?? DIR_FALLBACK[id] ?? humanize(id));
 export const groupName = (id) => T.group.get(id) ?? humanize(id);
 export const entName = (id) => T.ent.get(id)?.display ?? humanize(id);
 export const entLabelOf = (id) => T.ent.get(id)?.label ?? null;

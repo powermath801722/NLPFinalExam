@@ -76,6 +76,32 @@ The fixtures and the measuring script live in the Architect's session scratchpad
    * `flow` **1.1.0**. Adds optional `screening.stages[]` (`id`, `applied_by` acquisition|build, `applies_to`, `method`, `records_screened`, `excluded`). `screening.excluded` stays the per-key sum over the stages, and `tests/schema` checks this.
    * `future_work` **1.1.0**. Adds optional `named_by_authors` (boolean) and `named_cues` (the population and design-cue ids the sentence itself names). Each requires the other: `true` needs at least one cue, and `false` needs none.
    * Version-gated built-data checks in `tests/schema` apply each rule once a built file declares 1.1.0.
+
+   **Phase 10 amendment 2 (2026-12-04, software-architect; from Evidence's audit P10-03, -07, -09, -11 and -14 in `reports/validity-audit.md`).** These are all minor bumps to **1.2.0**. Every new field is optional, so files built at 1.1.0 still validate. The rules for complete data apply once a file declares 1.2.0.
+   * `evidence_profile` **1.2.0**.
+     * **`by_n_band`:** `not_reported` and `not_applicable` are separate values again (P10-07). `not_stated` stays in the enum only for files before 1.2.0, and tests reject it from 1.2.0 on.
+     * **New per-profile fields (P10-11), all from `evidence_profile_spec`:**
+       * `label_confidence`, `by_design_confidence` and `by_design_group`;
+       * `by_year`, as `{year, n, partial}`;
+       * `n_band_by_direction` and `design_group_by_direction`, as `{row, col, n}` cells;
+       * `reporting_cues`, with the 6 cue counts plus `limitation_by_design_group` `{design_group, with_limitation, records}` (two counts, never a rate);
+       * `chartable` (n ≥ 5) and `cross_tables_shown` (n ≥ 20);
+       * `anchor_syntheses`, as `{citation, url, doi, kind}`. These are hand-curated by Scholar and not computed from the corpus.
+     * **New top-level fields:** `captions` (the spec caption templates, including `cannot_tell`) and `spec_versions`.
+     * **Unclassified profile:** a profile with `category: "unclassified"` is allowed and sorts last.
+     * **Completeness rule from 1.2.0 (tested):**
+       * every facet lists every value, zeros included, in the spec order;
+       * directions are in the order positive, null, negative, mixed, unclear, not_stated;
+       * each facet sums to `n_records`;
+       * the cross tables are complete.
+     * **Kept for 1.x consumers:** the old `causal_wording_non_experimental` and `limitation_*` fields. They must agree with `reporting_cues`.
+     * **Budget:** raised from 100,000 B to **200,000 B**. The simulation on the 2026-12-04 build measured 123,885 B for 18 profiles.
+     * **Traceability:** each count must open exactly its records (spec `traceability`). This is **not** solved here, because `records_index` has no n-band or design-group column. It is open for a later decision, either index columns or a filter over shard data.
+   * `conflicts` **1.2.0**.
+     * **Items (P10-03):** `doi` (nullable), `source_url` (http(s)) and `citation` (the `docs/data-licensing.md` §2.5 short form; author names appear only here). The three fields require each other.
+     * **Groups:** `sides[]` as `{direction, n_total, n_shown}`. `n_total` counts finding sentences before truncation, and `n_shown` counts the items listed. These numbers are for a neutral "M shown of N" line only, never for column headings (P10-02).
+   * `gap_matrix` **1.2.0**. Optional `summary` (P10-09) with `cells_eligible`, `cells_meeting_count_rule`, `cells_hatched_low_confidence`, `cells_flagged` and `rows_reliable` (category ids). `cells_flagged` was added so the UI can state "0 cells are marked" from data. Tests check it against the cells' signals.
+   * `evaluation` **1.2.0**. Optional `spec_versions` (P10-14): the rule versions the scored predictions used, copied from the frozen result. Tests require it to be non-empty from 1.2.0.
 10. **Privacy and honesty guards** (tested):
     * no `PERSON` entities;
     * no field named `quality_score`, `certainty`, `effect_size`, `evidence_score`, `works`, `risk_of_bias`, `rank`/`ranking`, `author_count` or `h_index`;

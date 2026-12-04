@@ -6,7 +6,7 @@ import { recordHref } from "../router.js";
 import * as chart from "../chartbridge.js";
 import { recordList } from "./shared.js";
 
-const STATUS = { not_checked: "Not yet checked by a person", confirmed_in_corpus_and_search: "Confirmed by a person in the corpus and a fresh search", retrieval_artefact: "Checked: caused by retrieval (search terms or coverage)", classifier_artefact: "Checked: caused by a classifier miss" };
+const STATUS = { not_checked: "Not yet checked by a person", confirmed_in_corpus_and_search: "Checked by a person: few records also found with a targeted search", retrieval_artefact: "Checked: caused by retrieval (search terms or coverage)", classifier_artefact: "Checked: caused by a classifier miss" };
 // Only these two signals are flags (data/metadata/gap_matrix_spec.json flag_rules). "none", null and unreliable_cell are not.
 const FLAG = new Set(["low_count_vs_expected", "zero_count_vs_expected"]);
 const isFlagged = (c) => FLAG.has(c?.signal);
@@ -75,9 +75,12 @@ export async function render(route, ctx) {
 
   return h("div", { class: "view" },
     h("h1", {}, "Research Gap Observatory"),
+    summaryNote(g),
     note(`${GAP_LABEL}. ${g.flag_rule} An empty or low cell can come from search terms, English-only inclusion, abstract-only matching or classifier errors. It is a prompt for a person to check, never a finding that research is missing.`),
-    panel({ title: "Category by population", method: m, caption: GAP_LABEL }, heats.population),
-    panel({ title: "Category by design group", method: m, caption: GAP_LABEL }, heats.design_group),
+    panel({ title: "Apparent gaps in this corpus: category by population", method: m, caption: GAP_LABEL }, heats.population,
+      g.captions?.population_grid ? h("p", { class: "caption" }, g.captions.population_grid) : null),
+    panel({ title: "Apparent gaps in this corpus: category by design group", method: m, caption: GAP_LABEL }, heats.design_group,
+      h("p", { class: "caption" }, g.captions?.design_grid ?? "Design labels come from abstract wording and are not a quality ranking. For questions about experiences, implementation or ethics, qualitative and conceptual work is appropriate evidence, so few experimental records is not a shortcoming for such questions.")),
     panel({ title: "Inspect one cell", method: m, caption: "Choose a category and one population or design group column." },
       h("div", { class: "filters__grid" }, h("div", { class: "field" }, h("label", { for: catId }, "Category"), catSel), h("div", { class: "field" }, h("label", { for: colId }, "Population or design group"), colSel)), detail),
     panel({ title: "Records with no category", method: m, caption: "Records that carry no category label, counted by population and design-group column. They are not in any category row of the grids above." },
@@ -89,3 +92,12 @@ function columnName(key) {
   return axis === "population" ? `Population: ${popName(id)}` : `Design group: ${groupName(id)}`;
 }
 function kv(k, v) { return h("div", { class: "kv" }, h("dt", {}, k), h("dd", {}, v)); }
+
+/** Why N cells are (not) marked. Uses gap_matrix.summary when exported; otherwise counts from the cells themselves. */
+function summaryNote(g) {
+  const s = g.summary ?? {};
+  const flagged = s.n_flagged ?? g.cells.filter(isFlagged).length;
+  const hatched = s.n_hatched ?? g.cells.filter((c) => c.signal === "unreliable_cell").length;
+  const meet = s.n_meeting_count_rule;
+  return note(`In this build ${fmt(flagged)} of ${fmt(g.cells.length)} cells are marked as potential gaps. ${meet != null ? `${fmt(meet)} cells have far fewer records than expected; ` : ""}${fmt(hatched)} cells are hatched because most of their labels are low-confidence, and hatched cells are never marked. This reflects this corpus, its rule-based classifiers and these heuristic thresholds; ${flagged === 0 ? "zero marked cells is not evidence that no gaps exist." : "marked cells are prompts for a person to check."}`);
+}

@@ -98,7 +98,7 @@ Every file uses the ADR-0001 envelope `{schema, schema_version, provenance, data
 | `tfidf.json` | `tfidf.schema.json` | Pipeline (Lex review) | 200,000 | category views, trends |
 | `topics.json` | `topics.schema.json` | Pipeline (Lex review) | 150,000 | dashboard, methodology |
 | `graph.json` | `graph.schema.json` | Graph | 1,000,000 | knowledge graph |
-| `evidence_profile.json` | `evidence_profile.schema.json` | Evidence | 100,000 | evidence landscape, category views |
+| `evidence_profile.json` | `evidence_profile.schema.json` | Evidence | 200,000 | evidence landscape, category views |
 | `conflicts.json` | `conflicts.schema.json` | Evidence | 1,000,000 | evidence landscape, category views |
 | `gap_matrix.json` | `gap_matrix.schema.json` | Evidence | 500,000 | gap observatory |
 | `future_work.json` | `future_work.schema.json` | Evidence | 1,500,000 | gap observatory, on demand |
@@ -138,6 +138,8 @@ Not a `site/data` file: `live_result.schema.json` is the worker result (ADR-0002
     * `gap_matrix` (per-cell `grid`, documented `"all"` sentinel);
     * `flow` (optional `screening.stages`);
     * `future_work` (`named_by_authors`, `named_cues`).
+
+    At 1.2.0 (ADR-0006 §9, amendment 2): `evidence_profile` (n-band values, complete facets, cross tables, reporting cues; budget 200,000 B), `conflicts` (source links, `sides`), `gap_matrix` (`summary`) and `evaluation` (`spec_versions`).
 
     The rest are 1.0.0. In `spacy_stats`, `person` and `institution_subtypes` (including `other_org`) are counts only, and a displaCy sample may have `record_id: null` only when `synthetic: true`. In `entity_patterns`, `gates` (surface form → context key) requires `gate_contexts` (key → regex).
   * An optional field, or a tuple column appended at the end, is a minor bump. A rename, removal, reorder or type change is a major bump; all consumers are updated in the same change and announced in a handoff.

@@ -76,6 +76,7 @@ export async function render(route, ctx) {
         h("p", { class: "quote__meta" }, `Cue “${c.quote}” → ${designName(c.label)} (rule ${c.rule})`)))) : note("No design cue passage was found in the displayed text, so no passage can be shown."),
       note("A rule-based label from wording in the abstract. It is not a quality rating and can be wrong; see NLP Methodology & Validation for accuracy.")),
     panel({ title: "Why this label? Cues found", method: `${m} (computed at build time)`, caption: "Every highlight and label above comes from a row here. Text in quotation marks is the author's wording from the displayed text." },
+      cueRows.length ? h("p", { class: "caption", id: "cue-caption" }, "Highlighted cues are lexical matches (NLTK); the hedged/negated flags apply only where the cue scopes over the claim (rule-based classifier).") : null,
       cueRows.length ? table({ caption: `Cues for ${row.record_id} (${cueRows.length})`,
         columns: [{ key: "kind", label: "Kind", render: (c) => CUE_NAME[c.kind] ?? c.kind }, { key: "label", label: "Label", render: (c) => humanize(c.label) },
           { key: "quote", label: "Matched text", render: (c) => `“${c.quote}”` }, { key: "sent", label: "Sentence", numeric: true, render: (c) => String(c.sent + 1) }, { key: "rule", label: "Rule", render: (c) => h("code", {}, c.rule) }],

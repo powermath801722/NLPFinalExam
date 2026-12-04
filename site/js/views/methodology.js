@@ -3,6 +3,7 @@ import { h, fmt, num, pct, panel, note, table, humanize, uid } from "../dom.js";
 import { loadMany, methodLabel } from "../data.js";
 import { AI_LABEL_DISCLOSURE, entLabelName, entName, NOT_A_REVIEW } from "../labels.js";
 import * as chart from "../chartbridge.js";
+import { recordHref } from "../router.js";
 
 const COMPONENT = { entities: "Entities (spaCy EntityRuler + NER)", taxonomy: "Topic categories", study_design: "Study design", sentence_roles: "Sentence roles", hedges: "Hedges", negation: "Negation",
   boosters: "Boosters", causal_language: "Causal wording flag", finding_direction: "Finding direction" };
@@ -70,6 +71,7 @@ export async function render(route, ctx) {
       dsp.length ? [h("h3", {}, "displaCy samples"), dsp.map(displacySample)] : note("No displaCy samples are available in this build.")),
     panel({ title: "NLTK layer (computed at build time)", method: methodLabel(d.env.nltk_stats), exploratory: true, caption: nl.vader.caveat },
       h("ul", {}, [`${fmt(nl.n_docs)} abstracts, ${fmt(nl.n_tokens)} tokens.`, lex.ttr.median != null ? `Median type-token ratio ${num(lex.ttr.median, 3)} (n = ${fmt(lex.ttr.n)} records).` : "Lexical diversity: not available.", `Lexicon version ${nl.lexicon_version}; stoplists ${nl.stoplists_version}.`].map((t) => h("li", {}, t))), vSlot),
+    kwicPanel(nl, d.env.nltk_stats),
     panel({ title: "Exploratory themes", method: methodLabel(d.env.topics), exploratory: true, caption: d.topics.caption }, h("p", {}, `Method ${d.topics.method}, k = ${d.topics.k}, ${fmt(d.topics.n_docs)} documents. Themes are word groups, not validated categories; see the dashboard for the list.`)),
     panel({ title: "Known limits" }, h("ul", {}, [
       "Labels are rule-based and read titles and abstracts only; full texts were not assessed.",
@@ -95,4 +97,18 @@ function displacySample(s) {
   for (const n of [...doc.body.childNodes]) box.append(document.importNode(n, true));
   return h("figure", { class: "chart chart--table" }, h("figcaption", {}, `${s.caption} (${s.style === "ent" ? "entities" : "dependencies"}; spaCy, build time).`), box,
     h("p", { class: "caption" }, `Source sentence ${s.record_id}#s${s.sent}: “${s.text}”`));
+}
+
+/** NLTK concordance (keyword in context). The withheld count is the build's licensing-filter count, shown only when exported. */
+function kwicPanel(nl, env) {
+  const k = nl.kwic;
+  if (!k?.terms?.length) return null;
+  const withheld = [k.n_dropped, k.dropped, k.n_withheld, k.lines_withheld].find((x) => Number.isInteger(x));
+  return panel({ title: "Keyword in context (NLTK concordance)", method: methodLabel(env), exploratory: true, caption: k.display_note ?? "Lines of context around tracked terms, from abstract text that may be shown." },
+    withheld != null ? note(`${fmt(withheld)} lines withheld to respect abstract licences.`) : null,
+    k.terms.map((t) => h("details", { class: "kwic" },
+      h("summary", {}, `${t.label}: ${fmt(t.n_matches)} matches in ${fmt(t.n_records)} records; ${fmt(t.lines.length)} lines shown`),
+      t.lines.length ? table({ caption: `Concordance lines for ${t.label}`,
+        columns: [{ key: "l", label: "Left context", render: (x) => x.left }, { key: "m", label: "Match", render: (x) => h("strong", {}, x.match) }, { key: "r", label: "Right context", render: (x) => x.right },
+          { key: "id", label: "Record", render: (x) => h("a", { href: recordHref(x.record_id) }, x.record_id) }], rows: t.lines.slice(0, 10) }) : note("No line can be shown for this term."))));
 }

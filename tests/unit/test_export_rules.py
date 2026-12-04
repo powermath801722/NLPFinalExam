@@ -105,3 +105,55 @@ def test_takedown_file_validation(tmp_path: Path) -> None:
 def test_repository_takedown_file_is_valid_and_empty() -> None:
     root = Path(__file__).resolve().parents[2]
     assert load_takedown_ids(root / "data" / "metadata" / "takedowns.json") == set()
+
+
+from pipeline.analysis import strip_boilerplate
+
+
+@pytest.mark.parametrize("text,expected,n", [
+    ("We studied tutors. © 2024 Elsevier Ltd. All rights reserved.", "We studied tutors.", 1),
+    ("We studied tutors. Copyright © The Authors. Published by X.", "We studied tutors.", 1),
+    ("Copyright law and AI tools were studied. Results were mixed.", "Copyright law and AI tools were studied. Results were mixed.", 0),
+    ("We studied tutors. [This paper was published in the Journal of Examples, 2020.]", "We studied tutors.", 1),
+    ("We studied tutors. [Another bracket in the middle] and more text.", "We studied tutors. [Another bracket in the middle] and more text.", 0),
+    ("We studied tutors. [This paper was published in X.] © 2020 Y.", "We studied tutors.", 2),
+    ("(c) 2020 only", "(c) 2020 only", 0),
+])
+def test_strip_boilerplate(text: str, expected: str, n: int) -> None:
+    out, k = strip_boilerplate(text)
+    assert (out, k) == (expected, n)
+    assert text.startswith(out)  # only a suffix is removed, so offsets stay valid
+
+
+def _row(i: int, **kw):
+    base = {"id": f"W{i}", "year": 2024, "categories": {"learning_achievement": "high"}, "design": "survey",
+            "design_confidence": "high", "design_group": "non_experimental", "paradigm": "quantitative",
+            "populations": {}, "direction": "positive", "entities": [], "flags": [], "limitation_present": False,
+            "longitudinal": False, "n_value": 120, "doi": None, "source_url": "https://openalex.org/W1",
+            "citation": "Doe (2024). T", "no_comparison_group_cue": False, "self_report_only": False,
+            "structured_abstract": False}
+    return base | kw
+
+
+def test_evidence_profile_min_n_and_separate_n_bands() -> None:
+    from nlp.advanced.evidence import evidence_profile_data
+    small = [_row(i) for i in range(4)]
+    big = [_row(i, n_value=None, design_group="review" if i % 2 else "non_experimental") for i in range(25)]
+    p4 = evidence_profile_data(small, ["learning_achievement"])["profiles"][0]
+    assert p4["chartable"] is False and p4["cross_tables_shown"] is False and p4["n_band_by_direction"] == []
+    p25 = evidence_profile_data(big, ["learning_achievement"])["profiles"][0]
+    assert p25["chartable"] is True and p25["cross_tables_shown"] is True
+    nb = {x["key"]: x["n"] for x in p25["by_n_band"]}
+    assert nb["not_applicable"] == 12 and nb["not_reported"] == 13 and "not_stated" not in nb
+    assert sum(x["n"] for x in p25["by_direction"]) == 25
+
+
+def test_conflicts_report_true_n_per_direction_and_links() -> None:
+    from nlp.advanced.evidence import conflicts_data
+    ev = {"sent": 0, "start": 0, "end": 5, "text": "Text.", "hedged": False, "negated": False}
+    rows = [_row(i, direction="positive" if i < 30 else "null", evidence_sentence=ev) for i in range(34)]
+    g = conflicts_data(rows, ["learning_achievement"])["groups"][0]
+    sides = {s["direction"]: s for s in g["sides"]}
+    assert sides["positive"] == {"direction": "positive", "n_total": 30, "n_shown": 20}
+    assert sides["null"]["n_total"] == 4 and sides["negative"]["n_total"] == 0
+    assert all(i["source_url"].startswith("http") and i["citation"] for i in g["items"])

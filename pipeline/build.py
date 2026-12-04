@@ -243,6 +243,9 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
     with Stage(cfg, "analyze_spacy_nltk_classify", len(recs)):
         bundles, sub = analysis.analyze_corpus(recs, nlp, n_process=cfg.n_process)
     cfg.timings.append(("takedown_filter", 0.0, n_takedowns))
+    cfg.timings.append(("boilerplate_stripped", 0.0, int(sub["boilerplate_stripped_pieces"])))
+    log(f"boilerplate: {int(sub['boilerplate_stripped_pieces'])} trailing copyright or editorial-note pieces stripped "
+        f"from {int(sub['boilerplate_stripped_records'])} abstracts before spaCy and NLTK (display text unchanged)")
     cfg.timings.append(("analysis_spacy", round(sub["spacy"], 3), len(recs)))
     cfg.timings.append(("analysis_classify_nltk_record", round(sub["classify_and_nltk"], 3), len(recs)))
 
@@ -284,18 +287,11 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
 
     outs = [b["out"] for b in bundles]
     with Stage(cfg, "nltk_corpus_stats", len(bundles)):
-        nrecs = [{**b["rec"], "sentences": b["out"]["sentences"]} for b in bundles]
+        nrecs = [{**b["rec"], "abstract": b["td"].text if b["td"] else b["rec"]["abstract"],
+                  "sentences": b["out"]["sentences"]} for b in bundles]
         nstats = nltk_layer.corpus_stats(nrecs)
-        nltk_data = nltk_layer.to_nltk_stats_data(nstats)
         kwic, kwic_dropped = quotes.filter_kwic(nstats["kwic"], displays, restricted)
-        nltk_data["kwic"] = kwic
-        nltk_data["min_records_per_year"] = nstats["meta"]["min_records_per_year"]
-        nltk_data["tone_by_year"] = {"rows": nstats["tone_by_year"]["rows"], "caveat": nstats["tone_by_year"].get(
-            "caveat", "Exploratory lexicon tone (VADER); not finding direction or effectiveness.")}
-        nltk_data["domain_term_categories"] = [
-            {**c, "terms": [{"id": t["id"], "label": t["label"], "count": t["count"], "per_1k": t["per_1k"],
-                             "n_docs": t["docs"], "share_records": t["share_records"]} for t in c["terms"]]}
-            for c in nstats["domain_terms"]["categories"]]
+        nltk_data = nltk_layer.to_nltk_stats_data(nstats, kwic=kwic)
 
     with Stage(cfg, "spacy_corpus_stats", len(bundles)):
         sp_stats = spacy_layer.corpus_spacy_stats(outs)

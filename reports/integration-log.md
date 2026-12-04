@@ -441,3 +441,7 @@ ADR-0006 also records:
   - Interface: cue-scope caption (finding 8) and the KWIC withheld count.
   - Syntax: nlp-spacy.md fixes and the ruler-share denominator (findings 17 and 12).
   - Finding 4 (KWIC coverage) is accepted as a licensing-imposed limitation.
+
+### Syntax: findings 12 and 17, 2026-12-04
+- Ruler share now uses emitted entities only: 79.9% on dev (n=2,337), consistent with Lex's 80.1%. The all-label view is kept internally. A new test was added.
+- `docs/nlp-spacy.md`: 5 of 8 fixes applied. Items 2, 3, 6 and the built numbers are pending, because no site/data existed during the run. Syntax will be resumed after the final rebuild.

@@ -25,7 +25,7 @@ PARTIAL_YEARS = (2026,)
 PROFILE_MIN_N = 5          # below this a profile is shown as numbers only (chartable false)
 CROSS_TABLE_MIN_N = 20     # cross-tables are exported only from this many records
 MIN_PER_SIDE = 2
-MAX_PER_SIDE_SHOWN = 30
+MAX_SHOWN_PER_DIRECTION = 20
 REVIEW_GROUP = "review"
 UNCLASSIFIED = "unclassified"
 
@@ -69,7 +69,7 @@ def _profile(category: str, rs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                                        ("high", "medium", "low", "unclassified")),
         "by_design_group": _keyed(Counter(r["design_group"] for r in rs), DESIGN_GROUPS),
         "by_n_band": _keyed(nb, N_BANDS), "by_direction": _keyed(dr, DIRECTIONS),
-        "by_year": _keyed(Counter(r["year"] for r in rs), YEARS), "partial_years": list(PARTIAL_YEARS),
+        "by_year": [{"year": y, "n": sum(1 for r in rs if r["year"] == y), "partial": y in PARTIAL_YEARS} for y in YEARS],
         "n_band_by_direction": [{"row": b, "col": d, "n": nbd.get((b, d), 0)} for b in N_BANDS for d in DIRECTIONS] if cross else [],
         "design_group_by_direction": [{"row": g, "col": d, "n": dgd.get((g, d), 0)} for g in DESIGN_GROUPS for d in DIRECTIONS] if cross else [],
         "reporting_cues": {
@@ -78,9 +78,9 @@ def _profile(category: str, rs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             "no_comparison_group_cue": sum(1 for r in rs if r["no_comparison_group_cue"]),
             "self_report_only_measures": sum(1 for r in rs if r["self_report_only"]),
             "longitudinal_cue": sum(1 for r in rs if r["longitudinal"]),
-            "structured_abstract": sum(1 for r in rs if r["structured_abstract"])},
-        "limitation_by_design_group": [{"row": g, "col": c, "n": by_group_lim.get((g, c), 0)}
-                                       for g in DESIGN_GROUPS for c in ("records", "with_limitation")],
+            "structured_abstract": sum(1 for r in rs if r["structured_abstract"]),
+            "limitation_by_design_group": [{"design_group": g, "with_limitation": by_group_lim.get((g, "with_limitation"), 0),
+                                            "records": by_group_lim.get((g, "records"), 0)} for g in DESIGN_GROUPS]},
         "causal_wording_non_experimental": sum(1 for r in rs if "causal_language_nonexperimental" in r["flags"]),
         "limitation_stated": lim, "limitation_not_detected": n - lim,
         "chartable": n >= PROFILE_MIN_N, "cross_tables_shown": cross,
@@ -128,21 +128,21 @@ def conflicts_data(rows: Sequence[Mapping[str, Any]], category_ids: Sequence[str
     order = lambda i: (-i["_year"], i["record_id"])  # noqa: E731
     for (c, p) in sorted(cand, key=lambda k: (k[0], k[1] or "")):
         items = cand[(c, p)]
-        pos = sorted((i for i in items if i["direction"] == "positive"), key=order)
-        neg = sorted((i for i in items if i["direction"] in ("negative", "null")), key=order)
-        if len(pos) < min_per_side or len(neg) < min_per_side:
+        by_dir = {d: sorted((i for i in items if i["direction"] == d), key=order) for d in ("positive", "null", "negative")}
+        if len(by_dir["positive"]) < min_per_side or len(by_dir["null"]) + len(by_dir["negative"]) < min_per_side:
             continue
-        keep = pos[:MAX_PER_SIDE_SHOWN] + neg[:MAX_PER_SIDE_SHOWN]
+        keep = [i for d in ("positive", "null", "negative") for i in by_dir[d][:MAX_SHOWN_PER_DIRECTION]]
         out = [{k: v for k, v in i.items() if k != "_year"} for i in keep]
+        for o in out:
+            o["citation"] = o["citation"][:300]
         groups.append({"category": c, "population": p, "n_records": len(items),
-                       "n_positive": len(pos), "n_null_or_negative": len(neg),
-                       "n_shown_positive": min(len(pos), MAX_PER_SIDE_SHOWN),
-                       "n_shown_null_or_negative": min(len(neg), MAX_PER_SIDE_SHOWN),
-                       "truncated": len(pos) > MAX_PER_SIDE_SHOWN or len(neg) > MAX_PER_SIDE_SHOWN, "items": out})
+                       "sides": [{"direction": d, "n_total": len(by_dir[d]),
+                                  "n_shown": min(len(by_dir[d]), MAX_SHOWN_PER_DIRECTION)} for d in ("positive", "null", "negative")],
+                       "items": out})
     return {"caption": ("Reported findings that point in different directions for the same category (and "
                         "population), shown side by side in the authors' wording. A group needs at least "
                         f"{min_per_side} records on each side; counts are never netted, averaged or voted, and "
                         "differences in design, sample, outcome or measure may explain them. Entries shown per side "
-                        f"are capped at {MAX_PER_SIDE_SHOWN}; the true number per side is exported. This is not a "
+                        f"are capped at {MAX_SHOWN_PER_DIRECTION} per direction; the true number per direction is exported. This is not a "
                         "verdict on which side is right."),
             "groups": groups}

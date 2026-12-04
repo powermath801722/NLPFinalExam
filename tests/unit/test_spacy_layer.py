@@ -379,6 +379,24 @@ def test_corpus_stats_shape_and_values(nlp):
     assert stats["versions"]["model"] == "en_core_web_sm-3.8.0"
 
 
+def test_ruler_share_uses_emitted_entities_only(nlp):
+    """Review Finding 12: PERSON and numeric NER spans must not enter the ruler-share denominator."""
+    out = run(nlp, "In 2023, John Smith surveyed 120 undergraduates at Stanford University who used ChatGPT.")
+    ruler = sum(1 for e in out["ents"] if e["source"] == "ruler")
+    emitted_ner = sum(1 for e in out["ents"] if e["source"] == "ner")
+    all_ner = sum(out["ner_label_counts"].values())
+    assert out["person_count"] >= 1 and all_ner > emitted_ner >= 1 and ruler >= 2
+    nr = L.corpus_spacy_stats([out])["ner_vs_ruler"]
+    assert (nr["ruler"], nr["ner"], nr["ner_all_labels"]) == (ruler, emitted_ner, all_ner)
+    assert nr["ruler_share"] == round(ruler / (ruler + emitted_ner), 4)
+    assert nr["ruler_share_all_labels"] == round(ruler / (ruler + all_ner), 4)
+    assert nr["ruler_share"] > nr["ruler_share_all_labels"]
+    data = L.spacy_stats_data(L.corpus_spacy_stats([out]))
+    assert data["source_counts"] == {"ruler": ruler, "ner": emitted_ner}
+    assert sum(r["n_mentions"] for r in data["entity_counts_by_label"]) == ruler + emitted_ner
+    assert "emitted entities only" in data["caption"]
+
+
 def test_no_claim_is_ever_causal(nlp):
     outs = list(L.process_records(FIXTURE, nlp=nlp))
     claims = [c for o in outs for c in o["claims"]]

@@ -16,7 +16,7 @@ export async function render(route, ctx) {
 
   chart.bar(catSlot, {
     title: "Records per category",
-    data: a.by_category.map((c) => ({ label: catName(c.key), value: c.n, n: c.n, href: href("/explorer", { cat: c.key }) })),
+    data: [...a.by_category.map((c) => ({ label: catName(c.key), value: c.n, n: c.n, href: href("/explorer", { cat: c.key }) })), { label: "Unclassified (no category)", value: a.n_unclassified_category, n: a.n_unclassified_category }],
     xLabel: "Category (a record can have several)", yLabel: "Records", method: m, n: a.n_records, multiLabel: true,
     caption: `${fmt(a.n_records)} records in this corpus; each bar counts records carrying that category label (titles and abstracts, snapshot ${snap}). ${fmt(a.n_unclassified_category)} records have no category.` });
   chart.bar(yearSlot, {

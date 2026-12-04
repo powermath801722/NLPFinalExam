@@ -40,6 +40,7 @@ export async function render(route, ctx) {
   const tone = d.nltk_stats.tone_by_year, cue = d.nltk_stats.cue_rates?.filter((c) => c.group === "year") ?? [];
   return h("div", { class: "view" },
     h("h1", {}, "Temporal Research Trends"),
+    t.caption ? note(t.caption) : null,
     h("p", { class: "lede" }, "The corpus is heavily weighted to recent years, so raw yearly counts mostly show growth in publishing and indexing. This page therefore shows shares of each year's records, with counts in the data table."),
     panel({ title: "Share of records per year", method: methodLabel(d.env.trends) },
       h("div", { class: "field field--inline" }, h("label", { for: dimId }, "Dimension"), dimSel), boxes, slot, live,

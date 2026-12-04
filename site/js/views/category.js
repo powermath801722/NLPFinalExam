@@ -4,12 +4,12 @@ import { loadMany, loadIndex, methodLabel } from "../data.js";
 import { catName, designName, sectionCategories, NOT_A_REVIEW } from "../labels.js";
 import { href } from "../router.js";
 import * as chart from "../chartbridge.js";
-import { profileCard, conflictsBlock, topEntities, entityTable, recordList } from "./shared.js";
+import { profileCard, conflictsBlock, topEntities, entityTable, recordList, thinNotice, PUBLICATION_BIAS_NOTE } from "./shared.js";
 
 export async function render(route, ctx) {
   const section = route.section;
   const cats = sectionCategories(section);
-  const d = await loadMany("aggregates", "trends", "evidence_profile", "conflicts", "tfidf");
+  const d = await loadMany("aggregates", "trends", "evidence_profile", "conflicts", "tfidf", "evaluation");
   const index = await loadIndex();
   const inSection = index.items.filter((r) => r.categories.some((c) => cats.includes(c.id)));
   const a = d.aggregates;
@@ -35,12 +35,13 @@ export async function render(route, ctx) {
   return h("div", { class: "view" },
     h("h1", {}, section.title),
     h("p", { class: "lede" }, `A view over these categories: ${cats.map(catName).join("; ")}. ${NOT_A_REVIEW}`),
+    ...cats.map((id) => thinNotice(id, index)).filter(Boolean),
     panel({ title: "Records per category", method: methodLabel(d.env.aggregates) }, bars,
       h("p", {}, link(href("/explorer", { cat: cats[0] }), "Browse these records in the Research Explorer"))),
     panel({ title: "Trend over time", method: methodLabel(d.env.trends) }, trend),
     panel({ title: "Evidence profile", method: methodLabel(d.env.evidence_profile), caption: d.evidence_profile.caption },
-      profiles.length ? profiles.map((p) => profileCard(p, d.env.evidence_profile)) : note("No evidence profile is available for these categories in this build.")),
-    panel({ title: "Findings reported in more than one direction", method: methodLabel(d.env.conflicts), caption: d.conflicts.caption }, conflictsBlock(groups, index)),
+      profiles.length ? profiles.map((p) => profileCard(p, d.env.evidence_profile, { index, evaluation: d.evaluation, cannotTell: d.evidence_profile.captions?.cannot_tell })) : note("No evidence profile is available for these categories in this build.")),
+    panel({ title: "Findings worded in different directions within a category", method: methodLabel(d.env.conflicts), caption: d.conflicts.caption }, conflictsBlock(groups, index)),
     panel({ title: "Top entities in these records", method: "spaCy (EntityRuler + NER)", caption: "Counted from the up to three entities the records index lists per record, so this is a partial view. N records in this corpus mention each entity." },
       inSection.length ? entityTable(topEntities(inSection), "Entities most often listed for these records") : note("No records carry these categories in this build.")),
     terms.length ? panel({ title: "Distinctive vocabulary", method: methodLabel(d.env.tfidf), exploratory: true, caption: d.tfidf.caption },
@@ -51,6 +52,7 @@ export async function render(route, ctx) {
       h("ul", {}, ["Category labels are assigned by rules from wording in titles and abstracts; a record can be missed or mislabelled.",
         "Counts describe this corpus (published, indexed, English, abstract available), not all research.",
         "Direction counts describe how authors worded findings; they are not a verdict on any intervention.",
+        PUBLICATION_BIAS_NOTE,
         "Accuracy of the category rules is reported on the NLP Methodology & Validation page."].map((t) => h("li", {}, t)))));
 }
 const W = { high: 3, medium: 2, low: 1 };

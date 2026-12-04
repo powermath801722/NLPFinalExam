@@ -106,7 +106,7 @@ function results(r, text, corpus) {
     panel({ title: "Sentence-level measures", level: 3, method: "NLTK (in your browser)", exploratory: true, caption: r.tone?.caveat ?? "Evaluative tone (VADER) is exploratory; it does not measure whether anything works." },
       measures.length ? table({ caption: `Share of the ${fmt(r.sentences.length)} sentences with each property`, columns: [{ key: "label", label: "Measure", th: true, render: (m) => humanize(m.label) }, { key: "n", label: "Sentences", numeric: true, render: (m) => fmt(m.n_sentences) },
         { key: "s", label: "Share", numeric: true, render: (m) => pct(m.share, 0) }, { key: "d", label: "Definition", render: (m) => m.definition ?? "" }], rows: measures }) :
-        h("p", {}, `Mean sentence tone ${r.tone.mean == null ? "n/a" : num(r.tone.mean)}; ${pct(r.tone.share_pos)} of sentences positive, ${pct(r.tone.share_neg)} negative (VADER).`),
+        h("p", {}, `Mean sentence tone ${r.tone.mean == null ? "n/a" : num(r.tone.mean)}; ${pct(r.tone.share_pos)} of sentences positive in tone, ${pct(r.tone.share_neg)} negative in tone (VADER).`),
       (r.caveats ?? []).length ? h("ul", { class: "plain caption" }, r.caveats.map((c) => h("li", {}, c))) : null),
     panel({ title: "Sentences", level: 3, method: "NLTK (in your browser)", exploratory: true },
       table({ caption: "Each sentence with tone and cues found", columns: [{ key: "i", label: "#", numeric: true, render: (s) => String(r.sentences.indexOf(s) + 1) }, { key: "t", label: "Sentence", render: slice },
