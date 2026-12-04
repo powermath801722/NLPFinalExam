@@ -450,3 +450,15 @@ ADR-0006 also records:
 - Optional fields added: evidence_profile facets, conflict citation, doi, source_url and sides, gap_matrix summary (+ cells_flagged), evaluation spec_versions. n_band values are restored. The evidence_profile budget is raised from 100 KB to 200 KB to fit the required facets (actual 116,794 B), and the change is recorded in ADR-0006.
 - tests/schema on the 07:03 build: 2 real failures (direction order, spec_versions). Both are routed to Pipeline. Atlas will check the two test adjustments Architect made (sides with zeros, empty cross tables below n=20) in the Quality and Meta review.
 - `anchor_syntheses` is deferred; verified curation is out of scope for this release. P10-12 traceability is an open architecture item, recorded for the final report.
+
+### Handoff: Quality (Phase 9 QA on the real build), received 2026-12-04
+- Report: `reports/test-report.md`.
+- Pyodide worker: 12/13; the 1 failure is a harness defect. Privacy canary: 0 leaks in 29 requests; hosts are self and jsDelivr only; GET only.
+- axe-core: 40 serious (`.brand` name mismatch, on every page), 8 moderate, 0 critical.
+- Firefox and WebKit are **UNVERIFIED**: those browsers are not installed and were not installed for this run.
+- Data checks are clean. Two isolated builds are byte-identical excluding build_info.
+- **Atlas fix:** the worker test's "patterns missing" simulation served the real file, now that site/data provides one. A `patternsMissing` flag now forces a 404. This makes the test check what it claims to, without weakening it. Atlas re-ran it: **13/13 passed**.
+- Routed:
+  - Interface: `.brand` accessible name, heading-order, landmark-unique, and author names rendered as text.
+  - Pipeline: author-name HTML residue and affiliation strings.
+- Required before sign-off: a frozen-tree full run, once all agents have stopped editing.

@@ -165,6 +165,20 @@ def shared_runs(abstracts: Mapping[str, str], n: int = WINDOW_WORDS) -> frozense
     return frozenset(shared)
 
 
+def open_twins_of_restricted(restricted: Mapping[str, str], open_tier: Mapping[str, str],
+                             n: int = WINDOW_WORDS) -> set[str]:
+    """Open-tier record ids whose abstract shares an ``n``-word run with a restricted abstract.
+
+    Identical wording in two works means the rights are unclear for at least one of them, and
+    ``licences.json`` says "when unsure, restricted": such open-tier records are displayed as
+    restricted excerpts (see ``pipeline.build``). Order-independent.
+    """
+    runs: set[str] = set()
+    for rid in sorted(restricted):
+        runs |= shingles(restricted[rid], n)
+    return {rid for rid in sorted(open_tier) if shingles(open_tier[rid], n) & runs}
+
+
 def build_excerpt(text: str, sentences: Sequence[Sequence[int]], priority: Sequence[int],
                   budget: int = RESTRICTED_WORD_BUDGET, *, shared: Collection[str] = frozenset(),
                   forced: Collection[int] = ()) -> Display:

@@ -4,10 +4,10 @@ import { loadMany, loadIndex, methodLabel } from "../data.js";
 import { catName, designName, popName, NOT_A_REVIEW } from "../labels.js";
 import { href } from "../router.js";
 import * as chart from "../chartbridge.js";
-import { profileCard } from "./shared.js";
+import { profileCard, sortProfiles } from "./shared.js";
 
 export async function render(route, ctx) {
-  const d = await loadMany("aggregates", "flow", "retracted", "evidence_profile");
+  const d = await loadMany("aggregates", "flow", "retracted", "evidence_profile", "evaluation");
   const a = d.aggregates;
   const index = await loadIndex();
   const flowSlot = h("div", { class: "chart-slot" }), designSlot = h("div", { class: "chart-slot" }), popSlot = h("div", { class: "chart-slot" }), heatSlot = h("div", { class: "chart-slot" });
@@ -20,9 +20,9 @@ export async function render(route, ctx) {
   chart.heat(heatSlot, { title: "Category by primary study design", rows: a.by_category.map((c) => ({ id: c.key, label: catName(c.key) })), cols: a.by_design.map((x) => ({ id: x.key, label: x.key === "unclassified" ? "Unclassified" : designName(x.key) })),
     cells: a.category_by_design, rowLabel: "Category", lowThreshold: 0, n: a.n_records, method: m, caption: "Records by category and primary study design. Counts only." });
 
-  const profiles = d.evidence_profile.profiles, slot = h("div", {}), selId = uid("sel");
+  const profiles = sortProfiles(d.evidence_profile.profiles), slot = h("div", {}), selId = uid("sel");
   const sel = h("select", { id: selId }, profiles.map((p) => h("option", { value: p.category }, `${catName(p.category)} (${fmt(p.n_records)})`)));
-  const show = () => slot.replaceChildren(profileCard(profiles.find((p) => p.category === sel.value), d.env.evidence_profile, { index }));
+  const show = () => slot.replaceChildren(profileCard(profiles.find((p) => p.category === sel.value), d.env.evidence_profile, { index, evaluation: d.evaluation, captions: d.evidence_profile.captions }));
   sel.addEventListener("change", show); if (profiles.length) show();
 
   return h("div", { class: "view" },

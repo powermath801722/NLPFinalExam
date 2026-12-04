@@ -4,7 +4,7 @@ import { loadMany, loadIndex, methodLabel } from "../data.js";
 import { catName, designName, popName, EVIDENCE_CAPTION, NOT_A_REVIEW } from "../labels.js";
 import { href } from "../router.js";
 import * as chart from "../chartbridge.js";
-import { profileCard, conflictsBlock, PUBLICATION_BIAS_NOTE } from "./shared.js";
+import { profileCard, conflictsBlock, sortProfiles, PUBLICATION_BIAS_NOTE } from "./shared.js";
 
 export async function render(route, ctx) {
   const d = await loadMany("evidence_profile", "conflicts", "aggregates", "evaluation");
@@ -23,11 +23,11 @@ export async function render(route, ctx) {
   chart.heat(heatPop, { title: "Category by population label", rows, cols: popCols, cells: [...a.category_by_population, ...noPopCells], rowLabel: "Category", lowThreshold: 0, n: a.n_records, method: methodLabel(d.env.aggregates),
     caption: "Records in this corpus by category and population label. A record can name several populations." });
 
-  const profiles = d.evidence_profile.profiles;
+  const profiles = sortProfiles(d.evidence_profile.profiles);
   const slot = h("div", {});
   const selId = uid("sel");
   const sel = h("select", { id: selId }, profiles.map((p) => h("option", { value: p.category }, `${catName(p.category)} (${fmt(p.n_records)})`)));
-  const show = () => slot.replaceChildren(profileCard(profiles.find((p) => p.category === sel.value), d.env.evidence_profile, { index, evaluation: d.evaluation, cannotTell: d.evidence_profile.captions?.cannot_tell }));
+  const show = () => slot.replaceChildren(profileCard(profiles.find((p) => p.category === sel.value), d.env.evidence_profile, { index, evaluation: d.evaluation, captions: d.evidence_profile.captions }));
   sel.addEventListener("change", show);
   if (profiles.length) show();
 

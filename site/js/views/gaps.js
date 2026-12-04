@@ -96,8 +96,8 @@ function kv(k, v) { return h("div", { class: "kv" }, h("dt", {}, k), h("dd", {},
 /** Why N cells are (not) marked. Uses gap_matrix.summary when exported; otherwise counts from the cells themselves. */
 function summaryNote(g) {
   const s = g.summary ?? {};
-  const flagged = s.n_flagged ?? g.cells.filter(isFlagged).length;
-  const hatched = s.n_hatched ?? g.cells.filter((c) => c.signal === "unreliable_cell").length;
-  const meet = s.n_meeting_count_rule;
-  return note(`In this build ${fmt(flagged)} of ${fmt(g.cells.length)} cells are marked as potential gaps. ${meet != null ? `${fmt(meet)} cells have far fewer records than expected; ` : ""}${fmt(hatched)} cells are hatched because most of their labels are low-confidence, and hatched cells are never marked. This reflects this corpus, its rule-based classifiers and these heuristic thresholds; ${flagged === 0 ? "zero marked cells is not evidence that no gaps exist." : "marked cells are prompts for a person to check."}`);
+  const flagged = s.cells_flagged ?? g.cells.filter(isFlagged).length;
+  const hatched = s.cells_hatched_low_confidence ?? g.cells.filter((c) => c.signal === "unreliable_cell").length;
+  const meet = s.cells_meeting_count_rule, elig = s.cells_eligible, rows = s.rows_reliable;
+  return note(`In this build ${fmt(flagged)} of ${fmt(g.cells.length)} cells are marked as potential gaps. ${elig != null ? `${fmt(elig)} cells were eligible for marking. ` : ""}${meet != null ? `${fmt(meet)} cells have far fewer records than expected; ` : ""}${fmt(hatched)} cells are hatched because most of their labels are low-confidence, and hatched cells are never marked. ${rows ? `Only ${fmt(rows.length)} of ${fmt(g.rows.length)} category rows are reliable enough to mark. ` : ""}This reflects this corpus, its rule-based classifiers and these heuristic thresholds; ${flagged === 0 ? "zero marked cells is not evidence that no gaps exist." : "marked cells are prompts for a person to check."}`);
 }

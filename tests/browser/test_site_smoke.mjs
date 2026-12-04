@@ -377,7 +377,7 @@ for (const { w, h } of WIDTHS) {
   });
   await check("P10-02/03 conflicts: per-side 'n records shown of N' (no comparison), citation and DOI link per entry (fields injected)", async () => {
     const dois = new Map();
-    await patched("conflicts", (j) => { j.data.groups.forEach((g, gi) => { g.sides = {}; for (const d of new Set(g.items.map((i) => i.direction))) g.sides[d] = { n_total: 100 + gi, n_shown: g.items.filter((i) => i.direction === d).length };
+    await patched("conflicts", (j) => { j.data.groups.forEach((g, gi) => { g.sides = [...new Set(g.items.map((i) => i.direction))].map((d) => ({ direction: d, n_total: 100 + gi, n_shown: g.items.filter((i) => i.direction === d).length }));
       g.items.forEach((i, k) => { i.doi = `10.1234/inj.${gi}.${k}`; i.citation = `Injected citation ${gi}.${k}`; dois.set(i.doi, i.citation); }); }); }, async (p) => {
       await goto(p, "/evidence");
       const hrefs = await p.locator(".conflict li a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
@@ -385,7 +385,8 @@ for (const { w, h } of WIDTHS) {
       const t = await p.locator(".conflict").evaluateAll((e) => e.map((x) => x.textContent).join(" "));
       for (const cit of dois.values()) assert.ok(t.includes(cit), "every entry shows its citation");
       assert.match(t, /\d+ records shown of 1\d\d/);
-      assert.ok(!/ vs\.? | versus |outnumber/i.test(t), "no comparison wording between sides");
+      const lines = await p.locator(".conflict__col > p.caption").allTextContents();
+      assert.ok(lines.length >= 1 && lines.every((x) => /^\d+ records shown of \d+$/.test(x.trim())), "per-side line is exactly 'n records shown of N'");
       assert.ok(t.includes("Reported finding (authors' words)"));
     });
   });
@@ -408,7 +409,7 @@ for (const { w, h } of WIDTHS) {
     assert.ok(heads.filter((x) => x.startsWith("Apparent gaps in this corpus")).length >= 2, "both grids titled");
     const t = squash(await page.locator("main").innerText());
     const flagged = GM.cells.filter((c) => FLAGGED.has(c.signal)).length;
-    assert.ok(t.includes(`In this build ${fmtN(GM.summary?.n_flagged ?? flagged)} of ${fmtN(GM.cells.length)} cells are marked`), "marked-cell count explained");
+    assert.ok(t.includes(`In this build ${fmtN(GM.summary?.cells_flagged ?? flagged)} of ${fmtN(GM.cells.length)} cells are marked`), "marked-cell count explained");
     assert.ok(t.includes("not a shortcoming"), "design-grid caveat shown");
   });
   await check("P10-06 'unclear' direction label is never 'No result sentence found'; label text shown (unclear injected into one profile)", async () => {
@@ -458,6 +459,48 @@ for (const { w, h } of WIDTHS) {
     await patched("nltk_stats", (j) => { j.data.kwic = { context_chars: 40, max_lines: 5, selection: "x", display_note: "note", n_dropped: 7, terms: [{ term: "chatgpt", label: "ChatGPT", n_matches: 2, n_records: 1, lines: [{ record_id: REC.open, start: 0, end: 3, left: "a", match: "ChatGPT", right: "b" }] }] }; }, async (p) => {
       await goto(p, "/methodology");
       assert.ok(squash(await p.locator("main").innerText()).includes("7 lines withheld to respect abstract licences"));
+    });
+  });
+
+  const EP = J("evidence_profile").data;
+  await check("evidence profile: facets of schema 1.2.0 (as built): unclassified profile last; cross tables only when cross_tables_shown; partial year marked", async () => {
+    await goto(page, "/evidence");
+    const opts = await page.locator("main select").first().locator("option").evaluateAll((o) => o.map((x) => x.value));
+    const order = EP.profiles.map((q) => q.category).sort((a, b) => (a === "unclassified") - (b === "unclassified"));
+    assert.deepEqual(opts, order, "options follow profile order with 'unclassified' last");
+    for (const q of EP.profiles.filter((x) => x.cross_tables_shown !== undefined).slice(0, 3)) {
+      await page.locator("main select").first().selectOption(q.category); await page.waitForTimeout(300);
+      const t = await page.locator("main").evaluate((m) => m.textContent);
+      assert.equal(t.includes("Sample-size band by reported direction"), Boolean(q.cross_tables_shown) && Boolean(q.n_band_by_direction?.length), `cross table for ${q.category} follows cross_tables_shown`);
+      if (q.by_year?.some((y) => y.partial)) assert.ok(t.includes("(partial year)"), "partial year marked");
+      if (q.label_confidence) assert.ok(t.includes("confidence of this category label"));
+    }
+  });
+  await check("evidence profile: new facets render from injected 1.2.0 fields; chartable=false gives tables; not-shown cross tables hidden", async () => {
+    const [c0, c1] = EP.profiles.map((q) => q.category);
+    const rows = (r) => ["positive", "null"].map((col) => ({ row: r, col, n: 0 }));
+    await patched("evidence_profile", (j) => {
+      const [a, b] = j.data.profiles;
+      Object.assign(a, { chartable: true, cross_tables_shown: true, label_confidence: [{ key: "high", n: 1 }, { key: "low", n: 2 }], by_design_group: [{ key: "experimental", n: 1 }], by_year: [{ year: 2025, n: 2, partial: false }, { year: 2026, n: 1, partial: true }],
+        by_n_band: [{ key: "not_reported", n: 2 }, { key: "not_applicable", n: 1 }], n_band_by_direction: rows("lt30"), design_group_by_direction: rows("experimental"),
+        reporting_cues: { causal_language_nonexperimental: 4, causal_language_design_uncertain: 5, limitation_by_design_group: [{ design_group: "experimental", records: 3, with_limitation: 1 }] } });
+      Object.assign(b, { chartable: false, cross_tables_shown: false, n_band_by_direction: rows("lt30") });
+      j.data.captions = { cannot_tell: "What this profile cannot tell you: INJECTED-CAPTION" };
+      j.data.profiles.push({ ...JSON.parse(JSON.stringify(a)), category: "unclassified" }); j.data.profiles.unshift(j.data.profiles.pop());
+    }, async (p) => {
+      await goto(p, "/evidence");
+      const sel = p.locator("main select").first();
+      const optVals = await sel.locator("option").evaluateAll((o) => o.map((x) => x.value));
+      assert.equal(optVals.at(-1), "unclassified", "unclassified profile sorts last");
+      await sel.selectOption(c0); await p.waitForTimeout(400);
+      let t = await p.locator("main").evaluate((m) => m.textContent);
+      for (const x of ["confidence of this category label", "Sample-size band by reported direction", "Design group by reported direction", "2026 (partial year)", "not reported in the abstract", "not applicable (no participant sample)", "records use causal wording", "INJECTED-CAPTION"]) assert.ok(t.includes(x), x);
+      assert.ok(await p.locator(".profile svg[role=img]").count() >= 3, "charts drawn when chartable");
+      await sel.selectOption(c1); await p.waitForTimeout(400);
+      t = await p.locator("main").evaluate((m) => m.textContent);
+      assert.ok(!t.includes("Sample-size band by reported direction"), "cross table hidden when cross_tables_shown is false");
+      assert.equal(await p.locator(".profile svg[role=img]").count(), 0, "no charts when chartable is false");
+      assert.ok(await p.locator(".profile table").count() >= 1, "tables instead");
     });
   });
 

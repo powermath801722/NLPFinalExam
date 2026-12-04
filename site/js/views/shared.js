@@ -1,7 +1,7 @@
 // Building blocks reused by several views.
 import { h, fmt, num, humanize, badge, confBadge, panel, note, table, external, safeUrl } from "../dom.js";
 import { recordHref, href } from "../router.js";
-import { catName, designName, popName, dirName, entName, taxonomy, N_BAND, EVIDENCE_CAPTION } from "../labels.js";
+import { catName, designName, popName, groupName, dirName, entName, taxonomy, fillTemplate, N_BAND, EVIDENCE_CAPTION } from "../labels.js";
 import * as chart from "../chartbridge.js";
 import { methodLabel } from "../data.js";
 
@@ -27,28 +27,72 @@ export function recordList(items, opts) {
   return h("ul", { class: "cards" }, items.map((r) => recordCard(r, opts)));
 }
 
-/** Evidence profile for one category: counts by design / N band / direction. No score. */
-export function profileCard(p, env, { level = 3, index = null, evaluation = null, cannotTell = null } = {}) {
-  const designBars = h("div", { class: "chart-slot" });
-  const bandBars = h("div", { class: "chart-slot" });
-  const dirBars = h("div", { class: "chart-slot" });
+/** Profiles in display order: categories by id as exported, the "unclassified" profile last. */
+export const sortProfiles = (profiles) => [...profiles].sort((x, y) => (x.category === "unclassified") - (y.category === "unclassified"));
+
+const fillCaption = (tpl, vars) => fillTemplate(tpl, vars).replace(/\{\w+\}/g, "").replace(/\s+/g, " ").trim();
+
+/**
+ * Evidence profile for one category: counts by facet. No score. Facets added in schema 1.2.0 (label confidence, design group,
+ * year, reporting cues, cross tables) are drawn only when present; charts only when `chartable`, cross tables only when `cross_tables_shown`.
+ */
+export function profileCard(p, env, { level = 3, index = null, evaluation = null, captions = null } = {}) {
   const method = methodLabel(env);
-  const mk = (k, label) => ({ label, value: k.n, n: k.n });
-  chart.bar(designBars, { title: `${catName(p.category)}: records by study design`, data: p.by_design.map((k) => mk(k, k.key === "unclassified" ? "Unclassified" : designName(k.key))), xLabel: "Study design", yLabel: "Records", n: p.n_records,
-    caption: `Records labelled "${catName(p.category)}" by study design (n = ${fmt(p.n_records)}).`, method });
-  chart.bar(bandBars, { title: `${catName(p.category)}: records by reported sample size`, data: p.by_n_band.map((k) => mk(k, `Sample size: ${N_BAND[k.key] ?? humanize(k.key)}`)), xLabel: "Reported sample size", yLabel: "Records", n: p.n_records,
-    caption: `Records by reported sample-size band, as stated in abstracts (n = ${fmt(p.n_records)}).`, method });
-  chart.bar(dirBars, { title: `${catName(p.category)}: direction reported in finding sentences`, data: p.by_direction.map((k) => mk(k, dirName(k.key))), xLabel: "Direction reported in finding sentences", yLabel: "Records", n: p.n_records,
-    caption: `Direction of findings as worded by the authors (n = ${fmt(p.n_records)}). Not a verdict on effectiveness or a vote count. ${PUBLICATION_BIAS_NOTE} ${accuracyNote(evaluation, "finding_direction")}.`, method });
+  const cap = (key) => (captions?.[key] ? fillCaption(captions[key], { category_name: catName(p.category), n_records: fmt(p.n_records) }) : null);
+  const mk = (label) => (k) => ({ label: label(k), value: k.n, n: k.n });
+  /** One count facet: a bar chart when the profile is chartable, otherwise a plain table. */
+  const facet = (rows, label, { title, xLabel, caption }) => {
+    if (!rows?.length) return null;
+    const slot = h("div", { class: "chart-slot" });
+    if (p.chartable === false) {
+      slot.append(table({ caption: `${title} (n = ${fmt(p.n_records)}; counts only, too few records to chart)`, columns: [{ key: "l", label: xLabel, th: true, render: (k) => label(k) }, { key: "n", label: "Records", numeric: true, render: (k) => fmt(k.n) }], rows }));
+    } else {
+      chart.bar(slot, { title, data: rows.map(mk(label)), xLabel, yLabel: "Records", n: p.n_records, caption, method });
+    }
+    return slot;
+  };
+  const designName2 = (k) => (k.key === "unclassified" ? "Unclassified" : designName(k.key));
+  const designBars = facet(p.by_design, designName2, { title: `${catName(p.category)}: records by study design`, xLabel: "Study design", caption: `Records labelled "${catName(p.category)}" by study design (n = ${fmt(p.n_records)}).` });
+  const bandBars = facet(p.by_n_band, (k) => `Sample size: ${N_BAND[k.key] ?? humanize(k.key)}`, { title: `${catName(p.category)}: records by reported sample size`, xLabel: "Reported sample size", caption: `Records by reported sample-size band, as stated in abstracts (n = ${fmt(p.n_records)}). Sample sizes are never added up across records.` });
+  const dirBars = facet(p.by_direction, (k) => dirName(k.key), { title: `${catName(p.category)}: direction reported in finding sentences`, xLabel: "Direction reported in finding sentences",
+    caption: `Direction of findings as worded by the authors (n = ${fmt(p.n_records)}). Not a verdict on effectiveness or a vote count. ${PUBLICATION_BIAS_NOTE} ${accuracyNote(evaluation, "finding_direction")}.` });
+  const confBars = facet(p.label_confidence, (k) => `${humanize(k.key)} confidence`, { title: `${catName(p.category)}: confidence of this category label`, xLabel: "Confidence of the category label", caption: cap("confidence") ?? "How confidently the rule-based classifier assigned this category. Low-confidence labels are more often wrong." });
+  const groupBars = facet(p.by_design_group, (k) => groupName(k.key), { title: `${catName(p.category)}: records by design group`, xLabel: "Design group", caption: "Design groups collapse the detailed design labels. A grouping, not a ranking." });
+  const yearBars = facet(p.by_year, (k) => (k.partial ? `${k.year} (partial year)` : String(k.year)), { title: `${catName(p.category)}: records by publication year`, xLabel: "Publication year",
+    caption: "Records per publication year; a partial year is marked. This corpus is a seeded sample, not a census, so yearly counts describe the sample." });
+
+  // Cross tables: counts only, shown when the build says there are enough records.
+  const cross = (rows, rowName, title) => {
+    if (!p.cross_tables_shown || !rows?.length) return null;
+    const rowKeys = [...new Set(rows.map((r) => r.row))], colKeys = [...new Set(rows.map((r) => r.col))];
+    return h("div", { class: "cross" }, table({ caption: `${title} (counts only, n = ${fmt(p.n_records)})`,
+      columns: [{ key: "r", label: "Row", th: true, render: (r) => rowName(r) }, ...colKeys.map((c) => ({ key: c, label: dirName(c), numeric: true, render: (r) => fmt(rows.find((x) => x.row === r && x.col === c)?.n ?? 0) }))],
+      rows: rowKeys }), h("p", { class: "caption" }, cap("n_band_by_direction") ?? "Reporting pattern only: how often each direction is worded within each group. It is not a comparison of effects."));
+  };
+  const bandCross = cross(p.n_band_by_direction, (k) => `Sample size: ${N_BAND[k] ?? humanize(k)}`, "Sample-size band by reported direction");
+  const groupCross = cross(p.design_group_by_direction, (k) => groupName(k), "Design group by reported direction");
+
+  const rc = p.reporting_cues;
+  const cues = rc ? h("ul", { class: "plain" },
+    [["causal_language_nonexperimental", "records use causal wording in an abstract classified as non-experimental"], ["causal_language_design_uncertain", "records use causal wording where the design is unclassified or uncertain"],
+      ["no_comparison_group_cue", "records mention no comparison group"], ["self_report_only_measures", "records mention only self-reported measures"], ["longitudinal_cue", "records mention a longitudinal or follow-up design"], ["structured_abstract", "records have a structured abstract"]]
+      .filter(([k]) => rc[k] != null).map(([k, t]) => h("li", {}, `${fmt(rc[k])} ${t}. Reading cue about wording, not study quality.`))) : null;
+  const rcLimit = rc?.limitation_by_design_group?.length ? table({ caption: "Records that state a limitation, by design group", columns: [{ key: "g", label: "Design group", th: true, render: (r) => groupName(r.design_group) }, { key: "n", label: "Records", numeric: true, render: (r) => fmt(r.records) }, { key: "w", label: "Stating a limitation", numeric: true, render: (r) => fmt(r.with_limitation) }], rows: rc.limitation_by_design_group }) : null;
+
   return h("article", { class: "profile" },
     h(`h${level}`, {}, catName(p.category), " ", h("span", { class: "count" }, `(${fmt(p.n_records)} records in this corpus)`)),
     thinNotice(p.category, index),
     h("div", { class: "grid grid--3" }, designBars, bandBars, dirBars),
+    h("div", { class: "grid grid--3" }, confBars, groupBars, yearBars),
+    bandCross, groupCross,
+    cues ?? h("ul", { class: "plain" },
+      h("li", {}, `${fmt(p.causal_wording_non_experimental)} records use causal wording in an abstract classified as non-experimental (a reading cue about wording, not a verdict).`)),
+    h("p", { class: "caption" }, `Causal-wording cue: ${accuracyNote(evaluation, "causal_language")}.`),
+    rcLimit,
     h("ul", { class: "plain" },
-      h("li", {}, `${fmt(p.causal_wording_non_experimental)} records use causal wording in an abstract classified as non-experimental (a reading cue about wording, not a verdict). ${accuracyNote(evaluation, "causal_language")}.`),
       h("li", {}, "Low recall of result sentences means many records that do report results are counted as having no direction."),
       h("li", {}, `${fmt(p.limitation_stated)} records state a limitation; ${fmt(p.limitation_not_detected)} records: no limitation sentence detected.`)),
-    cannotTell ? note(cannotTell) : null);
+    cap("cannot_tell") ? note(cap("cannot_tell")) : null);
 }
 
 export const profileCaption = () => h("p", { class: "caption" }, EVIDENCE_CAPTION);
@@ -66,7 +110,7 @@ export function accuracyNote(evaluation, component) {
 /** Visible notice for a thin category: fewer than THIN_N records or no high-confidence label. Returns null otherwise. */
 export const THIN_N = 50;
 export function thinNotice(categoryId, index) {
-  if (!index) return null;
+  if (!index || categoryId === "unclassified") return null;
   const rows = index.items.filter((r) => r.categories.some((c) => c.id === categoryId));
   const high = rows.filter((r) => r.categories.some((c) => c.id === categoryId && c.confidence === "high")).length;
   if (rows.length >= THIN_N && high > 0) return null;
@@ -76,7 +120,7 @@ export function thinNotice(categoryId, index) {
 
 /** One side's n from the build ({n_total, n_shown}) worded without comparison between sides; null when not exported. */
 function sideShown(g, d) {
-  const s = g.sides?.[d] ?? g.by_direction?.[d];
+  const s = Array.isArray(g.sides) ? g.sides.find((x) => x.direction === d) : g.sides?.[d];
   return s && s.n_total != null && s.n_shown != null ? `${fmt(s.n_shown)} records shown of ${fmt(s.n_total)}` : null;
 }
 

@@ -77,7 +77,7 @@ export const groupName = (id) => T.group.get(id) ?? humanize(id);
 export const entName = (id) => T.ent.get(id)?.display ?? humanize(id);
 export const entLabelOf = (id) => T.ent.get(id)?.label ?? null;
 export const entLabelName = (label) => T.entLabel.get(label) ?? humanize(label);
-export const N_BAND = { lt30: "fewer than 30", "30_99": "30 to 99", "100_499": "100 to 499", ge500: "500 or more", not_stated: "not stated" };
+export const N_BAND = { lt30: "fewer than 30", "30_99": "30 to 99", "100_499": "100 to 499", ge500: "500 or more", not_stated: "not stated", not_reported: "not reported in the abstract", not_applicable: "not applicable (no participant sample)" };
 
 /** Categories of a topic section: exactly those whose taxonomy.json categories[].view equals the section's view key. */
 export function sectionCategories(section) {

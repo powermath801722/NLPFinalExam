@@ -257,8 +257,18 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
     with Stage(cfg, "record_views", len(bundles)):
         from pipeline.export.common import shared_runs
         from pipeline.export.records import make_display
+        from pipeline.export.common import open_twins_of_restricted
         restricted_abs = {b["rec"]["record_id"]: b["rec"]["abstract"] for b in bundles
                           if b["rec"].get("abstract_rights_tier") != "open"}
+        open_abs = {b["rec"]["record_id"]: b["rec"]["abstract"] for b in bundles
+                    if b["rec"].get("abstract_rights_tier") == "open"}
+        twins = open_twins_of_restricted(restricted_abs, open_abs)
+        for b in bundles:  # "when unsure, restricted" (licences.json): same wording as a restricted abstract
+            if b["rec"]["record_id"] in twins:
+                b["rec"]["abstract_rights_tier"] = "restricted"
+        n_twins = len(twins)
+        log(f"{n_twins} open-tier records share a 25-word run with a restricted abstract and are shown as excerpts")
+        restricted_abs.update({rid: open_abs[rid] for rid in twins})
         shared = shared_runs(restricted_abs)
         views = [build_record_view(b, lic, gap_spec, detector.named_in_sentence, shared) for b in bundles]
         # how many excerpts the cross-record rule and the title rule changed (against the same selector without `shared`)
@@ -283,6 +293,11 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
         gaps = gap_matrix_data(rows, cat_ids, gap_spec)
         fwd = future_work_data(rows)
         profiles = evidence_profile_data(rows, cat_ids)
+        ep_spec = load_spec("evidence_profile_spec")
+        profiles["captions"] = {k: v for k, v in sorted(ep_spec["captions"].items()) if isinstance(v, str) and v.strip()}
+        profiles["spec_versions"] = {"evidence_profile_spec": ep_spec["version"], "claim_cues": load_spec("claim_cues")["version"],
+                                     "design_rules": load_spec("design_rules")["version"],
+                                     "taxonomy": load_spec("taxonomy")["version"]}
         conflicts = conflicts_data(rows, cat_ids)
 
     outs = [b["out"] for b in bundles]
@@ -404,7 +419,7 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
             "displacy_dropped": disp_dropped, "eval_examples_dropped": eval_dropped, "eval_source": eval_source, "benchmark_missing": missing, "n_frozen": len(ids),
             "n_conflict_groups": len(conflicts["groups"]), "n_flagged": sum(1 for c in gaps["cells"] if c["signal"] in
                                                                              ("low_count_vs_expected", "zero_count_vs_expected")),
-            "topic_k": topics["k"], "excerpts_changed_by_rules": n_changed, "excerpts_changed_shared": n_shared, "excerpts_changed_title": n_title, "shared_runs": len(shared), "n_shards": len(shards)}
+            "topic_k": topics["k"], "excerpts_changed_by_rules": n_changed, "excerpts_changed_shared": n_shared, "excerpts_changed_title": n_title, "shared_runs": len(shared), "open_twins_shown_as_excerpt": n_twins, "n_shards": len(shards)}
 
 
 def main(argv: Sequence[str] | None = None) -> int:

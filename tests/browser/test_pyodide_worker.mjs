@@ -51,6 +51,7 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
 const serverLog = [];
 let serverCsp = { mode: null, csp: null }; // "header" | "meta", "full" | "nowasm"
 let patternsEnvelope = null; // served at /data/entity_patterns.json when set
+let patternsMissing = false; // when true, /data/entity_patterns.json returns 404 (simulates an absent file even if site/data has one)
 
 function startServer() {
   const server = http.createServer((req, res) => {
@@ -71,6 +72,9 @@ function startServer() {
         res.writeHead(200, { ...headers, "Content-Type": MIME[".html"] });
         res.end(html.replace("<!--CSP-->", meta));
         return;
+      }
+      if (url.pathname === "/data/entity_patterns.json" && patternsMissing) {
+        res.writeHead(404, headers); res.end("not found"); return;
       }
       if (url.pathname === "/data/entity_patterns.json" && patternsEnvelope) {
         res.writeHead(200, { ...headers, "Content-Type": MIME[".json"] });
@@ -326,7 +330,7 @@ await check("privacy-no-text-on-network", async () => {
 });
 
 await check("entities-degrade-when-patterns-missing", async () => {
-  const saved = patternsEnvelope; patternsEnvelope = null;
+  patternsMissing = true;
   try {
     const { context, page } = await openHarness(browser, base, {});
     await waitReady(page);
@@ -338,7 +342,7 @@ await check("entities-degrade-when-patterns-missing", async () => {
     assert.ok(res.result.sentences.length > 0, "NLTK part still works");
     await context.close();
     return res.result.entities.reason;
-  } finally { patternsEnvelope = saved; }
+  } finally { patternsMissing = false; }
 });
 
 await check("restart-on-timeout", async () => {
