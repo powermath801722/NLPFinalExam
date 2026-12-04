@@ -296,3 +296,32 @@ ADR-0006 also records:
   - an explicit chart `title` is not passed everywhere (minor);
   - axe-core, screen-reader, Firefox and Safari checks are not run;
   - the privacy-page wording needs Ethics review in Phase 10.
+
+### Handoff: Validation (agreement, adjudication, gold, scoring run 1), received 2026-12-04
+- Pass A vs pass B agreement (`agreement.json`, bootstrap CIs, n stated):
+
+  | Measure | Value |
+  |---|---|
+  | Entity exact-span F1 | 0.904 |
+  | Study-design kappa | 0.833 |
+  | Taxonomy macro kappa | 0.764 |
+  | Taxonomy alpha (MASI) | 0.667 |
+  | Role kappa | 0.924 |
+  | Direction kappa | 0.840 |
+
+  25 of 686 sentences were not mapped one to one and are excluded.
+- 670 disagreements were adjudicated, each with a rule cited. Adjudicator bias is disclosed: A 75.3%, B 24.0%, neither 0.7%. The adjudicator also wrote pass A. Gold: 80 records, sha256 `b94cb0f6…` in GOLD.json, and it rebuilds byte for byte.
+- Atlas re-run: `pytest -q tests/benchmarks` gives **18 passed** (the integrity test is now un-skipped).
+- Benchmark run 1 is counted in RUNS.json. All scores below are on n=80 AI-assisted reference labels, not human gold:
+
+  | Component | Score |
+  |---|---|
+  | Entities | exact F1 0.591 (P 0.716, R 0.504) |
+  | Study design | accuracy 0.575, macro-F1 0.433 |
+  | Taxonomy | micro-F1 0.560 |
+  | Sentence roles | accuracy 0.446 |
+  | Hedges | F1 0.612 |
+  | Negation | F1 0.647 |
+
+- **Atlas decision (ADR-0004):** `pipeline.build` must never read gold or score the benchmark. It publishes a committed, text-free `data/annotations/benchmark/evaluation_result.json` produced by a counted release run, and if that file is missing it publishes "not yet evaluated". Routed to Pipeline and Validation.
+- For the lead: human spot-check (n=0 so far) and third-party re-adjudication. Added to lead decisions.

@@ -153,7 +153,7 @@ def _write(path: Path, payload: Mapping[str, Any], name: str, schemas: SchemaSet
         raise BuildError(f"{path} exceeds {MAX_FILE_BYTES} B")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(raw)
-    files.append({"path": path.relative_to(bases).as_posix(), "schema": f"eduintel/{name}", "bytes": len(raw),
+    files.append({"path": "data/" + path.relative_to(bases).as_posix(), "schema": f"eduintel/{name}", "bytes": len(raw),
                   "gzip_bytes": len(gzip.compress(raw, mtime=0)), "budget_bytes": budget})
 
 
@@ -338,7 +338,8 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
                      ("taxonomy", "design_rules", "claim_cues", "gap_matrix_spec", "evidence_profile_spec",
                       "inclusion_criteria", "flow_labels")}
     spec_versions["entity_patterns"] = patterns["patterns_version"]
-    nd = [{"package": k.split("/")[-1].removesuffix(".zip"), "path": f"nltk_data/{k}",
+    # schema pattern is flat (nltk_data/<name>.zip) while the staged layout is nested; the nested location is in `package`
+    nd = [{"package": k.removesuffix(".zip"), "path": f"nltk_data/{k.split('/')[-1]}",
            "bytes": (nltk_dir / k).stat().st_size, "sha256": v} for k, v in sorted(sums.items())]
     total_gz = sum(f["gzip_bytes"] for f in files)
     cfg.timings.append(("total_before_build_info", round(time.perf_counter() - t_all, 3), None))
