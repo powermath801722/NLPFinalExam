@@ -158,7 +158,7 @@ This is what the site shows. Every number below was read by script from the buil
 | Whole-abstract compound on the same 3,555 abstracts (measured for comparison only; never exported) | median 0.959; 74.4% have \|compound\| > 0.9 |
 | `nltk_stats.json` size | 59,852 bytes (budget 500,000) |
 
-About 61% "positive" sentences describes the evaluative vocabulary of abstracts. It does not show that any intervention works. The sentence-level median moved from 0.3182 (3.1; 3,638-record build) to 0.34. That shift comes from the changed record set, not from a change in method.
+About 61% "positive" sentences describes the evaluative vocabulary of abstracts. It does not show that any intervention works. The sentence-level median was 0.3182 both in 3.1 (3,802 records, Punkt sentences) and in the 3,638-record build of 06:53. It is 0.34 here. The method did not change between those builds; the record set did (the English-language check removed 83 records), so the shift reflects the corpus, not the measure.
 
 ### 3.3 Vendored NLTK data [MEASURED]
 
@@ -209,7 +209,7 @@ About 61% "positive" sentences describes the evaluative vocabulary of abstracts.
 - **Schema gaps.** `to_live_result` still emits the 1.0.0 subset of `live_result` and drops the five-measure block, negation positions, bigrams and caveats (1.1.0 optional fields exist; open item). `to_nltk_stats_data` fills every `nltk_stats` 1.1.0 field since Phase 10.
 - **Year suppression is a display flag.** Year rows below 20 records keep their counts and shares and carry `suppressed: true`; the front end (`site/js/views/trends.js`) shows "suppressed" instead of the share. Anyone reading the JSON directly must honour the flag.
 - **Two hedge/negation views per record.** The shard `sentences` columns `hedged`/`boosted`/`negated` and the `hedge`/`booster`/`negation` cue rows come from the claim classifier (`nlp/classification/claims.py`), which calls `nltk_core.hedge_negation` on each spaCy sentence and then filters: `hedged` only for finding/interpretation/recommendation sentences, statistical "significant(ly)" removed from boosters, some negators ("without", "no control group") dropped. The shard `nltk.hedge_rate_per_sent` is the unfiltered NLTK count. Both index the same spaCy sentences (Phase 10 check: 0 offset mismatches), but they are different measures.
-- **Boilerplate and Unicode in corpus text.** The build analyses the abstract exactly as stored (spaCy offsets index it). 1,392 of 3,638 analysed abstracts differ from `normalize_text` (curly quotes 1,160, Unicode dashes 420, copyright boilerplate 1). `fold_chars` removes the token-level effect of quotes and dashes; boilerplate removal is a cleaning step for `dataset-expert`.
+- **Boilerplate and Unicode in corpus text.** The build analyses the abstract exactly as stored (spaCy offsets index it). 1,392 of 3,638 abstracts analysed in the 06:53 build differ from `normalize_text` (curly quotes 1,160, Unicode dashes 420, copyright boilerplate 1). `fold_chars` removes the token-level effect of quotes and dashes; boilerplate removal is a cleaning step for `dataset-expert`.
 - **Pyodide parity is a small sample.** Native-vs-worker parity was measured on 3 abstracts (`reports/pyodide-performance.md`); the build-vs-browser comparison in §4 ran the browser module natively, not under Pyodide.
 
 ## 6. Sources
@@ -237,6 +237,6 @@ About 61% "positive" sentences describes the evaluative vocabulary of abstracts.
 | Hedge/booster precision | [UNVERIFIED]: pending `nlp-evaluator` on the dev split |
 | Browser parity under Pyodide | [MEASURED] by `pyodide-engineer`: 3 abstracts, 0 differing fields (`reports/pyodide-performance.md`) |
 | Build/browser parity on 10 dev abstracts with shared spaCy sentences: identical; with Punkt: 7/10 identical | [MEASURED] Phase 10, `scripts/review/check_nltk_spacy_contract.py` |
-| NLTK per-sentence outputs index exactly the spaCy sentences (0 mismatches) | [MEASURED] Phase 10, all 3,638 shard records + 300 recomputed |
+| NLTK per-sentence outputs index exactly the spaCy sentences (0 mismatches) | [MEASURED] Phase 10, all 3,638 shard records of the 06:53 build + 300 recomputed |
 | Export only sentence-level tone, always with the caveat | [RECOMMENDATION] (binding per CLAUDE.md §10) |
 | Collocation floors min_freq 5, min_docs 3, LLR rank | [RECOMMENDATION] (`docs/nltk-research.md` §4.4) |

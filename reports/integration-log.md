@@ -573,3 +573,6 @@ ADR-0006 also records:
 - Flow: five screening stages, and `non_english` = 5 + 36 + 47 = 88. The flow checks are rewritten to be rule-accurate.
 - NMF now selects k=10 (stability 0.867). The Indonesian topic is gone. The change comes from the corpus, not from tuning.
 - Benchmark: 4 frozen ids are now outside the map (2 language, 2 ERIC screening), so predictions exist for 76 of 80. Counted run 3 follows.
+
+### Syntax: nlp-spacy.md final numbers, 2026-12-04
+- Every number was read by script from the final build (3,555 records). Claims: 1,063 in 656 records (not evidence). The spaCy stage took 33.6 s. Ruler share is 81.5% emitted-only; this differs from the 80.1% measured on the earlier 3,638-record build because the record set changed. MA-011 lines are resolved. spaCy unit tests: 44 passed.
