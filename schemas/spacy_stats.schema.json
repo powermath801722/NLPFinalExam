@@ -10,7 +10,7 @@
     "export_owner": "pipeline-engineer",
     "consumers": "views/methodology.js (spaCy panel), views/dashboard.js (top entities), views/graph.js (entity names)",
     "load": "on entering those views",
-    "schema_version": "1.0.0"
+    "schema_version": "1.1.0"
   },
   "allOf": [
     {
@@ -207,10 +207,25 @@
             "additionalProperties": false,
             "properties": {
               "record_id": {
-                "$ref": "_envelope.schema.json#/$defs/record_id"
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/record_id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Source record; null only for synthetic samples."
               },
               "sent": {
-                "$ref": "_envelope.schema.json#/$defs/count"
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "text": {
                 "type": "string",
@@ -231,43 +246,615 @@
               "caption": {
                 "type": "string",
                 "minLength": 1
+              },
+              "synthetic": {
+                "type": "boolean",
+                "description": "Optional (1.1.0): true for a constructed failure-case sentence (not from the corpus); the caption must say 'Synthetic'."
               }
             },
             "required": [
-              "caption",
-              "markup",
               "record_id",
               "sent",
+              "text",
               "style",
-              "text"
+              "markup",
+              "caption"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "record_id": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "record_id"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "synthetic"
+                  ],
+                  "properties": {
+                    "synthetic": {
+                      "const": true
+                    },
+                    "sent": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "synthetic": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "synthetic"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "record_id": {
+                      "type": "null"
+                    },
+                    "caption": {
+                      "type": "string",
+                      "pattern": "[Ss]ynthetic"
+                    }
+                  }
+                }
+              }
             ]
           },
           "maxItems": 40,
-          "description": "Curated sample only (about 30 sentences, ADR-0006)."
+          "description": "Curated sample only (about 30 sentences, ADR-0006). Corpus samples come from open-tier abstracts; synthetic samples are constructed failure-case sentences."
         },
         "caption": {
           "type": "string",
           "minLength": 1
+        },
+        "categories": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "researchers": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records",
+                "source"
+              ],
+              "description": "Counts plus the producing component (e.g. 'EntityRuler AI_SYSTEM', 'NER ORG, kind=university'). Never surface texts."
+            },
+            "universities": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records",
+                "source"
+              ],
+              "description": "Counts plus the producing component (e.g. 'EntityRuler AI_SYSTEM', 'NER ORG, kind=university'). Never surface texts."
+            },
+            "educational_institutions": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records",
+                "source"
+              ],
+              "description": "Counts plus the producing component (e.g. 'EntityRuler AI_SYSTEM', 'NER ORG, kind=university'). Never surface texts."
+            },
+            "ai_systems": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records",
+                "source"
+              ],
+              "description": "Counts plus the producing component (e.g. 'EntityRuler AI_SYSTEM', 'NER ORG, kind=university'). Never surface texts."
+            },
+            "generative_ai_models": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records",
+                "source"
+              ],
+              "description": "Counts plus the producing component (e.g. 'EntityRuler AI_SYSTEM', 'NER ORG, kind=university'). Never surface texts."
+            },
+            "educational_technologies": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records",
+                "source"
+              ],
+              "description": "Counts plus the producing component (e.g. 'EntityRuler AI_SYSTEM', 'NER ORG, kind=university'). Never surface texts."
+            },
+            "research_datasets": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records",
+                "source"
+              ],
+              "description": "Counts plus the producing component (e.g. 'EntityRuler AI_SYSTEM', 'NER ORG, kind=university'). Never surface texts."
+            },
+            "research_methodologies": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records",
+                "source"
+              ],
+              "description": "Counts plus the producing component (e.g. 'EntityRuler AI_SYSTEM', 'NER ORG, kind=university'). Never surface texts."
+            },
+            "learning_outcomes": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records",
+                "source"
+              ],
+              "description": "Counts plus the producing component (e.g. 'EntityRuler AI_SYSTEM', 'NER ORG, kind=university'). Never surface texts."
+            },
+            "student_populations": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records",
+                "source"
+              ],
+              "description": "Counts plus the producing component (e.g. 'EntityRuler AI_SYSTEM', 'NER ORG, kind=university'). Never surface texts."
+            },
+            "policy_frameworks": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records",
+                "source"
+              ],
+              "description": "Counts plus the producing component (e.g. 'EntityRuler AI_SYSTEM', 'NER ORG, kind=university'). Never surface texts."
+            }
+          },
+          "required": [
+            "ai_systems",
+            "educational_institutions",
+            "educational_technologies",
+            "generative_ai_models",
+            "learning_outcomes",
+            "policy_frameworks",
+            "research_datasets",
+            "research_methodologies",
+            "researchers",
+            "student_populations",
+            "universities"
+          ],
+          "description": "Optional (1.1.0): the project lead's 11 entity categories. 'researchers' is a PERSON count only (ADR-0005)."
+        },
+        "person": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "n_mentions": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "n_records": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "n_mentions",
+            "n_records",
+            "note"
+          ],
+          "description": "Optional (1.1.0): NER PERSON spans, counted only; names are never exported (ADR-0005)."
+        },
+        "institution_subtypes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "university": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records"
+              ],
+              "description": "Counts only: mentions and records. Never surface texts."
+            },
+            "educational_institution": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records"
+              ],
+              "description": "Counts only: mentions and records. Never surface texts."
+            },
+            "other_org": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_mentions": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "n_records": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                }
+              },
+              "required": [
+                "n_mentions",
+                "n_records"
+              ],
+              "description": "Counts only: mentions and records. Never surface texts."
+            }
+          },
+          "required": [
+            "educational_institution",
+            "other_org",
+            "university"
+          ],
+          "description": "Optional (1.1.0): rule-based ORG subtypes, counts only. other_org can contain mis-tagged author surnames, so its surface texts are never listed."
+        },
+        "dep_label_distribution": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "dep": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z_:]*$"
+              },
+              "n": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "share": {
+                "$ref": "_envelope.schema.json#/$defs/share"
+              }
+            },
+            "required": [
+              "dep",
+              "n",
+              "share"
+            ]
+          },
+          "description": "Optional (1.1.0): dependency labels over all tokens, sorted by dep."
+        },
+        "claims": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "n": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "n_records": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "note": {
+              "type": "string",
+              "pattern": "not causal evidence"
+            },
+            "by_verb": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "verb": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "n": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "n_negated": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "n_hedged": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "n_attributed": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  }
+                },
+                "required": [
+                  "n",
+                  "n_attributed",
+                  "n_hedged",
+                  "n_negated",
+                  "verb"
+                ]
+              },
+              "description": "Sorted by verb lemma."
+            },
+            "by_pattern_class": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "pattern": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9_]*$"
+                  },
+                  "verb_class": {
+                    "anyOf": [
+                      {
+                        "$ref": "_envelope.schema.json#/$defs/snake_id"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "n": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "n_negated": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "n_hedged": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "n_attributed": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  }
+                },
+                "required": [
+                  "n",
+                  "n_attributed",
+                  "n_hedged",
+                  "n_negated",
+                  "pattern",
+                  "verb_class"
+                ]
+              },
+              "description": "Same rows as claim_patterns."
+            },
+            "by_claim_type": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "claim_type": {
+                    "$ref": "_envelope.schema.json#/$defs/snake_id"
+                  },
+                  "n": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  }
+                },
+                "required": [
+                  "claim_type",
+                  "n"
+                ]
+              },
+              "description": "e.g. ai_to_outcome, ai_to_other; sorted by claim_type."
+            }
+          },
+          "required": [
+            "n",
+            "n_records",
+            "note",
+            "by_verb",
+            "by_pattern_class",
+            "by_claim_type"
+          ],
+          "description": "Optional (1.1.0): dependency-matched claim phrasing counts. Surface phrasing, not causal evidence."
+        },
+        "ai_system_kinds": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "_envelope.schema.json#/$defs/snake_id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "n_mentions": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "n_records": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              }
+            },
+            "required": [
+              "n_mentions",
+              "n_records"
+            ],
+            "description": "Counts only: mentions and records. Never surface texts."
+          },
+          "description": "Optional (1.1.0): AI_SYSTEM mentions by kind (e.g. ai_system, generative_ai_model), counts only."
         }
       },
       "required": [
-        "caption",
-        "claim_patterns",
-        "concepts",
-        "displacy_samples",
-        "entity_counts_by_label",
         "model",
         "patterns_version",
-        "pos_distribution",
+        "entity_counts_by_label",
+        "top_entities",
         "source_counts",
-        "top_entities"
+        "pos_distribution",
+        "concepts",
+        "claim_patterns",
+        "displacy_samples",
+        "caption"
       ]
     }
   },
   "examples": [
     {
       "schema": "eduintel/spacy_stats",
-      "schema_version": "1.0.0",
+      "schema_version": "1.1.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",
@@ -313,8 +900,51 @@
         ],
         "concepts": [],
         "claim_patterns": [],
-        "displacy_samples": [],
-        "caption": "spaCy en_core_web_sm 3.8.0 with EntityRuler before ner. Accuracy on this corpus: see evaluation."
+        "displacy_samples": [
+          {
+            "record_id": null,
+            "sent": null,
+            "text": "ChatGPT did not improve writing.",
+            "style": "ent",
+            "markup": "<div class=\"entities\">ChatGPT did not improve writing.</div>",
+            "caption": "Synthetic sentence (schema fixture).",
+            "synthetic": true
+          }
+        ],
+        "caption": "spaCy en_core_web_sm 3.8.0 with EntityRuler before ner. Accuracy on this corpus: see evaluation.",
+        "person": {
+          "n_mentions": 0,
+          "n_records": 0,
+          "note": "PERSON spans are counted only; names are never listed (ADR-0005)"
+        },
+        "institution_subtypes": {
+          "university": {
+            "n_mentions": 0,
+            "n_records": 0
+          },
+          "educational_institution": {
+            "n_mentions": 0,
+            "n_records": 0
+          },
+          "other_org": {
+            "n_mentions": 0,
+            "n_records": 0
+          }
+        },
+        "claims": {
+          "n": 0,
+          "n_records": 0,
+          "note": "surface phrasing, not causal evidence",
+          "by_verb": [],
+          "by_pattern_class": [],
+          "by_claim_type": []
+        },
+        "ai_system_kinds": {
+          "ai_system": {
+            "n_mentions": 1,
+            "n_records": 1
+          }
+        }
       }
     }
   ],

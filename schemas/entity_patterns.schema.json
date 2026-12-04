@@ -10,7 +10,7 @@
     "export_owner": "pipeline-engineer",
     "consumers": "js/pattern-matcher.js (Analyze Your Own Research)",
     "load": "lazy, when the Analyze view opens",
-    "schema_version": "1.0.0"
+    "schema_version": "1.1.0"
   },
   "allOf": [
     {
@@ -139,15 +139,37 @@
               "pattern"
             ]
           }
+        },
+        "gates": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9 .+-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "_envelope.schema.json#/$defs/snake_id"
+          },
+          "description": "Optional (1.1.0): ambiguity gate (eduintel_ambiguity_gate). A bare surface form (lower case, whole entity text) is accepted only if gate_contexts[<value>] matches elsewhere in the same text. Every value must be a key of gate_contexts."
+        },
+        "gate_contexts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "_envelope.schema.json#/$defs/snake_id"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Optional (1.1.0): context regexes in JS-compatible syntax, applied case-insensitively."
         }
       },
       "required": [
+        "patterns_version",
+        "spacy",
         "case",
         "note",
-        "patterns_version",
-        "phrases",
         "skipped",
-        "spacy",
+        "phrases",
         "token_patterns"
       ]
     }
@@ -155,7 +177,7 @@
   "examples": [
     {
       "schema": "eduintel/entity_patterns",
-      "schema_version": "1.0.0",
+      "schema_version": "1.1.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",
@@ -199,7 +221,13 @@
               }
             ]
           }
-        ]
+        ],
+        "gates": {
+          "claude": "ai"
+        },
+        "gate_contexts": {
+          "ai": "\\b(?:ai|chatbots?)\\b"
+        }
       }
     }
   ],
