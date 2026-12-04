@@ -2,7 +2,7 @@
  "benchmark": {
   "dev_benchmark_disjoint": true,
   "frozen_sha256": "9aff374791ae072dc92d54bf3007090ff7af8afa626cf96c1607922b3cfaed73",
-  "n_benchmark_runs": 2,
+  "n_benchmark_runs": 3,
   "n_docs": 80,
   "split": "benchmark"
  },
@@ -60,8 +60,8 @@
    },
    "benchmark_used_for_tuning": false,
    "ci95": {
-    "hi": 0.6349,
-    "lo": 0.5442,
+    "hi": 0.6315,
+    "lo": 0.5389,
     "method": "percentile bootstrap over documents",
     "metric": "f1",
     "n_boot": 1000,
@@ -80,24 +80,24 @@
    "n_docs": 80,
    "n_items": 1440,
    "overall": {
-    "f1": 0.5911,
-    "fn": 715,
-    "fp": 288,
-    "p": 0.7157,
-    "r": 0.5035,
+    "f1": 0.587,
+    "fn": 728,
+    "fp": 274,
+    "p": 0.7221,
+    "r": 0.4944,
     "support": 1440,
-    "tp": 725
+    "tp": 712
    },
    "per_label": [
     {
-     "f1": 0.844,
-     "fn": 105,
+     "f1": 0.8324,
+     "fn": 117,
      "fp": 82,
      "label": "AI_SYSTEM",
-     "p": 0.8605,
-     "r": 0.8282,
+     "p": 0.8576,
+     "r": 0.8085,
      "support": 611,
-     "tp": 506
+     "tp": 494
     },
     {
      "f1": 0.8276,
@@ -130,11 +130,11 @@
      "tp": 66
     },
     {
-     "f1": 0.146,
+     "f1": 0.1587,
      "fn": 21,
-     "fp": 96,
+     "fp": 85,
      "label": "ORG",
-     "p": 0.0943,
+     "p": 0.1053,
      "r": 0.3226,
      "support": 31,
      "tp": 10
@@ -160,14 +160,14 @@
      "tp": 59
     },
     {
-     "f1": 0.3988,
-     "fn": 131,
-     "fp": 62,
+     "f1": 0.3975,
+     "fn": 132,
+     "fp": 59,
      "label": "RESEARCH_METHOD",
-     "p": 0.5079,
-     "r": 0.3282,
+     "p": 0.5164,
+     "r": 0.3231,
      "support": 195,
-     "tp": 64
+     "tp": 63
     }
    ],
    "status": "evaluated",
@@ -319,8 +319,8 @@
    },
    "benchmark_used_for_tuning": false,
    "ci95": {
-    "hi": 0.497,
-    "lo": 0.4032,
+    "hi": 0.4924,
+    "lo": 0.3934,
     "method": "percentile bootstrap over documents",
     "metric": "accuracy",
     "n_boot": 1000,
@@ -352,8 +352,8 @@
       0
      ],
      [
-      2,
-      85,
+      3,
+      84,
       0,
       0,
       7,
@@ -363,11 +363,11 @@
       0
      ],
      [
-      6,
-      49,
+      12,
+      46,
       52,
       0,
-      37,
+      34,
       4,
       17,
       1,
@@ -385,11 +385,11 @@
       0
      ],
      [
-      0,
+      2,
       14,
       1,
       1,
-      69,
+      67,
       1,
       2,
       0,
@@ -407,19 +407,19 @@
       0
      ],
      [
-      4,
-      73,
+      10,
+      70,
       3,
       0,
       2,
       2,
-      56,
+      53,
       5,
       0
      ],
      [
-      3,
-      60,
+      5,
+      58,
       1,
       1,
       15,
@@ -429,11 +429,11 @@
       0
      ],
      [
-      0,
+      1,
       3,
       0,
       1,
-      37,
+      36,
       1,
       0,
       0,
@@ -447,24 +447,24 @@
     "kind": "ai_assisted",
     "text": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)"
    },
-   "macro_f1": 0.339,
+   "macro_f1": 0.3369,
    "match": null,
    "n_docs": 80,
    "n_items": 673,
    "overall": {
-    "f1": 0.4517,
-    "fn": 369,
-    "fp": 369,
-    "p": 0.4517,
-    "r": 0.4517,
+    "f1": 0.4428,
+    "fn": 375,
+    "fp": 375,
+    "p": 0.4428,
+    "r": 0.4428,
     "support": 673,
-    "tp": 304
+    "tp": 298
    },
    "per_label": [
     {
      "f1": null,
      "fn": 0,
-     "fp": 15,
+     "fp": 33,
      "label": "__no_prediction__",
      "p": 0.0,
      "r": null,
@@ -472,14 +472,14 @@
      "tp": 0
     },
     {
-     "f1": 0.445,
-     "fn": 13,
-     "fp": 199,
+     "f1": 0.4504,
+     "fn": 14,
+     "fp": 191,
      "label": "background",
-     "p": 0.2993,
-     "r": 0.8673,
+     "p": 0.3055,
+     "r": 0.8571,
      "support": 98,
-     "tp": 85
+     "tp": 84
     },
     {
      "f1": 0.4622,
@@ -502,14 +502,14 @@
      "tp": 4
     },
     {
-     "f1": 0.5287,
-     "fn": 21,
-     "fp": 102,
+     "f1": 0.5255,
+     "fn": 23,
+     "fp": 98,
      "label": "interpretation",
-     "p": 0.4035,
-     "r": 0.7667,
+     "p": 0.4061,
+     "r": 0.7444,
      "support": 90,
-     "tp": 69
+     "tp": 67
     },
     {
      "f1": 0.0,
@@ -522,14 +522,14 @@
      "tp": 0
     },
     {
-     "f1": 0.5,
-     "fn": 89,
+     "f1": 0.4796,
+     "fn": 92,
      "fp": 23,
      "label": "method",
-     "p": 0.7089,
-     "r": 0.3862,
+     "p": 0.6974,
+     "r": 0.3655,
      "support": 145,
-     "tp": 56
+     "tp": 53
     },
     {
      "f1": 0.4304,
@@ -566,7 +566,7 @@
    "benchmark_used_for_tuning": false,
    "ci95": {
     "hi": 0.675,
-    "lo": 0.4625,
+    "lo": 0.45,
     "method": "percentile bootstrap over documents",
     "metric": "accuracy",
     "n_boot": 1000,
@@ -842,20 +842,20 @@
       1
      ],
      [
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       1,
       0,
       0,
       0,
       0,
       0,
-      0,
-      2,
-      0,
-      0,
-      0,
-      0,
-      0,
-      15,
+      14,
       0,
       0,
       1
@@ -925,24 +925,24 @@
     "kind": "ai_assisted",
     "text": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)"
    },
-   "macro_f1": 0.4326,
+   "macro_f1": 0.4307,
    "match": null,
    "n_docs": 80,
    "n_items": 80,
    "overall": {
-    "f1": 0.575,
-    "fn": 34,
-    "fp": 34,
-    "p": 0.575,
-    "r": 0.575,
+    "f1": 0.5625,
+    "fn": 35,
+    "fp": 35,
+    "p": 0.5625,
+    "r": 0.5625,
     "support": 80,
-    "tp": 46
+    "tp": 45
    },
    "per_label": [
     {
      "f1": null,
      "fn": 0,
-     "fp": 2,
+     "fp": 4,
      "label": "__no_prediction__",
      "p": 0.0,
      "r": null,
@@ -1012,7 +1012,7 @@
     {
      "f1": 0.0,
      "fn": 1,
-     "fp": 4,
+     "fp": 3,
      "label": "observational",
      "p": 0.0,
      "r": 0.0,
@@ -1070,14 +1070,14 @@
      "tp": 1
     },
     {
-     "f1": 0.8108,
-     "fn": 4,
+     "f1": 0.7778,
+     "fn": 5,
      "fp": 3,
      "label": "survey",
-     "p": 0.8333,
-     "r": 0.7895,
+     "p": 0.8235,
+     "r": 0.7368,
      "support": 19,
-     "tp": 15
+     "tp": 14
     },
     {
      "f1": 0.3077,
@@ -1348,6 +1348,7 @@
  "spec_versions": {
   "claim_cues": "claim_cues v1.0.1",
   "design_rules": "design_rules v1.0",
+  "inclusion_criteria": "inclusion_criteria v1.1",
   "taxonomy": "taxonomy v1.0"
  }
 }

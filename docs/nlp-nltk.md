@@ -133,25 +133,32 @@ How to read this:
 - Whole-abstract VADER saturates on this corpus as it did on the earlier 300-abstract sample (median 0.9524 there, `docs/nltk-research.md` §2.9). That is why only sentence-level tone is exported.
 - Even at sentence level, about 60% of sentences are "positive". This reflects the promotional vocabulary of abstracts (`effective`, `improve`, `support`). It does not show that the interventions work.
 
-### 3.2 Published build output (`site/data/nltk_stats.json`, build of 2026-12-04T06:53:04Z) [MEASURED]
+### 3.2 Published build output (`site/data/nltk_stats.json`, build of 2026-12-04T07:56:48Z) [MEASURED]
 
-This is what the site shows. It uses spaCy sentence offsets for every record (its sentence total equals spaCy's `build_info.counts.n_sentences`, and the Phase 10 contract check found 0 count or offset mismatches), covers the 3,638 records left after the build's exclusions (3.1 used all 3,802 snapshot records), and includes `fold_chars`. Read from the built file during the Phase 10 cross-review.
+This is what the site shows. Every number below was read by script from the built files (`site/data/nltk_stats.json`, `site/data/build_info.json`, `site/data/records/shard-*.json`) on 2026-12-04, after the final build. The script is `sec32.py` in Lex's session scratchpad: it is read-only and does not rebuild.
+
+* The build covers the 3,555 records left after its exclusions, including the new English-language check (3.1 used all 3,802 snapshot records).
+* It uses spaCy sentence offsets for every record: the total, 30,072, equals spaCy's `build_info.counts.n_sentences`.
+* It includes `fold_chars`.
+* The Phase 10 contract check (`reports/review-nltk-spacy.md` §2) found 0 count or offset mismatches. It ran on the earlier 3,638-record build.
 
 | Measure | Value |
 |---|---|
-| Records analysed / word tokens | 3,638 / 714,173 |
-| Sentences (spaCy) | 30,864 (equals `build_info.counts.n_sentences`) |
-| VADER sentence compound: median / IQR / mean | 0.3182 / 0.0 to 0.5994 / 0.2981 (n = 30,864 sentences) |
-| Sentence tone shares | positive 0.6008, neutral 0.3187, negative 0.0806 |
-| Hedged / boosted / negated sentences (NLTK lexicon, unfiltered) | 2,893 / 1,781 / 1,343 of 30,864 |
-| Lexical diversity (3,396 records with 100+ word tokens) | TTR median 0.6296; MATTR median 0.8253; MTLD median 99.0943 |
-| Top LLR bigrams | artificial intelligence (freq 4,618, docs 2,747), higher education (1,449, 843), critical thinking (594, 388), generative ai (1,039, 532), generative artificial (699, 609) |
-| Trigrams | 50 without and 46 with *artificial intelligence* (separate lists) |
-| Years below 20 records (`suppressed: true`) | 2015 (7), 2016 (10), 2017 (8) |
-| KWIC lines kept after the licensing filter | chatgpt 2, generative_ai 7, critical_thinking 2, academic_integrity 2, intelligent_tutoring_systems 4 (of at most 10 each) |
-| `nltk_stats.json` size | 60,344 bytes (budget 500,000) |
+| Records analysed / word tokens | 3,555 / 705,520 |
+| Sentences (spaCy) | 30,072 (equals `build_info.counts.n_sentences`) |
+| VADER sentence compound: median / IQR / mean | 0.34 / 0.0 to 0.6124 / 0.3052 (n = 30,072 sentences) |
+| Sentence tone shares | positive 0.6146, neutral 0.3029, negative 0.0825 |
+| Hedged / boosted / negated sentences (NLTK lexicon, unfiltered) | 2,892 / 1,780 / 1,344 of 30,072 (rates × sentences from `cue_rates`, rounded) |
+| Lexical diversity (3,353 records with 100+ word tokens) | TTR median 0.6291; MATTR median 0.8247; MTLD median 98.6141 |
+| Top LLR bigrams (freq, records) | artificial intelligence (4,580, 2,723); higher education (1,449, 843); critical thinking (589, 387); generative ai (1,037, 531); generative artificial (698, 608) |
+| Trigrams | 50 without and 42 with *artificial intelligence* (separate lists) |
+| Years below 20 records (`suppressed: true`) | 2015 (6 records), 2016 (10), 2017 (7) |
+| KWIC lines kept after the licensing filter (of at most 10) | chatgpt 2, generative_ai 7, critical_thinking 2, academic_integrity 2, intelligent_tutoring_systems 4 |
+| Per-record mean of sentence compounds (shard `nltk.tone.mean`) | median 0.3168, IQR 0.2035 to 0.4396; 0.08% of records have \|mean\| > 0.9; 95.53% have mean ≥ 0.05 (n = 3,555 records; median 8 sentences per record) |
+| Whole-abstract compound on the same 3,555 abstracts (measured for comparison only; never exported) | median 0.959; 74.4% have \|compound\| > 0.9 |
+| `nltk_stats.json` size | 59,852 bytes (budget 500,000) |
 
-The sentence-level tone distribution is essentially unchanged from 3.1 (median 0.3182 in both). About 60% "positive" sentences describes the evaluative vocabulary of abstracts, not whether any intervention works.
+About 61% "positive" sentences describes the evaluative vocabulary of abstracts. It does not show that any intervention works. The sentence-level median moved from 0.3182 (3.1; 3,638-record build) to 0.34. That shift comes from the changed record set, not from a change in method.
 
 ### 3.3 Vendored NLTK data [MEASURED]
 
@@ -181,6 +188,19 @@ The sentence-level tone distribution is essentially unchanged from 3.1 (median 0
   - "The chatbot reduced cheating." scores -0.5574;
   - hedges are ignored (`docs/nltk-research.md` §2.9).
   - Tone is exploratory and never evidence that an intervention works. Its agreement with human labels is a limitation for `nlp-evaluator` to report, not an accuracy figure.
+- **Per-record mean tone on the record page (MA-018; Lex's position, 2026-12-04).** `site/js/views/record.js` shows "Mean VADER sentence tone *m* over *n* sentences (exploratory; not a measure of whether anything works)". **This is acceptable under the VADER guidance, with conditions.**
+  * It is the mean of spaCy-sentence compounds, which the `vader-evaluative-language` skill lists in the per-record `tone` block as part of a distribution (`n_sents`, shares, mean).
+  * It is not the whole-abstract compound that the guidance forbids. That compound saturates: on the same 3,555 abstracts, 74.4% had \|compound\| > 0.9 (median 0.959), against 0.08% for the sentence mean (median 0.3168) (§3.2).
+  * It is shown with its `n` and the caveat, and the sentence rows with per-sentence tone are on the same page.
+  * It is not in `records_index.json`, so it cannot be sorted, filtered or ranked.
+  * Nothing reads it into the evidence profile, gap matrix, conflicts or direction labels (checked in `nlp/advanced/` and `nlp/classification/`; `claims.py` states VADER is never an input).
+
+  The conditions, which must stay true:
+  1. Never attach a verdict word ("positive paper", colour coding, an icon) to the record mean.
+  2. Never add it to the index, a sort, a filter or a ranking.
+  3. Always show it with `n_sents`.
+
+  Recommended improvement (minor, `frontend-engineer`): print the shard's `share_pos`/`share_neg` next to the mean ("*p*% of sentences positive, *q*% negative"). This presents the value as a sentence distribution rather than one number per paper. 95.5% of records have a mean of 0.05 or more, so a lone mean tells a reader little. If the conditions cannot be kept, show only the sentence rows.
 - **Cue lexicons are unevaluated seeds.** Precision has not been measured. "potential" still matches 492 times on the corpus after the noun heuristics, and "show"/"indicate" are borderline reporting verbs. Browser output is approximate by design. A build-time spaCy POS gate is not implemented in this layer.
 - **Negation scope** is a heuristic (punctuation and connectives). It misses matrix-clause negation ("found no evidence that X improved").
 - **MTLD** follows the common description of McCarthy and Jarvis (2010). It has not been validated against a reference tool. MATTR matches a brute-force computation (tested).
@@ -211,8 +231,9 @@ The sentence-level tone distribution is essentially unchanged from 3.1 (median 0
 | NLTK `find` prefers an unzipped copy elsewhere on the path over our zip | [MEASURED] 2026-12-04 |
 | Sentence-level VADER median 0.3182 vs whole-abstract 0.9567 on 3,802 abstracts (Punkt sentences) | [MEASURED] |
 | Vendored zips: sizes and SHA-256 in §3.3, deterministic re-pack | [MEASURED] |
-| `nltk_stats` adapter output is schema-valid on the real corpus: 36,806 bytes in 3.1; 60,344 bytes as built with the 1.1.0 fields (3.2) | [MEASURED] |
-| Published NLTK numbers in 3.2 | [MEASURED] read from `site/data/nltk_stats.json`, build 2026-12-04T06:53:04Z |
+| `nltk_stats` adapter output is schema-valid on the real corpus: 36,806 bytes in 3.1; 59,852 bytes as built with the 1.1.0 fields (3.2) | [MEASURED] |
+| Published NLTK numbers in 3.2 | [MEASURED] read by script from `site/data`, build 2026-12-04T07:56:48Z, n = 3,555 records |
+| Per-record mean sentence tone on the record page is acceptable under conditions (MA-018) | [RECOMMENDATION] Lex, §5 |
 | Hedge/booster precision | [UNVERIFIED]: pending `nlp-evaluator` on the dev split |
 | Browser parity under Pyodide | [MEASURED] by `pyodide-engineer`: 3 abstracts, 0 differing fields (`reports/pyodide-performance.md`) |
 | Build/browser parity on 10 dev abstracts with shared spaCy sentences: identical; with Punkt: 7/10 identical | [MEASURED] Phase 10, `scripts/review/check_nltk_spacy_contract.py` |
