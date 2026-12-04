@@ -7,7 +7,9 @@ Owner: `nlp-evaluator` (Validation). Verified: 2026-12-03. spaCy 3.8.18 in `.ven
 - An `Example` pairs a **predicted** `Doc` (`example.predicted`, alias `x`) with a **reference** `Doc` (`example.reference`, alias `y`).
 - It holds an `Alignment` between their tokenisations (spacy.io/api/example).
 - `Example.from_dict(predicted, example_dict)` builds the reference from a dict in the training format. For entities: `{"entities": [(start_char, end_char, label), ...]}`.
-- Because alignment is handled for you, gold spans are **character offsets** and do not need to match spaCy's tokens exactly. A gold span that does not align with token boundaries is handled by the alignment, not silently shifted. Inspect `example.reference.ents` when debugging.
+- Gold spans are **character offsets**, and they **must fall on token boundaries** of the reference doc built from the text.
+- Measured (2026-12-04): gold `(0, 7, "AI_SYSTEM")` on "ChatGPT-4o helped." raised `UserWarning [W030] Some entities could not be aligned`. The reference doc then had **no** entity; the token was marked missing (`ent_iob_ == ''`). A misaligned gold span therefore silently drops out of recall.
+- Turn W030 into an error in the evaluation script (`warnings.simplefilter("error")` around `from_dict`), and fix the gold offsets with `spacy.training.offsets_to_biluo_tags`.
 
 ## `Scorer.score_spans`
 

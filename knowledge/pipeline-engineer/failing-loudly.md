@@ -87,5 +87,5 @@ python -m pipeline.build
 - Netlify, Build troubleshooting tips: https://docs.netlify.com/build/configure-builds/troubleshooting-tips/ (Verified: 2026-12-03)
 - Netlify, Ignore builds: https://docs.netlify.com/build/configure-builds/ignore-builds/ (Verified: 2026-12-03)
 - Netlify, Create build plugins (`utils.build.failBuild`): https://docs.netlify.com/extend/develop-and-share/develop-build-plugins/ (Verified: 2026-12-03)
-- Netlify support forums, "[Support Guide] Debugging failed builds 101 or build failed with non-zero exit code": https://answers.netlify.com/t/support-guide-frequently-encountered-problems-during-builds/213 (read via Firecrawl; Verified: 2026-12-03; URL slug as linked from Netlify docs. Forum guide, not formal docs)
+- Netlify support forums, "[Support Guide] Debugging failed builds 101 or build failed with non-zero exit code": https://answers.netlify.com/t/support-guide-debugging-failed-builds-101-or-build-failed-with-non-zero-exit-code/118545 (read via Firecrawl; Verified: 2026-12-03; forum support guide, not formal docs)
 - GNU Bash manual, The Set Builtin (`-e`, `-u`, `-o pipefail`): https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html (not re-fetched today; behaviour tested locally)
