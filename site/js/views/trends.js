@@ -30,7 +30,7 @@ export async function render(route, ctx) {
     const series = t.series.filter((s) => s.dimension === dimSel.value && chosen.has(s.key));
     const sup = [...new Set(series.flatMap((s) => s.points.filter((p) => p.suppressed).map((p) => p.year)))].sort();
     chart.line(slot, { series: series.map((s) => ({ name: NAMERS[dimSel.value](s.key), points: s.points.map((p) => ({ x: p.year, y: p.suppressed ? null : p.share, n: p.n, partial: p.partial_year, suppressed: p.suppressed })) })),
-      xLabel: "Publication year", yLabel: "Share of that year's records", yFormat: "share", minN: t.min_n_year, method: methodLabel(d.env.trends),
+      xLabel: "Publication year", yLabel: "Share of that year's records", yFormat: "share", minN: t.min_n_year, n: t.year_totals.reduce((x, y) => x + y.n, 0), method: methodLabel(d.env.trends),
       caption: `Share of each year's included records. ${t.partial_years.join(", ")} ${t.partial_years.length > 1 ? "are" : "is"} incomplete (indexing lag). Not a forecast.` });
     live.textContent = sup.length ? `Years with fewer than ${t.min_n_year} records in total are not plotted: ${sup.join(", ")}.` : "";
   }

@@ -222,6 +222,22 @@ for (const { w, h } of WIDTHS) {
     await page.waitForFunction(() => document.querySelector(".subpanel")?.textContent.match(/future-work|authors|No future-work/i));
   });
 
+  await check("gaps: signal 'none' is never flagged; only low/zero_count_vs_expected are", async () => {
+    await goto(page, "/gaps");
+    const data = await (await fetch(`http://127.0.0.1:${port}/__fixtures__/data/gap_matrix.json`)).json();
+    const cells = data.data.cells;
+    assert.ok(cells.some((c) => c.signal === "none"), "fixture has a 'none' cell");
+    const flagged = cells.filter((c) => ["low_count_vs_expected", "zero_count_vs_expected"].includes(c.signal)).length;
+    assert.ok(flagged >= 1 && flagged < cells.length);
+    const pops = await page.locator("select").first().locator("option").evaluateAll((o) => o.map((x) => x.value));
+    let shown = 0;
+    for (const p of pops) { await page.locator("select").first().selectOption(p); shown += await page.locator(".chart--heatmap", { hasText: /potential gap/i }).locator("[data-flag='true'], .c-flag").count(); }
+    const total = cells.length;
+    assert.ok(shown < total, `flag marks (${shown}) must be fewer than cells (${total})`);
+    await page.locator("select").nth(1).selectOption({ index: 0 });
+    assert.match(await page.locator(".subpanel").first().innerText(), /Flag\s*(not flagged|Potential gap)/);
+  });
+
   // analyze page: renders and shows status without any network dependency on jsDelivr being reachable
   await check("analyze: labelled input, privacy notice associated, file input, button state", async () => {
     await page.route("https://cdn.jsdelivr.net/**", (r) => r.abort());   // never depend on the CDN in a smoke test

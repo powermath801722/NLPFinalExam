@@ -17,7 +17,7 @@ export async function render(route, ctx) {
   chart.bar(popSlot, { data: a.by_population.map((x) => ({ label: popName(x.key), value: x.n, n: x.n })), xLabel: "Population named in the abstract", yLabel: "Records", method: m, n: a.n_records, multiLabel: true,
     caption: "Records naming each population. A record can name several; many name none." });
   chart.heat(heatSlot, { rows: a.by_category.map((c) => ({ id: c.key, label: catName(c.key) })), cols: a.by_design.map((x) => ({ id: x.key, label: x.key === "unclassified" ? "Unclassified" : designName(x.key) })),
-    cells: a.category_by_design, rowLabel: "Category", lowThreshold: 0, method: m, caption: "Records by category and primary study design. Counts only." });
+    cells: a.category_by_design, rowLabel: "Category", lowThreshold: 0, n: a.n_records, method: m, caption: "Records by category and primary study design. Counts only." });
 
   const profiles = d.evidence_profile.profiles, slot = h("div", {}), selId = uid("sel");
   const sel = h("select", { id: selId }, profiles.map((p) => h("option", { value: p.category }, `${catName(p.category)} (${fmt(p.n_records)})`)));

@@ -283,7 +283,7 @@ for c in cat_rows:
             rs = [s for s in SPEC if c in [x for x, _ in s[6]] and p in s[9] and DESIGN_GROUP[s[7]] == g]
             cells.append({"category": c, "population": p, "design_group": g, "n": len(rs), "expected": 1.5,
                           "low_conf_share": 0.5 if rs and len(rs) == 1 else (0.0 if rs else None),
-                          "signal": "potential_gap" if len(rs) == 0 and p == "k12" else None,
+                          "signal": "zero_count_vs_expected" if len(rs) == 0 and p == "k12" else ("unreliable_cell" if rs and len(rs) == 1 else "none"),
                           "possible_artefacts": ["English-only inclusion", "abstract-only matching"], "future_work_refs": [],
                           "record_ids": [s[0] for s in rs], "verification": {"status": "not_checked", "by": None, "date": None, "note": None}})
 gap_matrix = envelope("gap_matrix", {

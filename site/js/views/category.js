@@ -24,7 +24,7 @@ export async function render(route, ctx) {
   const series = d.trends.series.filter((s) => s.dimension === "category" && cats.includes(s.key));
   const suppressed = [...new Set(series.flatMap((s) => s.points.filter((p) => p.suppressed).map((p) => p.year)))].sort();
   chart.line(trend, { series: series.map((s) => ({ name: catName(s.key), points: s.points.map((p) => ({ x: p.year, y: p.suppressed ? null : p.share, n: p.n, partial: p.partial_year, suppressed: p.suppressed })) })),
-    xLabel: "Publication year", yLabel: "Share of that year's records", yFormat: "share", minN: d.trends.min_n_year, method: methodLabel(d.env.trends),
+    xLabel: "Publication year", yLabel: "Share of that year's records", yFormat: "share", minN: d.trends.min_n_year, n: d.trends.year_totals.reduce((x, y) => x + y.n, 0), method: methodLabel(d.env.trends),
     caption: `Share of each year's included records. ${partial.length ? `${partial.join(", ")} is incomplete (indexing lag). ` : ""}${suppressed.length ? `Years with fewer than ${d.trends.min_n_year} records in total are suppressed (${suppressed.join(", ")}). ` : ""}Not a forecast.` });
 
   const profiles = d.evidence_profile.profiles.filter((p) => cats.includes(p.category));

@@ -111,7 +111,7 @@ h1:focus-visible { outline: 3px solid var(--focus); }
 @media (min-width: 48rem) { .kv { grid-template-columns: 16rem minmax(0, 1fr); gap: 1rem; } }
 
 /* tables */
-.table-wrap { overflow-x: auto; max-width: 100%; margin: 0.5rem 0; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.table-wrap { position: relative; overflow-x: auto; max-width: 100%; margin: 0.5rem 0; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
 table.data { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
 table.data caption { text-align: left; font-weight: 600; padding: 0.5rem 0.6rem; color: var(--text); }
 table.data th, table.data td { padding: 0.45rem 0.6rem; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }

@@ -283,3 +283,16 @@ ADR-0006 also records:
 - Palette adjusted for 3:1 non-text contrast; yellow dropped. axe-core and screen-reader passes are **not run** (UNVERIFIED) and are routed to Quality in Phase 9.
 - Bug Visual found in Interface's `site/js/views/gaps.js`: `!!c.signal` flags every cell (signal is "none" when unflagged). **Major.** Atlas confirmed it at lines 26 and 50 and routed the fix to Interface with a regression test.
 - Knowledge-note palette update proposed for `knowledge/visualization-expert/colour-and-colour-blind-safe-palettes.md`. Routed to Phase 10.
+
+### Handoff: Interface (18-section single-page app), received 2026-12-04
+- Built `site/index.html`, `site/css/styles.css`, and `site/js/{app,router,data,dom,labels,chartbridge}.js` with `views/*`. Hash routes cover the 18 sections plus record, privacy and not-found views. A smoke test with schema-validated fixtures was added; fixtures are served only by `tests/browser/serve.mjs` behind `?fixtures=1`, with a visible "DEVELOPMENT FIXTURES" banner, and are never shipped as data.
+- Atlas re-run: `node tests/browser/test_site_smoke.mjs` gives **114/114 passed** (1280 px and 360 px).
+- Visual's gaps.js flag bug is **fixed** and confirmed at lines 11–12, 29 and 53, with a regression test.
+- Item 5 (worker CSP header) is already satisfied: `netlify.toml` applies the CSP to `/*`, which includes `/js/pyodide-worker.mjs`.
+- Routed to Pipeline: `taxonomy.categories[].view` keys, and exporting attribution strings into site/data.
+- Open:
+  - `--real` mode waits for the build;
+  - autoResize is not wired (minor);
+  - an explicit chart `title` is not passed everywhere (minor);
+  - axe-core, screen-reader, Firefox and Safari checks are not run;
+  - the privacy-page wording needs Ethics review in Phase 10.

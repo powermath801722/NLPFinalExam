@@ -7,6 +7,9 @@ import * as chart from "../chartbridge.js";
 import { recordList } from "./shared.js";
 
 const STATUS = { not_checked: "Not yet checked by a person", confirmed_in_corpus_and_search: "Confirmed by a person in the corpus and a fresh search", retrieval_artefact: "Checked: caused by retrieval (search terms or coverage)", classifier_artefact: "Checked: caused by a classifier miss" };
+// Only these two signals are flags (data/metadata/gap_matrix_spec.json flag_rules). "none", null and unreliable_cell are not.
+const FLAG = new Set(["low_count_vs_expected", "zero_count_vs_expected"]);
+const isFlagged = (c) => FLAG.has(c?.signal);
 const LOW = 0.5; // hatched/flagged when at least half the labels in the cell are low confidence (gap_matrix_spec); see low_conf_share
 
 export async function render(route, ctx) {
@@ -23,8 +26,8 @@ export async function render(route, ctx) {
   const drawHeat = () => {
     const p = popSel.value;
     chart.heat(heat, { rows: g.rows.map((c) => ({ id: c, label: catName(c) })), cols: g.design_groups.map((x) => ({ id: x, label: groupName(x) })),
-      cells: g.cells.filter((c) => c.population === p).map((c) => ({ row: c.category, col: c.design_group, n: c.n, low: c.low_conf_share != null && c.low_conf_share >= LOW, flagged: !!c.signal })),
-      rowLabel: "Category", lowThreshold: LOW, method: m,
+      cells: g.cells.filter((c) => c.population === p).map((c) => ({ row: c.category, col: c.design_group, n: c.n, low: c.signal === "unreliable_cell" || (c.low_conf_share != null && c.low_conf_share >= LOW), flagged: isFlagged(c) })),
+      rowLabel: "Category", lowThreshold: LOW, method: m, n: g.cells.filter((c) => c.population === p).reduce((a, c) => a + c.n, 0), title: `Category by design group, ${popName(p)}`,
       caption: `${GAP_LABEL}. Records for population “${popName(p)}” by category and design group. Counts are shown as numbers; low counts can reflect search terms, English-only inclusion, missing abstracts or classifier misses.` });
   };
   const drawDetail = async () => {
@@ -47,7 +50,7 @@ export async function render(route, ctx) {
       h("dl", { class: "meta-list" },
         kv("Records in this corpus", fmt(c.n)), kv("Expected count for comparison", c.expected == null ? "not available" : num(c.expected, 1)),
         kv("Share of labels at low confidence", c.low_conf_share == null ? "not available (no records)" : pct(c.low_conf_share)),
-        kv("Flag", c.signal ? GAP_LABEL : "not flagged"),
+        kv("Flag", isFlagged(c) ? GAP_LABEL : "not flagged"),
         kv("Human verification", STATUS[c.verification.status] ?? c.verification.status)),
       h("p", {}, h("strong", {}, "Other reasons this cell may be low: "), c.possible_artefacts.join("; ") || "none listed"),
       recs.length ? [h("h4", {}, `Records in this cell (${fmt(recs.length)})`), recordList(recs, { headingLevel: 5 })] : note("No records fall in this cell. An empty cell is not proof that nothing exists."),
