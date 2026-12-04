@@ -500,3 +500,8 @@ Never report "full-text analysis". All NLP runs on titles and abstracts.
 | Dedup by normalised DOI, then title + year (±1) fuzzy ≥95 | **Recommendation** (thresholds to validate) | §4.3 |
 | Snapshot schema, manifest, coverage report | **Recommendation** | §4.4–4.6 |
 | Store abstracts and metadata only; link out to full text; prefer the conservative abstract-display policy | **Recommendation** (not legal advice) | §2.3, §4.6 |
+
+## Errata and updates (verified 2026-12-04)
+
+1. **Retracted ("pulled") works are hidden by default.** OpenAlex omits retracted works from list and search results unless `include_pulled=true` is set. A live check found that a title search for the retracted Wang & Fan (2025) ChatGPT meta-analysis (doi:10.1057/s41599-025-04787-y) returned 0 results by default and 1 with the flag. The acquisition script therefore **must** query with `include_pulled=true` and then exclude and count works with `is_retracted: true`. Otherwise the PRISMA-style "retracted" count is silently zero. The retraction notice for that paper is doi:10.1057/s41599-026-07310-z (Crossref, 2026-04-22). Details: `knowledge/academic-research/source-evaluation.md`, `knowledge/evidence-expert/retractions.md`.
+2. **OpenAlex `study_designs` is now documented.** OpenAlex help pages describe it as automated tagging with seven biomedical-style labels, which corrects the "undocumented" statement above. EDUINTEL does not rely on it, because the labels are not designed for education research. Its own study-design classifier (`docs/research-methodology.md`) remains the source of design labels.
