@@ -26,6 +26,7 @@ A one-year immutable cache on un-hashed URLs would serve stale data for a year a
     "data": ...}
    ```
    Volatile values (build timestamp, durations) appear only in `site/data/build_info.json`.
+   `corpus_sha256` is the sha256 of the bytes of the single file `data/raw/snapshot-YYYY-MM-DD.json`, and equals the manifest's `snapshot_sha256` (not a hash of the `data/raw/` folder, whose raw pages may be git-ignored).
    `site/data/build_info.json` additionally holds the corpus hash, library versions and build timestamp.
 4. **Data paths before the build:**
    * snapshot in `data/raw/snapshot-YYYY-MM-DD.json`;

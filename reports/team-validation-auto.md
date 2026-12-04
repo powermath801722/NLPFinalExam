@@ -74,17 +74,17 @@
 
 | Agent | Model | Notes (excl. README) | Words |
 |---|---|---|---|
-| Atlas (`orchestrator`) | opus | 7 | 5,835 |
+| Atlas (`orchestrator`) | opus | 7 | 5,867 |
 | Meta (`meta-agent`) | opus | 9 | 6,865 |
 | Lex (`nltk-expert`) | opus | 10 | 6,984 |
 | Syntax (`spacy-expert`) | opus | 10 | 7,962 |
 | Scholar (`academic-research`) | opus | 6 | 6,057 |
-| Curator (`dataset-expert`) | sonnet | 8 | 6,986 |
+| Curator (`dataset-expert`) | sonnet | 8 | 6,994 |
 | Method (`methodology-expert`) | opus | 8 | 7,265 |
 | Evidence (`evidence-expert`) | opus | 9 | 7,520 |
 | Pyodide (`pyodide-engineer`) | sonnet | 9 | 6,379 |
 | Architect (`software-architect`) | opus | 7 | 6,019 |
-| Pipeline (`pipeline-engineer`) | sonnet | 8 | 6,187 |
+| Pipeline (`pipeline-engineer`) | sonnet | 8 | 6,190 |
 | Netlify (`netlify-engineer`) | haiku | 10 | 8,644 |
 | Interface (`frontend-engineer`) | sonnet | 7 | 5,926 |
 | Visual (`visualization-expert`) | sonnet | 9 | 8,395 |
@@ -92,7 +92,7 @@
 | Quality (`qa-engineer`) | sonnet | 7 | 5,315 |
 | Validation (`nlp-evaluator`) | opus | 6 | 4,175 |
 | Ethics (`research-ethics`) | sonnet | 9 | 6,617 |
-| **Total** | | **146** | **118,516** |
+| **Total** | | **146** | **118,559** |
 
 ### Skill library
 
@@ -122,7 +122,7 @@
 | `displacy-visualization` | 807 | 1 |
 | `academic-literature-search` | 875 | 1 |
 | `abstract-interpretation` | 863 | 1 |
-| `study-design-classification` | 1012 | 2 |
+| `study-design-classification` | 1022 | 2 |
 | `prisma-flow-reporting` | 933 | 2 |
 | `evidence-appraisal` | 1043 | 1 |
 | `dataset-acquisition-provenance` | 974 | 2 |
@@ -130,7 +130,7 @@
 | `research-ethics-licensing` | 967 | 2 |
 | `software-architecture-design` | 854 | 2 |
 | `python-build-pipelines` | 891 | 2 |
-| `pyodide-browser-python` | 1196 | 1 |
+| `pyodide-browser-python` | 1330 | 1 |
 | `netlify-deployment` | 978 | 2 |
 | `data-visualization` | 920 | 2 |
 | `knowledge-graph-modeling` | 998 | 1 |

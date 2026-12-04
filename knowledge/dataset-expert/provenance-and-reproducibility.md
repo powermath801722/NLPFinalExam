@@ -39,7 +39,7 @@ The reproducible artefact is therefore the **dated snapshot committed to `data/r
 - **Canonical serialisation first:** sorted keys, fixed separators, UTF-8. Otherwise the same records can produce different bytes and different hashes.
 - **What the hashes answer:**
   - Is this the snapshot the manifest describes? Compare `snapshot_sha256`.
-  - Did the build read the same input? `build_info.corpus_hash` in `site/data/` must equal `snapshot_sha256`.
+  - Did the build read the same input? `corpus_sha256` in `site/data/build_info.json` (and in every file's `provenance`) must equal the manifest's `snapshot_sha256` (ADR-0001).
 
 ## W3C PROV-O in brief
 

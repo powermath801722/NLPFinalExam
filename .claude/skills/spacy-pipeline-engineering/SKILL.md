@@ -36,7 +36,7 @@ CUSTOM = {"AI_SYSTEM", "EDU_TECH", "RESEARCH_METHOD", "LEARNING_OUTCOME",
 
 def doc_to_json(doc, rec_id):
     return {
-        "id": rec_id,
+        "record_id": rec_id,
         "sentences": [[s.start_char, s.end_char] for s in doc.sents],
         "ents": [{"start": e.start_char, "end": e.end_char, "text": e.text, "label": e.label_,
                   "id": e.ent_id_ or None, "source": "ruler" if e.label_ in CUSTOM else "ner"}

@@ -60,7 +60,7 @@ Do not use it for:
 - Losing provenance at merge time (keep `source_ids` and `query_ids`).
 - Assuming OpenAlex's old `mailto` polite pool still matters; current docs do not mention it (unverified).
 - Trusting OpenAlex `study_designs` or ERIC `publicationtype` as study design labels.
-- Inventing placeholder records to reach the 2,500 target. Report the real count.
+- Inventing placeholder records to reach the ADR-0003 target. Report the real count.
 
 ## Who holds this skill
 

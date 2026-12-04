@@ -72,6 +72,24 @@ Meta re-ran its own re-check commands on the first round of fixes ([`reports/met
 
 After these fixes: generators were re-run, `validate_team.py` gives **65/65**, and the graph skill's code example was executed (output: 1 edge, weight 3, NPMI 0.437).
 
+## Round 3: Meta's second re-check
+
+Meta re-checked round 2 (Round 2 column in `reports/meta-team-recheck.md`). Result: **17 of 23 resolved, 6 partial, 0 unresolved**, and N-1 to N-4 resolved. Its verdict: **ready for Step 6**, with TV-003 to be fixed before the first manifest and TV-006 before Phase 8. All remaining items were fixed on 2026-12-04:
+
+| Item | Fix |
+|---|---|
+| TV-003 | ADR-0001 defines `corpus_sha256` as the sha256 of the single snapshot file, which equals the manifest's `snapshot_sha256`. The Pipeline and Curator notes use it. |
+| TV-006 | The Pyodide skill now loads `/py/nltk_core.py` (exported by Pipeline from `nlp/nltk_core.py`) into the Pyodide FS, and `live_nltk.py` imports from it instead of reimplementing it. The example was run natively: `sent_compound [0.5574, 0.7543]`, the same as the earlier Pyodide run. It is to be re-run in Pyodide in Phase 8. |
+| TV-002 | The spaCy code example emits `record_id`. |
+| TV-005 | Atlas's phase-plan note rows 1, 3, 4, 7 and 8 match `PHASES`. |
+| TV-010 | "2,500 target" changed to "ADR-0003 target". |
+| TV-012 | The guidelines template uses `data/annotations/benchmark/FROZEN.json`. |
+| N-6 | Design-label scores go to `site/data/evaluation.json` (component `study_design`), owned by Validation. |
+
+Round 3 was verified by Atlas with targeted greps, the validator (65/65) and the executed example. Meta did not re-run its evidence column again. The integrity test (TV-012) and the real corpus counts (TV-010) are verified in Step 6.
+
+**Note on `CLAUDE.md`:** §6 was reworded during Step 5 to state the ADR-0001 envelope and to point to `docs/adr/`. `CLAUDE.md` is a Step 5 deliverable written by Atlas for the project lead. The lead has not separately reviewed this edit and can revert it.
+
 ## Meta's verdict, in brief
 
 Meta's verdict was **"Not ready for Step 6 as-is"** until the blocking finding and the contract-level major findings were fixed. Those are the ADRs above. In its 14-claim spot-check (`reports/meta-team-audit.md` §5), 13 claims were verified and none was fabricated. One was **misleading as stated**: the 5,478 count in `docs/technical-recommendations.md` holds only with a citation floor. That line now gives both counts (28,696 without the floor).

@@ -33,7 +33,7 @@ Do not use it for:
 5. **Resolve multi-label output.** Keep all labels in `design_labels`, display the highest-precedence label as `design_primary`, and report the primary label's confidence. Precedence: meta-analysis > systematic review > scoping/bibliometric > RCT > quasi-experimental > mixed > correlational/survey > qualitative > case > DBR > technical > conceptual > position.
 6. **Abstain.** No surviving cue → `design_primary: "unclassified"`, `design_confidence: "unclassified"`. Never fill the gap by guessing from topic words (e.g. "ChatGPT" → survey).
 7. **Derive the paradigm** (quantitative / qualitative / mixed / secondary / technical / non-empirical) from `paradigm_map` as a separate facet.
-8. **Evaluate** on the held-out gold sample (60–100 abstracts for the benchmark; 150–200 stratified by predicted label is the methodology target): per-class P/R/F1, confusion matrix, Cohen's kappa between annotators. Write `site/data/eval_design.json`. If it is missing, the UI must show "Accuracy not yet evaluated". AI-assisted labels are disclosed and never called human gold.
+8. **Evaluate** on the held-out gold sample (60–100 abstracts for the benchmark; 150–200 stratified by predicted label is the methodology target): per-class P/R/F1, confusion matrix, Cohen's kappa between annotators. Validation scores the design labels into `site/data/evaluation.json` (component `study_design`; ADR-0004, CLAUDE.md §9). If it is missing, the UI must show "Accuracy not yet evaluated". AI-assisted labels are disclosed and never called human gold.
 
 ## EDUINTEL conventions
 

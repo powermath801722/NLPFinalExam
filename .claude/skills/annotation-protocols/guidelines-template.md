@@ -14,7 +14,7 @@
 - Size: `TODO (60-100 abstracts for the benchmark; ~300 sentences for sentence-level tags)`.
 - Sampling: stratified by `TODO (publication year band, source OpenAlex/ERIC)`, random seed `TODO`, drawn from snapshot `data/raw/snapshot-TODO.json`.
 - Exclusions: records excluded by the pipeline (non-English, no abstract, retracted) are not sampled.
-- Item list file: `data/annotations/benchmark_ids.json` (ids + seed + snapshot hash).
+- Item list file: `data/annotations/benchmark/FROZEN.json` (ids + seed + snapshot hash + sha256 of the frozen set; ADR-0004).
 
 ## 3. Label definitions
 For each label: definition, include, exclude, boundary rule, 2 positive and 2 negative examples (synthetic or quoted with record id).
