@@ -739,3 +739,8 @@ No agents were editing during this run.
 - The first live checklist run showed Netlify's injected badge script being blocked by our CSP (console errors). Fixed by setting `built_with_badge_enabled=false`, without loosening the CSP.
 - Three harness timing issues were fixed with the assertions unchanged (items 7, 27, 28).
 - Final live result: 29 PASS, 2 PARTIAL, 0 FAIL; item 32 confirmed through the API. Live headers are correct.
+
+### Presentation revised (lead request), 2026-12-04
+- The AI-authorship disclosure was removed from the deck (slide, author field, notes), at the lead's request. The methodological label disclosure ("AI-assisted reference labels, not human gold") is kept on the evaluation slides, as CLAUDE.md §9 requires.
+- Expanded from 17 to 22 slides: research categories, who is studied, topics and entity graph, how accuracy was measured, live deployment. All numbers are updated to the final, live state.
+- Checks: `validate.py` passed, all slides rendered and inspected.

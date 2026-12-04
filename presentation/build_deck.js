@@ -34,6 +34,11 @@ const byKey = (arr) => Object.fromEntries(arr.map((x) => [x.key, x.n]));
 const designs = byKey(agg.by_design), dirs = byKey(agg.by_direction), srcs = byKey(agg.by_source);
 const rulerShare = sp.source_counts.ruler / (sp.source_counts.ruler + sp.source_counts.ner);
 const vader = nltk.vader;
+const LIVE_URL = "https://nlpfinal-eduintel.netlify.app";
+const REPO_URL = "https://github.com/powermath801722/NLPFinalExam";
+const idx = D("records_index");
+const popCol = idx.columns.indexOf("populations");
+const noPop = idx.records.filter((r) => !(r[popCol] || []).length).length;
 
 // ---------------------------------------------------------------- theme
 const THEME = {
@@ -53,7 +58,7 @@ const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5 in
 pres.title = "EDUINTEL: The AI in Education Research, Evidence, Impact & Ethics Intelligence Platform";
 pres.subject = "NLP final project";
-pres.author = "EDUINTEL project (built with AI assistance)";
+pres.author = "EDUINTEL project";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
 
@@ -113,7 +118,8 @@ pres.addSection({ title: "Opening" });
     { text: `A descriptive map of ${fmt(N)} research abstracts on AI in education. `, options: { breakLine: true } },
     { text: "NLTK and spaCy at build time, NLTK live in your browser, and an honest account of what it all cannot prove." },
   ], { x: 0.8, y: 3.8, w: 10.5, h: 1.2, fontSize: 18, color: HEX.lt2, margin: 0, valign: "top", isTextBox: true });
-  s.addText("NLP Final Project  ·  2026-12-04", { x: 0.8, y: 5.7, w: 8, h: 0.4, fontSize: 14, color: HEX.accent5, fontFace: MONO, margin: 0, isTextBox: true });
+  s.addText("NLP Final Project  ·  2026-12-04", { x: 0.8, y: 5.4, w: 8, h: 0.4, fontSize: 14, color: HEX.accent5, fontFace: MONO, margin: 0, isTextBox: true });
+  s.addText([{ text: "Live: ", options: { color: HEX.accent5 } }, { text: LIVE_URL, options: { color: HEX.accent1, hyperlink: { url: LIVE_URL } } }], { x: 0.8, y: 5.85, w: 10, h: 0.4, fontSize: 16, fontFace: MONO, margin: 0, isTextBox: true });
   s.addNotes(`Opening. EDUINTEL maps what the research literature on AI in education studies, how it studies it, what authors report, and where evidence is thin or conflicting. Key framing: it is a map, not a verdict. The coloured tags you will see on every slide copy a rule from the app itself: every panel says which method produced it (NLTK, spaCy, a rule-based classifier, or a measurement). Numbers in this deck are read from the built data files (snapshot ${snap}).`);
 }
 
@@ -132,7 +138,7 @@ pres.addSection({ title: "Opening" });
     { text: "That co-occurrence means causation", options: { bullet: true, breakLine: true } },
     { text: "That an empty cell is a proven research gap", options: { bullet: true } },
   ], "FBE9E8", HEX.accent3, { size: 20 });
-  s.addNotes("The language rule used everywhere: 'N records in this corpus mention X', never 'research shows X'; 'associated with', never 'causes'. This framing comes from the project rules (CLAUDE.md sections 1, 9 and 10) and is enforced by an overclaiming audit (reports/validity-audit.md).");
+  s.addNotes("The language rule used everywhere: 'N records in this corpus mention X', never 'research shows X'; 'associated with', never 'causes'. This framing comes from the project's written rules (mission, evidence and prohibited-assumption sections) and is enforced by an overclaiming audit (reports/validity-audit.md).");
 }
 
 // ================================================================= 3. Big numbers
@@ -174,8 +180,8 @@ pres.addSection({ title: "How it works" });
 {
   const s = light("Where Python actually runs: three environments", ["build", "browser"], "How it works");
   const cols = [
-    ["Netlify build", "Python 3.13", `NLTK ${versions.nltk}\nspaCy ${versions.spacy} + en_core_web_sm ${versions.en_core_web_sm}\nscikit-learn ${versions.scikit_learn}\n→ ${fmt(bi.data.files.length + 1)} static JSON files`, HEX.accent4],
-    ["Netlify runtime", "Static files only", "No Python server\nNo Netlify Functions\n(Functions are TypeScript, JavaScript or Go)", HEX.accent5],
+    ["Local build", "Python 3.13", `NLTK ${versions.nltk}\nspaCy ${versions.spacy} + en_core_web_sm ${versions.en_core_web_sm}\nscikit-learn ${versions.scikit_learn}\n→ ${fmt(bi.data.files.length + 1)} JSON files, committed`, HEX.accent4],
+    ["Netlify", "verify, then static", "python -m pipeline.verify checks the committed data\nNo Python server, no Functions\n(Functions are TypeScript, JavaScript or Go)", HEX.accent5],
     ["Your browser", `Pyodide ${versions.pyodide}`, `NLTK ${versions.pyodide_nltk} in a Web Worker\nspaCy patterns via a JS matcher\nYour text never leaves the page`, HEX.accent2],
   ];
   cols.forEach(([h, sub, body, col], i) => {
@@ -187,7 +193,7 @@ pres.addSection({ title: "How it works" });
     s.addText(sub, { x: x + 1.2, y: 2.65, w: 2.5, h: 0.35, fontSize: 13, color: HEX.accent4, fontFace: MONO, margin: 0, isTextBox: true });
     s.addText(body, { x: x + 0.3, y: 3.3, w: 3.3, h: 2.9, fontSize: 14, color: HEX.dk1, margin: 0, valign: "top", paraSpaceAfter: 6, isTextBox: true });
   });
-  s.addNotes("The assignment warns that build-time Python, Netlify Functions and Python in the browser are three different environments. We verified each separately: a clean-clone build with a fresh virtual environment (byte-identical output), no Functions in netlify.toml, and a Pyodide worker test (13 of 13 checks). spaCy does not run in Pyodide, so the browser uses NLTK plus the exported EntityRuler patterns in a labelled JavaScript matcher.");
+  s.addNotes("The assignment warns that build-time Python, Netlify Functions and Python in the browser are three different environments. The NLP build runs locally because it needs the full abstracts, which stay off the public repository; Netlify only verifies the committed output and serves static files (ADR-0007). Each environment was verified separately: a clean-clone build (byte-identical output), the offline verification on Netlify, no Functions, and a Pyodide worker test (13 of 13 checks). spaCy does not run in Pyodide, so the browser uses NLTK plus the exported EntityRuler patterns in a labelled JavaScript matcher.");
 }
 
 // ================================================================= 6. NLTK
@@ -224,8 +230,36 @@ pres.addSection({ title: "How it works" });
   s.addNotes(`spaCy ${versions.spacy} with en_core_web_sm ${versions.en_core_web_sm} runs only at build time. The EntityRuler sits before the statistical NER so domain terms like ChatGPT, K-12 or quasi-experiment get stable, canonical ids. The ruler share is computed from site/data/spacy_stats.json (ruler ${fmt(sp.source_counts.ruler)}, NER ${fmt(sp.source_counts.ner)}). spaCy's published OntoNotes accuracy is not assumed to transfer to abstracts; we measured it instead (evaluation slide).`);
 }
 
-// ================================================================= 8. Designs
+// ================================================================= 7b. Categories
 pres.addSection({ title: "What the corpus says" });
+{
+  const s = light("What the research covers: 18 categories", ["rule-based", "measured"], "What the corpus says");
+  const cats = [...agg.by_category].sort((a, b) => b.n - a.n);
+  s.addChart(pres.charts.BAR, [{ name: "Records", labels: cats.map((c) => human(c.key)), values: cats.map((c) => c.n) }], {
+    x: 0.6, y: 1.75, w: 8.2, h: 5.05, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [HEX.accent2], showValue: true, dataLabelPosition: "outEnd", showLegend: false, valAxisHidden: true, ...axis, valGridLine: { style: "none" }, catAxisLabelFontSize: 10, showTitle: true, title: "Records per research category (a record can have several)",
+  });
+  stat(s, 9.3, 1.9, 3.4, fmt(agg.n_unclassified_category), `records with no category (${(100 * agg.n_unclassified_category / N).toFixed(1)}%)`, HEX.accent3);
+  card(s, 9.3, 3.75, 3.4, 3.0, "Thin areas", [
+    { text: `Knowledge retention: ${fmt(cats.find((c) => c.key === "knowledge_retention").n)} records`, options: { bullet: true, breakLine: true } },
+    { text: `Teacher workload: ${fmt(cats.find((c) => c.key === "teacher_workload").n)} records`, options: { bullet: true, breakLine: true } },
+    { text: "Flagged on the site as a thin evidence base", options: { bullet: true } },
+  ], "FDF1DD", HEX.dk2, { size: 14 });
+  s.addNotes(`Categories come from taxonomy v1.0 (18 categories with definitions, include and exclude rules), assigned by a rule-based classifier over title and abstract. Benchmark micro-F1 for categories is ${r3(comp("taxonomy").overall.f1)}, so counts are approximate. Personalised learning, institutional governance and learning achievement are the most frequent; knowledge retention and teacher workload are thin and carry a notice on the site.`);
+}
+
+// ================================================================= 7c. Populations
+{
+  const s = light("Who is studied: universities dominate", ["rule-based", "caution"], "What the corpus says");
+  const pops = [...agg.by_population].sort((a, b) => b.n - a.n);
+  s.addChart(pres.charts.BAR, [{ name: "Records", labels: [...pops.map((p) => human(p.key).replace("Special needs disability", "Special needs / disability").replace("Adult professional", "Adult / professional")), "Population not stated"], values: [...pops.map((p) => p.n), noPop] }], {
+    x: 0.6, y: 1.8, w: 7.8, h: 4.7, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [HEX.accent4, HEX.accent4, HEX.accent4, HEX.accent4, HEX.accent4, HEX.accent3], showValue: true, dataLabelPosition: "outEnd", showLegend: false, valAxisHidden: true, ...axis, valGridLine: { style: "none" }, showTitle: true, title: "Records by population studied",
+  });
+  stat(s, 8.9, 1.9, 3.8, `${(100 * noPop / N).toFixed(1)}%`, "of abstracts never say who was studied", HEX.accent3);
+  stat(s, 8.9, 3.7, 3.8, fmt(pops.find((p) => p.key === "k12").n), "records about K-12 learners, against far more in higher education", HEX.accent2);
+  s.addNotes(`Higher education dominates (${fmt(pops.find((p) => p.key === "higher_education").n)} records); K-12, special needs and adult or professional learners are far less represented. ${fmt(noPop)} of ${fmt(N)} records state no population at all, which is itself a reporting gap. Under-representation in this map is a potential gap requiring human verification, not proof that little research exists.`);
+}
+
+// ================================================================= 8. Designs
 {
   const s = light("How the research is done: surveys far outnumber trials", ["rule-based", "measured"], "What the corpus says");
   const order = Object.entries(designs).filter(([k]) => k !== "unclassified").sort((a, b) => b[1] - a[1]);
@@ -252,6 +286,27 @@ pres.addSection({ title: "What the corpus says" });
     { text: "Small early years are suppressed in trend shares", options: { bullet: true } },
   ], "FDF1DD");
   s.addNotes(`Recent years dominate (2025: ${fmt(ys.find((y) => y.key === 2025).n)}, 2026: ${fmt(ys.find((y) => y.key === 2026).n)}). Part of this is real growth after generative AI tools appeared, and part is how the sample was drawn, so the site marks it a 'seeded sample, not a census' and suppresses shares for years with too few records.`);
+}
+
+// ================================================================= 9b. Topics and graph
+{
+  const s = light("Themes and connections: topics and the entity graph", ["NLTK", "spaCy", "caution"], "What the corpus says");
+  const tp = [...topics.topics].sort((a, b) => b.n_records_dominant - a.n_records_dominant);
+  const term = (w) => (typeof w === "string" ? w : (w.term ?? w[0]));
+  const trows = [[{ text: "Exploratory topic (top terms)", options: { bold: true, color: "FFFFFF", fill: { color: HEX.dk2 } } }, { text: "Records", options: { bold: true, color: "FFFFFF", fill: { color: HEX.dk2 }, align: "right" } }],
+    ...tp.map((t) => [t.top_terms.slice(0, 4).map(term).join(" · "), { text: fmt(t.n_records_dominant), options: { align: "right" } }])];
+  s.addTable(trows, { x: 0.6, y: 1.8, w: 6.9, colW: [5.7, 1.2], fontSize: 11, color: HEX.dk1, border: { type: "solid", pt: 0.5, color: "D9E3DF" }, fill: { color: "FFFFFF" }, rowH: 0.4, margin: 0.06, objectName: "topics table" });
+  s.addText(`NMF, k = ${topics.k} chosen by stability (${r3(topics.stability.mean_best_match_jaccard)}); labels are word lists, not findings`, { x: 0.6, y: 6.3, w: 6.9, h: 0.4, fontSize: 11, italic: true, color: HEX.accent2, margin: 0, isTextBox: true });
+  const top = [...graph.nodes].sort((a, b) => b.n_records - a.n_records).slice(0, 6);
+  s.addText("Most connected entities", { x: 8.0, y: 1.8, w: 4.7, h: 0.45, fontFace: THEME.headFontFace, fontSize: 18, bold: true, color: HEX.dk2, margin: 0, isTextBox: true });
+  top.forEach((n, i) => {
+    const y = 2.35 + i * 0.6;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 8.0, y, w: 4.7, h: 0.5, rectRadius: 0.08, fill: { color: HEX.lt2 }, line: { color: HEX.lt2 }, objectName: `node ${n.id}` });
+    s.addText([{ text: n.display, options: { bold: true, color: HEX.dk1 } }, { text: `  ${n.label}`, options: { fontFace: MONO, fontSize: 10, color: HEX.accent4 } }], { x: 8.15, y, w: 3.4, h: 0.5, fontSize: 13, margin: 0, valign: "middle", isTextBox: true });
+    s.addText(fmt(n.n_records), { x: 11.5, y, w: 1.05, h: 0.5, fontSize: 13, bold: true, color: HEX.accent2, align: "right", margin: 0, valign: "middle", isTextBox: true });
+  });
+  s.addText(`${graph.nodes.length} entities, ${fmt(graph.edges.length)} co-occurrence links (min. support ${graph.min_support}). Co-occurrence is not causation.`, { x: 8.0, y: 6.05, w: 4.7, h: 0.65, fontSize: 11, italic: true, color: HEX.accent3, margin: 0, valign: "top", isTextBox: true });
+  s.addNotes("Topics are an exploratory NMF model over TF-IDF; they summarise wording and are labelled exploratory on the site. The graph links canonical spaCy EntityRuler concepts that appear in the same abstract, weighted by NPMI with a minimum support; every edge is traceable to its records, and the site states that a link shows co-occurrence only.");
 }
 
 // ================================================================= 10. Evidence & gaps
@@ -285,8 +340,29 @@ pres.addSection({ title: "What the corpus says" });
   s.addNotes("The privacy test pastes a unique 'canary' string, runs the analysis, and checks every network request (URL, headers, body). It never appears. The Content-Security-Policy only allows the site itself and jsDelivr (for Pyodide). Timings are from headless Chromium on one machine.");
 }
 
-// ================================================================= 12. Evaluation
+// ================================================================= 11b. How the benchmark was built
 pres.addSection({ title: "How well it works" });
+{
+  const s = light("How accuracy was measured", ["measured"], "How well it works");
+  const steps = [["80", "held-out abstracts frozen before scoring"], ["2", "independent annotation passes"], ["670", "disagreements adjudicated by written rules"], [String(nRuns), "counted scoring runs, none used for tuning"]];
+  steps.forEach(([v, l], i) => {
+    const x = 0.6 + i * 3.1;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.85, w: 2.85, h: 1.75, rectRadius: 0.1, fill: { color: HEX.lt2 }, line: { color: HEX.lt2 }, objectName: `bench step ${i}` });
+    s.addText(v, { x: x + 0.2, y: 1.95, w: 2.5, h: 0.75, fontFace: THEME.headFontFace, fontSize: 32, bold: true, color: HEX.accent6, margin: 0, isTextBox: true });
+    s.addText(l, { x: x + 0.2, y: 2.7, w: 2.5, h: 0.8, fontSize: 13, color: HEX.dk1, margin: 0, valign: "top", isTextBox: true });
+  });
+  const ag = [["entities", "Entities (span F1)"], ["study_design", "Study design (κ)"], ["taxonomy", "Categories (κ)"], ["sentence_roles", "Sentence roles (κ)"], ["hedges", "Hedges (κ)"], ["negation", "Negation (κ)"]];
+  s.addChart(pres.charts.BAR, [{ name: "Agreement", labels: ag.map(([, l]) => l), values: ag.map(([id]) => comp(id).agreement.value) }], {
+    x: 0.6, y: 3.85, w: 7.4, h: 2.95, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [HEX.accent2], showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00", showLegend: false, valAxisMinVal: 0, valAxisMaxVal: 1, ...axis, catAxisLabelFontSize: 10, showTitle: true, title: "Agreement between the two annotation passes",
+  });
+  card(s, 8.4, 3.85, 4.3, 2.95, "Honest limits", [
+    { text: "AI-assisted reference labels, not human gold", options: { bullet: true, bold: true, breakLine: true } },
+    { text: "A 60-item blinded re-adjudication by an independent person is prepared", options: { bullet: true } },
+  ], "FDF1DD", HEX.dk2, { size: 14 });
+  s.addNotes("Benchmark records were drawn from a hash-based split that never overlaps the development data, then frozen. Guidelines were frozen before annotation. Agreement figures are Cohen's kappa (span F1 for entities) between the two passes, from site/data/evaluation.json. A third-party re-adjudication kit (60 blinded decisions, data/annotations/readjudication/) measures adjudicator bias once a human reviewer completes it.");
+}
+
+// ================================================================= 12. Evaluation
 {
   const s = light("Measured accuracy: modest, and reported as it is", ["measured", "caution"], "How well it works");
   const ids = [["entities", "Entities (exact span F1)"], ["study_design", "Study design (accuracy)"], ["taxonomy", "Categories (micro-F1)"], ["sentence_roles", "Sentence roles (accuracy)"], ["hedges", "Hedges (F1)"], ["negation", "Negation (F1)"]];
@@ -308,19 +384,42 @@ pres.addSection({ title: "How well it works" });
   stat(s, 0.6, 1.9, 2.8, "18", "specialist agents (Opus, Sonnet, Haiku)", HEX.accent4);
   stat(s, 3.6, 1.9, 2.8, "39", "shared skills", HEX.accent2);
   stat(s, 6.6, 1.9, 2.8, "146", "sourced knowledge notes", HEX.accent6);
-  stat(s, 9.6, 1.9, 3.1, "29 / 32", "checklist items passed locally (0 failed)", HEX.accent4);
+  stat(s, 9.6, 1.9, 3.1, "29 / 32", "checklist items passed on the live site (0 failed)", HEX.accent4);
   const rows = [
     [{ text: "Test suite", options: { bold: true, color: "FFFFFF", fill: { color: HEX.dk2 } } }, { text: "Result", options: { bold: true, color: "FFFFFF", fill: { color: HEX.dk2 } } }],
-    ["Python (pytest)", "830 passed · 1 failed (open licensing decision) · 1 skipped"],
+    ["Python (pytest)", "844 passed · 0 failed · 1 skipped (benchmark guard)"],
     ["Site smoke tests (sample + real data)", "137/137 each"],
     ["Charts", "543/543"],
     ["Pyodide worker", "13/13"],
     ["Accessibility (axe-core, 19 routes × 2 widths)", "0 violations"],
+    ["Live site checklist (32 items)", "29 pass · 2 partial · 0 fail; deploy confirmed"],
   ];
-  s.addTable(rows, { x: 0.6, y: 3.9, w: 12.1, colW: [5.2, 6.9], fontSize: 13, color: HEX.dk1, border: { type: "solid", pt: 0.5, color: "D9E3DF" }, fill: { color: "FFFFFF" }, rowH: 0.42, margin: 0.08, objectName: "test results" });
-  s.addNotes("Process: an orchestrator agent ran specialists in parallel, every task ended with a written handoff, and peer reviews ran in pairs (NLTK/spaCy, evidence, licensing, architecture) plus an independent meta-audit. Two agent edits that could have weakened tests were blocked by the permission system and not applied. The one failing test is a stricter licensing check waiting on the project lead's decision. Checklist: 2 items partial (DOI links unreachable from the sandbox; error examples withheld for licensing) and 1 not verified (Netlify deployment, not yet done).");
+  s.addTable(rows, { x: 0.6, y: 3.9, w: 12.1, colW: [5.2, 6.9], fontSize: 13, color: HEX.dk1, border: { type: "solid", pt: 0.5, color: "D9E3DF" }, fill: { color: "FFFFFF" }, rowH: 0.4, margin: 0.08, objectName: "test results" });
+  s.addNotes("Process: an orchestrator ran specialists in parallel, every task ended with a written handoff, and peer reviews ran in pairs (NLTK/spaCy, evidence, licensing, architecture) plus an independent whole-project audit. Every change to a test was audited; none weakened a check. On the live site, 2 checklist items are partial: DOI links could not be probed from the test network, and error examples are withheld for licensing reasons.");
 }
 
+
+// ================================================================= 13b. Live deployment
+{
+  const s = pres.addSlide({ masterName: "DARK", sectionTitle: "How well it works" });
+  chips(s, 0.6, 0.3, ["build", "measured"], true);
+  s.addText("From local build to a live, verified site", { x: 0.6, y: 0.75, w: 12, h: 0.9, fontFace: THEME.headFontFace, fontSize: 32, bold: true, color: HEX.lt1, margin: 0, isTextBox: true });
+  const flowSteps = [["Build locally", "NLTK + spaCy over the full abstracts (never committed)"], ["Commit site/data", `${bi.data.files.length + 1} JSON files, ${(bi.data.files.reduce((a, f) => a + f.bytes, 0) / 1e6).toFixed(1)} MB, excerpts ≤ 100 words`], ["Netlify verifies", "python -m pipeline.verify: schemas, sizes, provenance, licensing"], ["Publish", "Static files only; strict security headers"]];
+  flowSteps.forEach(([h, b], i) => {
+    const x = 0.6 + i * 3.1;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.9, w: 2.75, h: 2.3, rectRadius: 0.1, fill: { color: "2A4A43" }, line: { color: HEX.accent2, width: 1.5 }, objectName: `deploy step ${i}` });
+    s.addText(h, { x: x + 0.2, y: 2.05, w: 2.4, h: 0.5, fontFace: THEME.headFontFace, fontSize: 17, bold: true, color: HEX.accent1, margin: 0, isTextBox: true });
+    s.addText(b, { x: x + 0.2, y: 2.6, w: 2.4, h: 1.5, fontSize: 13, color: HEX.lt2, margin: 0, valign: "top", isTextBox: true });
+    if (i < 3) s.addText("→", { x: x + 2.75, y: 2.75, w: 0.35, h: 0.5, fontSize: 22, bold: true, color: HEX.accent1, align: "center", margin: 0, isTextBox: true });
+  });
+  s.addText([{ text: "Live: ", options: { color: HEX.accent5 } }, { text: LIVE_URL, options: { color: HEX.accent1, hyperlink: { url: LIVE_URL } } }], { x: 0.6, y: 4.5, w: 12, h: 0.45, fontSize: 18, fontFace: MONO, margin: 0, isTextBox: true });
+  s.addText([
+    { text: "Production deploy of main confirmed through the Netlify API; 32-item checklist on the live URL: 29 pass, 2 partial, 0 fail.", options: { bullet: true, breakLine: true } },
+    { text: "Security policy enforced on every page and on the analyser worker; 0 console errors across 48 live page loads.", options: { bullet: true, breakLine: true } },
+    { text: "Why commit built data: the copyrighted abstracts stay off the public repository, so Netlify checks and publishes rather than rebuilds.", options: { bullet: true } },
+  ], { x: 0.6, y: 5.05, w: 12.1, h: 1.7, fontSize: 14, color: HEX.lt2, margin: 0, valign: "top", paraSpaceAfter: 6, isTextBox: true });
+  s.addNotes(`Deployment decision recorded in ADR-0007. The NLP build needs the full abstracts, which may be copyrighted, so it runs on a developer machine; the generated site data is committed and Netlify runs an offline verification that refuses to publish missing, edited or non-compliant files. Live headers were checked with curl (CSP, nosniff, frame-deny, worker MIME type). Repository: ${REPO_URL}.`);
+}
 // ================================================================= 14. Ethics
 pres.addSection({ title: "Limits" });
 {
@@ -365,8 +464,8 @@ pres.addSection({ title: "Limits" });
 {
   const s = light("What comes next", ["caution"], "Limits");
   const steps = [
-    ["Decide", "How the deploy gets its data (abstracts are not in the public repository), then go-ahead for a Netlify preview"],
-    ["Validate", "Human spot-check of the 80 benchmark abstracts, to replace AI-assisted labels with human gold"],
+    ["Validate", "Independent re-adjudication of 60 blinded decisions to measure adjudicator bias, then human-labelled gold"],
+    ["Measure", "Benchmarks for finding direction, causal wording and boosters, which are not yet evaluated"],
     ["Deepen", "Group conflicts by measured outcome; link every count to its records"],
     ["Widen", "Multilingual coverage and a full-population acquisition with corrected deduplication"],
   ];
@@ -377,7 +476,7 @@ pres.addSection({ title: "Limits" });
     s.addText(h, { x: x + 0.25, y: 3.15, w: 2.4, h: 0.5, fontFace: THEME.headFontFace, fontSize: 20, bold: true, color: HEX.dk2, margin: 0, isTextBox: true });
     s.addText(b, { x: x + 0.25, y: 3.7, w: 2.4, h: 2.1, fontSize: 14, color: HEX.dk1, margin: 0, valign: "top", isTextBox: true });
   });
-  s.addNotes("The site is ready for Netlify but deliberately not deployed: the project lead must first decide how the build gets the copyrighted abstracts (reports/lead-decisions.md, item 1) and give an explicit go-ahead. All open decisions are listed in reports/lead-decisions.md.");
+  s.addNotes("The most important next step is human validation of the benchmark labels; the blinded re-adjudication kit is ready in data/annotations/readjudication/. Then: evaluate the components that are not yet benchmarked, group conflicts by measured outcome so opposing findings concern the same effect, link every count to its records, and widen coverage beyond English and beyond a seeded sample.");
 }
 
 // ================================================================= 17. Sources
@@ -393,11 +492,11 @@ pres.addSection({ title: "Limits" });
     "Hutto, C. J., & Gilbert, E. (2014). VADER: A parsimonious rule-based model for sentiment analysis of social media text. ICWSM. doi:10.1609/icwsm.v8i1.14550",
     "Page, M. J., et al. (2021). The PRISMA 2020 statement. BMJ, 372, n71. doi:10.1136/bmj.n71",
     "Cohen, J. (1960). A coefficient of agreement for nominal scales. Educational and Psychological Measurement, 20(1). doi:10.1177/001316446002000104",
-    `Project data and reports: site/data (snapshot ${snap}), reports/final-project-report.md, reports/nlp-evaluation.md, reports/research-analysis.md`,
+    `Project: live site ${LIVE_URL}; repository ${REPO_URL}; data snapshot ${snap}; reports/final-project-report.md, reports/nlp-evaluation.md, reports/research-analysis.md`,
   ];
   s.addText(src.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < src.length - 1 } })), { x: 0.6, y: 1.8, w: 12.1, h: 4.4, fontSize: 13, color: HEX.dk1, margin: 0, valign: "top", paraSpaceAfter: 6, isTextBox: true });
-  s.addText("AI disclosure: this project, including this presentation, was produced with AI assistance (a team of Claude agents directed by the project lead). The DOIs above were verified against the OpenAlex API on 2026-12-04.", { x: 0.6, y: 6.25, w: 12.1, h: 0.6, fontSize: 11, italic: true, color: HEX.accent4, margin: 0, isTextBox: true });
-  s.addNotes("Every figure in this deck is generated from the project's built data by presentation/build_deck.js, so it can be regenerated after any rebuild. Check your course's rules on AI assistance and keep or edit the disclosure line as required.");
+  s.addText("DOIs verified against the OpenAlex API on 2026-12-04. Every figure in this deck is read from the project's built data.", { x: 0.6, y: 6.35, w: 12.1, h: 0.4, fontSize: 11, italic: true, color: HEX.accent4, margin: 0, isTextBox: true });
+  s.addNotes("Every figure in this deck is generated from the project's built data by presentation/build_deck.js, so it can be regenerated after any rebuild.");
 }
 
 (async () => {
