@@ -626,3 +626,20 @@ ADR-0006 also records:
   - **R-01 (minor):** "n records shown of N" stays on every column, including "1 records". It is neutral and is a tested contract; the plural fix is deferred.
   - P10-20, 21, 22 and 24 are minor and deferred to the next version.
 - R-02 (the cumulative licensing test) is lead decision 9.
+
+### Handoff: Method (Phase 10 methodology review), received 2026-12-04
+- The language criterion is accepted and reworded (thresholds unchanged). The ERIC document-type exclusion is upheld (115 records reproduced). `legacy_id_map` is verified one-to-one. flow_labels is now v1.1 with stage labels. docs/methodology.md is v1.1, with §14 script-generated counts and the §15 review.
+- **Atlas audit for Method finding 8:** the ERIC AI-relevance rules (I5b/I6) were applied read-only to the 2,862 OpenAlex records in the map. Only **5 (0.17%)** would fail (1 with no AI term, 4 below threshold), against 164 of 857 ERIC records (19.1%). The "by construction" assumption therefore largely holds. This is disclosed rather than applied, because applying it would change the map and the benchmark again.
+- **Atlas decisions:**
+  - **Findings 2–4 (dedup):**
+    - 1 wrong merge of three different works, which loses 2 records;
+    - 1 true duplicate left in, which adds 1 record;
+    - 1 record with placeholder metadata.
+    These are **deferred to the next snapshot and disclosed**. The net effect is +1 record of 3,555. Changing the frozen snapshot now would invalidate provenance and the benchmark.
+  - **Findings 1, 6, 7:** the evaluation-order wording, the missing version bump and the stale implementation-status text in inclusion_criteria.json are **documented, not edited**. A version bump would desynchronise the `spec_versions` recorded for counted run 3. Effect on output: 0.
+  - **Finding 5** (v0.1 ids in claim_cues and gap_matrix_spec, no output effect) and **finding 9** (hard-coded stage labels): deferred to the next version.
+- The Methodology page now has a "How records were selected: limitations" panel:
+  - ERIC-only AI screening, with numbers bound to flow.json;
+  - the English-only heuristic;
+  - the DOI note.
+  - A new smoke check covers it: **134/134** with fixtures and with real data.

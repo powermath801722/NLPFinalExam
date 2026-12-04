@@ -368,6 +368,19 @@ for (const { w, h } of WIDTHS) {
   const UNCLEAR_LABEL = TX.directions.find((d) => d.id === "unclear")?.display ?? "Result sentence(s) found; direction unclear";
   const CONFLICTS = J("conflicts").data;
 
+  await check("Method §15.6: methodology page states selection limitations, numbers from flow.json", async () => {
+    await goto(page, "/methodology");
+    const txt = await page.locator("main").innerText();
+    assert.ok(txt.includes("How records were selected: limitations"), "panel present");
+    assert.ok(txt.includes("Some records have no DOI"), "DOI note");
+    const st = (J("flow").data.screening?.stages) || [];
+    const eric = st.find((x) => x.id === "build_ai_relevance_eric");
+    if (eric) {
+      const n = Object.values(eric.excluded).reduce((a, b) => a + b, 0);
+      assert.ok(txt.includes(`excluded ${n.toLocaleString("en-US")} of ${eric.records_screened.toLocaleString("en-US")}`), "ERIC screening counts bound to flow.json");
+      assert.ok(txt.includes("English-only"), "English-only limitation");
+    }
+  });
   await check("P10-12 / MA-012: profile panels disclose that counts do not link to their records", async () => {
     for (const route of ["/evidence", "/outcomes"]) {
       await goto(page, route);

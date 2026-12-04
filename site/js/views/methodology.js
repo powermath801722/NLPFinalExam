@@ -52,6 +52,7 @@ export async function render(route, ctx) {
     h("h1", {}, "NLP Methodology & Validation"),
     h("p", { class: "lede" }, "How the labels in this map were produced, what was measured on a held-out benchmark, and what has not been measured yet."),
     note(NOT_A_REVIEW),
+    selectionLimits(d.flow),
     panel({ title: "Libraries and versions", method: "pipeline configuration (build_info.json)" }, versions,
       h("p", { class: "caption" }, "spaCy runs only at build time. In the browser, NLTK runs in Pyodide; spaCy does not run there.")),
     panel({ title: "Accuracy on the held-out benchmark", method: methodLabel(d.env.evaluation), caption: nEval ? `${nEval} of ${comps.length} components have been scored.` : "No component has been scored yet." },
@@ -111,4 +112,24 @@ function kwicPanel(nl, env) {
       t.lines.length ? table({ caption: `Concordance lines for ${t.label}`,
         columns: [{ key: "l", label: "Left context", render: (x) => x.left }, { key: "m", label: "Match", render: (x) => h("strong", {}, x.match) }, { key: "r", label: "Right context", render: (x) => x.right },
           { key: "id", label: "Record", render: (x) => h("a", { href: recordHref(x.record_id) }, x.record_id) }], rows: t.lines.slice(0, 10) }) : note("No line can be shown for this term."))));
+}
+
+
+// Method §15.6 limitation text; every number is read from flow.json (never typed).
+function selectionLimits(flowEnv) {
+  const f = flowEnv?.data ?? flowEnv;
+  const stages = f?.screening?.stages ?? [];
+  const eric = stages.find((st) => st.id === "build_ai_relevance_eric");
+  const lang = stages.filter((st) => st.id === "build_language_script_check" || st.id === "build_language_check");
+  const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
+  const items = [];
+  if (eric) {
+    const n = sum(eric.excluded);
+    items.push(h("li", {}, `The rules that check whether AI is a topic of the record (an AI term in the title or abstract, and more than a passing mention) were applied to ERIC records only, and excluded ${fmt(n)} of ${fmt(eric.records_screened)} (${pct(n / eric.records_screened, 1)}). OpenAlex records were not screened by these rules, because the OpenAlex search already requires an AI term; a check run once on this snapshot found that very few OpenAlex records would fail them (see the dataset and methodology reports), so the two sources were selected by slightly different rules.`));
+  }
+  if (lang.length) {
+    items.push(h("li", {}, `The pipeline is English-only. ${fmt(lang.reduce((a, st) => a + sum(st.excluded), 0))} records whose source metadata said “English” but whose abstracts were in another language were excluded at build time by two simple rules (mostly non-Latin script; very few English function words). These are heuristics, not a language identifier, and research published in other languages is under-represented.`));
+  }
+  items.push(h("li", {}, "Some records have no DOI. For these, duplicates could only be found by comparing titles, and the link goes to the publisher's landing page or the source record instead of a DOI."));
+  return panel({ title: "How records were selected: limitations", method: "screening rules (flow.json)" }, h("ul", {}, ...items));
 }
