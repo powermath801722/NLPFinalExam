@@ -536,10 +536,10 @@ def _claim(doc: Doc, sent_idx: int, pattern: str, verb: Token, lemma: str,
                   else "ai_to_other")
     return {
         "sent": sent_idx, "pattern": pattern,
-        "subj": _span_text(doc, *subj), "subj_ent": subj_ent.ent_id_ or None if subj_ent else None,
+        "subj": _span_text(doc, *subj), "subj_ent": (subj_ent.ent_id_ or None) if subj_ent is not None else None,
         "subj_label": subj_label,
         "verb": lemma, "verb_text": verb.text,
-        "obj": _span_text(doc, *obj), "obj_ent": obj_ent.ent_id_ or None if obj_ent else None,
+        "obj": _span_text(doc, *obj), "obj_ent": (obj_ent.ent_id_ or None) if obj_ent is not None else None,
         "obj_label": obj_label,
         "negated": flags[0], "hedged": flags[1], "attributed": flags[2],
         "verb_class": _verb_class(pattern, lemma), "claim_type": claim_type,
@@ -1011,8 +1011,7 @@ def measure_throughput(records: Sequence[Mapping[str, Any]], *, nlp: Language | 
     vary run to run (about +/-15% measured in docs/spacy-research.md section 2.11).
     """
     nlp = nlp if nlp is not None else get_nlp()
-    n_words = sum(len(r.get("abstract") or "".split()) and len((r.get("abstract") or "").split())
-                  for r in records)
+    n_words = sum(len((r.get("abstract") or "").split()) for r in records)
     t0 = time.perf_counter()
     outs = list(process_records(records, batch_size, nlp=nlp, n_process=n_process))
     secs = time.perf_counter() - t0
