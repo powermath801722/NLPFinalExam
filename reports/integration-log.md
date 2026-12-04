@@ -263,3 +263,10 @@ ADR-0006 also records:
   2. `pipeline/build.py` is pending (Pipeline is running).
   3. Stale `.claude/skills/netlify-deployment/netlify.toml.example` and `knowledge/netlify-engineer/annotated-netlify-toml.md`. These are routed to the Phase 10 review.
   4. Link `docs/deploy.md` from the docs index in Phase 11.
+
+### Handoff: Validation (annotation pass A), received 2026-12-04
+- `pass_a.jsonl` (80 records; 1,397 spans; 686 sentences) and `pilot_pass_a.jsonl` (10 dev records). Guidelines v1.1 frozen at sha256 `365dc982…` (commit b7b6998), before pass A started.
+- Atlas re-run: `pytest -q tests/benchmarks` gives 11 passed and 1 skipped. The skip is gold.jsonl, which is pending adjudication (expected).
+- Atlas check of pass B: it records `guidelines-v1.1` but has **no `direction` field** on finding sentences. Its file time is 02:48, after the 02:39 freeze. Quality (pass B agent) has been asked to add directions independently, without reading pass A, and to state which guideline version it followed. Agreement on direction will be computed only after that, and the timing will be disclosed.
+- Both JSONL files contain abstract text, so they stay git-ignored by design (licensing policy). Only their sha256 hashes and aggregate counts are committed. Reproducing them needs a local copy of the snapshot, as for the build.
+- Disclosure: all labels are **AI-assisted reference labels, not human gold**. The same AI team wrote the guidelines and both passes.

@@ -518,7 +518,9 @@ def test_spacy_stats_data_matches_schema(nlp):
     verbs = [r["verb"] for r in data["claims"]["by_verb"]]
     assert verbs == sorted(verbs) and "improve" in verbs
     assert "by_pattern" not in data["claims"]
-    assert [r["claim_type"] for r in data["claims"]["by_claim_type"]] == ["ai_to_outcome", "ai_to_other"]
+    assert data["claims"]["by_claim_type"] == [
+        {"claim_type": t, "n": n} for t, n in sorted(stats["claims"]["by_claim_type"].items())]
+    assert sum(r["n"] for r in data["claims"]["by_claim_type"]) == stats["claims"]["n"]
     dump = json.dumps(data)
     assert "Stanford" not in dump and "Oslo" not in dump  # no ORG/PERSON surface text outside samples
 
