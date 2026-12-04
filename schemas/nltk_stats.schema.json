@@ -9,7 +9,8 @@
     "content_owner": "nltk-expert",
     "export_owner": "pipeline-engineer",
     "consumers": "views/methodology.js (NLTK panel), views/trends.js (terms by year), views/analyze.js (corpus distributions for comparison)",
-    "load": "on entering those views"
+    "load": "on entering those views",
+    "schema_version": "1.1.0"
   },
   "allOf": [
     {
@@ -19,6 +20,11 @@
   "properties": {
     "schema": {
       "const": "eduintel/nltk_stats"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
     },
     "data": {
       "type": "object",
@@ -68,6 +74,11 @@
           },
           "description": "Corpus FreqDist after stoplists; sorted by count desc, ties by term."
         },
+        "min_records_per_year": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Optional (1.1.0): suppression threshold for year rows."
+        },
         "terms_by_year": {
           "type": "array",
           "items": {
@@ -111,13 +122,17 @@
                     "term"
                   ]
                 }
+              },
+              "suppressed": {
+                "type": "boolean",
+                "description": "true when the year has fewer than min_records_per_year records (shares unstable; show greyed, never as a trend point)."
               }
             },
             "required": [
+              "year",
               "n_docs",
               "n_tokens",
-              "top",
-              "year"
+              "top"
             ]
           },
           "description": "ConditionalFreqDist keyed by year."
@@ -280,6 +295,86 @@
             "min_freq"
           ]
         },
+        "trigrams_with_query_bigram": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "measure": {
+              "const": "likelihood_ratio"
+            },
+            "min_freq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "min_docs": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ngram": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 3
+                  },
+                  "score": {
+                    "type": "number"
+                  },
+                  "freq": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "n_docs": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "pmi": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "student_t": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "freq",
+                  "n_docs",
+                  "ngram",
+                  "pmi",
+                  "score",
+                  "student_t"
+                ]
+              },
+              "description": "Sorted by score desc, ties by ngram."
+            }
+          },
+          "required": [
+            "items",
+            "measure",
+            "min_docs",
+            "min_freq"
+          ],
+          "description": "Optional (1.1.0): trigrams containing 'artificial intelligence', listed apart so they do not crowd the main list; trigrams then excludes them."
+        },
         "lexical_diversity": {
           "type": "object",
           "additionalProperties": false,
@@ -361,19 +456,298 @@
                     "type": "null"
                   }
                 ]
+              },
+              "suppressed": {
+                "type": "boolean",
+                "description": "Optional (1.1.0): year rows below min_records_per_year."
               }
             },
             "required": [
-              "booster_rate",
               "group",
-              "hedge_rate",
               "key",
               "n_records",
               "n_sents",
+              "hedge_rate",
+              "booster_rate",
               "negation_rate"
             ],
             "description": "Rates are cue-bearing sentences per sentence in the group; null when n_sents = 0."
           }
+        },
+        "tone_by_year": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "year": {
+                    "$ref": "_envelope.schema.json#/$defs/year"
+                  },
+                  "n_records": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "n_sentences": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "suppressed": {
+                    "type": "boolean"
+                  },
+                  "n_positive": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "n_negative": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "n_neutral": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "share_positive": {
+                    "anyOf": [
+                      {
+                        "$ref": "_envelope.schema.json#/$defs/share"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "share_negative": {
+                    "anyOf": [
+                      {
+                        "$ref": "_envelope.schema.json#/$defs/share"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "share_neutral": {
+                    "anyOf": [
+                      {
+                        "$ref": "_envelope.schema.json#/$defs/share"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "compound": {
+                    "$ref": "_envelope.schema.json#/$defs/distribution"
+                  }
+                },
+                "required": [
+                  "compound",
+                  "n_negative",
+                  "n_neutral",
+                  "n_positive",
+                  "n_records",
+                  "n_sentences",
+                  "share_negative",
+                  "share_neutral",
+                  "share_positive",
+                  "suppressed",
+                  "year"
+                ]
+              }
+            },
+            "caveat": {
+              "type": "string",
+              "pattern": "exploratory"
+            }
+          },
+          "required": [
+            "caveat",
+            "rows"
+          ],
+          "description": "Optional (1.1.0): sentence-level VADER label shares per year (exploratory)."
+        },
+        "domain_term_categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "n_records_any": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "share_records_any": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/share"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "terms": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "$ref": "_envelope.schema.json#/$defs/snake_id"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "count": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "per_1k": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "n_docs": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "share_records": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/share"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "id",
+                    "label",
+                    "n_docs",
+                    "per_1k",
+                    "share_records"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "category",
+              "label",
+              "n_records_any",
+              "share_records_any",
+              "terms"
+            ]
+          },
+          "description": "Optional (1.1.0): tracked domain terms grouped by lexicon category."
+        },
+        "kwic": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "context_chars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_lines": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "selection": {
+              "type": "string",
+              "minLength": 1
+            },
+            "display_note": {
+              "type": "string",
+              "minLength": 1
+            },
+            "terms": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "term": {
+                    "$ref": "_envelope.schema.json#/$defs/snake_id"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "n_matches": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "n_records": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "record_id": {
+                          "$ref": "_envelope.schema.json#/$defs/record_id"
+                        },
+                        "start": {
+                          "$ref": "_envelope.schema.json#/$defs/count"
+                        },
+                        "end": {
+                          "$ref": "_envelope.schema.json#/$defs/count"
+                        },
+                        "left": {
+                          "type": "string"
+                        },
+                        "match": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "right": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "end",
+                        "left",
+                        "match",
+                        "record_id",
+                        "right",
+                        "start"
+                      ],
+                      "description": "Keyword in context from one abstract (offsets into the full abstract). For restricted-tier records left+match+right count toward the 100-word display budget; Pipeline drops lines that would exceed it."
+                    }
+                  }
+                },
+                "required": [
+                  "label",
+                  "lines",
+                  "n_matches",
+                  "n_records",
+                  "term"
+                ]
+              }
+            }
+          },
+          "required": [
+            "context_chars",
+            "display_note",
+            "max_lines",
+            "selection",
+            "terms"
+          ],
+          "description": "Optional (1.1.0): keyword-in-context samples (first match per record, record_id order)."
         },
         "vader": {
           "type": "object",
@@ -475,25 +849,25 @@
         }
       },
       "required": [
-        "bigrams",
-        "cue_rates",
-        "domain_terms",
-        "lexical_diversity",
+        "stoplists_version",
         "lexicon_version",
         "n_docs",
         "n_tokens",
-        "stoplists_version",
-        "terms_by_year",
         "top_terms",
+        "terms_by_year",
+        "bigrams",
         "trigrams",
-        "vader"
+        "lexical_diversity",
+        "cue_rates",
+        "vader",
+        "domain_terms"
       ]
     }
   },
   "examples": [
     {
       "schema": "eduintel/nltk_stats",
-      "schema_version": "1.0.0",
+      "schema_version": "1.1.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",

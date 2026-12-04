@@ -9,7 +9,8 @@
     "content_owner": "nltk-expert (hedges, stoplists), evidence-expert (claim_cues), methodology-expert (design_rules)",
     "export_owner": "pipeline-engineer",
     "consumers": "js/pyodide-worker.mjs (passes lexicons into site/py/live_nltk.py)",
-    "load": "lazy, when the Analyze view opens"
+    "load": "lazy, when the Analyze view opens",
+    "schema_version": "1.0.0"
   },
   "allOf": [
     {
@@ -19,6 +20,11 @@
   "properties": {
     "schema": {
       "const": "eduintel/lexicons"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
     },
     "data": {
       "type": "object",

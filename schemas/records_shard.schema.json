@@ -2,14 +2,15 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://eduintel.invalid/schemas/records_shard.schema.json",
   "title": "Record detail shard",
-  "description": "Detail fields for up to records_per_shard records (sorted by record_id; shard n holds the index rows with shard = n). Each field lives in exactly one file: list fields (title, year, venue, DOI, categories, primary design, populations, citations) are only in records_index.json, and the record view joins the index row with the shard record. sentences, cues and entities are row tables whose column names are in data.columns. Abstract text appears only as abstract_display (full for the open tier, an excerpt of at most 100 words for the restricted tier; docs/data-licensing.md). Loaded only when a record card or an evidence passage is opened.",
+  "description": "Detail fields for up to records_per_shard records (sorted by record_id; shard n holds the index rows with shard = n). Each field lives in exactly one file: list fields (title, year, venue, categories, primary design, populations, citations) are only in records_index.json, and the record view joins the index row with the shard record. sentences, cues and entities are row tables whose column names are in data.columns. Abstract text appears only as abstract_display (full for the open tier, an excerpt of at most 100 words for the restricted tier; docs/data-licensing.md). Loaded only when a record card or an evidence passage is opened.",
   "x-eduintel": {
     "file": "site/data/records/shard-NNN.json",
     "budget_bytes": 500000,
     "content_owner": "pipeline-engineer (content: nltk-expert, spacy-expert, evidence-expert, methodology-expert)",
     "export_owner": "pipeline-engineer",
     "consumers": "views/record.js, evidence passages in conflicts/gaps views",
-    "load": "lazy, on opening a record"
+    "load": "lazy, on opening a record",
+    "schema_version": "1.0.0"
   },
   "allOf": [
     {
@@ -19,6 +20,11 @@
   "properties": {
     "schema": {
       "const": "eduintel/records_shard"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
     },
     "data": {
       "type": "object",
@@ -108,6 +114,17 @@
               "record_id": {
                 "$ref": "_envelope.schema.json#/$defs/record_id"
               },
+              "doi": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/doi"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Normalised DOI (kept out of the index to meet its budget on the real corpus, ADR-0006)."
+              },
               "authors": {
                 "type": "array",
                 "items": {
@@ -194,7 +211,7 @@
                       },
                       "source_url": {
                         "$ref": "_envelope.schema.json#/$defs/url",
-                        "description": "DOI resolver if a DOI exists, else the source landing page."
+                        "description": "Link-back, first available of: https://doi.org/<doi>; the source landing_url if it starts with http(s); the source record page (https://openalex.org/<W id> or https://eric.ed.gov/?id=<ED/EJ id>)."
                       }
                     },
                     "required": [
@@ -679,6 +696,7 @@
               "cues",
               "design_labels",
               "design_paradigm",
+              "doi",
               "entities",
               "n_in_corpus_citations",
               "n_sentences_total",
@@ -761,6 +779,7 @@
         "records": [
           {
             "record_id": "W1",
+            "doi": "10.1234/example.1",
             "authors": [
               "A. Example"
             ],

@@ -9,7 +9,8 @@
     "content_owner": "dataset-expert",
     "export_owner": "pipeline-engineer",
     "consumers": "views/methods.js (Retracted Records panel), views/methodology.js",
-    "load": "on entering those views"
+    "load": "on entering those views",
+    "schema_version": "1.0.0"
   },
   "allOf": [
     {
@@ -19,6 +20,11 @@
   "properties": {
     "schema": {
       "const": "eduintel/retracted"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
     },
     "data": {
       "type": "object",

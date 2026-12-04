@@ -46,7 +46,7 @@ Dependency direction: `pipeline → nlp`, never the reverse. `nlp/` does no file
 | # | Stage | Module | Inputs | Outputs (in memory unless a path is given) | Fails loudly when |
 |---|---|---|---|---|---|
 | 0 | preflight | `pipeline/build.py` | env, installed packages, `NLTK_DATA` | version map for `build_info` | Python ≠ 3.13.x; `nltk` ≠ 3.9.4; spaCy ≠ 3.8.x; `en_core_web_sm` ≠ 3.8.0; NLTK packages missing; snapshot missing |
-| 1 | load | `pipeline/build.py` | `data/raw/snapshot-*.json`, `data/metadata/manifest.json`, `flow_counts.json`, specs in `data/metadata/` | records sorted by `record_id`; `corpus_sha256` | sha256 ≠ manifest `snapshot_sha256`; 0 records; spec missing a `version` |
+| 1 | load | `pipeline/build.py` | `data/raw/snapshot-*.json` (metadata), `data/raw/abstracts-<snapshot-id>.json` (third-party text, segregated per `docs/data-licensing.md`), `data/metadata/manifest.json`, `flow_counts.json`, specs including `licences.json` | records sorted by `record_id`, joined with abstracts and `abstract_rights_tier`; `corpus_sha256` | sha256 ≠ manifest `snapshot_sha256`; 0 records; spec missing a `version`; record without a rights tier |
 | 2 | spacy | `nlp/spacy_layer.py` | abstracts, `nlp/patterns/` | sentences `[[start,end],…]` (ADR-0002), entities, POS counts, noun chunks, claims, displaCy samples, exported patterns | model or pattern file missing |
 | 3 | nltk | `nlp/nltk_layer.py` + `nlp/nltk_core.py` | abstracts + stage-2 offsets, `nlp/lexicons/` | tokens, lexical diversity, sentence VADER, hedge/booster/negation flags and cue spans, FreqDist/CFD, collocations | offsets overlap or fall out of range |
 | 4 | classify | `nlp/classification/` | stage 2–3 features, specs | categories, design (labels, primary, confidence, cues), populations, roles, directions, verb class, sample size | label not in its spec |
@@ -54,7 +54,14 @@ Dependency direction: `pipeline → nlp`, never the reverse. `nlp/` does no file
 | 6 | evaluate | `nlp/evaluation/` | predictions on `data/annotations/benchmark/`, `FROZEN.json` | `evaluation` (status `not_yet_evaluated` when no benchmark yet) | benchmark hash ≠ `FROZEN.json`; dev/benchmark ids overlap |
 | 7 | export | `pipeline/export/` | all of the above | every file in §4, `site/nltk_data/*.zip`, `site/py/nltk_core.py`, then `build_info.json` | any schema error (first 20 printed); any budget exceeded; NaN/Infinity; stale files from a previous schema; a sensitive-looking file in `site/` (`static-site-security.md` §3) |
 
-Export rules: delete and rewrite the owned output directories; `json.dump(obj, f, ensure_ascii=False, sort_keys=True, separators=(",", ":"))` plus a final newline; floats rounded to 4 decimals; explicit tie-breakers in every sort. Two builds of the same snapshot must give byte-identical files, except `build_info.json`.
+Export rules:
+* **Abstract display** (ADR-0006 §6).
+  * Open tier: the full text.
+  * Restricted tier: an excerpt of at most 100 words. Use the matched sentence(s) first, otherwise the opening sentences; cut at sentence boundaries, with an ellipsis if cut.
+  * Re-base the offsets of `sentences`, `cues` and `entities` onto the displayed text, and drop spans outside it.
+  * Enforce the 100-word budget per restricted record across all files (excerpt plus quoted sentences, claim fragments, KWIC lines, evaluation error excerpts and displaCy samples); drop quotations that would exceed it.
+  * `source_url` is the DOI resolver, else an http(s) `landing_url`, else `https://openalex.org/<W id>` or `https://eric.ed.gov/?id=<ED/EJ id>`. 219 snapshot records need the last fallback [MEASURED 2026-12-04].
+* **Writing:** delete and rewrite the owned output directories; `json.dump(obj, f, ensure_ascii=False, sort_keys=True, separators=(",", ":"))` plus a final newline; floats rounded to 4 decimals; explicit tie-breakers in every sort. Two builds of the same snapshot must give byte-identical files, except `build_info.json`.
 
 Validation (the same mechanism as `tests/schema/test_schemas.py`):
 
@@ -108,9 +115,10 @@ Not a `site/data` file: `live_result.schema.json` is the worker result (ADR-0002
 
 ### 4.1 Contract conventions (ADR-0006)
 
-* **Ids.** `record_id` matches `^(W[0-9]+|E[DJ][0-9]+)$`; sentence refs are `W123#s4`; entity, category, design, population and role ids are snake_case; entity labels are upper case. `PERSON` is never exported.
+* **Ids.** `record_id` is exactly the snapshot id, matching `^(W[0-9]+|ERIC:E[DJ][0-9]+)$` (orchestrator decision, 2026-12-04); sentence refs are `W123#s4` / `ERIC:EJ123#s4`; entity, category, design, population and role ids are snake_case; entity labels are upper case. `PERSON` is never exported.
 * **Row tables.** `records_index.data.records` and the shard arrays `sentences`, `cues` and `entities` are tuple rows. Their column names are in `data.columns`, which is a `const` in the schema. The front end converts them once with `rowsToObjects(columns, rows)`.
-* **One field, one file.** List fields live only in the index. The record view joins the index row (found by `record_id`) with the shard record.
+* **One field, one file.** List fields live only in the index. DOI, citation, abstract display and NLP detail live only in the shard. The record view joins the index row (found by `record_id`) with the shard record.
+* **Abstract text.** It appears only as `abstract_display` (full text for the open tier; an excerpt of at most 100 words for the restricted tier) and as short quotations within the per-record budget. There is never a raw `abstract` field and never a bulk dump (`docs/data-licensing.md`).
 * **Numbers.**
   * Shares are 0–1, never percent.
   * Counts are `n` or `n_*`.
@@ -122,7 +130,9 @@ Not a `site/data` file: `live_result.schema.json` is the worker result (ADR-0002
   * gap matrix: "Potential gap in this corpus, requiring human verification";
   * VADER: an exploratory caveat;
   * topics: "exploratory".
-* **Versioning.** An optional field, or a tuple column appended at the end, is a minor bump. A rename, removal, reorder or type change is a major bump; all consumers are updated in the same change and announced in a handoff.
+* **Versioning.**
+  * Each schema states its current version in `x-eduintel.schema_version` and fixes the major in `schema_version`. On 2026-12-04 all are 1.0.0 except `nltk_stats`, `evaluation` and `live_result` at 1.1.0 (ADR-0006 §9).
+  * An optional field, or a tuple column appended at the end, is a minor bump. A rename, removal, reorder or type change is a major bump; all consumers are updated in the same change and announced in a handoff.
 * **Provenance labels.** `provenance.generated_by` drives the panel label (CLAUDE.md §6): `NLTK`, `spaCy`, both (shown as "NLTK + spaCy"), `rule-based classifier`, `scikit-learn`, `source metadata`, `curated specification`, `benchmark scoring`. Live results are labelled "computed in your browser".
 
 ## 5. App sections → data files (18 sections plus the record view)
@@ -167,6 +177,16 @@ Views live in `site/js/views/`. "Start" means `build_info.json` and `taxonomy.js
 
 ### 6.2 Measurements behind the layout [MEASURED, 2026-12-04]
 
+**Real corpus.** The input is `data/raw/snapshot-2026-12-04.json` (n = 3,802; 2,653 restricted-tier abstracts) with real titles, venues, sources, abstracts and the excerpt rule; the NLP fields are synthetic at moderate density. Results:
+* index 1,426,927 B (217,540 gzip), budget 1,500,000;
+* largest shard 191,918 B (mean 159,256) over 77 shards;
+* index + shards 13,689,697 B;
+* every file validated, including the restricted 100-word budget test (229 tests passed).
+
+With the DOI in the index, the same run gave 1,533,482 B, which is why the DOI lives in the shard.
+
+**Synthetic fixtures** (earlier, before the abstract policy):
+
 These come from synthetic sizing fixtures with realistic field lengths (not research records, not committed), written with the export serialisation and validated against the schemas (ADR-0006).
 
 | Corpus size | Profile | Index raw (gzip) | Max shard raw at 50/shard | Index + shards raw |
@@ -204,7 +224,8 @@ page (views/analyze.js)                        worker (js/pyodide-worker.mjs, {t
 
 * **Readiness.** The page applies a 60 s readiness timeout and shows an error state, because CSP failures hang silently (`knowledge/pyodide-engineer/security-csp.md`).
 * **NLTK data zips.** `vader_lexicon.zip` (written as-is to `/nltk_data/sentiment/`), `punkt_tab_en.zip` and `stopwords_en.zip` (unpacked) (`knowledge/pyodide-engineer/nltk-data-in-browser.md`). `nltk.download()` is never called.
-* **What the result contains.** It carries offsets into the submitted text, never the text itself. Its `parity_note` is the ADR-0002 sentence ("Computed in your browser with NLTK. Sentences split by NLTK Punkt; …").
+* **What the result contains.** It carries offsets into the analysed text, never the text itself. Its `parity_note` is the ADR-0002 sentence ("Computed in your browser with NLTK. Sentences split by NLTK Punkt; …").
+* **Fields in 1.1.0.** These carry what `nltk_core.analyze_text` returns: the five `measures` (positive_evaluative, negative_evaluative, neutral_descriptive, hedging, negation, each `{label, n_sentences, share, definition, n_cues?}`), a `boosters` summary, `caveats`, `bigrams`, `sentence_source`, per-sentence `hedged`/`boosted`/`negations` (cue plus token scope), and `entities` merged in from the JS matcher (`source: "js-pattern-matcher"`).
 * **Entities.** `pattern-matcher.js` runs on the main thread over `entity_patterns.json`. Its hits carry `source: "js-pattern-matcher"` and the "not the spaCy model" label.
 * **Privacy.** User text appears only in the `analyze` message. There is no `fetch`, `sendBeacon`, storage or URL containing it. The Quality canary test asserts this (`privacy-by-design` skill, step 8).
 * **Corpus comparison.** It uses the distributions in `nltk_stats.json` (lexical diversity, VADER sentence compounds, hedge rates). It never compares against individual records.
@@ -273,13 +294,14 @@ flowchart LR
   * `$id` and envelope conventions;
   * budgets declared;
   * embedded examples validate;
-  * known-bad instances are rejected (prefixed ERIC id, percent share, edge support < 5, `causal: true`, `PERSON` entity, missing AI-label disclosure, ranked institutions, `quality_score`, wrong Pyodide pin, missing not-PRISMA statement, NaN as a string, reordered columns);
+  * known-bad instances are rejected (ERIC id without the snapshot's `ERIC:` prefix, a restricted excerpt over 100 words or not flagged as an excerpt, a raw `abstract` field, an unknown evaluation component, percent share, edge support < 5, `causal: true`, `PERSON` entity, missing AI-label disclosure, ranked institutions, `quality_score`, wrong Pyodide pin, missing not-PRISMA statement, NaN as a string, reordered columns);
   * no forbidden verdict or ranking field exists.
 * When `site/data/` exists, the same test also checks:
   * every file validates and is within its budget;
   * a file without a schema fails the test;
   * the 25 MB total;
-  * the index and the shards agree.
+  * the index and the shards agree;
+  * each restricted-tier record shows at most 100 words across all files.
 * Quality owns:
   * integration (mini snapshot end to end);
   * the determinism double-run;
@@ -288,7 +310,8 @@ flowchart LR
 ## 11. Limitations and uncertainties
 
 * Budget feasibility rests on synthetic fixtures. Real abstracts, entity densities and cue counts may differ, so re-measure on the first real build.
-* The record-id pattern assumes ERIC ids are `ED`/`EJ` plus digits and that merged records keep the OpenAlex id. Curator confirms this on the snapshot.
+* The record-id pattern matches all 3,802 snapshot ids [MEASURED 2026-12-04]. That merged records keep the OpenAlex id is Curator's rule and is not tested here.
+* The 100-word rule counts whitespace-separated words, the same as `licences.json`'s threshold. It is not a legal safe harbour (Ethics).
 * Label vocabularies (categories, designs, roles) are validated as snake_case, not as enums, because their specs are being written in parallel. Membership is checked by the build against the specs, not by the schema.
 * The CSP additions beyond the tested core, and displaCy's escaping, are [UNVERIFIED].
 * Netlify's response compression is not stated on the pages we read (`static-data-architecture.md`), so the gzip figures are our own estimate of transfer size.
@@ -304,14 +327,17 @@ flowchart LR
 
 | Item | Old statement | Now (ADR-0006) | Owner |
 |---|---|---|---|
-| `python-engineering` skill | ERIC ids `ERIC:EJ…` | `EJ…`/`ED…`, no prefix | Pipeline |
-| `static-json-data-contracts` skill | "25 shards of 100 records" | 50 records per shard; row tables | Architect / Pipeline |
+| `knowledge/frontend-engineer/hash-routing.md` | route pattern `(W\d+\|E[DJ]\d+)` | `(W\d+\|ERIC:E[DJ]\d+)`, decoded from the hash (the `python-engineering` skill's `ERIC:EJ…` was already right) | Interface |
+| `static-json-data-contracts` skill | "25 shards of 100 records"; abstracts with every record | 50 records per shard; row tables; `abstract_display` tiers | Architect / Pipeline |
 | `displacy-visualization` skill | `site/data/displacy_samples.json` | `spacy_stats.data.displacy_samples`, inline styles stripped | Syntax |
 | `evidence-appraisal` skill | `evidence_profiles.json` | `evidence_profile.json`, keyed-count lists | Evidence |
 | `knowledge-graph-modeling` skill | node `doc_count`; records per edge capped | `n_records`; all supporting ids listed (ADR-0005) | Graph |
 | `study-design-classification`, `research-taxonomy-design`, `hedging-negation-analysis` skills; `nltk-research.md` §4.2 | per-record `design_*`, `dimensions`, `hedging` dicts | index `design`/`design_confidence`/`categories`; shard `design_labels`, `cues` row table, sentence flags, `nltk` block | Method, Scholar, Lex |
 | `prisma-flow-reporting` `flow-template.json` | top-level `schema`, `snapshot_date`, `pipeline_version`; `…_dimension` | moved to the envelope; `classified_to_at_least_one_category`; `checks` as `{rule, passed}` | Method |
 | `knowledge/software-architect/pyodide-constraints.md` | worker messages `progress`/`payload` | ADR-0002 `status`/`result` | Architect (note update proposed) |
+| `nlp/evaluation/run_eval.py` `_schema_errors` | publishes `canonical_id(record_id)` (prefix-stripped) | publish the snapshot id (`ERIC:EJ…`); otherwise the error examples fail validation | Validation |
+| `nlp/nltk_core.py` `to_live_result`, `nlp/nltk_layer.py` `to_nltk_stats_data` | "lossy by design of schema v1.0.0" | fill the 1.1.0 optional fields (mapping validated by the Architect, 0 errors) | Lex |
+| `knowledge/software-architect/json-schema-data-contracts.md` | example pattern `E[DJ]\d+` | `ERIC:E[DJ]\d+` | Architect (note update proposed) |
 
 ## 14. Verified facts vs. recommendations
 
@@ -320,6 +346,8 @@ flowchart LR
 | Python only at Netlify build time; Pyodide 314.0.8 runs nltk 3.9.4; spaCy not in Pyodide | [VERIFIED] (`netlify-architecture.md`) |
 | The core CSP works with Pyodide; `'wasm-unsafe-eval'` and jsDelivr `connect-src` are required | [VERIFIED] (live test in `knowledge/pyodide-engineer/security-csp.md`) |
 | The schemas are valid draft 2020-12 and accept their examples; known-bad cases are rejected | [MEASURED] `pytest tests/schema` 2026-12-04 |
+| On the real snapshot (n = 3,802), the index is 1,426,927 B and the largest shard 191,918 B | [MEASURED] real metadata and abstracts, synthetic NLP fields |
+| Validation's `evaluate()` payload and Lex's `analyze_text`/`corpus_stats` outputs validate against the 1.1.0 schemas | [MEASURED] 0 errors, 2026-12-04 |
 | Index ≈ 375–400 B/record, shard ≈ 4.6–6.0 KB/record in the row-table layout | [MEASURED] synthetic fixtures, n = 3,000–4,000 |
 | Row tables, 50 records per shard, one field one file, `lexicons.json`, `author_index.json` split | [RECOMMENDATION] ADR-0006 (Proposed) |
 | Per-file budgets other than the index, shard and total | [RECOMMENDATION] |

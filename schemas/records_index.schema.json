@@ -9,7 +9,8 @@
     "content_owner": "pipeline-engineer",
     "export_owner": "pipeline-engineer",
     "consumers": "views/explorer.js, views/dashboard.js (record links), views/record.js (shard lookup), every view that lists records",
-    "load": "first visit to any view that lists records; cached in memory"
+    "load": "first visit to any view that lists records; cached in memory",
+    "schema_version": "1.0.0"
   },
   "allOf": [
     {
@@ -19,6 +20,11 @@
   "properties": {
     "schema": {
       "const": "eduintel/records_index"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
     },
     "data": {
       "type": "object",
@@ -48,7 +54,6 @@
             "sources",
             "type",
             "venue_index",
-            "doi",
             "categories",
             "design",
             "design_confidence",
@@ -100,16 +105,6 @@
                   }
                 ],
                 "description": "Position in data.venues (the venue lookup table and Explorer facet list); null when unknown."
-              },
-              {
-                "anyOf": [
-                  {
-                    "$ref": "_envelope.schema.json#/$defs/doi"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
               },
               {
                 "type": "array",
@@ -200,7 +195,7 @@
               }
             ],
             "items": false,
-            "minItems": 17
+            "minItems": 16
           },
           "description": "Tuple rows in data.columns order, sorted by record_id."
         }
@@ -246,7 +241,6 @@
           "sources",
           "type",
           "venue_index",
-          "doi",
           "categories",
           "design",
           "design_confidence",
@@ -268,7 +262,6 @@
             ],
             "article",
             0,
-            "10.1234/example.1",
             [
               [
                 "example_category",

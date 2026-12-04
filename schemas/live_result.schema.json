@@ -5,9 +5,10 @@
   "description": "The `result` field of the worker -> page message {type: 'result', id, result}. Not a site/data file and has no envelope. Produced in the browser by site/py/live_nltk.py (NLTK 3.9.4 in Pyodide 314.0.8); never sent over the network. Entity matches come separately from js/pattern-matcher.js on the main thread.",
   "x-eduintel": {
     "file": null,
-    "content_owner": "pyodide-engineer",
+    "content_owner": "pyodide-engineer (shape from nlp/nltk_core.py analyze_text, owner nltk-expert)",
     "consumers": "views/analyze.js",
-    "load": "computed in your browser"
+    "load": "computed in your browser",
+    "schema_version": "1.1.0"
   },
   "type": "object",
   "additionalProperties": false,
@@ -39,6 +40,13 @@
     "n_chars": {
       "$ref": "_envelope.schema.json#/$defs/count"
     },
+    "sentence_source": {
+      "enum": [
+        "nltk_punkt",
+        "provided"
+      ],
+      "description": "Optional (1.1.0). Browser analyses use nltk_punkt."
+    },
     "sentences": {
       "type": "array",
       "items": {
@@ -56,6 +64,20 @@
             "minimum": -1,
             "maximum": 1
           },
+          "tone_label": {
+            "type": "string",
+            "pattern": "^[a-z_]+$",
+            "description": "Optional (1.1.0): VADER label for the sentence."
+          },
+          "hedged": {
+            "type": "boolean"
+          },
+          "boosted": {
+            "type": "boolean"
+          },
+          "negated": {
+            "type": "boolean"
+          },
           "hedges": {
             "type": "array",
             "items": {
@@ -71,13 +93,18 @@
                 },
                 "end": {
                   "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "required": [
                 "cue",
-                "end",
-                "start"
-              ]
+                "start",
+                "end"
+              ],
+              "description": "Lexicon cue; text (optional) is the matched surface form."
             }
           },
           "boosters": {
@@ -95,29 +122,372 @@
                 },
                 "end": {
                   "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "required": [
                 "cue",
-                "end",
-                "start"
-              ]
+                "start",
+                "end"
+              ],
+              "description": "Lexicon cue; text (optional) is the matched surface form."
             }
           },
-          "negated": {
-            "type": "boolean"
+          "negations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "cue": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "start": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "end": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "scope": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "scope_end": {
+                  "anyOf": [
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "cue",
+                "start",
+                "end",
+                "scope"
+              ],
+              "description": "Negation cue with its token scope (approximate rule)."
+            }
           }
         },
         "required": [
-          "boosters",
-          "end",
-          "hedges",
-          "negated",
           "start",
-          "tone"
+          "end",
+          "tone",
+          "hedges",
+          "boosters",
+          "negated"
         ]
       },
-      "description": "Offsets into the submitted text; the text itself is not echoed back."
+      "description": "Offsets into the analysed (normalised) text; the text itself is not echoed back. hedged, boosted, negations are optional (1.1.0)."
+    },
+    "measures": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "positive_evaluative": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "n_sentences": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "share": {
+              "anyOf": [
+                {
+                  "$ref": "_envelope.schema.json#/$defs/share"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "definition": {
+              "type": "string",
+              "minLength": 1
+            },
+            "n_cues": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            }
+          },
+          "required": [
+            "label",
+            "n_sentences",
+            "share"
+          ]
+        },
+        "negative_evaluative": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "n_sentences": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "share": {
+              "anyOf": [
+                {
+                  "$ref": "_envelope.schema.json#/$defs/share"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "definition": {
+              "type": "string",
+              "minLength": 1
+            },
+            "n_cues": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            }
+          },
+          "required": [
+            "label",
+            "n_sentences",
+            "share"
+          ]
+        },
+        "neutral_descriptive": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "n_sentences": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "share": {
+              "anyOf": [
+                {
+                  "$ref": "_envelope.schema.json#/$defs/share"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "definition": {
+              "type": "string",
+              "minLength": 1
+            },
+            "n_cues": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            }
+          },
+          "required": [
+            "label",
+            "n_sentences",
+            "share"
+          ]
+        },
+        "hedging": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "n_sentences": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "share": {
+              "anyOf": [
+                {
+                  "$ref": "_envelope.schema.json#/$defs/share"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "definition": {
+              "type": "string",
+              "minLength": 1
+            },
+            "n_cues": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            }
+          },
+          "required": [
+            "label",
+            "n_sentences",
+            "share"
+          ]
+        },
+        "negation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "n_sentences": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "share": {
+              "anyOf": [
+                {
+                  "$ref": "_envelope.schema.json#/$defs/share"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "definition": {
+              "type": "string",
+              "minLength": 1
+            },
+            "n_cues": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            }
+          },
+          "required": [
+            "label",
+            "n_sentences",
+            "share"
+          ]
+        }
+      },
+      "required": [
+        "hedging",
+        "negation",
+        "negative_evaluative",
+        "neutral_descriptive",
+        "positive_evaluative"
+      ],
+      "description": "Optional (1.1.0): the five required measures, each a sentence share with its definition."
+    },
+    "boosters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n_sentences": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "share": {
+          "anyOf": [
+            {
+              "$ref": "_envelope.schema.json#/$defs/share"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n_cues": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        }
+      },
+      "required": [
+        "label",
+        "n_sentences",
+        "share"
+      ],
+      "description": "Optional (1.1.0): booster summary (same shape; definition optional)."
+    },
+    "caveats": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Optional (1.1.0): caveat sentences shown with the results.",
+      "minItems": 1
+    },
+    "bigrams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ngram": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "count",
+          "ngram"
+        ]
+      },
+      "maxItems": 50,
+      "description": "Optional (1.1.0): most frequent content-word bigrams in the text."
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "$ref": "_envelope.schema.json#/$defs/count"
+          },
+          "end": {
+            "$ref": "_envelope.schema.json#/$defs/count"
+          },
+          "label": {
+            "$ref": "_envelope.schema.json#/$defs/custom_entity_label"
+          },
+          "id": {
+            "$ref": "_envelope.schema.json#/$defs/snake_id"
+          },
+          "source": {
+            "const": "js-pattern-matcher"
+          }
+        },
+        "required": [
+          "end",
+          "id",
+          "label",
+          "source",
+          "start"
+        ]
+      },
+      "description": "Optional (1.1.0): added on the main thread by js/pattern-matcher.js (spaCy patterns applied in-browser by a JS matcher - not the spaCy model)."
     },
     "tokens": {
       "type": "object",
@@ -273,6 +643,44 @@
           "count": 1
         }
       ],
+      "sentence_source": "nltk_punkt",
+      "measures": {
+        "positive_evaluative": {
+          "label": "positive_evaluative",
+          "n_sentences": 0,
+          "share": 0.0,
+          "definition": "placeholder"
+        },
+        "negative_evaluative": {
+          "label": "negative_evaluative",
+          "n_sentences": 0,
+          "share": 0.0,
+          "definition": "placeholder"
+        },
+        "neutral_descriptive": {
+          "label": "neutral_descriptive",
+          "n_sentences": 0,
+          "share": 0.0,
+          "definition": "placeholder"
+        },
+        "hedging": {
+          "label": "hedging",
+          "n_sentences": 0,
+          "share": 0.0,
+          "definition": "placeholder"
+        },
+        "negation": {
+          "label": "negation",
+          "n_sentences": 0,
+          "share": 0.0,
+          "definition": "placeholder"
+        }
+      },
+      "caveats": [
+        "Evaluative tone uses VADER; exploratory."
+      ],
+      "bigrams": [],
+      "entities": [],
       "tone": {
         "n_sents": 1,
         "mean": 0.0,

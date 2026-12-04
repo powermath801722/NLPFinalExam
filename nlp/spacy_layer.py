@@ -159,6 +159,8 @@ _FALLBACK_SKIP = frozenset({
 _FALLBACK_BOUNDARY = frozenset({".", ";", ":", "!", "?", "which", "that", "who", "whereas",
                                 "while", "but", "however", "although", "because", "when", "if"})
 FALLBACK_WINDOW = 6  # max tokens between the verb and the start of the object entity
+_POSSESSIVE_MARKS = frozenset({"'", "'s", "’", "’s"})
+_MODIFIER_STOP_POS = frozenset({"ADP", "VERB", "AUX", "CCONJ", "PUNCT", "SCONJ"})
 
 
 def _inflections(verb: str) -> set[str]:
@@ -700,10 +702,19 @@ def extract_claims(doc: Doc, dep_matcher: DependencyMatcher,
                 if is_obj_ent(j):
                     found = ent_by_token[j]
                     first = i + 1
-                    # "K-12 learning outcomes": prefer the adjacent outcome entity
-                    if (found.label_ != "LEARNING_OUTCOME" and is_obj_ent(found.end)
-                            and ent_by_token[found.end].label_ == "LEARNING_OUTCOME"):
-                        found = ent_by_token[found.end]
+                    # "K-12 learning outcomes", "undergraduates' writing performance": prefer
+                    # an outcome entity that the first entity only modifies (no preposition,
+                    # verb or clause boundary in between).
+                    m = found.end
+                    while (found.label_ != "LEARNING_OUTCOME" and m < len(doc)
+                           and m - i <= FALLBACK_WINDOW + 2):
+                        tok = doc[m]
+                        if tok.lower_ not in _POSSESSIVE_MARKS and (
+                                tok.pos_ in _MODIFIER_STOP_POS or tok.lower_ in _FALLBACK_BOUNDARY):
+                            break
+                        if is_obj_ent(m) and ent_by_token[m].label_ == "LEARNING_OUTCOME":
+                            found = ent_by_token[m]
+                        m += 1
                     objs.append((first, found))
                     j = found.end
                     # coordinated objects: "... engagement and motivation"

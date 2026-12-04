@@ -169,3 +169,24 @@ Validation (pass A, plus the pilot and the guideline freeze) and Quality (indepe
 **Routing:**
 - Schema gaps in `live_result` and `nltk_stats` (the five measures, caveats, KWIC, tone by year) were sent to Architect.
 - Pyodide was dispatched (wave 3) to build the worker, the thin wrapper and the client, with Playwright measurements and a parity test.
+
+## Handoff received: Architect (Phase 1 contracts)
+
+**Files:**
+- `schemas/` (25 schemas: the envelope, 23 site/data files and `live_result`)
+- `docs/architecture.md`
+- `docs/adr/0006-json-contracts-and-file-set.md`
+- `tests/schema/test_schemas.py`
+
+**Check:** Atlas re-ran `pytest tests/schema`: 148 passed, 4 skipped. The skips are built-data checks that wait for `site/data/`.
+
+**Decision (Atlas): ADR-0006 accepted.** Its two departures from the brief rest on measured evidence:
+- 50 records per shard, because about 250 would exceed the 500 KB shard budget;
+- DOI kept in the shard, because the index with DOIs measured 1,533,482 B, over the 1.5 MB budget.
+
+ADR-0006 also records:
+- record ids use the snapshot's `ERIC:` form;
+- shards carry `abstract_display`, with restricted abstracts shown as excerpts of 100 words or fewer;
+- row tables for the index and shards;
+- `similar` merged into shards, `performance` into `build_info`, and displaCy samples into `spacy_stats`;
+- `author_index.json` split out so it can be audited alone.

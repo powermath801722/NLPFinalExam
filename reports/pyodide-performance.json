@@ -1,0 +1,232 @@
+{
+  "generated": "2026-12-04T02:37:13.704Z",
+  "runs": {
+    "cold_desktop": {
+      "viewport": "1280x800",
+      "time_to_ready_ms": 5761,
+      "time_to_ready_wall_ms": 5809,
+      "stage_timeline_ms": [
+        {
+          "stage": "loading-pyodide",
+          "at": 22
+        },
+        {
+          "stage": "loading-nltk",
+          "at": 3082
+        },
+        {
+          "stage": "loading-data",
+          "at": 3612
+        },
+        {
+          "stage": "ready",
+          "at": 5761
+        }
+      ],
+      "first_result_ms": 25,
+      "second_result_ms": 7,
+      "time_to_first_result_ms": 5786,
+      "total_bytes": 8023467,
+      "body_bytes": 8015580,
+      "header_bytes": 7887,
+      "n_responses": 18,
+      "cdn_bytes": 7675830,
+      "cdn_n": 7,
+      "own_bytes": 347637,
+      "own_n": 11,
+      "js_heap": {
+        "main_thread": {
+          "used_mib": 9.5,
+          "total_mib": 9.5
+        },
+        "worker": null
+      },
+      "rss_after_mib": 557.4,
+      "entity_matcher_used": true,
+      "n_sentences_first": 5
+    },
+    "warm_reload": {
+      "time_to_ready_ms": 5166,
+      "wall_ms": 5234,
+      "total_bytes": 262529,
+      "body_bytes": 255617,
+      "header_bytes": 6912,
+      "n_responses": 17,
+      "cdn_bytes": 0,
+      "cdn_n": 7,
+      "own_bytes": 262529,
+      "own_n": 10
+    },
+    "at_limit_20000_chars_ms": 204,
+    "privacy": {
+      "requests_total": 18,
+      "hosts": [
+        "127.0.0.1:40747",
+        "cdn.jsdelivr.net"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "requests_containing_canary": 0,
+      "server_requests_containing_canary": 0,
+      "non_get_requests": 0,
+      "websockets": 0,
+      "storage": {
+        "ls": 0,
+        "ss": 0,
+        "cookie": "",
+        "idb": [],
+        "cookies": 0
+      },
+      "note": "IndexedDB check lists databases; Pyodide/emscripten does not persist the FS (MEMFS)."
+    },
+    "parity": {
+      "native": "CPython (repo .venv) nltk_core from site/py + site/nltk_data",
+      "browser": "Pyodide 314.0.8 worker",
+      "abstracts": [
+        {
+          "abstract": 1,
+          "n_chars": 453,
+          "n_sentences": 5,
+          "differences": []
+        },
+        {
+          "abstract": 2,
+          "n_chars": 423,
+          "n_sentences": 4,
+          "differences": []
+        },
+        {
+          "abstract": 3,
+          "n_chars": 275,
+          "n_sentences": 5,
+          "differences": []
+        }
+      ]
+    },
+    "mobile_iphone13": {
+      "descriptor": "iPhone 13 (viewport/UA/touch emulation on Chromium; no CPU or network throttling)",
+      "viewport": "390x664",
+      "time_to_ready_ms": 5648,
+      "first_result_ms": 13,
+      "horizontal_overflow_px": 1183,
+      "total_bytes": 8023093,
+      "body_bytes": 8015580,
+      "header_bytes": 7513,
+      "n_responses": 18,
+      "cdn_bytes": 7675456,
+      "cdn_n": 7,
+      "own_bytes": 347637,
+      "own_n": 11
+    },
+    "csp_meta_full": {
+      "policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'self'",
+      "delivered_as": "<meta http-equiv>",
+      "works": true,
+      "time_to_ready_ms": 5653,
+      "first_result_ms": 15,
+      "console_errors_or_csp_violations": 0
+    },
+    "csp_header_full": {
+      "policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "delivered_as": "HTTP header on every response incl. the worker",
+      "works": true,
+      "time_to_ready_ms": 5823,
+      "first_result_ms": 19,
+      "console_errors_or_csp_violations": 0
+    },
+    "csp_header_no_wasm_unsafe_eval": {
+      "policy": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "delivered_as": "HTTP header on every response incl. the worker",
+      "analysis_ok": true,
+      "error": null,
+      "ms_until_outcome": 5455,
+      "console_csp_messages": []
+    },
+    "csp_meta_no_wasm_unsafe_eval": {
+      "policy": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'self'",
+      "delivered_as": "<meta http-equiv> on the page only",
+      "analysis_ok": true,
+      "error": null,
+      "ms_until_outcome": 5551,
+      "console_csp_messages": []
+    }
+  },
+  "environment": {
+    "browser": "Chromium 158.0.8127.88",
+    "playwright": "1.63.0",
+    "node": "v22.23.5",
+    "pyodide": "314.0.8",
+    "nltk_expected": "3.9.4",
+    "host": "datacenter link (not a consumer network)",
+    "rss_before_mib": 199.7,
+    "rss_end_mib": 565
+  },
+  "checks": [
+    {
+      "name": "cold-desktop",
+      "ok": true,
+      "detail": "ready 5761 ms, first result 25 ms, 7.65 MiB"
+    },
+    {
+      "name": "warm-repeat-visit",
+      "ok": true,
+      "detail": "ready 5166 ms, 0.25 MiB"
+    },
+    {
+      "name": "limits-and-errors",
+      "ok": true,
+      "detail": "20,000 chars analysed in 204 ms; 20,001 rejected (client and worker)"
+    },
+    {
+      "name": "local-file-helper",
+      "ok": true,
+      "detail": "md read; pdf rejected"
+    },
+    {
+      "name": "privacy-no-text-on-network",
+      "ok": true,
+      "detail": "18 requests, hosts 127.0.0.1:40747, cdn.jsdelivr.net, 0 carry the canary"
+    },
+    {
+      "name": "entities-degrade-when-patterns-missing",
+      "ok": true,
+      "detail": "Entity patterns are not available (HTTP 404)."
+    },
+    {
+      "name": "restart-on-timeout",
+      "ok": true,
+      "detail": "800 ms page timeout rejected with restart message; fresh analyzer then succeeded"
+    },
+    {
+      "name": "parity-native-vs-worker",
+      "ok": true,
+      "detail": "3 abstracts, 5/4/5 sentences, 0 differing fields"
+    },
+    {
+      "name": "mobile-iphone",
+      "ok": true,
+      "detail": "ready 5648 ms, first result 13 ms, overflow 1183px"
+    },
+    {
+      "name": "csp-meta-full",
+      "ok": true,
+      "detail": "works; ready 5653 ms; 0 console errors / CSP violations"
+    },
+    {
+      "name": "csp-header-full",
+      "ok": true,
+      "detail": "works; ready 5823 ms; 0 console errors / CSP violations"
+    },
+    {
+      "name": "csp-header-no-wasm-unsafe-eval",
+      "ok": false,
+      "detail": "analysis should fail without 'wasm-unsafe-eval'"
+    },
+    {
+      "name": "csp-meta-no-wasm-unsafe-eval",
+      "ok": true,
+      "detail": "meta CSP does not govern the module worker: analysis still succeeded in 5551 ms"
+    }
+  ]
+}

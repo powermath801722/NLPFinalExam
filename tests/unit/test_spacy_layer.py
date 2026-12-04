@@ -231,6 +231,12 @@ def test_claim_chatgpt_improved_writing_performance(nlp):
     assert c["verb_class"] == "causal_wording" and c["sent"] == 0
 
 
+def test_fallback_prefers_outcome_over_possessive_population(nlp):
+    c = _one_claim(run(nlp, "ChatGPT improved undergraduates' writing performance in a quasi-experimental study."))
+    assert (c["pattern"], c["obj"], c["obj_ent"]) == (
+        "SURFACE_SEQ", "undergraduates' writing performance", "writing_performance")
+
+
 def test_claim_negated_version(nlp):
     c = _one_claim(run(nlp, "ChatGPT did not improve students' writing performance."))
     assert (c["subj_ent"], c["verb"], c["obj_ent"]) == ("chatgpt", "improve", "writing_performance")

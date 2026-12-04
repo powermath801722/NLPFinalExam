@@ -9,7 +9,8 @@
     "content_owner": "nlp-evaluator",
     "export_owner": "pipeline-engineer",
     "consumers": "views/methodology.js (NLP Methodology & Validation), accuracy notes in other views",
-    "load": "on entering the view"
+    "load": "on entering the view",
+    "schema_version": "1.1.0"
   },
   "allOf": [
     {
@@ -19,6 +20,11 @@
   "properties": {
     "schema": {
       "const": "eduintel/evaluation"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
     },
     "data": {
       "type": "object",
@@ -986,7 +992,7 @@
   "examples": [
     {
       "schema": "eduintel/evaluation",
-      "schema_version": "1.0.0",
+      "schema_version": "1.1.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",

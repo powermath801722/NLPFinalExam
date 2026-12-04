@@ -336,6 +336,10 @@ def test_built_restricted_text_within_display_budget() -> None:
         for comp in evaluation["components"]:
             for err in comp["error_examples"]:
                 add(err["record_id"], err["text"])
+    if (nltk_stats := load_optional("nltk_stats")) is not None:
+        for term in (nltk_stats.get("kwic") or {}).get("terms", []):
+            for line in term["lines"]:
+                add(line["record_id"], " ".join([line["left"], line["match"], line["right"]]))
     if (spacy_stats := load_optional("spacy_stats")) is not None:
         for sample in spacy_stats["displacy_samples"]:
             add(sample["record_id"], sample["text"])
