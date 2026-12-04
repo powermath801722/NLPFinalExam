@@ -643,3 +643,17 @@ ADR-0006 also records:
   - the English-only heuristic;
   - the DOI note.
   - A new smoke check covers it: **134/134** with fixtures and with real data.
+
+### Frozen-tree verification on the final build (3,555 records; run 3 published), 2026-12-04
+
+No agents were editing during this run.
+
+| Check | Result |
+|---|---|
+| `pytest -q` | **1 failed, 829 passed, 1 skipped**. The failure is the cumulative 8-word budget test, which is lead decision 9. |
+| `test_site_smoke.mjs` (fixtures) | **134/134** |
+| `test_site_smoke.mjs --real` | **134/134** |
+| `test_charts.mjs` | **543/543** |
+| `test_pyodide_worker.mjs` | **13/13** |
+| `test_pattern_matcher.mjs` | **10 passed** |
+| `validate_team.py` | **65/65** |
