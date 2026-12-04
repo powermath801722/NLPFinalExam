@@ -34,7 +34,7 @@ DOCS = {
     "academic-research": ["docs/project-overview.md", "docs/research-methodology.md", "docs/academic-datasets.md"],
     "dataset-expert": ["docs/academic-datasets.md", "docs/ethics-and-responsible-research.md"],
     "methodology-expert": ["docs/research-methodology.md", "docs/evaluation-and-benchmarks.md"],
-    "evidence-expert": ["docs/research-methodology.md", "docs/advanced-nlp-methods.md"],
+    "evidence-expert": ["docs/research-methodology.md", "docs/advanced-nlp-methods.md", "docs/nltk-research.md"],
     "pyodide-engineer": ["docs/netlify-architecture.md", "docs/nltk-research.md"],
     "software-architect": ["docs/technical-recommendations.md", "docs/netlify-architecture.md"],
     "pipeline-engineer": ["docs/technical-recommendations.md", "docs/netlify-architecture.md", "docs/spacy-research.md"],
@@ -61,7 +61,8 @@ def yaml_str(s):
 
 
 def agent_file(a):
-    skills = list(dict.fromkeys(a["skills"] + FOUNDATIONAL))
+    on_demand = a.get("on_demand", [])
+    skills = [x for x in dict.fromkeys(a["skills"] + FOUNDATIONAL) if x not in on_demand]
     assert len(skills) <= 32
     desc = (f"{a['name']}, the EDUINTEL {a['title']}. {a['job']} "
             f"Delegate to {a['name']} for: {a['responsibility']}")
@@ -88,7 +89,7 @@ You are **{a['name']}**, the {a['title']} on the EDUINTEL team. EDUINTEL (*The A
 ## Before you do anything: read your knowledge (mandatory)
 1. Read `CLAUDE.md` (project rules) if it is not already in your context.
 2. Read `knowledge/{a['id']}/README.md`, then every note in `knowledge/{a['id']}/` that relates to the task.
-3. Read the relevant research: {', '.join(f'`{d}`' for d in DOCS[a['id']])}.
+3. Read the relevant research: {', '.join(f'`{d}`' for d in DOCS[a['id']])}, and the binding decisions in `docs/adr/README.md` (ADRs override older notes).
 4. In your output, cite which knowledge notes and docs you relied on. If your knowledge is missing, stale or contradicts the docs, say so explicitly and verify against the official source before acting.
 
 Never make a technical recommendation from memory alone when your knowledge folder or the official documentation covers the topic.
@@ -114,7 +115,7 @@ Never make a technical recommendation from memory alone when your knowledge fold
 ## Boundaries (what you must not assume or claim)
 """ + "\n".join(f"- {b}" for b in a["boundaries"]) + """
 
-## Rules against fabrication (non-negotiable)
+""" + (("## Review-only skills (on demand)\nThese skills are not preloaded. Invoke them with the Skill tool when you review that area: " + ", ".join(f"`{x}`" for x in on_demand) + ".\n\n") if on_demand else "") + """## Rules against fabrication (non-negotiable)
 - Never invent sources, citations, DOIs, quotes, statistics, API behaviour, version numbers, research records or evaluation results.
 - If you cannot verify something, write **UNVERIFIED** next to it and explain what would verify it.
 - Distinguish clearly between *verified facts* (with source), *measurements* (with method and n) and *recommendations*.

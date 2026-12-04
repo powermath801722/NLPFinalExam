@@ -93,6 +93,9 @@ def main():
                     problems.append(f"unresolved skills {missing}")
                 if f"knowledge/{a['id']}/" not in f.read_text():
                     problems.append("does not instruct reading its knowledge folder")
+        for od in a.get("on_demand", []):
+            if od not in a["skills"] or not (ROOT / ".claude/skills" / od / "SKILL.md").exists():
+                problems.append(f"bad on_demand skill {od}")
         kdir = ROOT / "knowledge" / a["id"]
         notes = [p for p in kdir.glob("*.md") if p.name != "README.md"] if kdir.exists() else []
         if not (kdir / "README.md").exists():

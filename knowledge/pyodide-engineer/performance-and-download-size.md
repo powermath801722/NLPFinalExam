@@ -1,5 +1,7 @@
 # Performance and download size: measured numbers and budgets
 
+> **Superseded in part by ADR-0001 (2026-12-04):** EDUINTEL uses flat, un-hashed paths (`site/data/<name>.json`, `site/nltk_data/<package>.zip`) with Netlify's default revalidating cache. Any versioned path (`data/v/...`, `nltk_data/v1/...`) or `immutable` caching described below is research context, not the build plan. See `docs/adr/0001-static-data-layout.md`.
+
 Owner: `pyodide-engineer`. Verified: 2026-12-03. All numbers below are measurements from `docs/netlify-architecture.md` §2.4–2.5 (curl and headless Chromium, 2026-12-03) unless marked "this note".
 
 ## Download sizes from jsDelivr, v314.0.8 (measured by curl)

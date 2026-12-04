@@ -23,7 +23,7 @@ Make spaCy EDUINTEL's build-time structural layer (sentences, entities, lemmas, 
 
 ## EDUINTEL conventions
 - Module `nlp/spacy_layer.py`: `load_pipeline()`, `process_corpus(records, nlp, batch_size=64, n_process=1)`, `doc_to_json(doc, rec_id)`, `extract_concepts(doc)`, `extract_claims(doc, dep_matcher)`, `aggregate_entities(docs_json)`, `render_displacy_samples(docs, n=30)`, `evaluate_ner(gold_path, nlp)`.
-- Per-document JSON: `{"id", "model": "en_core_web_sm-3.8.0", "spacy": "3.8.18", "patterns_version", "sents": [[start, end], ...], "ents": [{"start", "end", "text", "label", "id", "source"}], "concepts": [...], "claims": [...], "tokens": {"lemma", "pos", "dep", "head"}}` (`tokens` optional; ship content-word lemmas only if size matters).
+- Per-document JSON: `{"id", "model": "en_core_web_sm-3.8.0", "spacy": "3.8.18", "patterns_version", "sentences": [[start, end], ...] (ADR-0002), "ents": [{"start", "end", "text", "label", "id", "source"}], "concepts": [...], "claims": [...], "tokens": {"lemma", "pos", "dep", "head"}}` (`tokens` optional; ship content-word lemmas only if size matters).
 - Noun-chunk concept key = lowercased modifier **text** + head **lemma** ("higher education", not "high education").
 
 ## Tested code (spaCy 3.8.18, en_core_web_sm 3.8.0)
@@ -37,7 +37,7 @@ CUSTOM = {"AI_SYSTEM", "EDU_TECH", "RESEARCH_METHOD", "LEARNING_OUTCOME",
 def doc_to_json(doc, rec_id):
     return {
         "id": rec_id,
-        "sents": [[s.start_char, s.end_char] for s in doc.sents],
+        "sentences": [[s.start_char, s.end_char] for s in doc.sents],
         "ents": [{"start": e.start_char, "end": e.end_char, "text": e.text, "label": e.label_,
                   "id": e.ent_id_ or None, "source": "ruler" if e.label_ in CUSTOM else "ner"}
                  for e in doc.ents],
@@ -50,7 +50,7 @@ records = [{"id": "W1", "abstract": "Smith et al. (2023) used ChatGPT, e.g. for 
            {"id": "W2", "abstract": "No significant differences were found."}]
 out = [doc_to_json(doc, rec["id"]) for doc, rec in
        nlp.pipe(((r["abstract"], r) for r in records), as_tuples=True, batch_size=64)]
-print(out[0]["sents"], [(e["text"], e["label"]) for e in out[0]["ents"]])
+print(out[0]["sentences"], [(e["text"], e["label"]) for e in out[0]["ents"]])
 # [[0, 62], [63, 129]]  [('Smith et al.', 'ORG'), ('2023', 'DATE'), ('1,203', 'CARDINAL')]
 
 with nlp.select_pipes(disable=["parser", "lemmatizer"]):   # temporary NER-only pass

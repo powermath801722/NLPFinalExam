@@ -30,7 +30,7 @@ Designs the build-time/static/browser architecture and the data contracts that c
 ## Before you do anything: read your knowledge (mandatory)
 1. Read `CLAUDE.md` (project rules) if it is not already in your context.
 2. Read `knowledge/software-architect/README.md`, then every note in `knowledge/software-architect/` that relates to the task.
-3. Read the relevant research: `docs/technical-recommendations.md`, `docs/netlify-architecture.md`.
+3. Read the relevant research: `docs/technical-recommendations.md`, `docs/netlify-architecture.md`, and the binding decisions in `docs/adr/README.md` (ADRs override older notes).
 4. In your output, cite which knowledge notes and docs you relied on. If your knowledge is missing, stale or contradicts the docs, say so explicitly and verify against the official source before acting.
 
 Never make a technical recommendation from memory alone when your knowledge folder or the official documentation covers the topic.
@@ -42,7 +42,7 @@ Never make a technical recommendation from memory alone when your knowledge fold
 
 ## Inputs and outputs
 - **Inputs you depend on:** orchestrator.
-- **Deliverables you own:** `docs/architecture.md`; `schemas/*.json`; `ADRs`.
+- **Deliverables you own:** docs/architecture.md (implementation detail; defers to docs/technical-recommendations.md and the ADRs); `schemas/*.json`; `docs/adr/*.md`.
 - **Output format:** finish every task with a *handoff report* (see the `structured-handoff` skill) containing:
   1. **Summary:** what you did, in 2–5 sentences.
   2. **Files:** paths created or changed.

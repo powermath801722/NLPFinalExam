@@ -10,6 +10,9 @@ Conventions in this document:
 
 ---
 
+
+> **Superseded in part by ADR-0001 and ADR-0003 (2026-12-04):** the snapshot path is `data/raw/snapshot-YYYY-MM-DD.json`, acquisition runs as `python -m pipeline.acquisition`, and `/data/*` and `/nltk_data/*` keep Netlify's default revalidating cache (no `immutable`, because the names are not content-hashed). Examples below that use `data/snapshots/`, `acquire.py` or long immutable caching are the original research and are not the build plan.
+
 ## 1. Research question
 
 > Given that EDUINTEL must use Python NLP (NLTK and spaCy) and must be deployed on Netlify with no external application server, **exactly what code can run in each phase and execution environment**: local development, Netlify build, deployment, runtime requests, Netlify Functions, Netlify Edge Functions, and the visitor's browser? What is the architecture that gives real NLTK/spaCy results for the corpus and still lets users analyse their own text?

@@ -17,7 +17,7 @@ Which architecture lets EDUINTEL use NLTK and spaCy for what each does best, run
 | **spaCy cannot run in Pyodide** (spacy/thinc/blis/cymem/preshed/murmurhash/srsly are absent, and there are no wasm wheels on PyPI). | `spacy-research.md`, `netlify-architecture.md` |
 | `en_core_web_sm` 3.8.0 is 12.8 MB, processes about 63–77 abstracts/s on 4 vCPU, and needs EntityRuler patterns for AI-in-education terms (it misses ChatGPT and tags GPT-4 as PERSON). | `spacy-research.md` |
 | VADER saturates on whole academic abstracts (median compound 0.95; 272 of 300 labelled positive) and ignores hedges. | `nltk-research.md` |
-| OpenAlex data is CC0. Abstracts are reconstructed from `abstract_inverted_index`, and the text itself may be publisher-copyrighted. Live counts: 5,478 records for the precision query and 66,476 for the broad query. | `academic-datasets.md` |
+| OpenAlex data is CC0. Abstracts are reconstructed from `abstract_inverted_index`, and the text itself may be publisher-copyrighted. Live counts on 2026-12-03: 28,696 records for the precision query (5,478 with a `cited_by_count:>9` floor, which EDUINTEL does not use, per ADR-0003) and 66,476 for the broad query. | `academic-datasets.md` |
 | ERIC adds peer-review flags, descriptors and education level. Max 2,000 rows per call, year-only dates, no DOI field. | `academic-datasets.md` |
 | At least one retracted AI-in-education meta-analysis is still heavily cited, so a retraction filter is required. | `research-methodology.md` |
 

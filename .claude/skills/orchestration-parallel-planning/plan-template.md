@@ -12,7 +12,7 @@ Rule: launch every task whose inputs are ready in parallel; wait only on real ha
 | ID | Task | Owner (agent-id) | Inputs (path / contract) | Output (path / shape) | Depends on (task IDs) | Status |
 |---|---|---|---|---|---|---|
 | T1 | Search strategy | academic-research | docs/academic-datasets.md | docs/... | — | ready |
-| T2 | JSON contracts | software-architect | docs/technical-recommendations.md | pipeline/export/schemas/*.json | — | ready |
+| T2 | JSON contracts | software-architect | docs/technical-recommendations.md | schemas/*.json | — | ready |
 | T3 | NLTK layer | nltk-expert | dev sample (T?), contracts (T2) | nlp/nltk_layer.py | T?, T2 | blocked |
 
 Status values: ready · running · blocked-on <ID> · done (handoff received) · verified (evidence checked)

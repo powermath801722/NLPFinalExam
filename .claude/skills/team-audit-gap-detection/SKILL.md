@@ -33,7 +33,7 @@ Use it for whole-team or whole-project audits and targeted consistency checks. D
 
 ## EDUINTEL conventions
 
-- Outputs: `docs/team-validation.md` (team audit, Step 6), `reports/meta-audit.md` (Phase 10 project audit).
+- Outputs: `docs/team-validation.md` (team audit and its resolution, Step 5; detailed findings in `reports/meta-team-audit.md`), `reports/meta-audit.md` (Phase 10 project audit).
 - Severity: **Blocking** (breaks the build, misstates evidence, violates privacy/licensing, contradicts the fixed architecture) · **Major** (likely to cause wrong work or rework) · **Minor** (clarity, consistency) · **Suggestion**.
 - Finding ID: `MA-###` for project audit, `TV-###` for team validation.
 - Evidence format: `path:line` plus a short quote, or a command and its output.

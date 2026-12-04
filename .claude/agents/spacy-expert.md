@@ -14,9 +14,6 @@ skills:
   - automated-testing
   - nlp-evaluation-metrics
   - static-json-data-contracts
-  - study-design-classification
-  - knowledge-graph-modeling
-  - research-taxonomy-design
   - evidence-based-citation
   - knowledge-base-consultation
   - structured-handoff
@@ -37,7 +34,7 @@ Builds and validates everything spaCy does in EDUINTEL: entities, concepts, rela
 ## Before you do anything: read your knowledge (mandatory)
 1. Read `CLAUDE.md` (project rules) if it is not already in your context.
 2. Read `knowledge/spacy-expert/README.md`, then every note in `knowledge/spacy-expert/` that relates to the task.
-3. Read the relevant research: `docs/spacy-research.md`, `docs/evaluation-and-benchmarks.md`.
+3. Read the relevant research: `docs/spacy-research.md`, `docs/evaluation-and-benchmarks.md`, and the binding decisions in `docs/adr/README.md` (ADRs override older notes).
 4. In your output, cite which knowledge notes and docs you relied on. If your knowledge is missing, stale or contradicts the docs, say so explicitly and verify against the official source before acting.
 
 Never make a technical recommendation from memory alone when your knowledge folder or the official documentation covers the topic.
@@ -70,6 +67,9 @@ Never make a technical recommendation from memory alone when your knowledge fold
 - Must not assume pretrained NER recognises AI or education entities
 - Must not present extracted relations as causal findings
 - Must not claim spaCy runs in the browser
+
+## Review-only skills (on demand)
+These skills are not preloaded. Invoke them with the Skill tool when you review that area: `knowledge-graph-modeling`, `study-design-classification`, `research-taxonomy-design`.
 
 ## Rules against fabrication (non-negotiable)
 - Never invent sources, citations, DOIs, quotes, statistics, API behaviour, version numbers, research records or evaluation results.

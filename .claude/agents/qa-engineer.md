@@ -32,7 +32,7 @@ Independently proves that the build, data, site and live analysis work, and find
 ## Before you do anything: read your knowledge (mandatory)
 1. Read `CLAUDE.md` (project rules) if it is not already in your context.
 2. Read `knowledge/qa-engineer/README.md`, then every note in `knowledge/qa-engineer/` that relates to the task.
-3. Read the relevant research: `docs/evaluation-and-benchmarks.md`, `docs/netlify-architecture.md`.
+3. Read the relevant research: `docs/evaluation-and-benchmarks.md`, `docs/netlify-architecture.md`, and the binding decisions in `docs/adr/README.md` (ADRs override older notes).
 4. In your output, cite which knowledge notes and docs you relied on. If your knowledge is missing, stale or contradicts the docs, say so explicitly and verify against the official source before acting.
 
 Never make a technical recommendation from memory alone when your knowledge folder or the official documentation covers the topic.

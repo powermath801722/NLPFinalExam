@@ -14,7 +14,7 @@ Copy into your final report. Delete the hints in parentheses. Keep it short; lin
 ### Outputs produced
 | Path | What it is | Shape / schema | schema_version |
 |---|---|---|---|
-| `site/data/<name>.json` | ... | `pipeline/export/schemas/<name>.schema.json` | 1.0.0 |
+| `site/data/<name>.json` | ... | `schemas/<name>.schema.json` | 1.0.0 |
 | `nlp/<module>.py` | public function(s): `name(args) -> type` | — | — |
 
 ### Verification performed

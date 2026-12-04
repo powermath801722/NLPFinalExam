@@ -19,17 +19,9 @@
   # Repo-local NLTK data used by the build; the same zips are copied to site/nltk_data/ for Pyodide.
   NLTK_DATA = "./nltk_data"
 
-# Data files. Use long immutable caching ONLY if file names/URLs change when content changes
-# (e.g. hashed names). Otherwise remove this block and keep Netlify's default revalidation.
-[[headers]]
-  for = "/data/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-[[headers]]
-  for = "/nltk_data/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+# Data files (ADR-0001): /data/* and /nltk_data/* have UN-hashed names, so they keep Netlify's
+# default revalidating cache (public, max-age=0, must-revalidate). NEVER mark them immutable.
+# Long immutable caching is only valid for content-hashed URLs (a future option).
 
 # The module Web Worker pins the Pyodide version (314.0.8): serve as JS and always revalidate.
 # Adjust the path to the real worker file name.

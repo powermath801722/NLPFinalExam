@@ -1,5 +1,7 @@
 # JSON Schema (draft 2020-12) for the build-to-browser data contracts
 
+> **Superseded in part by ADR-0001 (2026-12-04):** EDUINTEL uses flat, un-hashed paths (`site/data/<name>.json`, `site/nltk_data/<package>.zip`) with Netlify's default revalidating cache. Any versioned path (`data/v/...`, `nltk_data/v1/...`) or `immutable` caching described below is research context, not the build plan. See `docs/adr/0001-static-data-layout.md`.
+
 **Owner:** Architect (`software-architect`) · **Verified:** 2026-12-03 (json-schema.org via Firecrawl; the Python `jsonschema` package via PyPI and a local test)
 
 ## Why schemas
@@ -71,7 +73,7 @@ We ran the schema above with jsonschema 4.26.0 on 2026-12-03 (in a scratch direc
 
 | Convention | Rule |
 |---|---|
-| Location | `pipeline/export/schemas/<file>.schema.json`; copied to `site/data/v/<hash>/schemas/` so the front end and reviewers can read them |
+| Location | `schemas/<file>.schema.json`; copied to `site/data/v/<hash>/schemas/` so the front end and reviewers can read them |
 | Envelope | Every top-level file is an object: `{"schema_version": "1.0.0", "data_version": "<hash>", "generated_by": "...", "rows": [...]}` or a page-specific body |
 | Versioning | Semantic version per file type: add an optional field = minor; remove/rename/retype = major (front end must be updated in the same PR) |
 | Units and labels | Fields that are exploratory carry it in the name or metadata (`vader_compound_sentence_mean`, `"method_note": "exploratory"`); no single "evidence score" field exists |

@@ -2,7 +2,7 @@
 from pathlib import Path
 from collections import Counter
 
-from team_data import AGENTS, SKILLS, holders, working_list, validate
+from team_data import AGENTS, SKILLS, PHASES, holders, working_list, validate
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = {a["id"]: a["name"] for a in AGENTS}
@@ -87,6 +87,8 @@ def roster():
             share_txt = f"shared with {len(shared)}" if len(shared) < 17 else "whole team"
             cells.append(f"`{s}`{star} ({share_txt})")
         L.append("- " + " · ".join(cells))
+        if a.get("on_demand"):
+            L.append("\n**Review-only skills (invoked on demand, not preloaded; ADR-0004):** " + ", ".join(f"`{x}`" for x in a["on_demand"]))
         L.append("\n**Required knowledge** (in `knowledge/" + a["id"] + "/`)")
         L += [f"- {k}" for k in a["knowledge"]]
         L.append("\n**Deliverables**")
@@ -124,23 +126,10 @@ def roster():
         L.append(f"| {r[0]} | {r[1]} | {r[2]} |")
     L.append("")
     L.append("## Execution phases and owners\n")
+    L.append("Binding decisions on ownership, contracts and scope are recorded in `docs/adr/` (ADR-0001 to ADR-0005), which resolve the Step 5 Meta audit (`reports/meta-team-audit.md`).\n")
     L.append("| Phase | Lead agents (run in parallel where inputs are ready) | Waits on |")
     L.append("|---|---|---|")
-    for p in [
-        ("1 Research and data acquisition", "Scholar, Curator, Method, Ethics", "none"),
-        ("2 Research taxonomy", "Scholar, Method, Evidence", "Phase 1 search strategy"),
-        ("3 NLTK implementation", "Lex", "development sample from Curator; JSON contract from Architect"),
-        ("4 spaCy implementation", "Syntax", "development sample; term lists from Phase 2"),
-        ("5 Evidence and methodology analysis", "Scholar, Method, Evidence (with Lex and Syntax)", "Phases 2–4"),
-        ("6 Advanced research intelligence", "Graph, Lex, Evidence", "Phases 3–5 outputs"),
-        ("7 Application development", "Architect, Interface, Visual, Graph", "JSON contracts (can start on fixtures)"),
-        ("8 Interactive analysis", "Pyodide, Interface", "NLTK functions from Phase 3"),
-        ("9 Evaluation and QA", "Quality, Validation", "Benchmark annotations and builds"),
-        ("10 Independent peer review", "Lex↔Syntax, Scholar+Evidence, Curator+Ethics, Architect+Netlify, Meta", "Phase 9"),
-        ("11 Documentation", "all, coordinated by Atlas", "ongoing"),
-        ("12 Netlify readiness", "Netlify, Pipeline", "Phase 9 green; **no production deploy without the project lead's go-ahead**"),
-        ("13 Final delivery", "Atlas", "all"),
-    ]:
+    for p in PHASES:
         L.append(f"| {p[0]} | {p[1]} | {p[2]} |")
     L.append("")
     return "\n".join(L)

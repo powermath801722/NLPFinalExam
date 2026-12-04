@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "eduintel/REPLACE-name.schema.json",
   "title": "REPLACE: human-readable name of the file, e.g. Records index",
-  "description": "REPLACE: who reads this file (view / worker), when it is loaded, and its size budget. Copy to pipeline/export/schemas/<name>.schema.json.",
+  "description": "REPLACE: who reads this file (view / worker), when it is loaded, and its size budget. Copy to schemas/<name>.schema.json.",
   "type": "object",
   "required": ["schema", "schema_version", "provenance", "data"],
   "additionalProperties": false,
@@ -15,13 +15,15 @@
     },
     "provenance": {
       "type": "object",
-      "required": ["snapshot", "corpus_sha256", "pipeline_version"],
+      "required": ["snapshot", "snapshot_date", "corpus_sha256", "pipeline_version", "generated_by"],
       "additionalProperties": false,
       "properties": {
         "snapshot": { "type": "string", "description": "Repo path of the dated snapshot in data/raw/." },
         "corpus_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "pipeline_version": { "type": "string" },
-        "sources": { "type": "array", "items": { "type": "string" } }
+        "snapshot_date": { "type": "string", "format": "date" },
+        "sources": { "type": "array", "items": { "type": "string" } },
+        "generated_by": { "type": "array", "items": { "type": "string" }, "description": "Libraries/methods that produced the data, shown as UI labels (NLTK, spaCy, rule-based classifier...)." }
       }
     },
     "data": {

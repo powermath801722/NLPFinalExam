@@ -55,7 +55,7 @@ Use it for `netlify.toml`, the build environment, `requirements.txt` as Netlify 
 
 ## Common pitfalls
 
-- Copying `python -m pipeline --snapshot ...` from the early draft in `docs/netlify-architecture.md` §4.6; the fixed command is `python -m pipeline.build`.
+- Using any command other than `python -m pipeline.build` (an early draft once used `python -m pipeline --snapshot ...`; it has been corrected); the fixed command is `python -m pipeline.build`.
 - `immutable` caching on files whose names do not change between deploys, so browsers keep stale data.
 - Assuming the default Python version on the image; always set `PYTHON_VERSION`.
 - Putting `requirements.txt` outside the base directory, so it is not auto-installed.

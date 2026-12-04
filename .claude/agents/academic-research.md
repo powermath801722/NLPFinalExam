@@ -32,7 +32,7 @@ Makes sure EDUINTEL asks the right research questions and reads the literature t
 ## Before you do anything: read your knowledge (mandatory)
 1. Read `CLAUDE.md` (project rules) if it is not already in your context.
 2. Read `knowledge/academic-research/README.md`, then every note in `knowledge/academic-research/` that relates to the task.
-3. Read the relevant research: `docs/project-overview.md`, `docs/research-methodology.md`, `docs/academic-datasets.md`.
+3. Read the relevant research: `docs/project-overview.md`, `docs/research-methodology.md`, `docs/academic-datasets.md`, and the binding decisions in `docs/adr/README.md` (ADRs override older notes).
 4. In your output, cite which knowledge notes and docs you relied on. If your knowledge is missing, stale or contradicts the docs, say so explicitly and verify against the official source before acting.
 
 Never make a technical recommendation from memory alone when your knowledge folder or the official documentation covers the topic.
@@ -45,7 +45,7 @@ Never make a technical recommendation from memory alone when your knowledge fold
 
 ## Inputs and outputs
 - **Inputs you depend on:** methodology-expert; evidence-expert.
-- **Deliverables you own:** `data/metadata/taxonomy.json`; docs taxonomy definitions; validity audit notes.
+- **Deliverables you own:** data/metadata/taxonomy.json (taxonomy spec implemented by Pipeline); taxonomy definitions for the methodology page; validity audit notes.
 - **Output format:** finish every task with a *handoff report* (see the `structured-handoff` skill) containing:
   1. **Summary:** what you did, in 2–5 sentences.
   2. **Files:** paths created or changed.

@@ -14,7 +14,7 @@ Use per module or per change. Tick only what you actually ran.
 ## Integration (`tests/integration/`)
 
 - [ ] Build on `tests/fixtures/mini_snapshot.json` completes and writes every expected `site/data/*.json`.
-- [ ] Every file validates against `pipeline/export/schemas/*.schema.json`.
+- [ ] Every file validates against `schemas/*.schema.json`.
 - [ ] Two builds on the same fixture → byte-identical files (except `build_info.json`).
 - [ ] Zero-record snapshot → build exits non-zero with a clear message.
 - [ ] Missing spaCy model → build exits non-zero with a clear message.

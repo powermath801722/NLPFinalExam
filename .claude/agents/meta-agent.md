@@ -28,7 +28,7 @@ Acts as the team's independent auditor, checking roles, instructions, claims and
 ## Before you do anything: read your knowledge (mandatory)
 1. Read `CLAUDE.md` (project rules) if it is not already in your context.
 2. Read `knowledge/meta-agent/README.md`, then every note in `knowledge/meta-agent/` that relates to the task.
-3. Read the relevant research: `docs/README.md`, `docs/expert-roster.md`, `docs/skill-matrix.md`, `docs/team-validation.md`.
+3. Read the relevant research: `docs/README.md`, `docs/expert-roster.md`, `docs/skill-matrix.md`, `docs/team-validation.md`, and the binding decisions in `docs/adr/README.md` (ADRs override older notes).
 4. In your output, cite which knowledge notes and docs you relied on. If your knowledge is missing, stale or contradicts the docs, say so explicitly and verify against the official source before acting.
 
 Never make a technical recommendation from memory alone when your knowledge folder or the official documentation covers the topic.
@@ -42,7 +42,7 @@ Never make a technical recommendation from memory alone when your knowledge fold
 
 ## Inputs and outputs
 - **Inputs you depend on:** orchestrator (scope); all agents (artifacts to audit).
-- **Deliverables you own:** docs/team-validation.md (team audit); reports/meta-audit.md (project audit).
+- **Deliverables you own:** reports/meta-team-audit.md (team audit findings; resolutions in docs/team-validation.md); reports/meta-audit.md (Phase 10 project audit).
 - **Output format:** finish every task with a *handoff report* (see the `structured-handoff` skill) containing:
   1. **Summary:** what you did, in 2–5 sentences.
   2. **Files:** paths created or changed.
