@@ -58,6 +58,10 @@ Status tags: `[VERIFIED]` = page read on the stated date; `[UNVERIFIED]` = could
 
 **Honest residual risk (read this).** Committing `data/raw/abstracts-*.json` to a public repository is still a redistribution of third-party text in bulk. It is justified only as a non-commercial, scholarly build input, segregated, labelled, and removable on request. Removing a file in a later commit does **not** erase git history; erasing it requires a history rewrite and force-push, which the project lead must authorise. This risk is accepted only if the lead confirms it.
 
+**Decided 2026-12-04 (lead decision 1, option c1; ADR-0007).** The abstracts file stays git-ignored and is never committed. The NLP build runs locally, and only the generated `site/data/` is committed. That is exactly what the public site serves: open-tier abstracts in full, and restricted ones as attributed excerpts of at most 100 words. Netlify runs `python -m pipeline.verify`, which refuses to publish if any excerpt exceeds the budget or any `abstract` field appears.
+
+**Cumulative budget test (lead decision 9, decided 2026-12-04).** The repository test that caps restricted text across all of `site/data` uses a **20-word** shared-run window and does not count CC0 title metadata, identified by path. Result on the final build: 0 records over 100 words. For information only, not as a pass/fail rule: with an 8-word window, 350 records exceeded 100 words. Those 8-word matches include stock phrases shared by unrelated abstracts, excerpts of other records and titles (`reports/ethics-review.md`, Phase 10). The threshold was set after the 8-word version failed, and this sentence discloses that.
+
 **Author data in the snapshot** (data minimisation, GDPR Art. 5(1)(c), `knowledge/research-ethics/gdpr-basics.md`): Curator should keep author display names and institution/country (ROR) as needed for citations and ADR-0005 institution counts, and **drop ORCID iDs and OpenAlex author ids** from the committed snapshot unless a feature needs them. `[RECOMMENDATION]`
 
 ### 2.5 Attribution format on record cards (exact template)
@@ -124,6 +128,8 @@ A summary of `knowledge/research-ethics/takedown-notice-policy.md` (a pattern, n
 | ERIC metadata | Stays under ERIC's terms (freely available, no formal licence found) | Same reason. |
 
 Add a `LICENSE` (MIT), `LICENSE-DATA` (CC BY 4.0) and a README section once the lead confirms. Ethics does not create them without that decision.
+
+**Decided 2026-12-04.** The project lead approved this recommendation (`reports/lead-decisions.md`, item 2). `LICENSE` (MIT, code) and `LICENSE-DATA` (CC BY 4.0 for EDUINTEL's own data and documentation; abstract text explicitly excluded) are in the repository root.
 
 ## 3. Technical implications
 

@@ -1,0 +1,403 @@
+{
+ "blinding_key": [
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 1,
+   "item": "R01",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 2,
+   "item": "R02",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 10,
+   "item": "R03",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 15,
+   "item": "R04",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 16,
+   "item": "R05",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "neither",
+   "decision_index": 17,
+   "item": "R06",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 27,
+   "item": "R07",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 34,
+   "item": "R08",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 53,
+   "item": "R09",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 68,
+   "item": "R10",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 81,
+   "item": "R11",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 89,
+   "item": "R12",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 93,
+   "item": "R13",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 94,
+   "item": "R14",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 106,
+   "item": "R15",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 107,
+   "item": "R16",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 112,
+   "item": "R17",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 126,
+   "item": "R18",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 154,
+   "item": "R19",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 159,
+   "item": "R20",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 187,
+   "item": "R21",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 195,
+   "item": "R22",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 205,
+   "item": "R23",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 215,
+   "item": "R24",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 223,
+   "item": "R25",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 225,
+   "item": "R26",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 238,
+   "item": "R27",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 275,
+   "item": "R28",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 298,
+   "item": "R29",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 307,
+   "item": "R30",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 320,
+   "item": "R31",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 324,
+   "item": "R32",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 330,
+   "item": "R33",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 331,
+   "item": "R34",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 340,
+   "item": "R35",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 349,
+   "item": "R36",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 372,
+   "item": "R37",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 374,
+   "item": "R38",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 392,
+   "item": "R39",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 404,
+   "item": "R40",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 416,
+   "item": "R41",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 445,
+   "item": "R42",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 454,
+   "item": "R43",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 456,
+   "item": "R44",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 472,
+   "item": "R45",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 473,
+   "item": "R46",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 511,
+   "item": "R47",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 526,
+   "item": "R48",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 548,
+   "item": "R49",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 549,
+   "item": "R50",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 557,
+   "item": "R51",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 588,
+   "item": "R52",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 595,
+   "item": "R53",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 600,
+   "item": "R54",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 603,
+   "item": "R55",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 613,
+   "item": "R56",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "neither",
+   "decision_index": 622,
+   "item": "R57",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 635,
+   "item": "R58",
+   "option_1_is": "A"
+  },
+  {
+   "adjudicator_outcome": "B",
+   "decision_index": 664,
+   "item": "R59",
+   "option_1_is": "B"
+  },
+  {
+   "adjudicator_outcome": "A",
+   "decision_index": 669,
+   "item": "R60",
+   "option_1_is": "A"
+  }
+ ],
+ "guidelines_sha256": "365dc98284a9c8711cc364a93fa70268fde5f2d3aa07459ac69dec8756a295da",
+ "n": 60,
+ "plan": {
+  "entities": 15,
+  "entity_id": 10,
+  "sentence": 15,
+  "study_design": 8,
+  "taxonomy": 12
+ },
+ "schema": "eduintel/readjudication-sample",
+ "seed": 20261204,
+ "source_log_sha256": "5b40b6456b13ed6a8e2a86df4bebcfd0a997d08af7aec1cdd674b3e10d089472",
+ "strata_by_adjudicator_outcome": {
+  "entities": {
+   "A": 10,
+   "B": 4,
+   "neither": 1
+  },
+  "entity_id": {
+   "A": 9,
+   "B": 1
+  },
+  "sentence": {
+   "A": 8,
+   "B": 6,
+   "neither": 1
+  },
+  "study_design": {
+   "A": 6,
+   "B": 2
+  },
+  "taxonomy": {
+   "A": 7,
+   "B": 5
+  }
+ },
+ "text_policy": "No abstract text. Ids, offsets and labels only.",
+ "version": "1.0",
+ "warning": "REVIEWER: do not open this file, adjudication_log.json, pass_a.jsonl, pass_b.jsonl or gold.jsonl until your worksheet is complete."
+}

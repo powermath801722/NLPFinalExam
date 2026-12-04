@@ -39,7 +39,7 @@ python -m pipeline.build
 python -m http.server -d site 8000
 ```
 
-Then open <http://localhost:8000>. The build needs the local abstracts file `data/raw/abstracts-2026-12-04.json`, which is **not** in the repository because abstracts may be publisher-copyrighted (see `reports/lead-decisions.md`, item 1). Without it the build stops with a clear error. Refreshing the snapshot (`python -m pipeline.acquisition`) is a developer-only step that calls the OpenAlex and ERIC APIs; it never runs on Netlify.
+Then open <http://localhost:8000>. Check the committed output with `python -m pipeline.verify`, which is the command Netlify runs (ADR-0007). The build needs the local abstracts file `data/raw/abstracts-2026-12-04.json`, which is **not** in the repository because abstracts may be publisher-copyrighted (see `reports/lead-decisions.md`, item 1). Without it the build stops with a clear error. Refreshing the snapshot (`python -m pipeline.acquisition`) is a developer-only step that calls the OpenAlex and ERIC APIs; it never runs on Netlify.
 
 ## Tests
 
@@ -88,11 +88,23 @@ The browser tests use the pre-installed Playwright and Chromium. Latest frozen-t
 * Retracted works are excluded and counted. Records can be removed on request via `data/metadata/takedowns.json` (report through the repository's GitHub Issues).
 * Text pasted into "Analyze Your Own Research" never leaves the browser. There is no analytics or tracking. Author names are shown only alphabetically, without counts or rankings.
 
-See `docs/data-licensing.md` and `docs/privacy.md`. A licence for the code and derived data is pending the project lead's choice (`reports/lead-decisions.md`, item 2).
+See `docs/data-licensing.md` and `docs/privacy.md`. Licences: see the Licence section below.
 
 ## Deployment
 
-The site is designed for Netlify static hosting (`netlify.toml`: build `python -m pipeline.build`, publish `site/`, `PYTHON_VERSION=3.13`). **It has not been deployed**; deployment waits for the project lead's go-ahead and for decision 1 on the abstracts file. See `docs/deploy.md`.
+The site is hosted on Netlify as static files (`netlify.toml`: build command `python -m pipeline.verify`, publish `site/`, `PYTHON_VERSION=3.13`). Following ADR-0007 (lead decision 1, option c1):
+- the NLP build runs locally, because it needs the git-ignored abstracts file;
+- the generated `site/data/` is committed;
+- Netlify verifies it offline and then publishes.
+
+The project lead gave the production go-ahead on 2026-12-04. See `docs/deploy.md`.
+
+## Licence
+
+- **Code:** MIT (`LICENSE`).
+- **EDUINTEL's own data and documentation:** CC BY 4.0 (`LICENSE-DATA`).
+- **Abstract text:** not covered by either licence; rights stay with the authors and publishers.
+- **Third-party metadata:** OpenAlex metadata is CC0, and ERIC metadata follows ERIC's terms.
 
 ## AI assistance
 

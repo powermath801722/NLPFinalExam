@@ -81,3 +81,32 @@ CLAUDE.md is yours to edit; the agents have not changed it. Two lines are out of
 - §11 installs `requirements.txt`, which has no pytest. `requirements-dev.txt` does.
 
 **Proposed change:** §6 becomes "ADR-0001 to ADR-0006", and the §11 install line uses `requirements-dev.txt`.
+
+## Status update (2026-12-04): third-party re-adjudication prepared (decisions 6 and 8)
+
+The project lead chose a **third-party re-adjudication of a sample of the 670 adjudication decisions**, to measure adjudicator bias.
+
+Prepared:
+- `data/annotations/readjudication/CHECKLIST.md`: detailed reviewer instructions;
+- `worksheet.csv`: 60 blinded items, with no abstract text;
+- `SAMPLE.json`: seed 20261204 and the blinding key;
+- `scripts/annotation/make_readjudication_sample.py`: the deterministic generator;
+- `nlp/evaluation/readjudication.py`: the scorer, which writes `RESULT.json`.
+
+Tests: `tests/unit/test_readjudication.py`.
+
+**Status:** waiting for a human reviewer. No AI agent may fill in the worksheet.
+
+
+## Decisions recorded 2026-12-04: the project lead approved all recommendations
+
+| # | Decision | Implemented |
+|---|---|---|
+| 1 | Option **(c1)**: build locally, commit `site/data/`, Netlify verifies | ADR-0007; `pipeline/verify.py`; `netlify.toml` command; `.gitignore`; deploy tests |
+| 2 | MIT for code, CC BY 4.0 for derived data and docs | `LICENSE`, `LICENSE-DATA`; `docs/data-licensing.md` §2.8 |
+| 3 | Takedowns through GitHub Issues | Verified enabled (`licences.json`); process in `docs/data-licensing.md` §2.7 |
+| 4, 10 | CLAUDE.md edits | §2 (build is local, Netlify verifies), §6 (ADR-0001 to 0007), §11 (`requirements-dev.txt`, `pipeline.verify`) |
+| 5 | Production go-ahead | Given. Deploy proceeds after the push to `main`. |
+| 6, 8 | Human or third-party check of the labels | Re-adjudication kit prepared (`data/annotations/readjudication/`). **Awaiting a human reviewer.** |
+| 7 | Abstract text in dev-branch history | `main` never contained it (squashed). A rewrite of the dev branch is a force-push; it is left pending the lead's explicit confirmation of which option (rewrite, recreate or accept). |
+| 9 | Cumulative excerpt test: 20-word window, titles excluded by path | `tests/integration/test_licensing.py`. 0 records over budget, so no excerpt change was needed. The 8-word figure (350) is disclosed in `docs/data-licensing.md` §2.4. |

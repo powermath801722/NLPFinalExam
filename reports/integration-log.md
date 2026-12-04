@@ -708,3 +708,22 @@ No agents were editing during this run.
 - Distinctive motif: the app's own method tags (NLTK, spaCy, rule-based, measured, caution) on every slide, with a chalk-green and highlighter palette.
 - Sources slide with OpenAlex-verified DOIs, plus an AI disclosure.
 - Checks: `validate.py` passed, rendered and visually QA'd (title overlap and slide 5 wrap fixed), content QA clean.
+
+### Push to main, 2026-12-04
+- `main` is at `13b5859`: one squashed commit on top of the Step 5 `main`. Its tree is byte-identical to the verified dev HEAD (`git diff` is empty), and none of the intermediate commits that carried abstract text are in `main`'s history.
+- **No Netlify deploy.** Next: the lead's review and decisions (reports/lead-decisions.md).
+
+### Re-adjudication kit for decisions 6 and 8, 2026-12-04
+- 60 of 670 decisions, stratified by component and by adjudicator outcome, with randomised option order and seed 20261204. The worksheet carries no abstract text and only neutral section numbers (the rule text would leak the decision). The text copy is git-ignored.
+- The scorer reports agreement (Wilson CI), sides taken, and agreement split by A-items and B-items as the bias signal. 4 tests pass. A human reviewer is required.
+
+### Lead decisions implemented (ADR-0007 and others), 2026-12-04
+- After the first Netlify build failed as designed (abstracts git-ignored), Atlas implemented the approved option (c1):
+  - `pipeline/verify.py`: offline checks of the committed site/data;
+  - `netlify.toml` command `python -m pipeline.verify`;
+  - site/data committed (94 files, 18.3 MB);
+  - ADR-0007, deploy tests, and CLAUDE.md §2/§6/§11 updated (lead-approved).
+- Licences: `LICENSE` (MIT) and `LICENSE-DATA` (CC BY 4.0, abstract text excluded).
+- Decision 9: cumulative licensing test with a 20-word window and titles excluded by path; 0 over budget, no data change.
+- Tests: **`pytest -q` 844 passed, 0 failed, 1 skipped**. `python -m pipeline.verify` OK. `tests/unit/test_verify.py` shows verify fails on 6 kinds of tampering.
+- Decision 7 (dev history rewrite) is left pending the lead's explicit choice of option.

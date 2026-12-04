@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterator, Sequence
 
 import pytest
 
@@ -142,17 +142,42 @@ def test_runs_shared_by_several_restricted_abstracts_are_never_shown() -> None:
     assert not offenders, sorted(set(offenders))[:10]
 
 
-def test_cumulative_restricted_text_per_record_stays_within_the_budget() -> None:
-    """Across ALL files and all occurrences, at most 100 distinct words of a restricted abstract appear.
+# Lead decision 9 (approved 2026-12-04, reports/lead-decisions.md): the cumulative check uses a 20-word window
+# and does not count CC0 title metadata (the "title" field, the records_index title column and the short
+# "citation" strings built from author, year and title). An 8-word version of this test failed on 350 records
+# because short stock phrases ("the results of this study indicate that") recur across unrelated abstracts;
+# that count is kept as an informational figure in docs/data-licensing.md section 2.4, not as a pass/fail rule.
+CUMULATIVE_WINDOW = 20
+TITLE_KEYS = frozenset({"title", "citation"})
 
-    Count = words of the record's displayed excerpt + words of any OTHER string under site/data that
-    shares an 8-word run with the record's abstract outside the excerpt (each distinct string counted
-    once). Text that is inside the excerpt (quotes, KWIC lines, claims) adds nothing; text that
-    is not adds its matched words (Ethics finding 4).
-    """
+
+def _strings_without_titles(node: Any, columns: Sequence[str] | None = None) -> Iterator[str]:
+    """Every string in a site/data document except CC0 title metadata, identified by its path, never by content."""
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, dict):
+        cols = node.get("columns") if isinstance(node.get("columns"), list) else columns
+        for k, v in node.items():
+            if k in TITLE_KEYS:
+                continue
+            if k == "records" and isinstance(v, list) and cols and "title" in cols:
+                ti = cols.index("title")
+                for row in v:
+                    if isinstance(row, list):
+                        yield from _strings_without_titles([c for j, c in enumerate(row) if j != ti])
+                    else:
+                        yield from _strings_without_titles(row, cols)
+                continue
+            yield from _strings_without_titles(v, cols)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _strings_without_titles(v, columns)
+
+
+def _cumulative_over_budget(window: int) -> dict[str, int]:
+    """Restricted records whose excerpt words plus matched words elsewhere (titles excluded) exceed the budget."""
     abstracts = _abstracts()
     excerpt, restricted = _restricted_excerpts()
-    window = 8
     owners: dict[str, set[str]] = {}
     for rid in sorted(restricted):
         w = _norm(abstracts[rid])
@@ -165,7 +190,7 @@ def test_cumulative_restricted_text_per_record_stays_within_the_budget() -> None
     extra: dict[str, int] = {rid: 0 for rid in restricted}
     seen: set[str] = set()
     for path in sorted(DATA.rglob("*.json")):
-        for s in _strings(json.loads(path.read_text(encoding="utf-8"))):
+        for s in _strings_without_titles(json.loads(path.read_text(encoding="utf-8"))):
             if s in seen:
                 continue
             seen.add(s)
@@ -178,9 +203,28 @@ def test_cumulative_restricted_text_per_record_stays_within_the_budget() -> None
                         covered.setdefault(rid, set()).update(range(i, i + window))
             for rid, idx in covered.items():
                 extra[rid] += len(idx)
-    over = {rid: len(excerpt[rid].split()) + n for rid, n in sorted(extra.items())
+    return {rid: len(excerpt[rid].split()) + n for rid, n in sorted(extra.items())
             if len(excerpt[rid].split()) + n > BUDGET}
+
+
+def test_cumulative_restricted_text_per_record_stays_within_the_budget() -> None:
+    """Across ALL files and all occurrences, at most 100 distinct words of a restricted abstract appear.
+
+    Count = words of the record's displayed excerpt + words of any OTHER string under site/data that
+    shares a 20-word run with the record's abstract outside the excerpt (each distinct string counted
+    once; CC0 title metadata excluded by path). Text inside the excerpt (quotes, KWIC lines, claims)
+    adds nothing; text that is not adds its matched words (Ethics finding 4; lead decision 9).
+    """
+    over = _cumulative_over_budget(CUMULATIVE_WINDOW)
     assert not over, f"{len(over)} restricted records have more than {BUDGET} distinct words shown, e.g. {list(over.items())[:5]}"
+
+
+def test_title_exclusion_is_by_path_not_by_content() -> None:
+    """Guard for decision 9: only title/citation fields and the index title column are skipped."""
+    doc = {"columns": ["record_id", "title"], "records": [["W1", "A title"]], "title": "T", "citation": "C",
+           "caption": "kept", "items": [{"title": "t2", "quote": "kept too"}]}
+    # column NAMES are ordinary strings and are kept; only the title VALUES are skipped
+    assert sorted(_strings_without_titles(doc)) == ["W1", "kept", "kept too", "record_id", "title"]
 
 
 def test_no_abstract_field_names() -> None:

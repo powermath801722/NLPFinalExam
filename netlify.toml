@@ -1,7 +1,8 @@
-# EDUINTEL Netlify configuration. Owner: netlify-engineer. Prepared 2026-12-04; NOT deployed.
-# No production deploy without the project lead's explicit go-ahead.
+# EDUINTEL Netlify configuration. Owner: netlify-engineer. Production go-ahead given by the project lead 2026-12-04.
+# ADR-0007 (lead decision 1, option c1): the NLP build runs locally (it needs the git-ignored abstracts file);
+# the generated site/data/ is committed, and Netlify only VERIFIES it with `python -m pipeline.verify` (offline).
 #
-# - Python runs only in the [build] command, at build time (Ubuntu 24.04 Noble image).
+# - Python runs only in the [build] command, at build time (Ubuntu 24.04 Noble image): here a verification step.
 #   Netlify Functions are TypeScript/JavaScript/Go only, so this site has no runtime code.
 # - requirements.txt in the base directory (repo root) is pip-installed before the command.
 # - Publish directory = site/. Only that folder is deployed.
@@ -10,7 +11,7 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 [build]
-  command = "python -m pipeline.build"
+  command = "python -m pipeline.verify"
   publish = "site"
 
 [build.environment]
