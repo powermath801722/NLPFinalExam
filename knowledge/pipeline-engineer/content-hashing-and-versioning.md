@@ -60,7 +60,7 @@ Verified: 2026-12-03 (docs.python.org/3/library/hashlib.html read via Firecrawl;
 ## How this applies to EDUINTEL
 
 - **`pipeline/build.py`:**
-  - at start, computes `corpus_sha256 = tree_sha256(Path("data/raw"))` and compares it with `data/metadata/manifest.json` if a hash is stored there;
+  - at start, computes `corpus_sha256 = sha256(Path("data/raw/snapshot-YYYY-MM-DD.json").read_bytes())` (the single snapshot file, ADR-0001) and fails if it differs from `snapshot_sha256` in `data/metadata/manifest.json`;
   - at the end, writes `site/data/build_info.json` with:
     - `pipeline_version`;
     - `snapshot_date`;

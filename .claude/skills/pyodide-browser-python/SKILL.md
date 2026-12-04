@@ -18,13 +18,13 @@ Run the same NLTK functions as the build on text the user pastes, entirely in th
 3. **Lazy-load** when the user opens the panel; the corpus explorer never waits for Pyodide.
 4. **Load** `loadPackage(["nltk"])` (brings `regex`). `joblib`, `click`, `tqdm` are not installed; only rely on modules you have tested.
 5. **Mount data**: fetch `site/nltk_data/punkt_tab_en.zip` and `stopwords_en.zip` and `unpackArchive(buf, "zip", {extractDir: "/nltk_data"})`; write `vader_lexicon.zip` as-is to `/nltk_data/sentiment/` (NLTK reads it from the zip). Then `nltk.data.path.insert(0, "/nltk_data")`. English-only zips are ~195 KB total; the full `punkt_tab.zip` is 4.3 MB.
-6. **Run** `site/py/live_nltk.py`, returning a JSON string (cheap `postMessage`), with the same shape as the build's `record_nlp`.
+6. **Load shared code**: fetch `/py/nltk_core.py`, write it to `/home/pyodide/nltk_core.py` (on `sys.path`), then **run** `site/py/live_nltk.py`, which imports from `nltk_core`, returning a JSON string (cheap `postMessage`), with the same shape as the build's `record_nlp`.
 7. **Patterns**: entities come from the JS matcher over `site/data/entity_patterns.json`, labelled "spaCy patterns applied in-browser by a JS matcher — not the spaCy model".
 8. **Timeouts and errors**: wrap init (e.g. 60 s) and each analysis (e.g. 15 s); post `{type: "error", id, message}` and show a retry; slow links need 8-12 s or more for a cold load (estimate).
 9. **Measure**: time-to-ready, first result, bytes transferred (Playwright, cold cache), main-thread responsiveness.
 
 ## EDUINTEL conventions
-- Files: `site/js/pyodide-worker.mjs`, `site/py/live_nltk.py`, `site/nltk_data/{punkt_tab_en,stopwords_en,vader_lexicon}.zip` (copied by `pipeline/export`), versions in `site/data/build_info.json`.
+- Files: `site/js/pyodide-worker.mjs`, `site/py/live_nltk.py` (thin wrapper), `site/py/nltk_core.py` (copied from `nlp/nltk_core.py` by `pipeline/export`, ADR-0004; never edited by hand), `site/nltk_data/{punkt_tab_en,stopwords_en,vader_lexicon}.zip` (copied by `pipeline/export`), versions in `site/data/build_info.json`.
 - Messages (binding, ADR-0002): page to worker `{type: "analyze", id, text}`; worker to page `{type: "status", stage: "loading-pyodide" | "loading-nltk" | "loading-data" | "ready" | "analyzing"}`, `{type: "result", id, result}`, `{type: "error", id | null, message}`. The panel label must say sentences are split by NLTK Punkt in the browser while the corpus uses spaCy sentences.
 - Result JSON adds `"computed": "in your browser (Pyodide)"` and `env` versions; pasted text never leaves the browser (no fetch/beacon of content, no analytics on content).
 
@@ -52,6 +52,8 @@ const ready = withTimeout((async () => {
     if (f.unpack) py.unpackArchive(buf, "zip", { extractDir: f.dir });
     else py.FS.writeFile(`${f.dir}/${f.url.split("/").pop()}`, new Uint8Array(buf));
   }
+  // Shared build/browser code (ADR-0004): nltk_core.py is a copy of nlp/nltk_core.py.
+  py.FS.writeFile("/home/pyodide/nltk_core.py", await (await fetch("/py/nltk_core.py")).text());
   await py.runPythonAsync(await (await fetch("/py/live_nltk.py")).text());
   return py;
 })(), 60000, "init");
@@ -72,34 +74,44 @@ self.onmessage = async ({ data }) => {
 ```
 A synchronous Python call cannot be interrupted by the JS timeout; it only stops the UI from waiting. To truly abort, terminate the worker and restart it.
 
-## `site/py/live_nltk.py` core (run natively and in Pyodide 314.0.8 under Node 22)
+## Shared core and thin wrapper (the core logic ran natively and in Pyodide 314.0.8 under Node 22)
+`nlp/nltk_core.py` (owned by Lex; copied to `site/py/nltk_core.py` by `pipeline/export`) holds pure functions used by **both** the build and the browser. The browser must not reimplement them:
 ```python
-import json, sys
+# nlp/nltk_core.py  (excerpt)
 import nltk
-nltk.data.path.insert(0, "/nltk_data")
 from nltk.tokenize import sent_tokenize, word_tokenize
 from nltk.corpus import stopwords
 from nltk.sentiment.vader import SentimentIntensityAnalyzer
 
-_SIA = SentimentIntensityAnalyzer()
-_STOP = set(stopwords.words("english")) - {"not", "no", "nor", "never", "against"}
+NEGATION_SAFE = {"not", "no", "nor", "never", "against"}
+
+def content_tokens(text: str) -> list[str]:
+    stop = set(stopwords.words("english")) - NEGATION_SAFE
+    return [t.lower() for t in word_tokenize(text) if t.isalpha() and t.lower() not in stop]
+
+def sentence_tone(sents: list[str]) -> list[float]:
+    sia = SentimentIntensityAnalyzer()
+    return [round(sia.polarity_scores(s)["compound"], 4) for s in sents]
+```
+```python
+# site/py/live_nltk.py  (thin browser wrapper)
+import json, sys
+import nltk
+nltk.data.path.insert(0, "/nltk_data")
+from nltk.tokenize import sent_tokenize
+from nltk_core import content_tokens, sentence_tone
 
 def analyze(text: str) -> str:
-    sents = sent_tokenize(text)
-    toks = [t.lower() for t in word_tokenize(text)]
-    comp = [round(_SIA.polarity_scores(s)["compound"], 4) for s in sents]
+    sents = sent_tokenize(text)   # browser uses NLTK Punkt; the corpus uses spaCy sentences (ADR-0002 label)
     return json.dumps({
         "env": {"python": sys.version.split()[0], "nltk": nltk.__version__},
-        "n_sents": len(sents), "n_tokens": len(toks),
-        "content_tokens": [t for t in toks if t.isalpha() and t not in _STOP][:20],
-        "tone": {"model": "vader-nltk", "unit": "sentence", "sent_compound": comp,
+        "n_sents": len(sents), "content_tokens": content_tokens(text)[:20],
+        "tone": {"model": "vader-nltk", "unit": "sentence", "sent_compound": sentence_tone(sents),
                  "caveat": "exploratory lexicon tone; not finding direction or effectiveness"},
         "computed": "in your browser (Pyodide)",
     })
-
-print(analyze("Results suggest a modest positive effect. No significant differences were found, but engagement increased."))
 ```
-Under Node 22 with the `pyodide` 314.0.8 npm package, the same `loadPackage`, `unpackArchive`/`FS.writeFile` mounting and this module returned `env {"python": "3.14.2", "nltk": "3.9.4"}`, `sent_compound [0.5574, 0.7543]`, in about 3.6 s. Node's `Buffer` must be converted to an `ArrayBuffer` first (`unpackArchive` raised "Unknown typed array type 'Buffer'"); in browsers `fetch().arrayBuffer()` is already correct.
+Under Node 22 with the `pyodide` 314.0.8 npm package, the same `loadPackage`, `unpackArchive`/`FS.writeFile` mounting and the original single-file version of this logic returned `env {"python": "3.14.2", "nltk": "3.9.4"}`, `sent_compound [0.5574, 0.7543]`, in about 3.6 s. The split core + wrapper above was re-run natively on 2026-12-04 (CPython 3.13.18, nltk 3.9.4) and gave the same `sent_compound [0.5574, 0.7543]`; re-run it in Pyodide in Phase 8. Node's `Buffer` must be converted to an `ArrayBuffer` first (`unpackArchive` raised "Unknown typed array type 'Buffer'"); in browsers `fetch().arrayBuffer()` is already correct.
 
 ## Quality checklist
 - [ ] Exact Pyodide version pinned in one place and shown on the methodology page with the nltk version.

@@ -8,14 +8,14 @@
 
 | Phase | Leads | Hard inputs (waits on) | Key outputs |
 |---|---|---|---|
-| 1 Research and data acquisition | Scholar, Curator, Method, Ethics | none | search strategy; `pipeline/acquisition/*.py`; `data/raw/snapshot-*.json`; `data/metadata/manifest.json`; `inclusion_criteria.json`; licence review |
+| 1 Research and data acquisition | Scholar, Curator, Method, Ethics; Architect writes `schemas/*.json` from ADR-0001 | none (ADR-0003 fixes scope) | search strategy; `pipeline/acquisition/*.py`; `data/raw/snapshot-*.json`; `data/metadata/manifest.json`; `inclusion_criteria.json`; licence review; `schemas/*.json` |
 | 2 Research taxonomy | Scholar, Method, Evidence | Phase 1 search strategy | `data/metadata/taxonomy.json`; term lists |
-| 3 NLTK implementation | Lex | development sample (Curator); JSON contract (Architect) | `nlp/nltk_layer.py`; `nlp/lexicons/*.json`; tests |
-| 4 spaCy implementation | Syntax | development sample; Phase 2 term lists | `nlp/spacy_layer.py`; `nlp/patterns/entity_patterns.jsonl`; `site/data/entity_patterns.json`; sentence-offset contract |
+| 3 NLTK implementation | Lex, with Validation fixing evaluation criteria first; Pipeline builds the integration skeleton | Phase 1 dev sample; ADR-0001/0002 contracts | `nlp/nltk_layer.py`; `nlp/lexicons/*.json`; tests |
+| 4 spaCy implementation | Syntax, with Validation fixing evaluation criteria first | Phase 1 dev sample; Phase 2 term lists; ADR-0002 | `nlp/spacy_layer.py`; `nlp/patterns/entity_patterns.jsonl`; `site/data/entity_patterns.json`; sentence-offset contract |
 | 5 Evidence and methodology analysis | Pipeline implements specs from Scholar, Method, Evidence (ADR-0004) | Phases 2–4 | `nlp/classification/*`; evidence-profile and gap-matrix specs |
 | 6 Advanced research intelligence | Pipeline (tfidf, topics, trends, gaps), Graph (graph.json), Evidence (review) | Phases 3–5 outputs | `nlp/advanced/*`; `site/data/graph.json` |
-| 7 Application development | Architect, Interface, Visual, Graph | JSON contracts (can start on fixtures) | `schemas/*.json`; `site/index.html`, `site/js/*`, `site/css/*` |
-| 8 Interactive analysis | Pyodide, Interface | Phase 3 NLTK functions | `site/js/pyodide-worker.mjs`; `site/py/live_nltk.py`; `site/nltk_data/*.zip` |
+| 7 Application development | Architect, Interface, Visual, Graph | ADR-0001 schemas (can start on fixtures) | `site/index.html`, `site/js/*`, `site/css/*` |
+| 8 Interactive analysis | Pyodide, Interface | Phase 3 NLTK functions | `site/js/pyodide-worker.mjs`; `site/py/live_nltk.py` (Pipeline exports `site/py/nltk_core.py` and `site/nltk_data/*.zip`) |
 | 9 Evaluation and QA | Quality, Validation | benchmark annotations and builds | `tests/**`; `reports/test-report.md`; `site/data/evaluation.json` |
 | 10 Independent peer review | Lex↔Syntax, Scholar+Evidence, Curator+Ethics, Architect+Netlify, Meta | Phase 9 | numbered findings (blocking/major/minor); `reports/meta-audit.md` |
 | 11 Documentation | all, coordinated by Atlas | ongoing | docs, reports, README |
