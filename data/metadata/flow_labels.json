@@ -122,13 +122,13 @@
       "flow_counts_path": "included",
       "aliases": [],
       "sub_boxes": {
-        "classified_to_at_least_one_dimension": {
-          "label": "of which classified to at least one of the 12 dimensions",
-          "source": "computed at build from record dimensions; not in flow_counts.json"
-        },
         "design_confidence_medium_or_high": {
           "label": "of which study design classified with medium or high confidence",
           "source": "computed at build from design_confidence; not in flow_counts.json"
+        },
+        "classified_to_at_least_one_category": {
+          "label": "of which classified to at least one of the 12 research dimensions (categories)",
+          "source": "computed at build from record dimensions; not in flow_counts.json"
         }
       }
     },
@@ -274,5 +274,46 @@
     "excluded_total == sum(excluded_by_reason.*)",
     "included == screened - excluded_total",
     "duplicates_removed == duplicates_doi + duplicates_title == merge rows in data/metadata/dedup_log.json"
-  ]
+  ],
+  "flow_json_labels": {
+    "description": "Flat map for the required 'labels' object of site/data/flow.json (schemas/flow.schema.json: snake_case count key -> display label). Pipeline copies the entries for every count key it writes. Keys cover both Curator's flow_counts names (no_abstract) and the flow.schema example names (missing_abstract).",
+    "labels": {
+      "abstract_under_50_words": "Abstract shorter than 50 words",
+      "ai_in_passing_below_threshold": "AI mentioned only in passing",
+      "borderline_flagged": "Borderline records flagged for human audit (AI relevance rule)",
+      "classified_to_at_least_one_category": "of which classified to at least one of the 12 research dimensions",
+      "design_confidence_medium_or_high": "of which study design classified with medium or high confidence",
+      "document_type_not_article_or_review": "Not a journal article or review",
+      "duplicates_doi": "Duplicates removed: same DOI",
+      "duplicates_title": "Duplicates removed: same or near-identical title and year",
+      "duplicates_total": "Duplicates removed",
+      "eric": "Records identified from ERIC",
+      "excluded_total": "Records excluded by the screening rules",
+      "missing_abstract": "Records without an abstract removed",
+      "no_abstract": "Records without an abstract removed",
+      "no_ai_term_in_title_or_abstract": "No AI term in the title or abstract",
+      "non_english": "Not in English",
+      "not_about_education": "Not about education",
+      "openalex": "Records identified from OpenAlex",
+      "outside_window_2015_2026": "Published outside 2015-2026",
+      "records_identified": "Records identified (both sources)",
+      "records_in_map": "Records included in the research map",
+      "records_screened": "Records screened (automated, rule-based; titles and abstracts)",
+      "retracted": "Retracted records removed (retracted per OpenAlex at snapshot)"
+    }
+  },
+  "box_to_flow_json": {
+    "description": "Where each box's number sits in site/data/flow.json (schemas/flow.schema.json), for renderers that read the published file rather than data/metadata/flow_counts.json.",
+    "map": {
+      "identified_openalex": "identification.sources[source=openalex].records_retrieved",
+      "identified_eric": "identification.sources[source=eric].records_retrieved",
+      "identified_total": "identification.records_identified",
+      "duplicates_removed": "identification.removed_before_screening.duplicates_doi + duplicates_title",
+      "retracted_removed": "identification.removed_before_screening.retracted",
+      "no_abstract_removed": "identification.removed_before_screening.missing_abstract (or no_abstract)",
+      "screened": "screening.records_screened",
+      "excluded_by_reason.*": "screening.excluded.<reason_key>",
+      "included": "included.records_in_map"
+    }
+  }
 }

@@ -135,3 +135,22 @@ The benchmark was frozen **before** any rule tuning on the corpus. Validation re
   - Both are AI agents, so the labels are disclosed as "AI-assisted reference labels, not human gold".
   - A human spot-check is offered to the project lead (`reports/lead-decisions.md`).
   - Annotation starts after Method delivers `design_rules.json`, because the design labels have to be reconciled first.
+
+## Handoff received: Method (Phases 1–2 specs)
+
+**Files:**
+- `data/metadata/{inclusion_criteria,design_rules,flow_labels}.json`
+- `docs/methodology.md`, which carries the exact "not a systematic review / not PRISMA-compliant" statement.
+
+**Checks:**
+- Atlas re-ran `validate_design_rules.py`: 38/38 constructed cases and 4/4 sample-size examples pass, and all regexes compile.
+- The generators are kept in `scripts/metadata/`.
+
+**Decisions (Atlas):**
+- **I5(b) and I6 for ERIC** (an AI term in the title or abstract, and AI being central) are applied **by Pipeline at build time**. They form a separate, labelled "build-time screening" stage in `flow.json`, so the committed snapshot and the frozen benchmark stay unchanged. Benchmark records that this stage excludes are still valid for NLP accuracy scoring, because accuracy does not depend on inclusion.
+- **Design-group mapping:** `claim_cues.json` and `gap_matrix_spec.json` use the v0.1 design ids. Pipeline maps them through `design_rules.json` `legacy_id_map`, and Evidence re-approves the mapping in Phase 10.
+- **Sentence-role ownership:** `claim_cues.json` is authoritative for objective, limitation, recommendation and future-work sentences. `design_rules.json` owns sample size, participants, intervention and comparison. There is one tagger, not two.
+
+## Wave 2 dispatched
+
+Validation (pass A, plus the pilot and the guideline freeze) and Quality (independent pass B) are annotating the 80 frozen benchmark records in parallel. Neither may see the other's file or any classifier output.

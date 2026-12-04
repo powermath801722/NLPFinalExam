@@ -407,6 +407,15 @@
       "evidence_score",
       "works"
     ],
+    "site_data_mapping": {
+      "basis": "ADR-0006 (Proposed) and schemas/records_index.schema.json, records_shard.schema.json, taxonomy.schema.json, lexicons.schema.json as read on 2026-12-04",
+      "records_index": "design = design_primary (or 'unclassified'); design_confidence = 'high'|'medium'|'low', or null when design is 'unclassified' (the exported confidence enum has no 'unclassified' value).",
+      "records_shard": "design_labels = list of label ids (all stored labels, incl. demoted literature_review); design_paradigm = paradigm or null; design evidence and every surviving cue = rows in the shard 'cues' table with kind = 'design', label = label id, rule = pattern id, sent/start/end offsets.",
+      "not_yet_in_schema": "design_status (abstained_no_cues | abstained_conflict) and per-label confidence are needed for the 'unclassified' reason text and low-confidence outline badges. Requested from software-architect; until added, keep them in data/processed/ and do not invent fields in site/data.",
+      "build_only": "design_cues_cancelled stays in data/processed/ for error analysis (dev split only); it is not exported.",
+      "taxonomy_json": "Display names, definitions and design_groups for the design ids are exported from this file's labels, unclassified and design_groups; design_rules_version is copied verbatim.",
+      "lexicons_json": "This whole file is exported under lexicons.json -> design_rules for the in-browser JS matcher (labelled rule matching, not the spaCy model). test_cases may be omitted from the export to save bytes."
+    },
     "display": "High and medium render as filled badges, low as outline badges, unclassified is shown (never hidden) with its reason. Label: 'rule-based classifier'."
   },
   "labels": {

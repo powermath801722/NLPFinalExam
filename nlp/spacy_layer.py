@@ -90,6 +90,8 @@ _EDU_INSTITUTION_RE = re.compile(
     r"(?:of|for) (?:\w+ )?education|education (?:bureau|authority|department|ministry)|kindergartens?)\b",
     re.IGNORECASE)
 
+_ET_AL_RE = re.compile(r"\bet\s+al\b", re.IGNORECASE)
+
 # ---- Ambiguity gate: bare surface forms accepted only with context in the same text ---
 #: surface form (lower case, whole entity text) -> context key
 GATED_SURFACES: dict[str, str] = {
@@ -114,6 +116,8 @@ GENERIC_HEADS = frozenset({
     "field", "area", "time", "year", "aspect", "issue", "focus", "context", "implication",
     "contribution", "literature", "insight", "lot", "thing", "case", "level", "set", "order",
     "end", "basis", "addition", "respect", "regard", "example", "instance", "total",
+    "need", "importance", "conclusion", "role", "future", "variety", "range", "majority",
+    "extent", "degree", "significance", "light", "means",
 })
 #: head-lemma repairs (sm lemmatizer turns "data" into "datum")
 HEAD_LEMMA_FIX: dict[str, str] = {"datum": "data", "medium": "media"}
@@ -415,6 +419,8 @@ def _entity_dicts(doc: Doc, kinds: Mapping[str, Mapping[str, Any]]
             ents.append({"start": ent.start_char, "end": ent.end_char, "text": ent.text,
                          "label": label, "id": cid, "source": "ruler", "kind": kind})
             continue
+        if label == "ORG" and _ET_AL_RE.search(ent.text):
+            label = "PERSON"  # "Smith et al." is an author citation: count only, never emit
         ner_counts[label] += 1
         if label not in KEPT_NER_LABELS:  # PERSON and numeric labels: counted only
             continue
@@ -477,12 +483,16 @@ def _entity_at(ent_by_token: Mapping[int, Span], first: int, last: int,
     return None
 
 
-def _link(tok: Token, ent_by_token: Mapping[int, Span]) -> Span | None:
-    """Link a subject/object head to a custom entity (head phrase, then one 'of'/'with' hop)."""
+def _link(tok: Token, ent_by_token: Mapping[int, Span]) -> tuple[Span | None, tuple[int, int]]:
+    """Link a subject/object head to a custom entity; return (entity, phrase token range).
+
+    First the head phrase (:func:`_phrase`); then one ``of``/``with`` hop ("the use **of**
+    ChatGPT"), in which case the returned range is extended to the end of that phrase.
+    """
     first, last = _phrase(tok)
     ent = _entity_at(ent_by_token, first, last, tok.i)
     if ent is not None:
-        return ent
+        return ent, (first, last)
     for prep in tok.rights:
         if prep.dep_ == "prep" and prep.lower_ in {"of", "with"}:
             for pobj in prep.children:
@@ -490,8 +500,19 @@ def _link(tok: Token, ent_by_token: Mapping[int, Span]) -> Span | None:
                     f, l = _phrase(pobj)
                     ent = _entity_at(ent_by_token, f, l, pobj.i)
                     if ent is not None:
-                        return ent
-    return None
+                        return ent, (first, max(l, ent.end - 1))
+    return None, (first, last)
+
+
+def _is_question(doc: Doc, tok: Token) -> bool:
+    """True if the token's sentence ends with '?' (research questions are not claim phrasing)."""
+    sent_text = doc.text[tok.sent.start_char:tok.sent.end_char].rstrip()
+    return sent_text.endswith("?")
+
+
+def _is_bad_object(doc: Doc, first: int, last: int) -> bool:
+    """Objects without any alphabetic content word (e.g. '0.633' from a statistics bracket)."""
+    return not any(t.is_alpha and not t.is_stop for t in doc[first:last + 1])
 
 
 def _flags(verb: Token, local_tokens: Sequence[Token] = ()) -> tuple[bool, bool, bool]:
@@ -601,6 +622,9 @@ def extract_claims(doc: Doc, dep_matcher: DependencyMatcher,
        AI_SYSTEM/EDU_TECH entity, optional auxiliaries/negators/adverbs, a target verb form,
        then a custom entity within ``FALLBACK_WINDOW`` tokens and no clause boundary.
 
+    Sentences ending in "?" (research questions) and objects without an alphabetic content
+    word (e.g. a number from a statistics bracket) are skipped.
+
     Every claim has ``causal: False``, ``confidence: "low"`` and the note
     "surface phrasing, not causal evidence". ``sent`` indexes :func:`sentence_offsets`.
     """
@@ -624,11 +648,15 @@ def extract_claims(doc: Doc, dep_matcher: DependencyMatcher,
             continue
         if pattern == "SVO_CONJ" and any(c.dep_ in ("nsubj", "nsubjpass") for c in verb.children):
             continue  # the conjoined verb has its own subject; SVO_ACTIVE handles it
-        subj_ent = _link(subj, ent_by_token)
+        if _is_question(doc, verb):
+            continue
+        subj_ent, subj_span = _link(subj, ent_by_token)
         flags = _flags(verb)
         for obj in _conj_chain(doc[roles["obj"]]):
-            obj_ent = _link(obj, ent_by_token)
-            obj_span, obj_ent = _repair_object(obj, _phrase(obj), obj_ent, ent_by_token)
+            obj_ent, obj_span = _link(obj, ent_by_token)
+            obj_span, obj_ent = _repair_object(obj, obj_span, obj_ent, ent_by_token)
+            if _is_bad_object(doc, *obj_span):
+                continue
             sides = {e.label_ for e in (subj_ent, obj_ent) if e is not None}
             if pattern == "ASSOC_WITH":
                 if not sides & AI_SUBJECT_LABELS:
@@ -639,7 +667,7 @@ def extract_claims(doc: Doc, dep_matcher: DependencyMatcher,
             if key in claims:
                 continue
             claims[key] = _claim(doc, sent_of(verb), pattern, verb, verb.lemma_.lower(),
-                                 _phrase(subj), subj_ent, obj_span, obj_ent, flags)
+                                 subj_span, subj_ent, obj_span, obj_ent, flags)
 
     covered_verbs = {k[0] for k in claims}
 
@@ -655,6 +683,8 @@ def extract_claims(doc: Doc, dep_matcher: DependencyMatcher,
 
     for ent in custom_ents:
         if ent.label_ not in AI_SUBJECT_LABELS:
+            continue
+        if _is_question(doc, ent.root):
             continue
         i, skipped = skip_modifiers(ent.end)
         # One subject may govern a chain: "ChatGPT improved X and reduced Y".
