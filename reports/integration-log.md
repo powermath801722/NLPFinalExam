@@ -325,3 +325,13 @@ ADR-0006 also records:
 
 - **Atlas decision (ADR-0004):** `pipeline.build` must never read gold or score the benchmark. It publishes a committed, text-free `data/annotations/benchmark/evaluation_result.json` produced by a counted release run, and if that file is missing it publishes "not yet evaluated". Routed to Pipeline and Validation.
 - For the lead: human spot-check (n=0 so far) and third-party re-adjudication. Added to lead decisions.
+
+### Handoff: Validation (frozen evaluation result, error analysis), received 2026-12-04
+- `data/annotations/benchmark/evaluation_result.json` is the run 1 payload. It holds no text, spans or offsets, and a test checks that no string of 25+ characters matches any benchmark abstract. `reports/nlp-evaluation.md` gives the run 1 figures plus an error analysis done only on the dev split.
+- Atlas re-run: `pytest -q tests/benchmarks` passes (result in the commit).
+- **Decision on the improvement recommendations:** these are deferred, and run 1 stands as the published result. Any tuning must be done on dev only and would make a counted run 2. The failure categories go into the limitations sections of the app and the final report:
+  - entity recall (bare group nouns, acronyms);
+  - role fallback to `background`;
+  - no design cue for conceptual or position papers;
+  - non-English abstracts.
+- Minor: canonicalise ERIC ids in the scorer before any run 2.
