@@ -115,7 +115,7 @@ def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_o
     bad = [r for r, ok in checks if not ok]
     if bad:
         raise BuildError(f"flow arithmetic checks failed: {bad}")
-    return {
+    out = {
         "layout_basis": fl["title"] + ". " + fl["subtitle"],
         "honesty_statement": fc["honesty_statement"],
         "generated_from": ("data/metadata/flow_counts.json (counts by Curator, 2026-12-04) plus build-time screening "
@@ -123,19 +123,40 @@ def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_o
                            f"tau = {screen.tau}, untuned default)"),
         "identification": {"sources": sources, "records_identified": fc["identification"]["identified_total"],
                            "removed_before_screening": removed},
-        "screening": {"method": ("Stage 1, automated metadata rules applied by acquisition (abstract length, year, "
-                                 "language, document type). Stage 2, build-time screening applied by pipeline.build to ERIC "
-                                 "records only: an AI term in the title or abstract (I5b) and an AI term in the title or "
-                                 f"at least {screen.tau} separate AI-term matches in the abstract (I6). OpenAlex records "
-                                 "pass I5b and I6 by construction of the query. Rule-based, titles and abstracts only, "
-                                 "no independent human screeners."),
+        "screening": {"method": ("Three stages, listed in `stages`. Stage 1: automated metadata rules applied by acquisition "
+                                 "(abstract length, year, language, document type). Stage 2: build-time screening applied by "
+                                 "pipeline.build to ERIC records only: an AI term in the title or abstract (I5b) and an AI term in "
+                                 f"the title or at least {screen.tau} separate AI-term matches in the abstract (I6). OpenAlex "
+                                 "records pass I5b and I6 by construction of the query. Stage 3: takedown requests. Rule-based, "
+                                 "titles and abstracts only, no independent human screeners."),
                       "records_screened": screened, "excluded": excluded, "relevance_threshold_tau": screen.tau,
-                      "borderline_flagged": len(screen.borderline_excluded) + len(screen.borderline_included)},
+                      "borderline_flagged": len(screen.borderline_excluded) + len(screen.borderline_included),
+                      "stages": [
+                          {"id": "acquisition_metadata_rules", "applied_by": "acquisition",
+                           "applies_to": ["openalex", "eric"],
+                           "method": "Abstract length, publication year, language and document type (inclusion criteria I1-I4).",
+                           "records_screened": screened, "excluded": dict(fc["excluded_by_reason"])},
+                          {"id": "build_ai_relevance_eric", "applied_by": "build", "applies_to": ["eric"],
+                           "method": ("Inclusion criteria I5(b) and I6 applied to ERIC records at build time "
+                                      f"(tau = {screen.tau}, untuned default)."),
+                           "records_screened": len(records_by_source.get("eric", [])), "excluded": bt},
+                          {"id": "build_takedowns", "applied_by": "build", "applies_to": ["openalex", "eric"],
+                           "method": "Records listed in data/metadata/takedowns.json are removed.",
+                           "records_screened": screened - sum(fc["excluded_by_reason"].values()) - sum(bt.values()),
+                           "excluded": {"takedown_requested": n_takedowns}}]},
         "included": {"records_in_map": n_in_map, "classified_to_at_least_one_category": n_classified,
                      "design_confidence_medium_or_high": n_design_ok},
         "labels": labels,
         "checks": [{"rule": r, "passed": True} for r, _ in checks],
     }
+    per_key: dict[str, int] = {}
+    for st in out["screening"]["stages"]:
+        for k, v in st["excluded"].items():
+            per_key[k] = per_key.get(k, 0) + v
+    if per_key != out["screening"]["excluded"]:
+        raise BuildError("flow: screening.excluded differs from the per-key sum over stages")
+    out["checks"].append({"rule": "screening.excluded equals the per-key sum over screening.stages", "passed": True})
+    return out
 
 
 def aggregates_data(rows: Sequence[Mapping[str, Any]], views_ents: Mapping[str, Sequence[str]]) -> dict[str, Any]:

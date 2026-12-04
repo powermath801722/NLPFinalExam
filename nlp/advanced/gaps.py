@@ -33,9 +33,13 @@ def gap_design_group(group: str) -> str:
 
 
 def future_work_named_designs(sentence: str, cues: Mapping[str, Sequence[str]]) -> list[str]:
-    """Design groups named inside one future-work sentence (``experimental``, ``qualitative_or_mixed``)."""
+    """Design cue groups named inside one future-work sentence.
+
+    ``experimental`` and ``qualitative_or_mixed`` are gap-grid columns; ``longitudinal`` is a cue only.
+    """
     low = sentence.lower()
-    return sorted(g for g in ("experimental", "qualitative_or_mixed") if any(c in low for c in cues.get(g, ())))
+    return sorted(g for g in ("experimental", "qualitative_or_mixed", "longitudinal")
+                  if any(c in low for c in cues.get(g, ())))
 
 
 def _dist(items: Sequence[str]) -> int:
@@ -104,7 +108,8 @@ def gap_matrix_data(rows: Sequence[Mapping[str, Any]], category_ids: Sequence[st
                     fw_index["pop"][f"{c}|{p}"].append((True, -(r["year"] or 0), r["id"], fw["sent"]))
                 fw_index["des"][f"{c}|{r['design_group']}"].append((False, -(r["year"] or 0), r["id"], fw["sent"]))
                 for d in fw["named_designs"]:
-                    fw_index["des"][f"{c}|{d}"].append((True, -(r["year"] or 0), r["id"], fw["sent"]))
+                    if d in DESIGN_COLUMNS:
+                        fw_index["des"][f"{c}|{d}"].append((True, -(r["year"] or 0), r["id"], fw["sent"]))
 
     def refs_for(kind: str, key: str) -> list[str]:
         seen: dict[str, tuple[bool, int, str, int]] = {}
@@ -153,6 +158,7 @@ def gap_matrix_data(rows: Sequence[Mapping[str, Any]], category_ids: Sequence[st
                 vkey = f"{grid}|{c}|{col}"
                 ver = verifications.get(vkey, {})
                 cells_out.append({
+                    "grid": "category_by_population" if grid == "population" else "category_by_design_group",
                     "category": c,
                     "population": col if grid == "population" else ALL,
                     "design_group": col if grid == "design" else ALL,
@@ -188,10 +194,12 @@ def future_work_data(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     items = []
     for r in rows:
         for fw in r.get("future_work", []):
+            cues = sorted(set(fw["named_pops"]) | set(fw["named_designs"]))
             items.append({"ref": f"{r['id']}#s{fw['sent']}", "record_id": r["id"], "sent": fw["sent"],
                           "start": fw["start"], "end": fw["end"], "text": fw["text"],
                           "categories": sorted(r["categories"]),
-                          "populations": sorted(set(r["populations"]) | set(fw["named_pops"]))})
+                          "populations": sorted(set(r["populations"]) | set(fw["named_pops"])),
+                          "named_by_authors": bool(cues), "named_cues": cues})
     items.sort(key=lambda i: (i["record_id"], i["sent"]))
     return {"caption": ("What the authors say future research should do (verbatim sentences, authors' words, "
                         "shown only where the sentence is part of the displayed abstract text). These sentences "

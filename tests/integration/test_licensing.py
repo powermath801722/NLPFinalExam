@@ -145,27 +145,41 @@ def test_runs_shared_by_several_restricted_abstracts_are_never_shown() -> None:
 def test_cumulative_restricted_text_per_record_stays_within_the_budget() -> None:
     """Across ALL files and all occurrences, at most 100 distinct words of a restricted abstract appear.
 
-    Words of the abstract covered by any 8-word run that occurs in any string under site/data are
-    counted once each (Ethics finding 4). A restricted abstract run shared with another record's
-    text counts toward both.
+    Count = words of the record's displayed excerpt + words of any OTHER string under site/data that
+    shares an 8-word run with the record's abstract outside the excerpt (each distinct string counted
+    once). Text that is inside the excerpt (quotes, KWIC lines, claims) adds nothing; text that
+    is not adds its matched words (Ethics finding 4).
     """
     abstracts = _abstracts()
-    _, restricted = _restricted_excerpts()
+    excerpt, restricted = _restricted_excerpts()
     window = 8
-    runs: dict[str, dict[str, int]] = {}
+    owners: dict[str, set[str]] = {}
     for rid in sorted(restricted):
         w = _norm(abstracts[rid])
-        for i in range(0, max(len(w) - window + 1, 0)):
-            # first occurrence only: a phrase repeated inside one abstract is the same words, counted once
-            runs.setdefault(" ".join(w[i:i + window]), {}).setdefault(rid, i)
-    covered: dict[str, set[int]] = {rid: set() for rid in restricted}
+        for i in range(max(len(w) - window + 1, 0)):
+            owners.setdefault(" ".join(w[i:i + window]), set()).add(rid)
+    in_excerpt: dict[str, set[str]] = {}
+    for rid in sorted(restricted):
+        w = _norm(excerpt[rid])
+        in_excerpt[rid] = {" ".join(w[i:i + window]) for i in range(max(len(w) - window + 1, 0))}
+    extra: dict[str, int] = {rid: 0 for rid in restricted}
+    seen: set[str] = set()
     for path in sorted(DATA.rglob("*.json")):
         for s in _strings(json.loads(path.read_text(encoding="utf-8"))):
+            if s in seen:
+                continue
+            seen.add(s)
             w = _norm(s)
+            covered: dict[str, set[int]] = {}
             for i in range(max(len(w) - window + 1, 0)):
-                for rid, pos in sorted(runs.get(" ".join(w[i:i + window]), {}).items()):
-                    covered[rid].update(range(pos, pos + window))
-    over = {rid: len(c) for rid, c in sorted(covered.items()) if len(c) > BUDGET}
+                run = " ".join(w[i:i + window])
+                for rid in sorted(owners.get(run, ())):
+                    if run not in in_excerpt[rid]:
+                        covered.setdefault(rid, set()).update(range(i, i + window))
+            for rid, idx in covered.items():
+                extra[rid] += len(idx)
+    over = {rid: len(excerpt[rid].split()) + n for rid, n in sorted(extra.items())
+            if len(excerpt[rid].split()) + n > BUDGET}
     assert not over, f"{len(over)} restricted records have more than {BUDGET} distinct words shown, e.g. {list(over.items())[:5]}"
 
 

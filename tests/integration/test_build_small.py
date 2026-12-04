@@ -143,3 +143,21 @@ def test_pipeline_sources_never_reference_gold_or_scoring():
     for src in sorted((ROOT / "pipeline").rglob("*.py")):
         text = src.read_text(encoding="utf-8")
         assert not re.search(r"gold\.jsonl|pass_[ab]\.jsonl|run_eval\.evaluate|\bevaluate_full\b|\bevaluate\(", text), src
+
+
+def test_takedown_removes_the_record_everywhere_and_is_counted(tmp_path):
+    snap, fc = write_fixture(tmp_path / "inputs")
+    td = tmp_path / "takedowns.json"
+    td.write_text(json.dumps({"schema": "eduintel/takedowns", "entries": [
+        {"record_id": "W9900001", "requested_on": "2026-12-04", "basis": "author_request"}]}))
+    cfg = BuildConfig(root=ROOT, snapshot=snap, flow_counts=fc, site=tmp_path / "s" / "site",
+                      predictions_dir=tmp_path / "p", takedowns=td, check_manifest=False, stage_assets=False, n_process=1)
+    out = run(cfg)
+    assert out["n_records"] == 16
+    data = tmp_path / "s" / "site" / "data"
+    assert "W9900001" not in "".join(p.read_text() for p in data.rglob("*.json"))
+    flow = json.loads((data / "flow.json").read_text())["data"]
+    assert flow["screening"]["excluded"]["takedown_requested"] == 1
+    assert flow["included"]["records_in_map"] == 16
+    info = json.loads((data / "build_info.json").read_text())["data"]
+    assert [d["n"] for d in info["durations"] if d["stage"] == "takedown_filter"] == [1]

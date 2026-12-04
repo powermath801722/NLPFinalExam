@@ -138,3 +138,228 @@ Run on 2026-12-04. See "Phase 10 audit of built outputs (2026-12-04)" at the end
 - Project rules: CLAUDE.md §§1, 7, 8, 9, 10; ADR-0001, ADR-0003, ADR-0004
 - `docs/research-methodology.md` §§2.11, 4.2 (language rules, no GRADE-like labels)
 - `knowledge/evidence-expert/grade-evidence-certainty.md` (QA string search suggestion), `publication-bias-small-study-effects.md` (no vote-count headlines), `causal-language-and-spin.md` (tag, do not judge). Verified: 2026-12-03
+
+---
+
+## Phase 10 audit of built outputs (2026-12-04)
+
+**Auditor:** Evidence (`evidence-expert`), with Scholar's (`academic-research`) view on the taxonomy · **Reviewer:** Scholar · **Status:** completed; the release gate in §5 is **not met** (5 blocking findings open, 1 resolved during the audit).
+
+### A. Inputs and what was audited
+
+| Item | Value |
+|---|---|
+| Build report | `reports/build-report.md` (Pipeline, 2026-12-04) |
+| Snapshot | `data/raw/snapshot-2026-12-04.json`, `corpus_sha256` 9a35ead3e2e5…, 3,638 records analysed, 6 retracted excluded |
+| Builds audited | (1) build written 06:38 UTC with `claim_cues v1.0.0` (all measurements below were taken on it first); (2) build written 06:53:04 UTC with `claim_cues v1.0.1`, started by another agent at 06:50:03, after this audit changed the spec at 06:47:58 (§E). Key numbers were re-measured on build 2 and are given for both where they differ. |
+| Spec versions | `claim_cues` v1.0.0 → v1.0.1 (this audit), `evidence_profile_spec v1.0.0`, `gap_matrix_spec v1.0.0`, `design_rules v1.0` |
+| Front end | `site/index.html` and `site/js/**` at commit 004a9e4 (Interface's Phase 9 fixes, 06:53:55 UTC). The first scan ran at 94ea450; every finding below was re-checked at 004a9e4, and line numbers refer to 004a9e4. |
+| Evaluation | `site/data/evaluation.json` (benchmark run 1; label provenance "AI-assisted reference labels, not human gold", human spot-check n = 0) |
+
+**Method.** (1) Scripted regex scan of every user-facing string in `site/index.html`, `site/js/**/*.js` and `site/data/*.json` (record text fields excluded because they are the authors' words), with each hit read in context. (2) Scripted data checks on `evidence_profile.json`, `conflicts.json`, `gap_matrix.json`, `records_index.json` and the record shards. (3) Code read of `nlp/advanced/evidence.py`, `nlp/advanced/gaps.py`, `nlp/classification/claims.py` and `pipeline/export/records.py`. (4) `pytest`. Samples use fixed seeds and are reported as "k of n checked". They are never extrapolated to an accuracy claim (§5).
+
+### B. Findings
+
+Severity follows the pre-registered §4 checklist and §5 decision rules. "Owner" is the agent who should make the fix.
+
+#### Blocking
+
+**P10-01 (blocking, resolved at 004a9e4 by Interface): the Gap Observatory could not read the built gap matrix.** At 94ea450, `site/js/views/gaps.js` looked up cells by category × population × design group. The build exports two 2-D grids and puts the sentinel `"all"` on the other axis (`nlp/advanced/gaps.py:158`). The heatmap therefore printed "n/a" in every cell, the population grid was never drawn, and the inspector always said "This combination is not in the matrix." Interface's commit 004a9e4 now draws both grids (`gaps.js` `AXES`, lines 19-37). It also stops claiming "No records fall in this cell" when a cell holds more than 12 records whose ids the build does not list. **Re-check:** code read only. Quality must confirm the rendered counts in the browser.
+
+**P10-02 (blocking, open): conflict columns carry counts.** `site/js/views/shared.js:62-63` puts `(n)` in each direction column's heading and in its `aria-label`. This is a side-by-side tally, which pre-registered §4.5 and `claim_cues.json` `conflict_detection.display_rules` forbid ("Column headers carry no counts"). The counts are also truncated: `nlp/advanced/evidence.py:22,94` keeps at most 30 sentences per side. In learning_achievement (all populations) the heading would read "(30)" for favourable results while `n_records` is 66. **Fix (Interface):** remove the count from the `h4` and the `aria-label`. Keep the neutral summary line, but make it say "M sentences shown of N records". **Fix (Pipeline):** export a `truncated: true` flag per group.
+
+**P10-03 (blocking, open): conflict entries do not link their sources.** Each entry links only to the EDUINTEL record card (`shared.js:71`). There is no DOI or landing-page link, and no citation (authors, year). `conflicts.json` items have no `doi` or `source_url` field (`evidence.py:79-82`), and `records_index.json` has no DOI column. The spec requires `doi_or_source_url` and a citation on both sides (`claim_cues.json` `conflict_detection.entry_fields`). Evidence's own quality criterion is that every conflicting-findings view links both sources. **Fix:** Pipeline adds `doi` or `source_url` and a short citation to each item (from the shard's `doi` and `source_records[].url`). Interface renders "Source: doi.org/…" beside "Open record" on both sides.
+
+**P10-04 (blocking, open): the "seeded sample, not a census" statement is not shown anywhere.** The sentence exists only in `site/data/trends.json` `data.caption`, and no view renders that caption (`site/js/views/trends.js:34` uses a hard-coded caption). "Not a systematic review" is present (`site/index.html:33`, `site/js/labels.js:26`). **Fix (Interface):** render `d.trends.caption` on Temporal Research Trends, and add "The corpus is a seeded sample of indexed literature, not a census." to `NOT_A_REVIEW` (`labels.js:26`) or to the banner (`index.html:33`).
+
+**P10-05 (blocking per pre-registration, open; one-line fix): the gap page has no "Apparent gaps in this corpus" title.** The h1 is the section name "Research Gap Observatory" (`gaps.js:77`), and the panels are titled "Category by population" and "Category by design group" (`gaps.js:79-80`). The flag label is present and acceptable: "Potential gap in this corpus, requiring human verification" (`gaps.py:15`), with "Potential gaps …" in `labels.js:30`. It differs from the spec wording "requires human verification." in form only. **Fix (Interface):** h1 "Research Gap Observatory: apparent gaps in this corpus", or panel titles "Apparent gaps in this corpus: category by population / by design group".
+
+**P10-06 (blocking, open): the profile label "No result sentence found" is false for at least 597 records.** Pipeline maps the spec direction `unclear` to `not_stated` (`pipeline/export/records.py:243`, `nlp/advanced/evidence.py:36-38`), and `not_stated` is displayed as "No result sentence found" (`taxonomy.json` directions). Measured on build 2 (build 1 in brackets):
+- 2,917 (2,918) records are `not_stated`. At least 597 (597) of them show one or more finding sentences in their own record card. This is a lower bound, because 2,343 records display only part of their sentences.
+- 1,091 of 1,787 (1,785) displayed finding sentences have no direction.
+
+The page therefore states something untrue about those records. I raised this from the pre-registered "major" (§4.3 item 2) to blocking, because a false factual statement shown to users is worse than a missing facet. **Decision on the deviation: rejected.** **Fix:**
+1. Architect adds `unclear` to the direction enum in `schemas/evidence_profile.schema.json` and the record and conflict schemas (schema_version bump).
+2. Pipeline restores `unclear` in records, the index and profiles. The spec display text is "Direction unclear".
+3. Interim, if the schema cannot change before release: Pipeline changes the `not_stated` display in `taxonomy.json` to "No direction detected (no result sentence found, or direction unclear)".
+
+#### Major
+
+**P10-07 (major): `by_n_band` merges `not_reported` and `not_applicable` into `not_stated`.** **Decision: rejected.** "Not reported" is a reporting cue for empirical studies. "Not applicable" covers reviews and conceptual papers, which have no participant sample. Merging them makes reviews look like empirical studies that omitted N. In learning_achievement, up to 108 of the 356 `not_stated` records carry a review or non-empirical design label (literature 21, meta-analysis 13, scoping 7, systematic 40, conceptual 25, position 2). **Fix:** Architect adds both values to the enum; Pipeline stops collapsing them (`evidence.py:19,30-33`); Interface adds both labels to `N_BAND` (`labels.js:77`).
+
+**P10-08 (major): conflicts are grouped by category × population, not by category × outcome.** `claim_cues.json` `conflict_detection.unit` is (category, LEARNING_OUTCOME entity). The build groups by (category, population) (`evidence.py:83-86`), so the two sides often answer different questions. In a read of 18 sentences (6 per direction, seed 7, build 1), the null and unfavourable side included:
+- a gender difference with "no significant differences";
+- adoption levels compared across roles;
+- "reduced the correction time", labelled unfavourable (ERIC:EJ1299795).
+
+One favourable item, ERIC:EJ1507239, reports that the AI-unrestricted group was the condition outperformed, so its direction relative to the AI condition is reversed. These are observations, not an error rate.
+
+**Framing check (question 2):** the 26 groups are framed as reported differences, not resolved contradictions. The caption says "never netted, averaged or voted … not a verdict on which side is right", and no winner, ratio or net value appears. The heading counts in P10-02 are the exception. However, the caption is not the spec caption verbatim, and there is no `differences_to_check` line, no `mixed` column and no reviews band. Quotes are not labelled "Reported finding (authors' words)" (pre-registered §4.1, major item).
+
+**Fix:**
+- Pipeline implements the outcome unit, `differences_to_check`, the mixed column and the reviews band.
+- Minimum before release (Interface): retitle the panel "Findings worded in different directions within a category". Add: "Sentences in a group can concern different outcomes, comparisons or questions; they are not necessarily about the same effect." Label each quote "Reported finding (authors' words)".
+
+**P10-09 (major): 0 flagged gap cells is plausible but not explained to users.** At the spec thresholds, 0 cells are flagged in both builds. Measured on `gap_matrix.json` (234 cells):
+- 36 cells are in excluded columns.
+- 11 cells are in a sparse row (knowledge_retention, 14 records).
+- 163 of the remaining 198 cells (82%) are hatched (low_conf_share ≥ 0.5).
+- 24 cells are plain.
+- 4 cells meet the count rule, and all 4 are hatched with low_conf_share 1.00:
+  - creativity × special needs and disability (n 2, expected 8.0);
+  - accessibility × experimental (n 1, expected 5.4);
+  - privacy × experimental (n 2, expected 19.6);
+  - algorithmic_bias × experimental (n 1, expected 9.6).
+- Row reliability needs fewer than 50% low-confidence category labels. Only 4 of 18 categories pass (from `records_index.json`): accessibility 0.33, motivation 0.43, institutional_governance 0.46, educational_equity 0.47.
+
+So "0 flags" is a property of this corpus, its classifier confidence and these heuristic thresholds. It is not evidence that the corpus has no thin areas. The page states the rule (`gaps.js:78`) but never says that 0 cells are marked, or why. **Fix:** Pipeline adds a computed summary to `gap_matrix.json` (`n_flagged`, `n_meeting_count_rule`, `n_hatched`, `n_sparse_rows`, `rows_reliable`). Interface renders, for example: "In this build 0 cells are marked. 4 cells have far fewer records than expected, but most of their labels are low-confidence, so they are hatched instead of marked. This reflects this corpus, its rule-based classifiers and these thresholds; it is not evidence that no gaps exist." The 4 cells are queued for manual verification by Evidence and Scholar (status `not_checked`). Note that 3 of the 4 are experimental-design cells in ethics-type categories, where the design-grid caveat (P10-10) applies.
+
+**P10-10 (major): the design-grid caveat is missing.** `taxonomy.json` has no `question_type` field, so `gap_matrix_spec.flag_rules.design_grid_caveat` requires the caption to say that few experimental records is not a shortcoming for experience, implementation or ethics questions. No view shows it. **Fix (Interface):** add `gap_matrix_spec.captions.design_grid` under the design-group grid (`gaps.js:80`). Optionally Pipeline exports the captions in `gap_matrix.json`.
+
+**P10-11 (major): the evidence profile implements 4 of the specified facets and none of the boxes.**
+- **Present:** by_design, by_paradigm, by_n_band, by_direction, the causal count and the limitation counts. All four facets sum to `n_records` (18 of 18 profiles, both builds).
+- **Absent:**
+  - label_confidence, by_design_confidence, by_design_group, by_year with the partial year;
+  - the n_band × direction table with the Cheung & Slavin caption, and design_group × direction;
+  - reporting_cues, including causal_language_design_uncertain;
+  - anchor syntheses, the "What this profile cannot tell you" box, the unclassified profile, and the chartable / cross_tables_shown flags.
+- **Zeros:** `_keyed` (`evidence.py:26`) drops facet values whose count is 0. The spec requires every value, including zeros.
+- **Publication-bias caveat:** it appears only in the Evidence Landscape limitations list (`evidence.js:47`). It is not on the direction chart (`shared.js:42`) or the topic-section limitations (`category.js:50-54`) (pre-registered §4.7 item 4).
+
+**Fix:** UI text Interface can add now: the `cannot_tell` caption from `evidence_profile_spec.captions`, and the sentence "Favourable results are more likely to be published, so this corpus likely over-represents them" in the direction-chart caption. Pipeline adds the data facets in a schema bump.
+
+**P10-12 (major): direction and causal-wording counts are shown without an accuracy gate or traceability.**
+- `evaluation.json` has `causal_language` status `not_yet_evaluated`, and has no finding-direction component.
+- Sentence roles have finding precision 0.897 and recall 0.311 (support 167, AI-assisted labels).
+- The profile still shows "N records use causal wording …" (`shared.js:47`) and the direction chart without "Accuracy not yet evaluated" (pre-registered §4.4 item 5).
+- Low finding recall means part of "No result sentence found" is classifier recall, not author behaviour.
+- No profile count opens its records (spec `traceability`; pre-registered §4.3 item 6).
+- The causal flag is not shown on any record card, so no tooltip with the matched cue is possible (§4.4 item 3; the 20-flag sample could not be drawn). Code read: `claims.py` raises the flag only for finding, interpretation or recommendation sentences that are not negated.
+
+**Fix:**
+- Interface adds "Accuracy not yet evaluated" beside both, plus the note "Low recall of result sentences means many records with results are counted as 'no direction'".
+- Pipeline exports per-record flags.
+- Interface links each facet bar to an Explorer filter (Explorer needs direction and flag filters).
+
+**P10-13 (major): taxonomy validity (Scholar's view).**
+- **Distribution** (`aggregates.json`, 3,638 records): personalized_learning 673, institutional_governance 553, learning_achievement 552, critical_thinking 464, motivation 453, academic_integrity 406, automated_assessment 383, educational_equity 342, privacy 342, student_engagement 321, long_term_consequences 290, ai_tutoring 246, teacher_productivity 240, creativity 224, algorithmic_bias 158, accessibility 100, teacher_workload 33, knowledge_retention 14.
+- **Unclassified:** 1,075 (29.5%) records have no category. Multi-labelling is heavy: 449 records carry 3 categories and up to 9 occur.
+- **Low-confidence share** (from `records_index.json`): 0.43 to 0.79 for 17 of 18 categories; only accessibility is lower (0.33).
+- **Too thin for a dedicated view:**
+  - **knowledge_retention:** 14 records; confidence high 0 / medium 3 / low 11; benchmark support 2, recall 0.0.
+  - **teacher_workload:** 33 records, 76% low confidence; benchmark F1 0.33 on support 4.
+  - Both are still offered as full profiles and section bars.
+- **long_term_consequences:** 290 records but benchmark F1 0.0 (support 9), 67% low confidence. Any section reading of it is unsupported.
+- **Is "unclassified" shown honestly?** Partly.
+  - It is stated in the dashboard caption (`dashboard.js`, "N records have no category") and on record cards ("none assigned (unclassified)").
+  - The gap page now lists records with no category by column (fixed at 004a9e4).
+  - But there is no "unclassified" bar on the category chart and no unclassified evidence profile.
+  - The category × population heatmap has no "Population not stated" column, although 1,567 records (43%) have no population (`aggregates.json` `by_population` omits it).
+
+**Fix:**
+- Interface marks knowledge_retention and teacher_workload "few records in this corpus" (counts only, no charts), adds an "Unclassified" bar and a "Population not stated" column, and shows per-category confidence mixes.
+- Scholar decides whether to merge or rename knowledge_retention and teacher_workload in taxonomy v1.1. That needs a version bump and re-labelling of the affected gold (ADR-0004).
+
+**P10-14 (major): the evaluation result is not tied to a rules version.** `data/annotations/benchmark/evaluation_result.json` stores the benchmark hash but no spec versions. After the v1.0.1 change (§E), the published sentence-role metrics describe `claim_cues v1.0.0`, while builds started after 06:47:58 UTC use v1.0.1. **Fix:** Validation stamps the spec versions in the result. Until a counted run 2 (ADR-0004), the methodology page states "Evaluated with claim_cues v1.0.0; the site uses v1.0.1 (adds 6 cue phrases)". Pre-registered §4.8 item 1.
+
+#### Minor
+
+- **P10-15 (minor):** the direction chart passes `multiLabel: true` (`shared.js:41`). That adds the caveat "Records can carry several labels…", which is false here because each record has one record-level direction. Remove it.
+- **P10-16 (minor):** facet order. Directions are ordered positive, mixed, null, negative (`evidence.py:20`), while the spec order is positive, null, negative, mixed, unclear, not_stated. `by_design` is alphabetical, not in precedence order. I accept alphabetical (it implies no hierarchy). The direction order should follow the spec.
+- **P10-17 (minor, latent):** the minimum-N rules are not implemented. The profile rule (n < 5: tables only) and the cross-table rule (n ≥ 20) are absent from the data and from `profileCard`. `chartbridge.barSpecFromEvidenceProfile` has the logic but is unused. There is no effect in this build (smallest category: 14). The conflict minimum of 2 + 2 and the gap row minimum of 20 are implemented.
+- **P10-18 (minor):** gap verification wording. `gaps.js:9` "Confirmed by a person in the corpus and a fresh search" can read as "confirmed gap". Use the spec text: "Checked by a person: few records also found with a targeted search on {date}". Latent, because all cells are `not_checked`.
+- **P10-19 (minor):** the empty conflict state (`shared.js:55`) lacks the spec caveat "This does not mean the findings agree: many result sentences have no detectable outcome or direction."
+- **P10-20 (minor):** the design group id is `qualitative` in `taxonomy.json` but `qualitative_or_mixed` in `gap_matrix.json` (`gaps.py:30-32`), so `groupName` falls back to a humanised id. Use one id.
+- **P10-21 (minor):** naming in `nltk_stats.json`:
+  - `tone_by_year[].share_positive` is a VADER tone share, not a share of directions. It collides with a pre-registered forbidden key name; rename it to `share_tone_positive` at the next schema bump.
+  - The `score` keys (bigram association, TF-IDF cosine, NMF term weight) are not evidence scores. No change needed.
+- **P10-22 (minor):** `n_value` takes the largest participant count from method, finding **and objective** sentences (`claims.py:657-658`). The spec says method or finding sentences only.
+- **P10-23 (minor):** Analyze Your Own Research says "…% of sentences positive, …% negative (VADER)" (`analyze.js:109`). Say "positive tone" and "negative tone".
+- **P10-24 (minor, spec backlog for claim_cues v1.1, dev split only):** `outcome_desirability` treats unlisted outcomes as desirable, so "reduced the correction time" is read as unfavourable. Add time and effort terms after a dev-only check (ADR-0004).
+- **P10-25 (minor):** text-only panels carry no method badge: `analyze.js` "What runs where", `category.js:50`, `dashboard.js` "Where to go next", `evidence.js:42`, `record.js` "Source and attribution". They show no computed output, so this is acceptable. Every data panel and chart is labelled.
+
+### C. Language scan (question 1)
+
+- **Patterns searched:** research shows, studies show, prove(s/n), effective, cause(s), leads to, improve(s), evidence score, quality rating or score, rank(ing), proven, confirmed, research gap, not studied, understudied, sentiment, causation, causal, certainty, majority, consensus, verdict, works.
+- **Results:**
+  - **No hit in EDUINTEL's own voice** states an effect, a proof, a ranking, a proven gap, an effect measure from VADER, or causation from co-occurrence.
+  - **Every hit is a negation or disclaimer**, for example: "not whether any intervention works" (`index.html:33`); "Not a quality or certainty rating" (`labels.js`, `evidence_profile.json`); "co-occurrence in abstracts, not causation" (`labels.js`, `graph.js`, `graph.json`); "VADER … does not measure whether an intervention works" (`analyze.js:87`, shard captions, `nltk_stats.json` caveats); "not a verdict" (`category.js:53`, `shared.js:42,47`); "never a finding that research is missing" (`gaps.js:78`).
+  - **Benign or term-of-art uses:** `gaps.js:9` "caused by retrieval" describes artefacts; `lexicons.json` lists "prove/proven/confirmed" as booster cues; `resources.json` names the "VADER sentiment analyser" (an API title, with the tone caveat); "Beijing Consensus" is an entity name.
+  - **Rankings:** none. Explorer sorts by year or title only, and `category.js` "Example records" is captioned "not a ranking of quality or importance". Citation counts are dated "as reported by the source at the snapshot date" (`record.js`).
+- **Forbidden data keys** (pre-registered §4.2): none of `effect_size`, `quality_score`, `risk_of_bias`, `certainty`, `evidence_score`, `evidence_strength`, `works`, `verdict`, `grade`, `rating`, `rank`, `net_direction`, `pooled_n`, `total_participants`, `gap_score`, `importance`, `priority`, `confirmed_gap` or `severity` appears in any `site/data` file. For `score` and `share_positive`, see P10-21.
+- **VADER isolation (code read):** `evidence.py` and `gaps.py` take no tone input, and conflict items carry no tone. VADER never feeds the profiles, conflicts or gaps.
+
+### D. Pipeline's spec deviations (question 3)
+
+| Deviation | Decision | Reason |
+|---|---|---|
+| `direction` enum lacks `unclear` (mapped to `not_stated` / null) | **Rejected** | It makes "No result sentence found" false for ≥ 597 records (P10-06) |
+| Gap matrix as one cell list with an `"all"` sentinel | **Accepted** | Equivalent to the spec's two grids, and stated in `flag_rule`. Condition: the schema documents the sentinel, and consumers filter on it (Interface now does, P10-01). |
+| `by_n_band` merges `not_reported` and `not_applicable` into `not_stated` | **Rejected** | It hides the difference between an unreported sample and a design with no sample (P10-07) |
+| N band from the largest sample size (`design_rules`: first) | **Accepted** | This is what `evidence_profile_spec` (Evidence's spec) prescribes, and `design_rules.extraction.sample_size.authority` defers banding to it. The objective-sentence scope is a minor deviation (P10-22). The record card should say which value it shows. |
+| Design group `qualitative` → `qualitative_or_mixed` | **Accepted** | Same members (qualitative, mixed_methods) and the gap spec's own id. Use one id across files (P10-20). |
+
+### E. The three strict xfails in the claims tests (question 4)
+
+**Decision: the spec was wrong in both cases; the code follows the spec.**
+
+- **TC14** ("Students who used the AI tutor performed worse on the delayed post-test.", expected role `finding`, direction `negative`). `performed worse` was already a `finding_direction` unfavourable cue, but no finding cue matched the sentence, so the spec could not satisfy its own test case. The sentence is plainly a reported comparative result.
+- **TC26** ("This paper discusses the limitations of large language models for assessment.", expected `objective`). The limitation cue is correctly cancelled by the counter-cue "limitations of large language models", and "discusses" was not an objective cue. Changing the positional fallback would be unprincipled: a fallback should not invent an aim. The missing piece is the standard aim phrase of conceptual and position papers.
+
+**Change made:** `data/metadata/claim_cues.json`, `claim_cues v1.0.1`.
+- Finding phrase cues gain "performed better" and "performed worse".
+- Objective phrase cues gain "this paper discusses", "this article discusses", "this study discusses" and "we discuss".
+- The conflict caption's version string is updated, and a changelog entry is added.
+- **Source of the change:** the spec's own constructed test cases. No benchmark or dev text was used. No test, benchmark or gold file was touched.
+
+**Tests (local `.venv`, Python 3.13):**
+
+| Run | Command | Result |
+|---|---|---|
+| Before the change | `pytest -q tests/unit/test_claims.py` | 85 passed, 3 xfailed |
+| After the change | `pytest -q tests/unit/test_claims.py` | 85 passed, 3 failed |
+| After the change, full suite | `pytest -q` | 4 failed, 758 passed, 1 skipped |
+
+- The 3 failures are `XPASS(strict)` on TC14-role, TC14-direction and TC26-role: the expected values now hold. The 3 `XFAIL` entries in `tests/unit/test_claims.py` (lines 15-21) must be removed by the test owner (Pipeline). Removing them makes the tests stricter, not weaker.
+- The 4th failure in the full suite is the known `test_licensing.py::test_no_25_word_run_of_a_restricted_abstract_outside_its_excerpt`, pending the lead's decision.
+
+**Effect on the built data (build 1 → build 2):**
+- 1 record moved from `not_stated` to `positive`: records_index not_stated 2,918 → 2,917, positive 490 → 491.
+- Displayed finding sentences: 1,785 → 1,787.
+- Conflict groups: 26 → 26. Gap signals unchanged.
+
+**Coordination notes:**
+- The edit was swept into commit d6298fb ("Phase 10: Ethics licensing/provenance review"), which I did not make.
+- Any build started after 06:47:58 UTC uses v1.0.1. A determinism comparison between a v1.0.0 build and a v1.0.1 build will show this one-record difference, which is not nondeterminism.
+
+### F. Panel method labels (question 6)
+
+- Every chart passes through `charts.js` `frame()`, which throws without a `method`.
+- Every data panel sets `method` from `provenance.generated_by` or a literal: "NLTK", "spaCy", "rule-based classifier", "NLTK (in your browser)", "spaCy patterns applied in-browser by a JS matcher — not the spaCy model", "scikit-learn", "source metadata", "curated specification", "benchmark scoring", or "spaCy sentence boundaries + rule-based classifier roles + NLTK VADER tone (exploratory)".
+- The extra labels go beyond CLAUDE.md §6's five, but they are accurate: scikit-learn, source metadata, curated specification and benchmark scoring are what produced those panels. **Accepted.**
+- Only text-only panels lack a badge (P10-25).
+
+### G. Pre-registered checklist results (k of n checked items passed)
+
+| §4 section | Passed | Failed | Not checked | Failed or unchecked items |
+|---|---|---|---|---|
+| 4.1 Language (11) | 10 | 1 | 0 | Quotes in the conflict view are not labelled "Reported finding (authors' words)" (P10-08) |
+| 4.2 Hidden scores (4) | 4 | 0 | 0 | — (see P10-21 on naming) |
+| 4.3 Evidence profiles (9) | 4 | 5 | 0 | All values incl. unclear and zeros (P10-06, P10-07, P10-11); partial year; traceability (P10-12); cannot-tell box; N × direction table (P10-11) |
+| 4.4 Causal cues (5) | 2 | 2 | 1 | Tooltip; accuracy gate (P10-12). 20-flag sample not drawn because flags are not exported per record; code read confirms the exclusions. |
+| 4.5 Conflicts (7) | 4 | 3 | 0 | Source links (P10-03); header counts (P10-02); verbatim caption and differences to check (P10-08). Passed: 2+2 rule stated; order year then id; quotes verbatim 20 of 20 (seed 20261204, both builds; all 221 distinct quotes found verbatim in their record text on build 2); 0 of 221 records retracted |
+| 4.6 Gap matrix (8) | 5 | 3 | 0 | Title (P10-05); design-grid caveat (P10-10); "0 flags" not explained (P10-09, recorded under the rule-stated item). Counts printed: passes at 004a9e4 (code read) |
+| 4.7 Corpus honesty (7) | 5 | 2 | 0 | "Seeded sample, not a census" (P10-04); publication-bias caveat on direction charts (P10-11). Retracted 6 = flow 6; citation counts dated; AI-assisted disclosure present on the methodology page; anchor syntheses not implemented (none mislabelled; Zawacki-Richter et al. 2019 correctly described in `resources.json`). Hand-typed versions: `labels.js` attribution strings now come from `resources.json` (004a9e4); `analyze.js:84` still types "NLTK 3.9.4" (minor) |
+| 4.8 Spec fidelity (4) | 1 | 1 | 2 | Rules version not stamped in the evaluation result (P10-14). Not checked by me: `tests_required` of the profile and gap specs (Quality), and benchmark text in rule files (Validation's automated test). |
+
+### H. Sources
+
+- Project rules: CLAUDE.md §§1, 6, 7, 9, 10; ADR-0001, ADR-0003, ADR-0004, ADR-0006 (`docs/adr/README.md`).
+- Specs: `data/metadata/claim_cues.json` (v1.0.0, v1.0.1), `evidence_profile_spec.json` v1.0.0, `gap_matrix_spec.json` v1.0.0, `design_rules.json` v1.0.
+- Knowledge (Verified 2026-12-03):
+  - `knowledge/evidence-expert/conflicting-results-heterogeneity.md`: comparator and outcome as moderators (P10-08).
+  - `publication-bias-small-study-effects.md`: N × direction caption, no vote counts (P10-02, P10-11).
+  - `causal-language-and-spin.md`: causal flag as a cue reported with its measured precision (P10-12).
+  - `grade-evidence-certainty.md`: string search for certainty labels (§C).
+- Docs: `docs/research-methodology.md` §§2.10-2.12; `docs/advanced-nlp-methods.md` §2.9.
+- Measurements: `site/data/*.json` from builds 1 (06:38 UTC) and 2 (06:53:04 UTC), snapshot 2026-12-04; `site/data/evaluation.json` (benchmark run 1, n = 80 documents, AI-assisted reference labels, not human gold).

@@ -416,3 +416,16 @@ ADR-0006 also records:
 ### Interface: `unclear` direction support, 2026-12-04
 - `shared.js` now reads the direction order from `taxonomy.directions`, with a fallback that includes `unclear`. `labels.js` has a fallback label. The fixtures carry an `unclear` finding.
 - Reported: smoke 119/119 in both modes. Open (minor): no assertion yet on the `unclear` label text. Routed to Quality.
+
+### Handoff: Evidence (Phase 10 validity audit of built outputs), received 2026-12-04
+- 25 findings: 6 blocking (P10-01 already fixed by Interface), the rest major and minor. The overclaiming scan is clean in EDUINTEL's own voice. Conflict quotes are verbatim (221/221).
+- The 3 strict xfails were a **spec** defect. claim_cues.json was bumped to v1.0.1 (6 cue phrases added). No tests, benchmark or gold were touched.
+- **Atlas decisions:**
+  - P10-06 is accepted as **blocking**: "No result sentence found" is false for 597 or more records. Fix: restore `unclear`.
+  - The deviations are accepted or rejected per Evidence's table: `unclear`, `not_reported` and `not_applicable` are restored; the "all" sentinel, the largest-N basis and `qualitative_or_mixed` are kept.
+  - Thin categories (`knowledge_retention` n=14, `teacher_workload` n=33) are kept, with a visible "thin evidence base" notice. "Unclassified" and "Population not stated" are shown as their own bars or columns.
+  - **Benchmark scoring:** run 1 was scored under claim_cues v1.0.0 and the pre-fix pipeline. The final predictions will change (unclear restored, v1.0.1, export fixes). After the final build, Validation will score **run 2**, which will be counted, record the spec versions, and publish run 2 with run 1 disclosed. No tuning on the benchmark.
+- Routed:
+  - Pipeline (batch 3): xfail removal, conflict doi/citation, gap summary, profile facets, n_band values.
+  - Architect: the matching schema fields.
+  - Interface: P10-02 to P10-05, P10-08 to P10-13, plus minors.
