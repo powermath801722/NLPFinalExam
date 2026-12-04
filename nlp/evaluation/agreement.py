@@ -384,3 +384,117 @@ def compute_agreement(a_rows: Sequence[Mapping], b_rows: Sequence[Mapping], *, e
             "study_design": design_agreement(ra, rb, n_boot, seed),
             "taxonomy": taxonomy_agreement(ra, rb, categories, n_boot, seed),
             "sentences": sentence_agreement(ra, rb, n_boot, seed)}
+
+
+# ------------------------------------------------------------------------- CLI
+
+NON_ENGLISH_DEFAULT = ("W7216583169", "W7217592056")
+
+
+def _read_jsonl(path) -> list[dict]:
+    import json
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def agreement_report(bench_dir, *, n_boot: int = 1000, seed: int = 13,
+                     non_english: Sequence[str] = NON_ENGLISH_DEFAULT) -> dict:
+    """agreement.json payload for ``bench_dir`` (pass_a.jsonl vs pass_b.jsonl); no abstract text."""
+    import hashlib
+    import json
+    from pathlib import Path
+
+    from nlp.evaluation.run_eval import SCORED_ENTITY_LABELS
+
+    bench = Path(bench_dir)
+    root = bench.parents[2]
+    a_rows = _read_jsonl(bench / "pass_a.jsonl")
+    b_rows = _read_jsonl(bench / "pass_b.jsonl")
+    with open(root / "data" / "metadata" / "taxonomy.json", encoding="utf-8") as f:
+        cats = [c["id"] for c in json.load(f)["categories"]]
+    full = compute_agreement(a_rows, b_rows, entity_labels=SCORED_ENTITY_LABELS, categories=cats,
+                             n_boot=n_boot, seed=seed)
+    en_only = compute_agreement(a_rows, b_rows, entity_labels=SCORED_ENTITY_LABELS, categories=cats,
+                                n_boot=n_boot, seed=seed, exclude_ids=non_english)
+    sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
+    return {
+        "schema": "eduintel.annotation_agreement", "version": "1.0.0",
+        "stage": "pre-adjudication",
+        "between": "pass A (Validation, AI) vs pass B (Quality, AI): agreement between two AI-assisted "
+                   "passes, not human inter-annotator agreement",
+        "label_provenance": DISCLOSURE,
+        "pass_a_sha256": sha(bench / "pass_a.jsonl"), "pass_b_sha256": sha(bench / "pass_b.jsonl"),
+        "guidelines_version": a_rows[0].get("guidelines"),
+        "definitions": {
+            "kappa": "Cohen's kappa = (p_o - p_e) / (1 - p_e) (Cohen 1960, doi:10.1177/001316446002000104)",
+            "span_f1_exact": "pairwise F1, pass A as reference (F1 is symmetric): same start, end and label",
+            "span_f1_overlap": "same label and at least one shared character (spans are token-aligned, "
+                               "so this is label-match at the token-overlap level); each span matched once",
+            "alpha_masi": "Krippendorff's alpha with MASI set distance, cross-checked against "
+                          "nltk.metrics.agreement.AnnotationTask.alpha (NLTK 3.9.4)",
+            "ci95": "percentile bootstrap over records (documents), n_boot and seed as stated",
+            "sentence_mapping": "pass B sentences (regex split) re-keyed onto pass A spaCy parser sentences "
+                                "(ADR-0002) by shared non-whitespace characters; only one-to-one pairs count",
+        },
+        "bootstrap": {"n_boot": n_boot, "seed": seed},
+        "all_records": full,
+        "english_only": {"excluded_records": sorted(non_english), "entities": en_only["entities"],
+                         "n_records": en_only["n_records"]},
+    }
+
+
+def provenance_payload(agr: Mapping, gold_sha256: str | None, guidelines_sha256: str, *,
+                       taxonomy_labels: Sequence[str], design_labels: Sequence[str]) -> dict:
+    """PROVENANCE.json for the benchmark gold (read by run_eval); ``labels`` fix the scored label lists."""
+    full = agr["all_records"]
+    lp = ("AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI "
+          "agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)")
+    between = "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement)"
+    s = full["sentences"]
+    comps = {
+        "entities": {"agreement": {"between": between, "metric": "span_f1", "n": full["entities"]["n_spans_a"],
+                                   "value": full["entities"]["exact"]["f1"],
+                                   "overlap_f1": full["entities"]["overlap"]["f1"],
+                                   "ci95": full["entities"]["exact"]["ci95"]}},
+        "study_design": {"agreement": {"between": between, "metric": "cohen_kappa", "n": full["study_design"]["n"],
+                                       "value": full["study_design"]["kappa"], "ci95": full["study_design"]["ci95"]}},
+        "taxonomy": {"agreement": {"between": between + "; mean of per-category yes/no Cohen's kappa",
+                                   "metric": "cohen_kappa", "n": full["taxonomy"]["n_docs"],
+                                   "value": full["taxonomy"]["macro_kappa"]["value"],
+                                   "alpha_masi": full["taxonomy"]["krippendorff_alpha_masi"]["alpha"]}},
+        "sentence_roles": {"agreement": {"between": between + "; one-to-one mapped spaCy sentences",
+                                         "metric": "cohen_kappa", "n": s["role"]["n"], "value": s["role"]["kappa"],
+                                         "n_not_one_to_one": s["n_not_one_to_one"]}},
+        "hedge_negation": {"agreement": {
+            flag: {"between": between + "; one-to-one mapped spaCy sentences", "metric": "cohen_kappa",
+                   "n": s[flag]["n"], "value": s[flag]["kappa"]} for flag in ("hedged", "negated")}},
+    }
+    comps["taxonomy"]["labels"] = sorted(taxonomy_labels)
+    comps["study_design"]["labels"] = sorted(design_labels)
+    for c in comps.values():
+        c.update({"label_provenance": lp, "kind": "ai_assisted", "human_spot_check_n": 0})
+    return {"split": "benchmark", "guidelines_version": "guidelines-v1.1", "guidelines_sha256": guidelines_sha256,
+            "gold_sha256": gold_sha256, "components": comps,
+            "finding_direction_agreement": {"between": between, "metric": "cohen_kappa", "n": s["direction"]["n"],
+                                            "value": s["direction"]["kappa"]}}
+
+
+def _main(argv: Sequence[str] | None = None) -> int:
+    import argparse
+    import json
+    from pathlib import Path
+
+    ap = argparse.ArgumentParser(description="Pre-adjudication agreement between benchmark passes A and B.")
+    ap.add_argument("--bench", default="data/annotations/benchmark")
+    ap.add_argument("--n-boot", type=int, default=1000)
+    ap.add_argument("--seed", type=int, default=13)
+    a = ap.parse_args(argv)
+    rep = agreement_report(a.bench, n_boot=a.n_boot, seed=a.seed)
+    out = Path(a.bench) / "agreement.json"
+    out.write_text(json.dumps(rep, ensure_ascii=False, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())

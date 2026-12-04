@@ -38,8 +38,16 @@ def taxonomy_data() -> dict[str, Any]:
     gap = load_spec("gap_matrix_spec")
     import json
     kinds = json.loads((Path(__file__).resolve().parents[2] / "nlp" / "patterns" / "entity_kinds.json").read_text("utf-8"))
+    sections = sorted(((s["order"], key, s) for key, s in tax["app_sections"].items() if s.get("role") != "facet_all"))
+
+    def view_of(cid: str) -> str | None:
+        for _, key, s in sections:
+            if cid in s["primary_categories"]:
+                return key
+        return None
+
     cats = [{"id": c["id"], "name": c["label"], "definition": c["definition"], "inclusion": list(c["include_rules"]),
-             "exclusion": list(c["exclude_rules"]), "view": None} for c in tax["categories"]]
+             "exclusion": list(c["exclude_rules"]), "view": view_of(c["id"])} for c in tax["categories"]]
     labels = []
     for i, lab in enumerate(dr["precedence"]):
         d = dr["labels"][lab]
@@ -68,11 +76,8 @@ def taxonomy_data() -> dict[str, Any]:
 
 
 def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_ok: int,
-              records_by_source: Mapping[str, Sequence[Mapping[str, Any]]]) -> dict[str, Any]:
+              records_by_source: Mapping[str, Sequence[Mapping[str, Any]]], fc: Mapping[str, Any]) -> dict[str, Any]:
     """flow.json: Curator's counts (flow_counts.json) plus the labelled build-time screening stage."""
-    fc = load_spec("flow_counts") if False else None
-    import json
-    fc = json.loads((Path(__file__).resolve().parents[2] / "data" / "metadata" / "flow_counts.json").read_text("utf-8"))
     fl = load_spec("flow_labels")
     labels_all = fl["flow_json_labels"]["labels"]
     bt = {KEY_NO_AI: len(screen.excluded[KEY_NO_AI]), KEY_PASSING: len(screen.excluded[KEY_PASSING])}
@@ -96,9 +101,9 @@ def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_o
     labels[KEY_PASSING] = labels_all.get(KEY_PASSING, "AI mentioned only in passing") + " (build-time screening of ERIC records)"
     checks = [
         ("identified_total == identified_openalex + identified_eric",
-         fc["identified_total"] == sum(s["records_retrieved"] for s in sources)),
+         fc["identification"]["identified_total"] == sum(s["records_retrieved"] for s in sources)),
         ("screened == identified_total - duplicates_total - retracted - no_abstract",
-         screened == fc["identified_total"] - removed["duplicates_total"] - removed["retracted"] - removed["no_abstract"]),
+         screened == fc["identification"]["identified_total"] - removed["duplicates_total"] - removed["retracted"] - removed["no_abstract"]),
         ("records_in_map == screened - sum(excluded), including the build-time screening stage",
          n_in_map == screened - sum(excluded.values())),
         ("build-time screening excludes ERIC records only",
@@ -113,7 +118,7 @@ def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_o
         "generated_from": ("data/metadata/flow_counts.json (counts by Curator, 2026-12-04) plus build-time screening "
                            f"of ERIC records by pipeline.build (criteria I5(b) and I6, {screen.criteria_version}, "
                            f"tau = {screen.tau}, untuned default)"),
-        "identification": {"sources": sources, "records_identified": fc["identified_total"],
+        "identification": {"sources": sources, "records_identified": fc["identification"]["identified_total"],
                            "removed_before_screening": removed},
         "screening": {"method": ("Stage 1, automated metadata rules applied by acquisition (abstract length, year, "
                                  "language, document type). Stage 2, build-time screening applied by pipeline.build to ERIC "
@@ -195,7 +200,15 @@ def lexicons_data() -> dict[str, Any]:
 
 def resources_data() -> dict[str, Any]:
     r = load_spec("resources")
-    return {"groups": [{"id": g["id"], "title": g.get("title") or g["id"], "items": g["items"]} for g in r["groups"]]}
+    lic = load_spec("licences")
+    base = "https://github.com/powermath801722/NLPFinalExam"
+    terms = {"openalex_acknowledgement": lic["sources"][0]["terms_url"], "eric_acknowledgement": lic["sources"][1]["terms_url"]}
+    items = [{"title": f"Attribution text: {k}", "url": terms.get(k, base), "description": v,
+              "kind": "attribution", "doi": None, "licence": None, "verified": lic["verification_date"]}
+             for k, v in sorted(lic["attribution"].items())]
+    groups = [{"id": g["id"], "title": g.get("title") or g["id"], "items": g["items"]} for g in r["groups"]]
+    groups.append({"id": "licences_and_attribution", "title": "Licences and attribution strings", "items": items})
+    return {"groups": groups}
 
 
 def retracted_data() -> dict[str, Any]:

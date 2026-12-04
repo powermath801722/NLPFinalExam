@@ -84,7 +84,6 @@ def analyze_corpus(records: Sequence[Mapping[str, Any]], nlp: Any, *, n_process:
         tds[i] = textdoc_from_spacy(doc, outs[i]["sentences"])
     timings["spacy"] = time.perf_counter() - t0
     t1 = time.perf_counter()
-    title_tds = list(an.light_titles([r.get("title") or "" for r in records])) if hasattr(an, "light_titles") else None
     for i, r in enumerate(records):
         ttd = an.title_doc(r.get("title") or "")
         bundles[i] = an.classify_one(r, outs[i], tds[i], ttd)

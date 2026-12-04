@@ -56,6 +56,9 @@ def topics_data(m: CorpusMatrix, *, candidates: Sequence[int] = CANDIDATE_K,
     """Return ``(data payload, model-selection table)``; the table goes to the build report."""
     x = TfidfTransformer(sublinear_tf=True).fit_transform(m.counts).tocsr()
     table: list[dict[str, Any]] = []
+    candidates = [k for k in candidates if k < min(x.shape)]
+    if not candidates:
+        raise ValueError(f"corpus too small for the NMF candidate list: matrix shape {x.shape}")
     best: tuple[float, int, NMF] | None = None
     for k in candidates:
         main = _fit(x, k, random_state, "nndsvda")
