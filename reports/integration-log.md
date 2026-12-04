@@ -486,3 +486,24 @@ ADR-0006 also records:
 - Open:
   - no human screen-reader pass;
   - Explorer has no direction filter, so profile facets are not linked to filtered record lists (the P10-12 traceability item, recorded for the final report).
+
+### Handoff: Pipeline (Phase 10 batches 1–4, final build), received 2026-12-04
+- The build gives 95 files, 18.6 MB (4.24 MB gzip), in 181.5 s. Two separate-process builds are **byte-identical** except build_info.
+- Atlas re-run of `pytest -q`: **2 failed, 822 passed, 1 skipped**.
+- Licensing:
+  - 20 excerpts changed (6 by the cross-record rule, 14 by the title rule).
+  - The 25-word tests (stricter, deterministic, no exemptions) **pass** on every PYTHONHASHSEED from 0 to 5.
+  - **Atlas accepts** the `open_twins_of_restricted` rule. One open record (W3109803934) that shares a 25-word run with a restricted abstract is shown as a restricted excerpt, following "when unsure, restricted".
+- Failure 1: `test_cumulative_restricted_text_per_record_stays_within_the_budget`, at an 8-word window, finds 353 records over budget. The matches are mostly stock phrases shared across unrelated records.
+  - Sensitivity, as records over budget per window size: 8 words → 352, 10 → 82, 12 → 29, 15 → 11, 20 → 2.
+  - Pipeline's rewrite (attribute strings to their enclosing record) was **denied by the permission system**. Atlas will not apply it on Pipeline's behalf. This goes to the **project lead** (decision 9).
+- Failure 2: evaluation `spec_versions` is missing. Validation run 2 will fix it.
+- Done:
+  - takedowns.json and its build check;
+  - author-name cleaning (20 strings removed);
+  - schema 1.2.0 fields, flow stages, the `unclear` direction;
+  - total-order cue sort and EDUINTEL_N_PROCESS;
+  - `pipeline/staging.py`;
+  - xfails removed (the claims tests now pass as normal tests);
+  - boilerplate stripping (5 pieces);
+  - kwic n_dropped.

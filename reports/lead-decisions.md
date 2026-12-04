@@ -39,3 +39,24 @@ These are collected during Step 6 and raised before any Netlify deploy, as instr
 - **(c)** Accept as is. The site and reports already say "AI-assisted reference labels, not human gold".
 
 **Default if no decision:** (c), with the disclosure kept.
+
+## 9. Cumulative 100-word excerpt test (added 2026-12-04)
+
+**Context.** A stricter licensing test was added in Phase 10. It counts every 8-word phrase of a copyright-restricted abstract that appears anywhere on the site. With that rule, 353 records exceed 100 words. The extra matches are almost all stock phrases that unrelated records happen to share (e.g. "the results of this study indicate that the").
+
+How the count changes with phrase length (records over budget):
+
+| Phrase length | 8 words | 10 | 12 | 15 | 20 |
+|---|---|---|---|---|---|
+| Records over budget | 352 | 82 | 29 | 11 | 2 |
+
+The separate 25-word cross-record test passes, and every record's own excerpt is 100 words or fewer.
+
+**What happened.** The build agent tried to rewrite the test so that it counts only text attributed to the record itself. The permission system blocked that edit as a possible weakening of a test, so it was not applied.
+
+**Options.**
+- **(a)** Keep the 8-word test and accept that it fails, with the failure disclosed.
+- **(b)** Approve the attributed version: count a record's own excerpt, plus any 25-word or longer run of its abstract shown elsewhere.
+- **(c)** Use a longer phrase window (e.g. 20 words), with a data fix for the 2 remaining records.
+
+**Atlas recommendation:** (c) with 20 words plus a data fix for the 2 records, or (b). Either keeps a real cross-record check without counting stock phrases.
