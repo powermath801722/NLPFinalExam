@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-04. **Owner:** Atlas (orchestrator), with Netlify (netlify-engineer).
 
-**Status: READY TO DEPLOY ONCE LEAD DECISION 1 IS MADE. NOT DEPLOYED.** No Netlify site has been created, the Netlify CLI has not been run, and nothing is live. Production needs the project lead's explicit go-ahead (`reports/lead-decisions.md`, item 5).
+**Update (2026-12-04): DEPLOYED to https://nlpfinal-eduintel.netlify.app under ADR-0007 after the lead's decisions; see `reports/live-verification.md`.** Original status at the time of this report: READY TO DEPLOY ONCE LEAD DECISION 1 IS MADE. NOT DEPLOYED. No Netlify site has been created, the Netlify CLI has not been run, and nothing is live. Production needs the project lead's explicit go-ahead (`reports/lead-decisions.md`, item 5).
 
 The runbook is `docs/deploy.md`. Netlify rewrote it against the documentation it fetched on 2026-12-04.
 

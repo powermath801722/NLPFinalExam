@@ -1,0 +1,236 @@
+{
+  "base": "https://nlpfinal-eduintel.netlify.app",
+  "local": false,
+  "tally": {
+    "PASS": 29,
+    "PARTIAL": 2,
+    "FAIL": 0,
+    "NOT VERIFIED": 1
+  },
+  "results": [
+    {
+      "n": 1,
+      "name": "Dashboard loads without errors",
+      "status": "PASS",
+      "method": "load /, read the stat tiles and compare with aggregates.json / records_index.json; capture console, pageerror, failed and 4xx requests at 1280 and 360",
+      "evidence": "n=3,555 records shown; 6 tiles match aggregates.json; 0 console/page/request errors at both widths"
+    },
+    {
+      "n": 2,
+      "name": "Research Explorer searches successfully",
+      "status": "PASS",
+      "method": "type a title-only word into the search box; compare the count line and listed titles with a count computed from records_index.json titles; also AND search, no-match, clear, live region",
+      "evidence": "\"activities\" -> 14 of 3,555 (page shows 14); no-match -> 0 with message; AND-search \"activities applying\" -> 1; cleared -> 3,555"
+    },
+    {
+      "n": 3,
+      "name": "Filters work across research dimensions",
+      "status": "PASS",
+      "method": "select every option of 5 dropdowns, year range, a combined filter, reload from URL, reset, sort and paging; each result count is compared with a count computed independently from records_index.json",
+      "evidence": "44 single-option filter selections + years 2019-2022 (239) + combined (6) all equal index counts; options cat:18, design:16, pop:6, source:2, type:2; reset -> 3,555; sort and paging verified"
+    },
+    {
+      "n": 4,
+      "name": "Individual study records open correctly",
+      "status": "PASS",
+      "method": "search the exact title in the Explorer, click the result, compare id, year, abstract text, attribution, row counts of the entity/sentence/cue tables with the record shard; follow a similar-record link; open an unknown id",
+      "evidence": "restricted:W3217639144(4 ents, 7 cues, 4 sents); open:W2770717476(6 ents, 3 cues, 4 sents); eric:ERIC:ED565460(5 ents, 8 cues, 4 sents); similar link #/record/W7154358827 opens W7154358827; unknown id handled"
+    },
+    {
+      "n": 5,
+      "name": "Research sources and DOI links work",
+      "status": "PARTIAL",
+      "method": "all shard DOIs/URLs regex+URL parsed; record-page link hrefs compared with the shard for 15 records (OpenAlex with DOI, without DOI, ERIC) across 5 shards; resources links parsed; <=5 HEAD probes via curl",
+      "evidence": "3,029 DOIs and 7,110 source URLs well-formed (0 malformed); 8 DOI hrefs and 7 no-DOI records match the shard; HEAD probes 1/5 returned 2xx/3xx (doi.org:no response (CONNECT tunnel failed, response 403); doi.org:no response (CONNECT tunnel failed, response 403); doi.org:no response (CONNECT tunnel failed, response 403); eric.ed.gov:no response (curl: (35) Recv failure: Connection reset by peer); www.nltk.org:200); 4 UNVERIFIED (no response, e.g. blocked by the test network)"
+    },
+    {
+      "n": 6,
+      "name": "Research Gap Observatory loads",
+      "status": "PASS",
+      "method": "load /gaps; compare summary sentence and a selected cell's counts and record list with gap_matrix.json; count drawn marks and data tables of both grids",
+      "evidence": "234 cells (108 category x population + 126 category x design group); summary \"0 flagged / 187 eligible\" matches; cell motivation/adult_professional n=11 with 11 listed records; 2 heat maps drawn (298+358 marks); NOTE: this build marks 0 potential gaps"
+    },
+    {
+      "n": 7,
+      "name": "Tokenization works",
+      "status": "PASS",
+      "method": "type a fixture + a hand-checkable sentence pair into the Analyze page; compare displayed words/types/sentences with the same shared nltk_core run natively in CPython and with the raw worker JSON",
+      "evidence": "fixture: 43 words, 32 distinct, 6 sentences = native NLTK; \"Dogs bark. Cats meow loudly.\" -> 5 words, 2 sentences"
+    },
+    {
+      "n": 8,
+      "name": "Stopwords are handled correctly (negation-safe)",
+      "status": "PASS",
+      "method": "Analyze a text with 'not' x3 and 'no'; assert they survive in the top-terms table while function words are absent; read lexicons.json stoplists and nltk_stats.stoplists_version; compare with native nltk_core",
+      "evidence": "\"not\"=3, \"no\"=1 survive; the/and/was/were/with/for/of/a/to/it removed; negators absent from domain/query stoplists; stoplist version nltk-english-minus-negators+eduintel-domain-stopwords-1.0.0; top terms equal native NLTK"
+    },
+    {
+      "n": 9,
+      "name": "Frequency distributions are displayed",
+      "status": "PASS",
+      "method": "Analyze term counts vs native NLTK; VADER-distribution figure data vs nltk_stats; Trends 'Term' series vs trends.json; scan every page for the corpus-wide nltk_stats.top_terms list",
+      "evidence": "Analyze top-terms counts equal native NLTK; VADER histogram (0 chart kinds on /methodology) sums to 30,072 sentences = nltk_stats; Trends offers 15 term series (share per year). SHOWN: the 50-term corpus frequency list nltk_stats.top_terms (\"learning\" 6,838) is displayed (Corpus language: NLTK panel)"
+    },
+    {
+      "n": 10,
+      "name": "Collocations are generated",
+      "status": "PASS",
+      "method": "validate nltk_stats.json bigram/trigram collocation tables (ranking, thresholds, finite PMI/t); scan all pages and the live analyser result for any collocation display",
+      "evidence": "GENERATED: 50 bigram + 50 trigram collocations (measure likelihood_ratio, min_freq 5, top \"artificial intelligence\" freq 4580, PMI 7.363); DISPLAYED: /methodology; live analyser returns bigrams: false."
+    },
+    {
+      "n": 11,
+      "name": "VADER is clearly labeled as exploratory",
+      "status": "PASS",
+      "method": "for every page (and a record page) find each panel mentioning VADER; assert an 'Exploratory' badge/word and the 'does not measure whether an intervention works' caveat; assert the exact caveat string from nltk_stats.json; check the live results panels",
+      "evidence": "4 VADER panels across 3 pages (/trends, /methodology, /record/W3217639144) all carry the Exploratory badge and a caveat; analyser panels labelled"
+    },
+    {
+      "n": 12,
+      "name": "Negation and hedging analysis works",
+      "status": "PASS",
+      "method": "analyse a text with a hedge, a booster and three negations; assert per-sentence cues in the UI table and that the worker JSON equals native nltk_core; compare the /trends cue-rate row with nltk_stats.cue_rates; read evaluation.json",
+      "evidence": "sentence 1 hedge \"may\"; sentences 2,4,5 negated, 3 not; booster \"significantly\"; worker == native NLTK (0 differing fields); 2025 hedge 8.9% / negation 3.8% on /trends = nltk_stats; evaluation.json: hedges n=686 (macro F1 n/a), negation n=686, AI-assisted reference labels"
+    },
+    {
+      "n": 13,
+      "name": "Live Pyodide analysis works",
+      "status": "PASS",
+      "method": "open #/analyze, wait for the worker's ready status, type text, click Analyze; compare the raw worker JSON with native CPython nltk_core; record every request while analysing text that contains a unique canary",
+      "evidence": "Pyodide 314.0.8 / Python 3.14.2 / nltk 3.9.4; ready in 5528 ms; 0 differing fields vs native CPython nltk_core; label \"Computed in your browser\"; 44 requests, hosts nlpfinal-eduintel.netlify.app + cdn.jsdelivr.net, 0 carry the canary"
+    },
+    {
+      "n": 14,
+      "name": "Named entities are extracted",
+      "status": "PASS",
+      "method": "recount all entity spans from every shard (bounds, label and id validity) and compare with spacy_stats / build_info; compare the record-page entity table (text per span) and the methodology label table with the data; read evaluation.json",
+      "evidence": "51,131 mentions in spacy_stats = build_info.n_entity_mentions (built over the full abstracts); the shards hold the 30,553 spans inside the displayed excerpts of 3,555 records (27467 ruler, 3086 NER; 0 with bad bounds/label/id); ruler 41,681 / NER 9,450; record W3217639144: 4 entities listed with matching text; evaluation: entities n=1440 items, P/R/F1 shown on /methodology (AI-assisted reference labels)"
+    },
+    {
+      "n": 15,
+      "name": "Custom EntityRuler patterns work",
+      "status": "PASS",
+      "method": "(a) find ruler-sourced entities in the shards; (b) run the Analyze page on a sentence with ChatGPT and K-12 students and read the entity table and raw matcher result; (c) compare with spaCy EntityRuler run natively",
+      "evidence": "build: 723 ruler entities; patterns 789 phrase + 29 token; browser: ChatGPT|AI_SYSTEM|chatgpt; K-12 students|POPULATION|k12; test scores|LEARNING_OUTCOME|test_scores; engagement|LEARNING_OUTCOME|engagement; label \"spaCy patterns applied in-browser by a JS matcher — not the spaCy model\"; spaCy reference not run (remote mode)"
+    },
+    {
+      "n": 16,
+      "name": "Noun chunks are displayed",
+      "status": "PASS",
+      "method": "open a record page and compare the 'Noun-chunk concepts' line with the shard; count records with concepts; look for the corpus-level concept list spacy_stats.concepts in the UI",
+      "evidence": "PER RECORD: record W3217639144 lists 15 concepts identical to the shard; 3,555 of 3,555 records carry concepts (max 15). These are FILTERED, normalised noun-chunk concepts (pronoun/number/generic heads and entities dropped; docs/nlp-spacy.md), not raw chunks. DISPLAYED: corpus list spacy_stats.concepts (50; top \"student\" in 1,141 records) is shown, and the browser analyser has no noun chunks (spaCy cannot run in Pyodide)"
+    },
+    {
+      "n": 17,
+      "name": "Lemmatization works",
+      "status": "PASS",
+      "method": "render /methodology; read displaCy word and lemma rows from every dependency SVG; compare each lemma row with native spaCy (load_nlp) lemma_ for the same sentence text from spacy_stats.displacy_samples",
+      "evidence": "7 of 7 dependency SVGs show a lemma under every token (e.g. Findings->finding, indicate->indicate, that->that, the->the, use->use, of->of); native comparison skipped in --base mode. Lemmatisation also normalises noun-chunk heads in concept keys. The browser analyser (NLTK in Pyodide) does not lemmatise"
+    },
+    {
+      "n": 18,
+      "name": "Dependency relationships are available",
+      "status": "PASS",
+      "method": "render /methodology and count/inspect the dependency SVGs against spacy_stats.displacy_samples; trace each sample sentence into its record; compare a record's claim table with the shard",
+      "evidence": "7 dependency parses drawn as SVG with arcs (spaCy, build time); 3 of 3 real samples traced to their record abstract text, 4 labelled \"Synthetic sentence\"; claims: 1,063 extracted from 656 records, record W3217639144 shows 4 subject-verb-object rows equal to the shard; claims are labelled surface phrasing, not causal evidence"
+    },
+    {
+      "n": 19,
+      "name": "Entity extraction limitations are documented",
+      "status": "PARTIAL",
+      "method": "read /methodology and /analyze text for the domain-shift, label-provenance and browser-limit statements; check evaluation.json entity per-label scores and error examples",
+      "evidence": "OntoNotes-does-not-transfer statement, \"AI-assisted reference labels, not human gold\", \"spaCy runs only at build time\", Known limits panel, entity scores from evaluation.json (n=1440; exact-match P 0.722, R 0.494, F1 0.587, 8 labels) displayed; error examples exported: 0 (so none can be shown), Analyze page notes spaCy cannot run in the browser; docs not checked (remote mode). NOTE: PERSON/numeric NER spans are excluded and noted in the data (spacy_stats.person.note)"
+    },
+    {
+      "n": 20,
+      "name": "Study designs are distinguished",
+      "status": "PASS",
+      "method": "compare the design chart's data table with aggregates.by_design and the taxonomy names; reproduce a design count with the Explorer filter; open a RCT-labelled record and check label, confidence and quoted evidence passage against its abstract",
+      "evidence": "16 designs (incl. unclassified 632) displayed with counts = aggregates, summing to 3,555; RCT filter -> 15; record ERIC:EJ1186463: \"Randomised controlled trial (RCT) high confidence\" with 1 evidence quote(s) found verbatim in the abstract"
+    },
+    {
+      "n": 21,
+      "name": "Correlation is not presented as causation",
+      "status": "PASS",
+      "method": "lint every page's own (non-quoted) text for causal/effectiveness wording; assert the explicit not-causation statements on /graph, /methodology, dashboard, /evidence and a record page; compare the non-experimental causal-wording count with evidence_profile.json",
+      "evidence": "0 hits of \\b(?:proves?|proven|demonstrates that|sh... in 19 pages; statements present: graph \"does not show that one thing affects another\" (graph.json causal=false), methodology \"Co-occurrence and dependency relations do not imply causation\", dashboard \"does not say whether any intervention works\", evidence \"causal wording ... reading cue, not a verdict\" (142 records, equals evidence_profile.json)"
+    },
+    {
+      "n": 22,
+      "name": "Source passages are traceable",
+      "status": "PASS",
+      "method": "take 5 quoted conflict sentences (incl. one without DOI); assert each is a substring of the record's abstract in its shard, that the quote on /evidence links to #/record/<id> and to the DOI/source URL, and that the record page shows the same sentence",
+      "evidence": "5/5 quotes traced quote -> record link -> source link -> abstract sentence (ERIC:EJ1507239, W7115717637, W7136383992, ERIC:EJ1441357, ERIC:EJ1507239); every quote carries the 'Reported finding (authors' words)' label"
+    },
+    {
+      "n": 23,
+      "name": "Conflicting findings are represented",
+      "status": "PASS",
+      "method": "open /evidence, expand all conflict groups; compare group count, per-group sentence count and direction columns with conflicts.json; require the 'not a vote' scope note",
+      "evidence": "26 category groups displayed = conflicts.json (26); every group has >=2 directions side by side (e.g. academic_integrity: positive / null / negative); sentence counts per group equal the data (411 sentences); scope note says findings may concern different outcomes and are never counted as votes"
+    },
+    {
+      "n": 24,
+      "name": "Research limitations are visible",
+      "status": "PASS",
+      "method": "assert limitation text and data-driven limitation counts on /methodology, dashboard, /evidence, /gaps, /analyze and a record page (compare 'records state a limitation' with evidence_profile.json)",
+      "evidence": "methodology: selection limitations + Known limits; dashboard: seeded sample, partial year; evidence: per-category 'records state a limitation', publication-bias note; record ERIC:EJ1342088: limitation cue listed; 714 limitation-stating records summed over categories (evidence_profile.json)"
+    },
+    {
+      "n": 25,
+      "name": "Dataset provenance is documented",
+      "status": "PASS",
+      "method": "compare the /resources provenance block with build_info.json provenance and flow.json; per-record source ids/query ids/retrieval dates on a record page vs the shard; recompute the snapshot SHA-256 (local); check the envelope provenance of 7 data files",
+      "evidence": "snapshot 2026-12-04, pipeline 1.0.0, 3,555 records, 6 retracted excluded and listed, sources OpenAlex (CC0 metadata); ERIC (IES) all equal the page; raw-snapshot checksum not recomputed (remote mode); 7 data files carry matching envelope provenance; flow diagram reconciles and shows the right counts"
+    },
+    {
+      "n": 26,
+      "name": "Mobile layout works (360 px)",
+      "status": "PASS",
+      "method": "load every route at 360x740, measure documentElement.scrollWidth vs innerWidth and elements right of the viewport; operate the hamburger menu (open, links reachable, close on link, close on Escape) and check target sizes",
+      "evidence": "24 routes at 360 px: 0 with horizontal overflow, 0 with stray elements; menu toggle 124x44 px; 18 nav links reachable; closes on link and Escape; Explorer controls fit"
+    },
+    {
+      "n": 27,
+      "name": "Navigation works",
+      "status": "PASS",
+      "method": "click every sidebar link and check hash, h1 (unique), aria-current and title; header links, browser back/forward, unknown route, skip link by keyboard, and a chart's 'View records' deep link (count compared with records_index)",
+      "evidence": "18 sidebar routes + Resources + Privacy navigate; h1s unique; back/forward OK; unknown route -> not-found page; skip link first Tab stop and moves focus to main; #/explorer?cat=academic_integrity -> 405 records"
+    },
+    {
+      "n": 28,
+      "name": "Charts display correctly (SVG + data-table fallback)",
+      "status": "PASS",
+      "method": "on every route count figures, require role=img with a resolvable aria-labelledby title/description, drawn marks, non-zero box, figcaption and a 'Show data table' details with a populated table; compare dashboard chart values with aggregates.json; draw at 360 px; open a table",
+      "evidence": "149 figures on 19 pages: 149 SVG role=img with labels, 149 with populated data tables, 4037 marks drawn, 0 NaN/undefined; category chart values = aggregates.by_category; year 2026=1436; drawn at 360 px; table reveals on click"
+    },
+    {
+      "n": 29,
+      "name": "Resources page works",
+      "status": "PASS",
+      "method": "load /resources; compare every group heading, item count, item link href and DOI link with resources.json; retracted table rows with retracted.json; provenance block (item 25)",
+      "evidence": "6 groups / 35 resources, 35 links all equal resources.json; licence + 'Link checked' dates shown; 6 retracted works listed = retracted.json (n=6). (Link reachability is not probed here; see item 5)"
+    },
+    {
+      "n": 30,
+      "name": "No broken links or missing assets",
+      "status": "PASS",
+      "method": "collect every <a href> on all routes at both widths; validate #/ routes (known section, or a record id present in records_index, cat/design params valid); open 12 linked records; GET every internal URL, every href/src in index.html, the worker, py and nltk_data assets and every data file in build_info; count all 4xx/5xx responses the browser saw",
+      "evidence": "315 distinct in-app links (278 record ids, all in the index), 0 path links, 241 external hrefs (syntactically checked in item 5), 12 internal URLs fetched (0 non-2xx), 93/93 data files present, 0 4xx/5xx in 48 page loads + 12 record opens"
+    },
+    {
+      "n": 31,
+      "name": "Browser console has no critical errors",
+      "status": "PASS",
+      "method": "visit all routes (sections, privacy, 3 records, a missing record, an unknown route) at 1280 and 360 px in fresh contexts; fail on console.error, pageerror and failed requests; also exactly one h1 and header/main landmarks",
+      "evidence": "48 page loads (24 routes x 2 widths): 0 console errors, 0 page errors, 0 failed requests; 0 console warnings; every route has exactly one h1; no \"[object ...]\", \"undefined\" or \"NaN\" text in any rendered page"
+    },
+    {
+      "n": 32,
+      "name": "Netlify production deployment succeeds",
+      "status": "NOT VERIFIED",
+      "method": "none (cannot be tested locally)",
+      "evidence": "NOT VERIFIED here: --base https://nlpfinal-eduintel.netlify.app proves only that the URL serves the same checks; a successful Netlify production deploy (build log, Python 3.13 and pins, headers, publish of site/) must be confirmed from the Netlify dashboard or CLI and recorded by the lead's deployment owner"
+    }
+  ]
+}

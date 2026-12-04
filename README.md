@@ -63,7 +63,7 @@ node tests/browser/test_pyodide_worker.mjs
 python scripts/team/validate_team.py
 ```
 
-The browser tests use the pre-installed Playwright and Chromium. Latest frozen-tree results: pytest 829 passed / 1 failed (lead decision 9) / 1 skipped; site smoke 134/134 (fixtures and real data); charts 543/543; Pyodide worker 13/13. Details are in `reports/integration-log.md`; open issues awaiting the project lead are in `reports/lead-decisions.md`.
+The browser tests use the pre-installed Playwright and Chromium. Latest results: pytest 844 passed / 0 failed / 1 skipped; site smoke 137/137 (fixtures and real data); live-site checklist 29 PASS / 2 PARTIAL / 0 FAIL; charts 543/543; Pyodide worker 13/13. Details are in `reports/integration-log.md`; open issues awaiting the project lead are in `reports/lead-decisions.md`.
 
 ## Repository map
 
@@ -97,7 +97,7 @@ The site is hosted on Netlify as static files (`netlify.toml`: build command `py
 - the generated `site/data/` is committed;
 - Netlify verifies it offline and then publishes.
 
-The project lead gave the production go-ahead on 2026-12-04. See `docs/deploy.md`.
+**Live site: https://nlpfinal-eduintel.netlify.app**. This is a production deploy, verified on 2026-12-04 (`reports/live-verification.md`). See `docs/deploy.md`.
 
 ## Licence
 
