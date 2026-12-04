@@ -335,3 +335,20 @@ ADR-0006 also records:
   - no design cue for conceptual or position papers;
   - non-English abstracts.
 - Minor: canonicalise ERIC ids in the scorer before any run 2.
+
+### Handoff: Pipeline (full build), received 2026-12-04
+- `python -m pipeline.build` writes 95 schema-valid files: 18.4 MB, or 4.2 MB gzip, against a 25 MB budget. Pipeline reported 169.6 s in-process. The analysis covers 3,638 records, after 164 ERIC records were removed by build-time screening. The topic model is NMF with k=6, exploratory. The build has 26 conflict groups and 0 flagged gap cells at the spec thresholds.
+- Atlas re-run of `pytest -q`: **1 failed, 758 passed, 1 skipped, 3 xfailed**.
+- The failure is `test_no_25_word_run_of_a_restricted_abstract_outside_its_excerpt`, with 3 offenders. Atlas traced them:
+  - Two are restricted records, each showing its own excerpt (no more than 100 words), where that excerpt shares 25+ words verbatim with a *different* restricted abstract (W2809428505/W7160504289 and W3215021720/W3118630601). The test maps each shingle to only one record id.
+  - One is a 26-word CC0 title (W4408028254) whose abstract starts with that title.
+  - Pipeline's handoff wrongly called W2809428505 open-tier; it is restricted.
+- Pipeline's proposed exemption to the test was **denied by the permission system** as possible test-weakening. Atlas will not apply it on Pipeline's behalf. The decision goes to the project lead, with Ethics' opinion requested.
+- `test_site_smoke.mjs --real`: 102/114. The failures are a mix of fixture-specific assertions and genuine issues (Tab order, record wording, author search, gap inspector). Routed to Interface.
+- Phase 9 and Phase 10 have been launched in parallel:
+  - Interface: real-data fixes.
+  - Quality: Phase 9 QA (full suite, worker, privacy canary, axe, determinism).
+  - Ethics: licensing and provenance review, including an opinion on the failing test.
+  - Evidence: validity audit of the built outputs.
+  - Architect: schema deviations and deploy feasibility.
+  - Lex: NLTK↔spaCy cross-review.
