@@ -693,3 +693,11 @@ No agents were editing during this run.
   | Smoke (fixtures, real) | 137/137 each |
   | Charts | 543/543 |
   | pytest | 830 passed, 1 failed (lead decision 9), 1 skipped |
+
+### Step 9: submission package, 2026-12-04
+- `SUBMISSION.md` contains:
+  - a deliverables table mapped to the files that prove each item;
+  - the links (the Netlify URL is a **placeholder: not deployed**; GitHub on main);
+  - an executive summary;
+  - "What the application cannot establish": dataset coverage, model errors, classification uncertainty, publication bias, mapping versus systematic review;
+  - reproduction steps and an AI-assistance disclosure.
