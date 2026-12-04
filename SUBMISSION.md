@@ -10,14 +10,14 @@ Prepared 2026-12-04. Every claim below links to the file that proves it. Nothing
 
 | Deliverable | Value | Status |
 |---|---|---|
-| **Netlify URL** | `https://<site-name>.netlify.app` (placeholder) | **NOT DEPLOYED.** Deployment waits for the project lead's decision on how the build gets its data (`reports/lead-decisions.md` item 1) and the lead's explicit go-ahead (item 5). Readiness is verified in `reports/deploy-readiness.md`. |
+| **Netlify URL** | **https://nlpfinal-eduintel.netlify.app** | **LIVE**, production deploy of `main` (verified 2026-12-04). Live checklist: 29 PASS, 2 PARTIAL, 0 FAIL; deploy confirmed through the Netlify API (`reports/live-verification.md`). |
 | **GitHub URL** | https://github.com/powermath801722/NLPFinalExam (branch `main`) | `main` receives one squashed commit of the final tree. Development history is on `claude/intelligent-goodall-32cdjb`. |
 
 ## Deliverables checklist
 
 | Deliverable | Requirement | Where | Evidence |
 |---|---|---|---|
-| Netlify URL | Public, working deployment | — | **Not yet**: see above. `netlify.toml` and `docs/deploy.md` are ready. A clean-environment build was verified and is byte-identical to the dev build. `tests/deploy`: 23 passed. |
+| Netlify URL | Public, working deployment | https://nlpfinal-eduintel.netlify.app | **Live.** Netlify verifies the committed build (ADR-0007). Live headers are correct, 0 console errors over 48 page loads, and the in-browser NLTK gives the same output as native Python (0 differing fields). |
 | GitHub URL | Repository on `main` | GitHub | Pushed as the final step. |
 | Research documentation | A full `docs/` folder | `docs/` (28 documents plus 6 ADRs), indexed in `docs/README.md` | Research documents, implementation documents, binding ADRs 0001–0006. |
 | Agent team | All 18 subagents | `.claude/agents/` (18 files) | `docs/expert-roster.md`, `docs/agent-brains.md`. `scripts/team/validate_team.py`: 65/65. |
@@ -57,15 +57,15 @@ Additional reports: `reports/research-analysis.md` (descriptive analysis of the 
 
   | Suite | Result |
   |---|---|
-  | pytest | 830 passed, 1 failed, 1 skipped |
+  | pytest | 844 passed, 0 failed, 1 skipped |
   | Site smoke, sample data and real data | 137/137 each |
   | Charts | 543/543 |
   | Pyodide worker | 13/13 |
   | Pattern matcher | 10 passed |
   | Team validator | 65/65 |
-  | 32-item checklist (local) | 29 PASS, 2 PARTIAL, 0 FAIL, 1 NOT VERIFIED (deployment) |
+  | 32-item checklist (live site) | 29 PASS, 2 PARTIAL, 0 FAIL; item 32 (production deploy) confirmed through the Netlify API |
 
-  The pytest failure is the stricter cumulative 8-word licensing test, which awaits the lead's decision (item 9). The skip is the guard that refuses benchmark scoring outside a release run.
+  The skip is the guard that refuses benchmark scoring outside a release run. The earlier licensing-test failure was resolved by lead decision 9.
 
 - **Known limitations:**
   - a seeded, English-only, two-source sample weighted to 2025–2026;

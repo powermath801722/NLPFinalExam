@@ -8,6 +8,36 @@ Author: Quality (`qa-engineer`). Date: 2026-12-04. Environment: Linux, Node 22 +
 
 Consulted: `knowledge/qa-engineer/README.md`, `netlify-deploy-verification.md`, `testing-pyodide-web-worker.md`, `accessibility-testing.md` (Verified 2026-12-03); `docs/netlify-architecture.md`, `docs/evaluation-and-benchmarks.md`, `docs/nlp-spacy.md`, `docs/adr/README.md`; `CLAUDE.md` sections 6-10.
 
+## Production verification on the live site (https://nlpfinal-eduintel.netlify.app), 2026-12-04
+
+**Netlify production deploy, verified through the Netlify API:**
+- deploy `6b12f4be9eaf68aa8c3d68f9`, state **ready**, context **production**;
+- commit `0210781` (= `main`), published 17:14:30 UTC after a 55 s build running `python -m pipeline.verify` (ADR-0007).
+
+**Live response headers (`curl -sI`):**
+- the CSP from `netlify.toml` is enforced on `/` and on `/js/pyodide-worker.mjs`;
+- the worker is served as `content-type: text/javascript`, with `cache-control: public,max-age=0,must-revalidate`;
+- `x-frame-options: DENY`, `x-content-type-options: nosniff` and `referrer-policy: no-referrer` are present;
+- `/data/build_info.json` returns 200 and a missing data file returns 404.
+
+**`node tests/browser/test_checklist.mjs --base https://nlpfinal-eduintel.netlify.app`:**
+
+| Result | Count | Items |
+|---|---|---|
+| PASS | **29** | — |
+| PARTIAL | 2 | 5: DOI reachability blocked by the sandbox proxy; 19: error examples withheld for licensing |
+| FAIL | 0 | — |
+| NOT VERIFIED by the script | 1 | 32: verified separately through the API, above |
+
+Raw output: `reports/live-verification-production.json`.
+
+**What the first live run found and fixed:**
+- **Netlify injects its badge script.** Netlify adds a "built with Netlify" badge script (`/.netlify/scripts/hud`) to published pages. It draws an iframe from inline HTML, and our enforced CSP blocked that inline style and script, producing console errors on every page (11 FAILs). Our own code was not at fault. The fix was the site setting `built_with_badge_enabled = false`, changed through the API and reversible in the Netlify UI; it is allowed on the Personal tier. The CSP was **not** loosened.
+- **Three test-harness timing assumptions held locally but not over the network.** Each now waits for the real condition, with the same assertion:
+  - item 27: a hash-only route change kept the old h1;
+  - item 28: charts redraw after the 360 px viewport settles;
+  - item 7: the native NLTK reference now also runs in `--base` mode, a stricter check.
+
 ## 1. Totals
 
 ### Final run after the fixes (2026-12-04, Atlas re-run of `node tests/browser/test_checklist.mjs`, local production build)

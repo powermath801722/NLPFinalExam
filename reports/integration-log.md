@@ -733,3 +733,9 @@ No agents were editing during this run.
 - Final tree byte-identical; 0 commits reference either file on origin.
 - Commit signatures were dropped, so all ids changed. `main` is unaffected.
 - GitHub may keep the old objects reachable by SHA until its garbage collection. A full purge needs GitHub Support.
+
+### Live on Netlify, 2026-12-04
+- Built a production deploy through the Netlify API (token in the environment's network secrets, never seen): https://nlpfinal-eduintel.netlify.app, commit `0210781`, state ready.
+- The first live checklist run showed Netlify's injected badge script being blocked by our CSP (console errors). Fixed by setting `built_with_badge_enabled=false`, without loosening the CSP.
+- Three harness timing issues were fixed with the assertions unchanged (items 7, 27, 28).
+- Final live result: 29 PASS, 2 PARTIAL, 0 FAIL; item 32 confirmed through the API. Live headers are correct.

@@ -477,7 +477,9 @@ async function runAnalyser() {
   AN.tiny = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#an-results .stat")].map((s) => [s.querySelector("dt").textContent.trim(), s.querySelector("dd").textContent.trim()])));
   AN.reqs = reqs; AN.sink = sink; AN.ok = true;
   await ctx.close();
-  if (LOCAL) { try { [AN.native] = nativeResult([text]); } catch (e) { AN.native_err = String(e.message).split("\n")[0]; } }
+  // The native reference needs only the repo files (site/py, site/nltk_data), so it also runs in --base mode: the
+  // live worker output is then compared with the committed code run natively (stricter than skipping it remotely).
+  if (LOCAL || existsSync(join(SITE, "py", "nltk_core.py"))) { try { [AN.native] = nativeResult([text]); } catch (e) { AN.native_err = String(e.message).split("\n")[0]; } }
 }
 try { await runAnalyser(); } catch (e) { AN.reason = `live analysis could not run: ${String(e.message).split("\n")[0]}`; AN.failed = true; }
 const needAN = () => {
@@ -856,7 +858,10 @@ await item(27, "Navigation works", async () => {
   // header links (Resources, Privacy), back/forward, skip link, unknown route, keyboard
   for (const h of ["#/resources", "#/privacy"]) { await page.locator(`.header-links a[href="${h}"]`).click(); await page.waitForFunction((x) => location.hash === x, h); await page.waitForSelector("main h1"); }
   await page.goBack(); await page.waitForFunction(() => location.hash === "#/resources"); await page.goForward(); await page.waitForFunction(() => location.hash === "#/privacy");
-  await page.goto(`${BASE}/#/no-such-page`); await page.waitForSelector("main h1"); ok(/not found/i.test(await page.locator("main").innerText()), "unknown route shows a not-found page");
+  await page.goto(`${BASE}/#/no-such-page`);
+  // a hash-only navigation keeps the previous h1 until the router re-renders: wait for the new view, not just any h1
+  const nf = await page.waitForFunction(() => /not found/i.test(document.querySelector("main")?.innerText ?? ""), null, { timeout: 15000 }).then(() => true, () => false);
+  ok(nf, "unknown route shows a not-found page");
   const fresh = await newPage(); await go(fresh.page, "/"); await fresh.page.keyboard.press("Tab");
   const focused = await fresh.page.evaluate(() => document.activeElement?.id); eq(focused, "skip-link", "first Tab stop on a fresh load is the skip link");
   await fresh.page.keyboard.press("Enter"); eq(await fresh.page.evaluate(() => document.activeElement?.id), "main", "skip link moves focus to main");
@@ -882,7 +887,10 @@ await item(28, "Charts display correctly (SVG + data-table fallback)", async () 
   sameSet(catRows.map(String), [...a.by_category.map((c) => c.n), a.n_unclassified_category].map(String), "category chart values = aggregates.by_category (+unclassified)");
   const yearTab = Object.values(await tables(page, "figure[data-chart]")).flat(); const yr = a.by_year.at(-1); ok(yearTab.some((r) => r[0].startsWith(String(yr.key ?? yr.year)) && r.some((c) => c.replace(/,/g, "") === String(yr.n))), `year chart table has ${yr.key ?? yr.year} = ${yr.n}`);
   // SVG is rendered at mobile width too, wrapped in a scroll container (no page overflow)
-  const m = await newPage(360, 740); await go(m.page, "/"); const mm = await m.page.evaluate(() => [...document.querySelectorAll("figure[data-chart] svg")].map((s) => s.getBoundingClientRect().width > 0 && s.querySelectorAll("rect,path,circle").length > 2)); ok(mm.length > 0 && mm.every(Boolean), "dashboard charts drawn at 360 px");
+  const m = await newPage(360, 740); await go(m.page, "/");
+  // charts redraw (debounced autoResize) once the narrow viewport settles: wait for that, then assert exactly as before
+  await m.page.waitForFunction(() => { const v = [...document.querySelectorAll("figure[data-chart] svg")]; return v.length > 0 && v.every((s) => s.getBoundingClientRect().width > 0 && s.querySelectorAll("rect,path,circle").length > 2); }, null, { timeout: 10000 }).catch(() => {});
+  const mm = await m.page.evaluate(() => [...document.querySelectorAll("figure[data-chart] svg")].map((s) => s.getBoundingClientRect().width > 0 && s.querySelectorAll("rect,path,circle").length > 2)); ok(mm.length > 0 && mm.every(Boolean), "dashboard charts drawn at 360 px");
   // table fallback is operable: opening the details reveals the table
   await go(page, "/"); const det = page.locator("details.chart__data").first(); await det.locator("summary").click(); ok(await det.locator("table").isVisible(), "data table visible after 'Show data table'");
   return { method: "on every route count figures, require role=img with a resolvable aria-labelledby title/description, drawn marks, non-zero box, figcaption and a 'Show data table' details with a populated table; compare dashboard chart values with aggregates.json; draw at 360 px; open a table", evidence: `${figs} figures on ${SECTION_ROUTES.length + 1} pages: ${svgs} SVG role=img with labels, ${tabs} with populated data tables, ${marks} marks drawn, 0 NaN/undefined; category chart values = aggregates.by_category; year ${yr.key ?? yr.year}=${yr.n}; drawn at 360 px; table reveals on click` };

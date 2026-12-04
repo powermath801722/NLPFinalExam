@@ -189,7 +189,7 @@ Every count on the site inherits this uncertainty, and the site says so.
 7. **Conflict grouping.** Conflicts are grouped by category × population, not by outcome, so opposing sentences may concern different effects.
 8. **Gap matrix.** 0 flagged cells. Rows are reliable for only 4 of 18 categories. Any gap is *potential* and needs human verification.
 9. **Licensing-limited views.** Restricted abstracts are shown as excerpts, and licensing filters withhold some KWIC lines.
-10. **Open test failure.** One stricter licensing test (cumulative 8-word budget) fails on 350 records. It awaits the lead's decision (lead decision 9).
+10. **Licensing threshold set after a failure.** The cumulative excerpt test uses a 20-word window, with titles excluded (lead decision 9). An earlier 8-word version flagged 350 records, mostly through shared stock phrases; that figure is disclosed in `docs/data-licensing.md` §2.4.
 11. **Browsers tested.** Firefox and Safari (WebKit) are untested. No human screen-reader pass has been done.
 
 ## 8. Testing results
@@ -198,9 +198,10 @@ Final frozen-tree run on 2026-12-04, with no agents editing (`reports/integratio
 
 | Suite | Result |
 |---|---|
-| `pytest -q`: unit, integration, schema, benchmarks, deploy | **829 passed, 1 failed, 1 skipped**. The failure is lead decision 9. The skip is the ADR-0004 guard that refuses benchmark scoring outside a release run. |
-| `node tests/browser/test_site_smoke.mjs` (fixtures) | **134/134** |
-| `node tests/browser/test_site_smoke.mjs --real` (built data) | **134/134** |
+| `pytest -q`: unit, integration, schema, benchmarks, deploy | **844 passed, 0 failed, 1 skipped** (after lead decision 9 and ADR-0007). The skip is the ADR-0004 guard that refuses benchmark scoring outside a release run. |
+| `node tests/browser/test_site_smoke.mjs` (fixtures) | **137/137** |
+| `node tests/browser/test_site_smoke.mjs --real` (built data) | **137/137** |
+| `node tests/browser/test_checklist.mjs --base https://nlpfinal-eduintel.netlify.app` (live) | **29 PASS, 2 PARTIAL, 0 FAIL**; item 32 confirmed through the Netlify API |
 | `node tests/browser/test_charts.mjs` | **543/543** |
 | `node tests/browser/test_pyodide_worker.mjs` | **13/13**, including a privacy canary (the text never appears in any request) and CSP behaviour |
 | `node tests/js/test_pattern_matcher.mjs` | **10 passed** |
@@ -214,7 +215,7 @@ Further checks from Quality's Phase 9 report (`reports/test-report.md`) and the 
 **Not run:**
 - Firefox or WebKit (not installed);
 - a human screen-reader pass;
-- any test against a Netlify deploy (none exists).
+- (since done) the live-site checklist: 29 PASS, 2 PARTIAL, 0 FAIL on the production URL (`reports/live-verification.md`).
 
 **Test integrity (CLAUDE.md §8).** Meta audited every edit to test files: all were stricter or neutral, and no skip or xfail was added to get green. Two weakening edits proposed by agents were blocked by the permission system, and Atlas did not apply them on the agents' behalf.
 
@@ -227,8 +228,9 @@ Further checks from Quality's Phase 9 report (`reports/test-report.md`) and the 
   - `.mjs` served as `text/javascript` with revalidating cache.
   - `tests/deploy`: 23 passed.
 - **Build cost:** 194.8 s in-process, peak memory about 1.65 GiB (1,690 MiB). Output is 18.3 MB (4.15 MB gzip), against a 25 MB budget. `EDUINTEL_N_PROCESS` can lower memory use.
-- **Status: not deployed.** No Netlify site has been created. Deployment waits for the project lead's go-ahead and for lead decision 1: the abstracts file is git-ignored, so a Netlify clone cannot run the build.
-- **Recommended option** (`reports/review-architecture-deploy.md`): commit the prebuilt `site/data` and let Netlify only validate and publish. That needs an ADR and a CLAUDE.md edit by the lead.
+- **Status: LIVE at https://nlpfinal-eduintel.netlify.app.** The production deploy of `main` was verified on 2026-12-04 through the Netlify API (state ready, context production, commit `0210781`).
+- **Deploy route (ADR-0007, lead decision 1):** the NLP build runs locally, because the copyrighted abstracts file is never committed. The generated `site/data` is committed, and Netlify runs `python -m pipeline.verify`, an offline check of schemas, sizes, provenance and licensing rules, before publishing.
+- **Live verification:** the 32-item checklist on the live URL gives 29 PASS, 2 PARTIAL, 0 FAIL. Live headers are correct. Netlify's injected badge script, which our CSP blocked, was turned off in the site settings, without loosening the CSP (`reports/live-verification.md`).
 - **Runtime:** static files only. No Python runs at request time.
 
 ## 10. Future research opportunities
@@ -258,20 +260,18 @@ A polished dashboard can make weak evidence look stronger than it is, so these l
   - It is not PRISMA-compliant, and the flow diagram only *borrows* the PRISMA 2020 layout.
   - It is a research map that can help plan a systematic review, not replace one.
 
-## Open decisions for the project lead
+## Lead decisions (all approved 2026-12-04)
 
-All are in `reports/lead-decisions.md`.
+Recorded in `reports/lead-decisions.md`:
 
-1. **Abstracts and Netlify build route.** Blocks deployment.
-2. **Licences** for code and data (MIT and CC BY 4.0 recommended).
-3. **Takedown contact:** GitHub Issues, verified enabled.
-4. **CLAUDE.md §6 edit.**
-5. **Production deploy go-ahead.**
-6. **Optional human spot-check of the AI-assisted labels.**
-7. **Abstract text in dev-branch history.** `main` will receive a squashed tree.
-8. **Human check of the benchmark labels.**
-9. **The cumulative 8-word licensing test.** Recommended: a 20-word window plus one excerpt fix.
-10. **CLAUDE.md line updates.**
+1. **Deploy route (c1), ADR-0007:** done, and the site is live.
+2. **Licences:** MIT (code) and CC BY 4.0 (data and documents).
+3. **Takedowns:** via GitHub Issues.
+4. **CLAUDE.md edits:** applied (together with item 10).
+5. **Production deploy:** done.
+6. **Third-party re-adjudication of 60 of the 670 adjudication decisions:** kit prepared, **awaiting a human reviewer** (together with item 8).
+7. **Dev-branch history:** rewritten, with no abstract text remaining in any commit.
+9. **Licensing test:** 20-word window with titles excluded; 0 records over budget.
 
 ## Sources
 
