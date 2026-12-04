@@ -1,6 +1,6 @@
 ## Automated validation (`scripts/team/validate_team.py`)
 
-**Result: 59/65 checks passed.** FAILURES PRESENT.
+**Result: 65/65 checks passed.** All checks passed.
 
 | Check | Result | Detail |
 |---|---|---|
@@ -15,16 +15,16 @@
 | agent `academic-research` | ✅ pass |  |
 | agent `dataset-expert` | ✅ pass |  |
 | agent `methodology-expert` | ✅ pass |  |
-| agent `evidence-expert` | ❌ FAIL | knowledge README missing |
-| agent `pyodide-engineer` | ❌ FAIL | knowledge README missing; only 3 knowledge notes |
+| agent `evidence-expert` | ✅ pass |  |
+| agent `pyodide-engineer` | ✅ pass |  |
 | agent `software-architect` | ✅ pass |  |
-| agent `pipeline-engineer` | ❌ FAIL | knowledge README missing; only 3 knowledge notes |
+| agent `pipeline-engineer` | ✅ pass |  |
 | agent `netlify-engineer` | ✅ pass |  |
-| agent `frontend-engineer` | ❌ FAIL | knowledge README missing; only 2 knowledge notes |
-| agent `visualization-expert` | ❌ FAIL | knowledge README missing; only 3 knowledge notes |
+| agent `frontend-engineer` | ✅ pass |  |
+| agent `visualization-expert` | ✅ pass |  |
 | agent `knowledge-graph-expert` | ✅ pass |  |
 | agent `qa-engineer` | ✅ pass |  |
-| agent `nlp-evaluator` | ❌ FAIL | knowledge README missing; only 0 knowledge notes |
+| agent `nlp-evaluator` | ✅ pass |  |
 | agent `research-ethics` | ✅ pass |  |
 | skill `evidence-based-citation` | ✅ pass |  |
 | skill `knowledge-base-consultation` | ✅ pass |  |
@@ -81,18 +81,18 @@
 | Scholar (`academic-research`) | opus | 6 | 6,057 |
 | Curator (`dataset-expert`) | sonnet | 8 | 6,986 |
 | Method (`methodology-expert`) | opus | 8 | 7,254 |
-| Evidence (`evidence-expert`) | opus | 7 | 5,703 |
-| Pyodide (`pyodide-engineer`) | sonnet | 3 | 1,878 |
+| Evidence (`evidence-expert`) | opus | 9 | 7,520 |
+| Pyodide (`pyodide-engineer`) | sonnet | 9 | 6,147 |
 | Architect (`software-architect`) | opus | 7 | 5,878 |
-| Pipeline (`pipeline-engineer`) | sonnet | 3 | 2,125 |
+| Pipeline (`pipeline-engineer`) | sonnet | 8 | 6,187 |
 | Netlify (`netlify-engineer`) | haiku | 10 | 8,530 |
-| Interface (`frontend-engineer`) | sonnet | 2 | 1,529 |
-| Visual (`visualization-expert`) | sonnet | 3 | 2,999 |
+| Interface (`frontend-engineer`) | sonnet | 7 | 5,846 |
+| Visual (`visualization-expert`) | sonnet | 9 | 8,395 |
 | Graph (`knowledge-graph-expert`) | sonnet | 7 | 5,385 |
 | Quality (`qa-engineer`) | sonnet | 7 | 5,315 |
-| Validation (`nlp-evaluator`) | opus | 0 | 0 |
+| Validation (`nlp-evaluator`) | opus | 6 | 4,175 |
 | Ethics (`research-ethics`) | sonnet | 9 | 6,596 |
-| **Total** | | **116** | **93,879** |
+| **Total** | | **146** | **117,915** |
 
 ### Skill library
 
