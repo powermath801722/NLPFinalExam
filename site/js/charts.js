@@ -191,7 +191,7 @@ function frame(container, spec, type, info) {
   }
   html(doc, "span", { class: "chart__caption-text" }, caption, html(doc, "p", { class: "chart__text" }, null, cap));
   const metaParts = [`Method: ${spec.method}`];
-  if (info.n !== undefined && info.n !== null) metaParts.push(`n = ${isNum(info.n) ? fmtInt(info.n) : info.n} ${info.unit || "records"}`);
+  metaParts.push(info.n !== undefined && info.n !== null ? `n = ${isNum(info.n) ? fmtInt(info.n) : info.n} ${info.unit || "records"}` : "n not stated by the caller");
   const snap = spec.snapshot || info.snapshot;
   if (snap) metaParts.push(`Snapshot ${snap}`);
   html(doc, "p", { class: "chart__meta" }, metaParts.join(" · "), cap);
@@ -277,6 +277,17 @@ function emptyState(doc, svg, W, msg) {
   drawText(doc, svg, W / 2, 34, msg, { cls: "c-text--muted", anchor: "middle" });
 }
 
+/** Height in px that legend() will need (same wrapping rule). */
+function legendHeight(items, maxW) {
+  let x = 0; let rows = 1;
+  for (const it of items) {
+    const w = 22 + it.text.length * CHAR_W + 16;
+    if (x > 0 && x + w > maxW) { x = 0; rows += 1; }
+    x += w;
+  }
+  return rows * 20 + 6;
+}
+
 function legend(doc, svg, items, x0, y0, maxW, prefix) {
   // items: {kind:"fill"|"series"|"seq"|"hatch"|"flag"|"line"|"marker", cls, idx, text, shape}
   let x = x0; let y = y0; const rowH = 20;
@@ -338,7 +349,7 @@ export function barChart(container, spec) {
     rows: data.map((d) => [d.label, d.suppressed ? "suppressed" : fmtVal(d.value, kind),
       d.n !== undefined && d.n !== null ? fmtInt(d.n) : "", d.href ? { text: "View records", href: d.href } : ""]),
   });
-  if (spec.tableOnly) { table(); return f.root; }
+  if (spec.tableOnly) { f.root.setAttribute("data-table-only", "true"); table(); return f.root; }
   if (!data.length) {
     const svg = f.mount(60, "No data in this snapshot.");
     emptyState(doc, svg, W, "No data in this snapshot.");
@@ -478,9 +489,10 @@ export function stackedBar(container, spec) {
     const rowH = rows.map((l) => Math.max(34, l.length * 14 + 12));
     const top = spec.yLabel ? 26 : 8;
     const plotH = rowH.reduce((a, b) => a + b, 0);
-    const lgH = legendItems.length * (22 + 90) > W ? 20 * Math.ceil(legendItems.length / 3) : 24;
+    const natH = Math.max(W, x0 + 80 + 56);
+    const lgH = legendHeight(legendItems, natH - 10);
     const H = top + plotH + 22 + (spec.xLabel ? 24 : 6) + lgH + 8;
-    const svg = f.mount(H, summary, Math.max(W, x0 + 80 + 56));
+    const svg = f.mount(H, summary, natH);
     defs(doc, svg, f.prefix, { series: series.length });
     const X = (v) => x0 + (v / sc.max) * plotW;
     if (spec.yLabel) drawText(doc, svg, 0, 14, spec.yLabel, { cls: "c-text--axistitle" });
@@ -507,7 +519,7 @@ export function stackedBar(container, spec) {
       y += rowH[i];
     });
     if (spec.xLabel) drawText(doc, svg, x0 + plotW / 2, top + plotH + 38, spec.xLabel, { cls: "c-text--axistitle", anchor: "middle" });
-    legend(doc, svg, legendItems, 0, H - lgH + 10, W - 10, f.prefix);
+    legend(doc, svg, legendItems, 0, H - lgH + 14, natH - 10, f.prefix);
   } else {
     const left = 58;
     const plotW = W - left - 10;
@@ -518,7 +530,7 @@ export function stackedBar(container, spec) {
     const labH = Math.max(...lab.map((l) => l.length)) * 13 + 8;
     const plotH = 220;
     const top = 22;
-    const lgH = 20 * Math.ceil(legendItems.length / 3) + 4;
+    const lgH = legendHeight(legendItems, natural - 10);
     const H = top + plotH + labH + (spec.xLabel ? 26 : 6) + lgH + 8;
     const svg = f.mount(H, summary, natural);
     defs(doc, svg, f.prefix, { series: series.length });
@@ -592,8 +604,10 @@ export function lineChart(container, spec) {
   const natural = Math.max(W, left + right + xs.length * 28);
   const plotW = natural - left - right;
   const plotH = 220;
-  const lgRows = Math.ceil(series.length / 3);
-  const H = top + plotH + 24 + (spec.xLabel ? 26 : 6) + lgRows * 20 + 14;
+  const lgItems = series.map((sr, i) => ({ kind: "line", idx: i % 7, shape: SHAPES[i % 7], text: sr.name }));
+  if (partialXs.size) lgItems.push({ kind: "line", idx: 6, dashed: true, text: "dashed + hollow = partial year" });
+  const lgH = legendHeight(lgItems, natural - 10);
+  const H = top + plotH + 24 + (spec.xLabel ? 26 : 6) + lgH + 8;
   const svg = f.mount(H, summary, natural);
   const yMax = Math.max(0, ...series.flatMap((s) => s.points.filter((p) => !isSupp(p)).map((p) => p.y)));
   const sc = niceScale(yMax > 0 ? yMax : (kind === "percent" ? 0.1 : 1));
@@ -636,9 +650,7 @@ export function lineChart(container, spec) {
     flush();
     pts.filter((p) => !isSupp(p)).forEach((p) => marker(doc, svg, SHAPES[si % 7], X(p.x), Y(p.y), 4, si, !!p.partial));
   });
-  const lgItems = series.map((s, i) => ({ kind: "line", idx: i % 7, shape: SHAPES[i % 7], text: s.name }));
-  if (partialXs.size) lgItems.push({ kind: "line", idx: 6, dashed: true, text: "dashed + hollow = partial year" });
-  legend(doc, svg, lgItems, 0, H - lgRows * 20 - 2, natural - 10, f.prefix);
+  legend(doc, svg, lgItems, 0, H - lgH + 14, natural - 10, f.prefix);
   table();
   return f.root;
 }
@@ -715,9 +727,8 @@ export function heatmap(container, spec) {
   lgItems.unshift({ kind: "seq", idx: 0, text: "0 (none)" });
   if (spec.cells.some((c) => c.lowConfidence)) lgItems.push({ kind: "hatch", text: spec.legend?.hatch || "hatched: mostly low-confidence labels, count unreliable" });
   if (spec.cells.some((c) => c.flag)) lgItems.push({ kind: "flag", text: spec.legend?.flag || "dashed outline + 'potential gap': needs human verification" });
-  const lgPerRow = Math.max(1, Math.floor((Math.max(W, natural) - 10) / 150));
-  const lgH = 22 * Math.ceil(lgItems.length / lgPerRow) + 22;
-  const H = plotTop + rows.length * cellH + lgH + 14;
+  const lgH = legendHeight(lgItems, Math.max(W, natural) - 10);
+  const H = plotTop + rows.length * cellH + lgH + 28;
   const svg = f.mount(H, summary, natural);
   f.root.appendChild(tableNode);
   defs(doc, svg, f.prefix, { hatch: true });
@@ -738,7 +749,7 @@ export function heatmap(container, spec) {
       if (cell && cell.flag) svgEl(doc, "rect", { x: x + 3, y: y + 3, width: cellW - 6, height: cellH - 6, class: "c-flag" }, svg);
       const dark = textOn(PALETTE.sequential[b]) === "dark";
       const hatched = cell && cell.lowConfidence;
-      if (hatched) svgEl(doc, "rect", { x: x + cellW / 2 - 16, y: y + 5, width: 32, height: 18, class: "c-chip" }, svg);
+      if (hatched) svgEl(doc, "rect", { x: x + cellW / 2 - 20, y: y + 11, width: 40, height: 24, class: "c-chip" }, svg);
       drawText(doc, svg, x + cellW / 2, y + (cell && cell.flag ? 22 : 28), v === null ? "n/a" : fmtInt(v), { cls: `c-text--cell ${hatched || dark ? "" : "c-text--inv"}`, anchor: "middle" });
       if (cell && cell.flag) {
         drawText(doc, svg, x + cellW / 2, y + 37, cellW >= 84 ? "potential gap" : "gap?", { cls: `c-text--small c-text--bold ${dark ? "" : "c-text--inv"}`, anchor: "middle" });
