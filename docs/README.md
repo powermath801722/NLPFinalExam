@@ -33,9 +33,46 @@ Research verified on **2026-12-03** against current official documentation, live
 |---|---|
 | [expert-roster.md](expert-roster.md) | The 18-agent team: roles, responsibilities, skills, models, personalities, boundaries, and why there is no DBA or backend engineer |
 | [skill-matrix.md](skill-matrix.md) | 39 deduplicated skills: definitions, levels, expert and working holders, agent × skill grid |
-
 | [agent-brains.md](agent-brains.md) | Agent names, models (Opus/Sonnet/Haiku), personalities and why each model was chosen |
 | [team-validation.md](team-validation.md) | Step 5 validation: automated checks, Meta's independent audit (23 findings) and how each was resolved |
-| [adr/README.md](adr/README.md) | Architecture Decision Records 0001–0005: binding decisions that override older notes |
+| [adr/README.md](adr/README.md) | Architecture Decision Records 0001–0006 (with amendments): binding decisions that override older notes |
 
 The roster, matrix and agent brains are generated from `scripts/team/team_data.py`.
+
+## Implementation documents (Step 6 onward)
+
+These describe what was actually built. Where they disagree with the Step 3 research documents above, the implementation documents and the ADRs win.
+
+| Area | Document | Owner | Contents |
+|---|---|---|---|
+| Research design | [research-taxonomy.md](research-taxonomy.md) | Scholar | The 18 AI-in-education categories (taxonomy v1.0): definitions, seed terms, ambiguous cases, abstention |
+| Research design | [methodology.md](methodology.md) | Method | Inclusion criteria, PRISMA-*style* flow (not PRISMA-compliant), study-design rules v1.0 |
+| Research design | [evidence-framework.md](evidence-framework.md) | Evidence | Claim cues, evidence profiles, conflict and gap-matrix rules; why there is no single evidence score |
+| Ethics | [data-licensing.md](data-licensing.md) | Ethics | Rights tiers, the 100-word excerpt budget, attribution, takedowns, no bulk export |
+| Ethics | [privacy.md](privacy.md) | Ethics | In-browser analysis, no analytics, CSP, author data minimisation |
+| Architecture | [architecture.md](architecture.md) | Architect | Build-time vs browser components, the site/data JSON contracts (25 schemas), size budgets |
+| NLP | [nlp-nltk.md](nlp-nltk.md) | Lex | NLTK layer at build time and in Pyodide: tokenisation, VADER tone, hedges and negation, collocations, KWIC |
+| NLP | [nlp-spacy.md](nlp-spacy.md) | Syntax | spaCy pipeline, EntityRuler (818 patterns, 7 custom labels), claim relations, displaCy samples |
+| NLP | [knowledge-graph.md](knowledge-graph.md) | Graph | Entity co-occurrence graph and ego networks (co-occurrence is not causation) |
+| Evaluation | [evaluation-plan.md](evaluation-plan.md) | Validation | Benchmark design, dev/benchmark split, anti-circularity rules |
+| Browser | [browser-analysis.md](browser-analysis.md) | Pyodide | "Analyze Your Own Research": Pyodide worker, NLTK data zips, the JS pattern matcher, measured load times |
+| Front end | [visualization-guide.md](visualization-guide.md) | Visual | Chart forms, encodings, captions, accessible palette, what each chart must not be read as |
+| Deploy | [deploy.md](deploy.md) | Netlify | `netlify.toml`, build settings, previews vs production, verification, rollback (no deploy made) |
+
+## Reports (`../reports/`)
+
+| Report | Contents |
+|---|---|
+| [dataset-report.md](../reports/dataset-report.md) | Acquisition from OpenAlex and ERIC, deduplication, retractions, screening counts |
+| [build-report.md](../reports/build-report.md) | Build stages, timings, file sizes against budgets, topic-model choice |
+| [annotation-agreement.md](../reports/annotation-agreement.md) | Agreement between the two AI-assisted annotation passes, and adjudication |
+| [nlp-evaluation.md](../reports/nlp-evaluation.md) | Benchmark runs 1 and 2 (n = 80, AI-assisted reference labels, not human gold) and dev-split error analysis |
+| [pyodide-performance.md](../reports/pyodide-performance.md) | Browser load time, size, parity and CSP measurements |
+| [test-report.md](../reports/test-report.md) | Phase 9 QA: pytest, browser, privacy canary, accessibility (axe), determinism |
+| [validity-audit.md](../reports/validity-audit.md) | Evidence and Scholar: overclaiming scan and validity audit of the built outputs |
+| [review-licensing-provenance.md](../reports/review-licensing-provenance.md) | Ethics and Curator: licensing, provenance and privacy review |
+| [review-architecture-deploy.md](../reports/review-architecture-deploy.md) | Architect and Netlify: deploy feasibility and schema review |
+| [review-nltk-spacy.md](../reports/review-nltk-spacy.md) | Lex and Syntax: cross-review of the NLTK and spaCy outputs |
+| [meta-audit.md](../reports/meta-audit.md) | Meta: whole-project audit |
+| [integration-log.md](../reports/integration-log.md) | Atlas: every handoff, verification re-run and decision, in order |
+| [lead-decisions.md](../reports/lead-decisions.md) | Decisions reserved for the project lead |
