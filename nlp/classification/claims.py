@@ -62,7 +62,7 @@ class ClaimAnalyzer:
         self.lim_phrase = _alt(R["limitation"]["phrase_cues"])
         self.lim_counter = _alt(R["limitation"]["counter_cues"])
         self.lim_lemma_rx = re.compile(r"\blimitations?\b", re.I)
-        self.lim_sub = {k: _alt(v) for k, v in R["limitation"]["subtypes"].items() if v}
+        self.lim_sub = {k: _alt(v) for k, v in R["limitation"]["subtypes"].items() if v and isinstance(v, list)}
         self.rec_regex = [re.compile(r, re.I) for r in R["recommendation"]["regex_cues"]]
         self.rec_phrase = _alt(R["recommendation"]["phrase_cues"])
         self.obj_phrase = _alt([c for c in R["objective"]["phrase_cues"] if c not in ("the present study", "the current study")])
@@ -103,7 +103,7 @@ class ClaimAnalyzer:
         self.unfav_lemmas = set(fd["unfavourable"]["lemmas"])
         self.unfav_phrase = _alt(fd["unfavourable"]["phrases"])
         self.mixed_phrase = _alt([p for p in fd["mixed_markers"]["phrases"] if p not in ("but not", "whereas", "while")])
-        od = spec["outcome_desirability"]
+        od = spec["finding_direction"]["outcome_desirability"]
         self.undesirable = _alt(od["undesirable_outcome_terms"])
         self.ambiguous = _alt(od["ambiguous_outcome_terms"])
         vc = spec["verb_class"]

@@ -1123,10 +1123,17 @@ def select_displacy_sentences(records: Iterable[Mapping[str, Any]],
     (default :func:`is_tuning_partition`, i.e. Validation's dev split) are considered.
 
     Returns ``[{record_id, sent, text, caption, category}]`` (``text`` sliced from the
-    abstract with the ADR-0002 offsets).
+    abstract with the ADR-0002 offsets). An empty list is a valid result: restricted-tier
+    sentences are excluded on purpose because they count toward the 100-word per-record
+    display budget (``docs/data-licensing.md``), so a sample with no short open-tier
+    candidate yields nothing; the synthetic ``DISPLACY_SAMPLES`` then still illustrate the
+    layer. Raises ``ValueError`` if the records carry no ``abstract`` field at all.
     """
     accept = is_tuning_partition if eligible is None else eligible
     by_id = {r["record_id"]: r for r in records}
+    if by_id and not any("abstract" in r for r in by_id.values()):
+        raise ValueError("records have no 'abstract' field: load them with load_snapshot_records() "
+                         "(the snapshot keeps abstracts in data/raw/abstracts-<date>.json)")
     picked: dict[str, dict[str, Any]] = {}
     used: set[tuple[str, int]] = set()
     for out in sorted(outputs, key=lambda o: o["record_id"]):
@@ -1202,27 +1209,40 @@ def shard_fields(output: Mapping[str, Any], max_concepts: int = 15) -> dict[str,
 
 def spacy_stats_data(stats: Mapping[str, Any], displacy_samples: Sequence[Mapping[str, Any]] = (), *,
                      max_top_entities: int = 200, max_concepts: int = 300) -> dict[str, Any]:
-    """Project :func:`corpus_spacy_stats` output (+ rendered samples) onto ``spacy_stats`` schema 1.0.0.
+    """Project :func:`corpus_spacy_stats` output (+ rendered samples) onto ``spacy_stats`` schema 1.1.0.
 
-    Only samples with a ``record_id`` are included (the schema requires one); each yields an
-    ``ent`` and, if present, a ``dep`` item. Fields the 1.0.0 schema has no place for
-    (``categories``, ``institution_subtypes``, ``person``, ``dep_label_distribution``,
-    ``claims.by_verb``, ``ai_system_kinds``) are not included; see the handoff for the
-    requested minor schema bump.
+    Each rendered sample yields an ``ent`` and, if present, a ``dep`` item. Corpus samples
+    carry ``record_id``/``sent``; synthetic samples (no ``record_id``) are kept with
+    ``record_id: None``, ``sent: None``, ``synthetic: True`` and a caption containing
+    "Synthetic". Optional 1.1.0 blocks (``categories``, ``person``, ``institution_subtypes``,
+    ``ai_system_kinds``, ``dep_label_distribution``, ``claims``) use ``n_mentions`` and
+    sorted lists; no surface text of PERSON or ORG spans is ever included.
     """
     kinds = load_entity_kinds()
+
+    def counts(v: Mapping[str, Any]) -> dict[str, int]:
+        return {"n_mentions": v["mentions"], "n_records": v["n_records"]}
+
     samples: list[dict[str, Any]] = []
     for s in displacy_samples:
-        if not s.get("record_id"):
-            continue
+        synthetic = not s.get("record_id")
+        caption = s.get("caption") or ""
+        if synthetic and not re.search(r"[Ss]ynthetic", caption):
+            caption = ("Synthetic sentence. " + caption).strip()
         for style, key in (("ent", "ents_html"), ("dep", "dep_svg")):
-            if s.get(key):
-                samples.append({"record_id": s["record_id"], "sent": s["sent"], "text": s["text"],
-                                "style": style, "markup": s[key], "caption": s["caption"]})
+            if not s.get(key):
+                continue
+            item = {"record_id": None if synthetic else s["record_id"],
+                    "sent": None if synthetic else s["sent"], "text": s["text"],
+                    "style": style, "markup": s[key], "caption": caption}
+            if synthetic:
+                item["synthetic"] = True
+            samples.append(item)
+    claims = stats["claims"]
     return {
         "model": MODEL_NAME,
         "patterns_version": stats["versions"]["patterns_version"],
-        "entity_counts_by_label": [{"label": lab, "n_mentions": v["mentions"], "n_records": v["n_records"]}
+        "entity_counts_by_label": [{"label": lab, **counts(v)}
                                    for lab, v in sorted(stats["entity_counts_by_label"].items())],
         "top_entities": [{"id": r["id"], "label": r["label"],
                           "display": kinds.get(r["id"], {}).get("display", r["id"]),
@@ -1233,9 +1253,24 @@ def spacy_stats_data(stats: Mapping[str, Any], displacy_samples: Sequence[Mappin
                              for pos, v in sorted(stats["pos_distribution"].items())],
         "concepts": [{"concept": c["key"], "n_records": c["n_records"]}
                      for c in stats["top_concepts"][:max_concepts]],
-        "claim_patterns": [dict(row) for row in stats["claims"]["by_pattern_class"]],
+        "claim_patterns": [dict(row) for row in claims["by_pattern_class"]],
         "displacy_samples": samples,
         "caption": SPACY_STATS_CAPTION,
+        "categories": {k: {**counts(v), "source": v["source"]}
+                       for k, v in sorted(stats["categories"].items())},
+        "person": {**counts(stats["person"]), "note": stats["person"]["note"]},
+        "institution_subtypes": {k: counts(v) for k, v in sorted(stats["institution_subtypes"].items())},
+        "ai_system_kinds": {k: counts(v) for k, v in sorted(stats["ai_system_kinds"].items())},
+        "dep_label_distribution": [{"dep": dep, "n": v["count"], "share": v["share"]}
+                                   for dep, v in sorted(stats["dep_label_distribution"].items())],
+        "claims": {
+            "n": claims["n"], "n_records": claims["n_records"], "note": claims["note"],
+            "by_verb": [{"verb": verb, "n": c.get("n", 0), "n_negated": c.get("negated", 0),
+                         "n_hedged": c.get("hedged", 0), "n_attributed": c.get("attributed", 0)}
+                        for verb, c in sorted(claims["by_verb"].items())],
+            "by_pattern_class": [dict(row) for row in claims["by_pattern_class"]],
+            "by_claim_type": [{"claim_type": t, "n": n} for t, n in sorted(claims["by_claim_type"].items())],
+        },
     }
 
 
@@ -1244,8 +1279,8 @@ def spacy_stats_data(stats: Mapping[str, Any], displacy_samples: Sequence[Mappin
 # --------------------------------------------------------------------------------------
 
 def export_patterns_for_browser(patterns_path: Path = PATTERNS_PATH, *,
-                                include_extensions: bool = False) -> dict[str, Any]:
-    """Return the ``data`` payload of ``site/data/entity_patterns.json`` (schema 1.0.0; Pipeline adds the envelope).
+                                include_extensions: bool = True) -> dict[str, Any]:
+    """Return the ``data`` payload of ``site/data/entity_patterns.json`` (schema 1.1.0; Pipeline adds the envelope).
 
     Shape (``schemas/entity_patterns.schema.json``): ``{"patterns_version", "spacy",
     "case": "lower", "note", "skipped": [{label, id, reason}], "phrases": [{label, id, text}],
@@ -1253,9 +1288,9 @@ def export_patterns_for_browser(patterns_path: Path = PATTERNS_PATH, *,
     LOWER/ORTH/TEXT (e.g. LEMMA/POS) cannot run without spaCy and go to ``skipped``. Lists
     are sorted (label, id, text) for stable output.
 
-    ``include_extensions=True`` adds ``gates`` and ``gate_contexts`` (the ambiguity gate, so
-    the JS matcher applies the same rule). They are **not** in schema 1.0.0; enable only
-    after the Architect adds them (requested minor bump).
+    ``include_extensions=True`` (default) adds the optional 1.1.0 fields ``gates`` and
+    ``gate_contexts`` (the ambiguity gate), so the JS matcher applies the same rule as the
+    ``eduintel_ambiguity_gate`` component. ``False`` gives the 1.0.0-compatible payload.
     """
     phrases: list[dict[str, str]] = []
     tokens: list[dict[str, Any]] = []
