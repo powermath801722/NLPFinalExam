@@ -78,6 +78,7 @@ The fixtures and the measuring script live in the Architect's session scratchpad
    * Version-gated built-data checks in `tests/schema` apply each rule once a built file declares 1.1.0.
 
    **Phase 10 amendment 2 (2026-12-04, software-architect; from Evidence's audit P10-03, -07, -09, -11 and -14 in `reports/validity-audit.md`).** These are all minor bumps to **1.2.0**. Every new field is optional, so files built at 1.1.0 still validate. The rules for complete data apply once a file declares 1.2.0.
+   * `nltk_stats` **1.2.0** (Pipeline, from Interface): optional `kwic.n_dropped` (count of KWIC lines removed by the restricted-excerpt licensing filter), so the UI can state it; additive, so a minor bump.
    * `evidence_profile` **1.2.0**.
      * **`by_n_band`:** `not_reported` and `not_applicable` are separate values again (P10-07). `not_stated` stays in the enum only for files before 1.2.0, and tests reject it from 1.2.0 on.
      * **New per-profile fields (P10-11), all from `evidence_profile_spec`:**

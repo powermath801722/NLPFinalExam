@@ -10,7 +10,7 @@
     "export_owner": "pipeline-engineer",
     "consumers": "views/methodology.js (NLTK panel), views/trends.js (terms by year), views/analyze.js (corpus distributions for comparison)",
     "load": "on entering those views",
-    "schema_version": "1.1.0"
+    "schema_version": "1.2.0"
   },
   "allOf": [
     {
@@ -738,6 +738,10 @@
                   "term"
                 ]
               }
+            },
+            "n_dropped": {
+              "$ref": "_envelope.schema.json#/$defs/count",
+              "description": "Number of KWIC lines left out because they lie outside the displayed excerpt of a restricted-tier abstract (licensing filter). Optional, added in 1.2.0."
             }
           },
           "required": [

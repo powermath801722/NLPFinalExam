@@ -307,6 +307,8 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
         nstats = nltk_layer.corpus_stats(nrecs)
         kwic, kwic_dropped = quotes.filter_kwic(nstats["kwic"], displays, restricted)
         nltk_data = nltk_layer.to_nltk_stats_data(nstats, kwic=kwic)
+        if nltk_data.get("kwic") is not None:
+            nltk_data["kwic"]["n_dropped"] = kwic_dropped
 
     with Stage(cfg, "spacy_corpus_stats", len(bundles)):
         sp_stats = spacy_layer.corpus_spacy_stats(outs)

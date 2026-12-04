@@ -161,3 +161,14 @@ def test_takedown_removes_the_record_everywhere_and_is_counted(tmp_path):
     assert flow["included"]["records_in_map"] == 16
     info = json.loads((data / "build_info.json").read_text())["data"]
     assert [d["n"] for d in info["durations"] if d["stage"] == "takedown_filter"] == [1]
+
+
+def test_nltk_stats_exports_the_number_of_dropped_kwic_lines(two_builds):
+    tmp, a, _ = two_builds
+    doc = json.loads((tmp / "a" / "site" / "data" / "nltk_stats.json").read_text())
+    kwic = doc["data"]["kwic"]
+    assert isinstance(kwic["n_dropped"], int) and kwic["n_dropped"] >= 0
+    assert doc["schema_version"] == SchemaSet(ROOT / "schemas").version("nltk_stats")
+    # the property is optional: a kwic block without it still validates
+    del kwic["n_dropped"]
+    assert not SchemaSet(ROOT / "schemas").errors("nltk_stats", doc)

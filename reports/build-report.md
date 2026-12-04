@@ -53,3 +53,13 @@ Restricted tier shows whole-sentence excerpts of at most 100 words with the elli
 - 0 gap cells are flagged at the spec thresholds in this corpus; that is a measurement, not a finding about the literature.
 - 2 of the 80 frozen benchmark ids were removed by build-time screening and have no prediction.
 - Tuning of classifier rules used dev records only; the benchmark was not used.
+
+## Phase 10 update (2026-12-04, last full build)
+
+- Time: 181.3 s in-process, 3 m 5 s wall; second build in a separate process 3 m 8 s. `diff -rq` of the two `site/data` trees shows no differing file; `build_info.json` is equal except `built_at` and `durations`.
+- Size: 95 files, 18,619,799 B (4,243,449 B gzip) of the 25,000,000 B budget.
+- Excerpts changed by the new rules: 20 of 2,490 restricted-display records (6 by the cross-record 25-word rule, 14 by the title rule). 195 25-word runs occur in more than one restricted abstract. One open-tier record shares a 25-word run with a restricted abstract and is shown as a restricted excerpt ("when unsure, restricted").
+- Takedowns: `data/metadata/takedowns.json` (empty); counted in `flow.json` (`takedown_requested`) and `build_info.json` (`takedown_filter`, field n).
+- Author data minimisation: HTML residue stripped; 20 author strings (addresses, affiliations, implausible names) are left out of the index and shards.
+- Boilerplate: 5 trailing copyright or editorial-note pieces stripped from 5 abstracts before spaCy and NLTK (display text unchanged); counted in `build_info.json` (`boilerplate_stripped`).
+- Memory: `EDUINTEL_N_PROCESS=1` runs spaCy in one process (lower peak memory, slower); default 2.
