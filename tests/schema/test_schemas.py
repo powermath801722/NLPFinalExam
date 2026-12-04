@@ -162,11 +162,15 @@ def _mutations() -> list[tuple[str, str, Any]]:
     def bad_hash(d: dict) -> None:
         d["provenance"]["corpus_sha256"] = "abc"
 
-    def extra_index_key(d: dict) -> None:
-        d["data"]["records"][0]["yaer"] = 2024
+    def extra_index_value(d: dict) -> None:
+        d["data"]["records"][0].append("unexpected")
+
+    def reordered_columns(d: dict) -> None:
+        cols = d["data"]["columns"]
+        cols[0], cols[1] = cols[1], cols[0]
 
     def bad_record_id(d: dict) -> None:
-        d["data"]["records"][0]["record_id"] = "ERIC:EJ123"
+        d["data"]["records"][0][0] = "ERIC:EJ123"
 
     def percent_share(d: dict) -> None:
         d["data"]["series"][0]["points"][0]["share"] = 45
@@ -178,7 +182,10 @@ def _mutations() -> list[tuple[str, str, Any]]:
         d["data"]["causal"] = True
 
     def person_entity(d: dict) -> None:
-        d["data"]["records"][0]["entities"] = [{"start": 0, "end": 3, "label": "PERSON", "id": None, "source": "ner"}]
+        d["data"]["records"][0]["entities"] = [[0, 3, "PERSON", None, "ner"]]
+
+    def object_sentence(d: dict) -> None:
+        d["data"]["records"][0]["sentences"] = [{"start": 0, "end": 21}]
 
     def ai_labels_without_disclosure(d: dict) -> None:
         d["data"]["components"][0]["label_provenance"]["text"] = "gold labels"
@@ -202,12 +209,14 @@ def _mutations() -> list[tuple[str, str, Any]]:
         ("aggregates", "envelope without provenance", drop_provenance),
         ("trends", "schema name of another file", wrong_schema_name),
         ("topics", "invalid corpus hash", bad_hash),
-        ("records_index", "misspelled key", extra_index_key),
+        ("records_index", "row longer than columns", extra_index_value),
+        ("records_index", "columns reordered", reordered_columns),
         ("records_index", "prefixed ERIC id", bad_record_id),
         ("trends", "percent instead of 0-1 share", percent_share),
         ("graph", "edge below minimum support 5", low_support_edge),
         ("graph", "graph claiming causality", causal_graph),
         ("records_shard", "PERSON entity exported", person_entity),
+        ("records_shard", "sentence as object instead of tuple row", object_sentence),
         ("evaluation", "AI-assisted labels without disclosure", ai_labels_without_disclosure),
         ("institutions", "ranked institutions", ranked_institutions),
         ("evidence_profile", "quality score field", quality_score),
@@ -256,11 +265,13 @@ def test_built_index_and_shards_agree() -> None:
     if not DATA_FILES:
         pytest.skip(NOT_BUILT)
     index = _load(DATA_DIR / "records_index.json")["data"]
+    col = {name: i for i, name in enumerate(index["columns"])}
     shard_ids: dict[int, list[str]] = {}
     for path in sorted((DATA_DIR / "records").glob("shard-*.json")):
         shard = _load(path)["data"]
         assert path.name == f"shard-{shard['shard']:03d}.json"
         shard_ids[shard["shard"]] = [r["record_id"] for r in shard["records"]]
     for row in index["records"]:
-        assert row["record_id"] in shard_ids.get(row["shard"], []), f"{row['record_id']} missing from shard {row['shard']}"
+        rid, shard_no = row[col["record_id"]], row[col["shard"]]
+        assert rid in shard_ids.get(shard_no, []), f"{rid} missing from shard {shard_no}"
     assert sum(len(v) for v in shard_ids.values()) == index["n_records"] == len(index["records"])

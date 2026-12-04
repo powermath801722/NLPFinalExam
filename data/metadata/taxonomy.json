@@ -194,7 +194,9 @@
         "propensity score",
         "credit score",
         "f1 score",
-        "bleu score"
+        "bleu score",
+        "delayed post-test",
+        "delayed posttest"
       ],
       "ambiguous_cases": [
         {
@@ -216,12 +218,16 @@
           "expected": [
             "learning_achievement"
           ],
+          "matcher_expected": {
+            "learning_achievement": "low"
+          },
           "why": "strong term 'exam score' in a finding sentence",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "The classifier reached high performance in predicting course dropout.",
           "expected": [],
+          "matcher_expected": {},
           "why": "'performance' belongs to the model (negative term); dropout points to student_engagement only as a single weak term",
           "status": "illustrative, not from the corpus"
         },
@@ -231,6 +237,10 @@
             "learning_achievement",
             "ai_tutoring"
           ],
+          "matcher_expected": {
+            "ai_tutoring": "low",
+            "learning_achievement": "medium"
+          },
           "why": "two strong achievement terms; 'chatbot' + 'human tutor' are two weak tutoring terms",
           "status": "illustrative, not from the corpus"
         }
@@ -410,12 +420,16 @@
           "expected": [
             "knowledge_retention"
           ],
+          "matcher_expected": {
+            "knowledge_retention": "medium"
+          },
           "why": "two strong terms",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "The model achieved a recall of 0.82 on the test set.",
           "expected": [],
+          "matcher_expected": {},
           "why": "'recall' is a metric (negative term)",
           "status": "illustrative, not from the corpus"
         },
@@ -424,6 +438,9 @@
           "expected": [
             "knowledge_retention"
           ],
+          "matcher_expected": {
+            "knowledge_retention": "medium"
+          },
           "why": "strong 'spaced repetition' plus weak 'forgetting'",
           "status": "illustrative, not from the corpus"
         }
@@ -507,7 +524,7 @@
         {
           "term": "reasoning",
           "strength": "weak",
-          "match": "either"
+          "match": "surface"
         },
         {
           "term": "problem solving",
@@ -602,12 +619,16 @@
             "critical_thinking",
             "long_term_consequences"
           ],
+          "matcher_expected": {
+            "critical_thinking": "low"
+          },
           "why": "strong 'critical thinking'; 'reliance' is only one weak long-term term, so the matcher assigns long_term_consequences only if another long-term term appears; annotators assign it because over-reliance is the studied concern",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "Low-performing items played a critical role in the reliability of the scale.",
           "expected": [],
+          "matcher_expected": {},
           "why": "'critical role' is a negative term",
           "status": "illustrative, not from the corpus"
         },
@@ -616,6 +637,9 @@
           "expected": [
             "critical_thinking"
           ],
+          "matcher_expected": {
+            "critical_thinking": "low"
+          },
           "why": "two weak terms; plus 'tutor' as one weak ai_tutoring term (not enough alone)",
           "status": "illustrative, not from the corpus"
         }
@@ -761,12 +785,16 @@
           "expected": [
             "creativity"
           ],
+          "matcher_expected": {
+            "creativity": "low"
+          },
           "why": "two weak terms",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "A novelty effect may explain the early rise in usage.",
           "expected": [],
+          "matcher_expected": {},
           "why": "'novelty effect' is a negative term",
           "status": "illustrative, not from the corpus"
         },
@@ -775,6 +803,9 @@
           "expected": [
             "creativity"
           ],
+          "matcher_expected": {
+            "creativity": "low"
+          },
           "why": "strong 'divergent thinking'; a null finding is still about creativity",
           "status": "illustrative, not from the corpus"
         }
@@ -968,12 +999,16 @@
             "student_engagement",
             "personalized_learning"
           ],
+          "matcher_expected": {
+            "student_engagement": "medium"
+          },
           "why": "two strong engagement terms; 'adaptive' is one weak personalization term, so annotators decide personalized_learning from the rest of the abstract",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "The transformer uses self-attention to encode essays.",
           "expected": [],
+          "matcher_expected": {},
           "why": "neural attention (negative term)",
           "status": "illustrative, not from the corpus"
         },
@@ -982,6 +1017,9 @@
           "expected": [
             "student_engagement"
           ],
+          "matcher_expected": {
+            "student_engagement": "low"
+          },
           "why": "two weak terms with learner context",
           "status": "illustrative, not from the corpus"
         }
@@ -1194,12 +1232,16 @@
             "motivation",
             "ai_tutoring"
           ],
+          "matcher_expected": {
+            "motivation": "medium"
+          },
           "why": "two strong motivation terms; 'chatbot' alone is one weak tutoring term, so annotators decide ai_tutoring from the rest of the abstract",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "This study was motivated by the rapid spread of generative AI.",
           "expected": [],
+          "matcher_expected": {},
           "why": "'motivated by' is a negative term",
           "status": "illustrative, not from the corpus"
         },
@@ -1208,6 +1250,9 @@
           "expected": [
             "motivation"
           ],
+          "matcher_expected": {
+            "motivation": "low"
+          },
           "why": "two weak terms",
           "status": "illustrative, not from the corpus"
         }
@@ -1436,12 +1481,16 @@
           "expected": [
             "personalized_learning"
           ],
+          "matcher_expected": {
+            "personalized_learning": "medium"
+          },
           "why": "strong 'adaptive learning platform' plus weak 'knowledge tracing'",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "The network was trained with adaptive moment estimation.",
           "expected": [],
+          "matcher_expected": {},
           "why": "optimiser name (negative term)",
           "status": "illustrative, not from the corpus"
         },
@@ -1450,6 +1499,9 @@
           "expected": [
             "personalized_learning"
           ],
+          "matcher_expected": {
+            "personalized_learning": "medium"
+          },
           "why": "weak 'personalised' plus 'learning path' plus 'student model'",
           "status": "illustrative, not from the corpus"
         }
@@ -1555,7 +1607,7 @@
         {
           "term": "tutoring",
           "strength": "strong",
-          "match": "either"
+          "match": "surface"
         },
         {
           "term": "ITS",
@@ -1653,6 +1705,9 @@
           "expected": [
             "ai_tutoring"
           ],
+          "matcher_expected": {
+            "ai_tutoring": "low"
+          },
           "why": "strong term; whether 'outperformed' is a reported finding is decided by the claim layer",
           "status": "illustrative, not from the corpus"
         },
@@ -1661,12 +1716,16 @@
           "expected": [
             "ai_tutoring"
           ],
+          "matcher_expected": {
+            "ai_tutoring": "low"
+          },
           "why": "two weak terms",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "A peer tutoring programme ran alongside the course.",
           "expected": [],
+          "matcher_expected": {},
           "why": "'peer tutoring' is a negative term",
           "status": "illustrative, not from the corpus"
         }
@@ -1853,12 +1912,16 @@
           "expected": [
             "teacher_productivity"
           ],
+          "matcher_expected": {
+            "teacher_productivity": "medium"
+          },
           "why": "two strong terms",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "The pruned model doubled computational efficiency.",
           "expected": [],
+          "matcher_expected": {},
           "why": "negative term",
           "status": "illustrative, not from the corpus"
         },
@@ -1867,6 +1930,9 @@
           "expected": [
             "teacher_productivity"
           ],
+          "matcher_expected": {
+            "teacher_productivity": "low"
+          },
           "why": "two weak terms with teacher context",
           "status": "illustrative, not from the corpus"
         }
@@ -2070,12 +2136,16 @@
             "teacher_workload",
             "automated_assessment"
           ],
+          "matcher_expected": {
+            "teacher_workload": "low"
+          },
           "why": "two gated weak terms; 'grading' is one weak assessment term, so annotators confirm automated_assessment from the rest of the abstract",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "Cognitive load was lower in the worked-example condition.",
           "expected": [],
+          "matcher_expected": {},
           "why": "negative term",
           "status": "illustrative, not from the corpus"
         },
@@ -2085,6 +2155,10 @@
             "teacher_workload",
             "academic_integrity"
           ],
+          "matcher_expected": {
+            "academic_integrity": "low",
+            "teacher_workload": "medium"
+          },
           "why": "strong 'faculty workload'; 'ai detection' is a strong integrity term",
           "status": "illustrative, not from the corpus"
         }
@@ -2331,12 +2405,16 @@
           "expected": [
             "accessibility"
           ],
+          "matcher_expected": {
+            "accessibility": "medium"
+          },
           "why": "strong 'dyslexia' plus weak 'text-to-speech'; 'tutor' is one weak tutoring term only",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "The materials are freely accessible online.",
           "expected": [],
+          "matcher_expected": {},
           "why": "negative term",
           "status": "illustrative, not from the corpus"
         },
@@ -2345,6 +2423,9 @@
           "expected": [
             "accessibility"
           ],
+          "matcher_expected": {
+            "accessibility": "low"
+          },
           "why": "strong 'screen reader'",
           "status": "illustrative, not from the corpus"
         }
@@ -2589,12 +2670,16 @@
           "expected": [
             "educational_equity"
           ],
+          "matcher_expected": {
+            "educational_equity": "medium"
+          },
           "why": "strong 'digital divide' plus weak 'rural'",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "Inclusion criteria required an English abstract.",
           "expected": [],
+          "matcher_expected": {},
           "why": "method term (negative)",
           "status": "illustrative, not from the corpus"
         },
@@ -2603,6 +2688,9 @@
           "expected": [
             "educational_equity"
           ],
+          "matcher_expected": {
+            "educational_equity": "low"
+          },
           "why": "strong 'low-income'; a differential-outcome question",
           "status": "illustrative, not from the corpus"
         }
@@ -2746,12 +2834,12 @@
         {
           "term": "monitoring",
           "strength": "weak",
-          "match": "either"
+          "match": "surface"
         },
         {
           "term": "tracking",
           "strength": "weak",
-          "match": "either"
+          "match": "surface"
         },
         {
           "term": "proctoring",
@@ -2821,12 +2909,16 @@
             "privacy",
             "academic_integrity"
           ],
+          "matcher_expected": {
+            "privacy": "medium"
+          },
           "why": "strong privacy terms; 'proctoring' is one weak integrity term, so annotators confirm integrity from the rest of the abstract",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "Written informed consent was obtained from all participants.",
           "expected": [],
+          "matcher_expected": {},
           "why": "research-ethics statement (negative term)",
           "status": "illustrative, not from the corpus"
         },
@@ -2836,6 +2928,9 @@
             "privacy",
             "institutional_governance"
           ],
+          "matcher_expected": {
+            "privacy": "medium"
+          },
           "why": "strong 'gdpr'; governance only if policy/regulation is a second cue",
           "status": "illustrative, not from the corpus"
         }
@@ -3082,12 +3177,17 @@
             "algorithmic_bias",
             "educational_equity"
           ],
+          "matcher_expected": {
+            "algorithmic_bias": "low",
+            "educational_equity": "low"
+          },
           "why": "strong 'disparate impact' and strong 'low-income'; 'grading' is one weak assessment term, so annotators decide automated_assessment from the rest of the abstract",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "Publication bias cannot be ruled out.",
           "expected": [],
+          "matcher_expected": {},
           "why": "method bias (negative term)",
           "status": "illustrative, not from the corpus"
         },
@@ -3096,6 +3196,9 @@
           "expected": [
             "algorithmic_bias"
           ],
+          "matcher_expected": {
+            "algorithmic_bias": "low"
+          },
           "why": "two weak terms",
           "status": "illustrative, not from the corpus"
         }
@@ -3328,12 +3431,16 @@
           "expected": [
             "academic_integrity"
           ],
+          "matcher_expected": {
+            "academic_integrity": "medium"
+          },
           "why": "two strong terms",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "Data integrity checks removed incomplete records.",
           "expected": [],
+          "matcher_expected": {},
           "why": "negative term",
           "status": "illustrative, not from the corpus"
         },
@@ -3342,6 +3449,9 @@
           "expected": [
             "academic_integrity"
           ],
+          "matcher_expected": {
+            "academic_integrity": "low"
+          },
           "why": "two weak terms",
           "status": "illustrative, not from the corpus"
         }
@@ -3500,12 +3610,12 @@
         {
           "term": "grading",
           "strength": "weak",
-          "match": "either"
+          "match": "surface"
         },
         {
           "term": "scoring",
           "strength": "weak",
-          "match": "either"
+          "match": "surface"
         },
         {
           "term": "feedback",
@@ -3540,7 +3650,7 @@
         {
           "term": "marking",
           "strength": "weak",
-          "match": "either"
+          "match": "surface"
         },
         {
           "term": "grader",
@@ -3596,12 +3706,16 @@
           "expected": [
             "automated_assessment"
           ],
+          "matcher_expected": {
+            "automated_assessment": "medium"
+          },
           "why": "strong term plus weak 'rubric'",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "Participant feedback on the app's usability was positive.",
           "expected": [],
+          "matcher_expected": {},
           "why": "negative term",
           "status": "illustrative, not from the corpus"
         },
@@ -3610,6 +3724,9 @@
           "expected": [
             "automated_assessment"
           ],
+          "matcher_expected": {
+            "automated_assessment": "low"
+          },
           "why": "two weak terms; 'feedback generation' would be strong in that word order",
           "status": "illustrative, not from the corpus"
         }
@@ -3849,12 +3966,16 @@
           "expected": [
             "institutional_governance"
           ],
+          "matcher_expected": {
+            "institutional_governance": "low"
+          },
           "why": "strong 'institutional policy'",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "The agent learned an optimal policy with a policy gradient method.",
           "expected": [],
+          "matcher_expected": {},
           "why": "negative terms",
           "status": "illustrative, not from the corpus"
         },
@@ -3863,6 +3984,9 @@
           "expected": [
             "institutional_governance"
           ],
+          "matcher_expected": {
+            "institutional_governance": "medium"
+          },
           "why": "strong 'school leadership' plus weak 'procurement'",
           "status": "illustrative, not from the corpus"
         }
@@ -4012,7 +4136,7 @@
         {
           "term": "sustained",
           "strength": "weak",
-          "match": "either"
+          "match": "surface"
         },
         {
           "term": "follow-up",
@@ -4097,12 +4221,16 @@
           "expected": [
             "long_term_consequences"
           ],
+          "matcher_expected": {
+            "long_term_consequences": "medium"
+          },
           "why": "two strong terms; 'linked to' is associational wording, decided by the claim layer",
           "status": "illustrative, not from the corpus"
         },
         {
           "text": "An LSTM (long short-term memory) model predicted dropout.",
           "expected": [],
+          "matcher_expected": {},
           "why": "negative term; 'dropout' is one weak engagement term only",
           "status": "illustrative, not from the corpus"
         },
@@ -4111,6 +4239,9 @@
           "expected": [
             "long_term_consequences"
           ],
+          "matcher_expected": {
+            "long_term_consequences": "medium"
+          },
           "why": "strong 'longitudinal study' plus weak terms",
           "status": "illustrative, not from the corpus"
         }
@@ -4151,8 +4282,9 @@
         "case_sensitive": "Exact surface token sequence including case."
       },
       "spelling_variants": "British and American spellings and closed compounds ('posttest', 'overreliance') are listed as separate terms because lemmatisers do not merge them.",
-      "overlap": "Within a category, keep the longest match at each position; a shorter term fully inside a longer matched term of the same category is not counted again. The same text span may count for several categories.",
-      "distinctness": "Scores count distinct terms, not repeated mentions. Two terms are distinct if their normalised term strings differ."
+      "overlap": "Within a category, hits whose token spans overlap are merged into one hit that keeps the strongest strength, then the longest term (e.g. 'personalised learning paths' yields one hit, not 'personalised learning' plus 'learning path'). The same text span may count for several different categories.",
+      "lemma_overmatch": "Terms whose lemma collides with a common unrelated word are marked match = 'surface' (e.g. 'grading' vs 'grade 7', 'scoring' vs 'scores', 'tutoring' vs 'tutor', 'reasoning' vs 'the reason', 'marking' vs 'marked', 'tracking' vs 'on track'). Pipeline should flag any further collisions found on the dev split to Scholar rather than editing terms silently.",
+      "distinctness": "Scores count distinct terms, not repeated mentions. After the overlap merge, two hits are distinct terms if their matched seed terms differ AND they cover different text spans; several seed terms matching the same span count once."
     },
     "suppression": {
       "negative_terms": "Match negative terms with the same rules. Discard any seed hit of category C whose span overlaps a negative-term span of C.",
@@ -4190,7 +4322,7 @@
           "not considered"
         ]
       },
-      "enumeration_cap": "If one abstract sentence produces valid hits for 4 or more distinct categories, every hit from that sentence is treated as weak (strong hits are demoted). This prevents a list of risks or benefits ('privacy, bias, plagiarism and equity') from assigning each category on its own. Title hits are never demoted."
+      "enumeration_cap": "If one abstract sentence produces valid hits for 4 or more distinct categories AND contains at least 2 list separators (commas or semicolons), every hit from that sentence is treated as weak (strong hits are demoted). This stops a list of risks or benefits ('privacy, bias, plagiarism and equity') from assigning each category on its own, while a single claim that happens to touch several categories keeps its strengths. Title hits are never demoted. The thresholds (4 categories, 2 separators) are starting values to be checked on the dev split."
     },
     "context_lists": {
       "teacher": [
@@ -4345,7 +4477,8 @@
       "note": "Field names are a recommendation; the binding shape is the Architect's schema in schemas/ (ADR-0001). The skill example uses 'dimensions'/'dimensions_status'; Architect decides the final key."
     },
     "versioning": "Stamp 'taxonomy v1.0' in outputs and build_info.json. Any change to terms or rules after benchmark labels exist bumps the version and requires re-scoring; changes are logged in docs/research-taxonomy.md (changelog).",
-    "wording_rules": "Category counts are reported as 'N records in this corpus are tagged X (rule-based classifier)', never as evidence that X matters, works or is harmful."
+    "wording_rules": "Category counts are reported as 'N records in this corpus are tagged X (rule-based classifier)', never as evidence that X matters, works or is harmful.",
+    "examples_contract": "Each example has 'expected' (what a careful human annotator should assign when the sentence is the whole abstract) and 'matcher_expected' (category -> confidence that decision_rules yield for the sentence as a one-sentence abstract with no title). Where they differ, 'why' explains the gap; differences are deliberate and show where the rule-based matcher abstains. Pipeline should turn matcher_expected into unit tests. These sentences were written by Scholar and are not corpus or benchmark text."
   },
   "app_sections": {
     "executive_research_dashboard": {

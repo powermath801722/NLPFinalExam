@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://eduintel.invalid/schemas/records_shard.schema.json",
   "title": "Record detail shard",
-  "description": "Full detail for up to records_per_shard records (sorted by record_id; shard n holds index rows with shard = n). Loaded only when a record card or an evidence passage is opened.",
+  "description": "Full detail for up to records_per_shard records (sorted by record_id; shard n holds the index rows with shard = n). sentences, cues and entities are row tables whose column names are in data.columns. Loaded only when a record card or an evidence passage is opened.",
   "x-eduintel": {
     "file": "site/data/records/shard-NNN.json",
     "budget_bytes": 500000,
@@ -55,6 +55,53 @@
             "tone"
           ],
           "description": "Fixed caveats rendered with the corresponding panels."
+        },
+        "columns": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sentences": {
+              "const": [
+                "start",
+                "end",
+                "role",
+                "direction",
+                "verb_class",
+                "hedged",
+                "boosted",
+                "negated",
+                "tone"
+              ],
+              "description": "Column names of the tuple rows, in order (ADR-0006 row-table layout)."
+            },
+            "cues": {
+              "const": [
+                "kind",
+                "label",
+                "sent",
+                "start",
+                "end",
+                "rule"
+              ],
+              "description": "Column names of the tuple rows, in order (ADR-0006 row-table layout)."
+            },
+            "entities": {
+              "const": [
+                "start",
+                "end",
+                "label",
+                "id",
+                "source"
+              ],
+              "description": "Column names of the tuple rows, in order (ADR-0006 row-table layout)."
+            }
+          },
+          "required": [
+            "cues",
+            "entities",
+            "sentences"
+          ],
+          "description": "Tuple-row column names for the high-volume per-record arrays (ADR-0006 row-table layout)."
         },
         "records": {
           "type": "array",
@@ -205,7 +252,7 @@
                       "source",
                       "text"
                     ],
-                    "description": "Cleaned abstract text that every offset refers to. Displayed only with citation, link-back and the shard's attribution_notice; never bulk-exported. null when removed (takedown)."
+                    "description": "Cleaned abstract text that every offset refers to. Displayed only with citation, link-back and the shard's attribution_notice; never bulk-exported. null when removed (takedown); then sentences, cues, entities and claims are empty."
                   },
                   {
                     "type": "null"
@@ -215,20 +262,19 @@
               "sentences": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {
-                    "start": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
                       "$ref": "_envelope.schema.json#/$defs/count"
                     },
-                    "end": {
+                    {
                       "$ref": "_envelope.schema.json#/$defs/count"
                     },
-                    "role": {
+                    {
                       "$ref": "_envelope.schema.json#/$defs/snake_id",
                       "description": "Sentence role id from data/metadata/claim_cues.json (e.g. finding, interpretation, limitation, future_work, background, method)."
                     },
-                    "direction": {
+                    {
                       "anyOf": [
                         {
                           "$ref": "_envelope.schema.json#/$defs/direction"
@@ -239,7 +285,7 @@
                       ],
                       "description": "Set only for finding sentences; null otherwise."
                     },
-                    "verb_class": {
+                    {
                       "anyOf": [
                         {
                           "$ref": "_envelope.schema.json#/$defs/snake_id"
@@ -250,16 +296,16 @@
                       ],
                       "description": "e.g. causal, associational; null when no cue."
                     },
-                    "hedged": {
+                    {
                       "type": "boolean"
                     },
-                    "boosted": {
+                    {
                       "type": "boolean"
                     },
-                    "negated": {
+                    {
                       "type": "boolean"
                     },
-                    "tone": {
+                    {
                       "anyOf": [
                         {
                           "type": "number",
@@ -270,30 +316,20 @@
                           "type": "null"
                         }
                       ],
-                      "description": "VADER compound for this sentence (exploratory evaluative tone; not finding direction)."
+                      "description": "VADER compound (exploratory evaluative tone; not finding direction)."
                     }
-                  },
-                  "required": [
-                    "boosted",
-                    "direction",
-                    "end",
-                    "hedged",
-                    "negated",
-                    "role",
-                    "start",
-                    "tone",
-                    "verb_class"
-                  ]
+                  ],
+                  "items": false,
+                  "minItems": 9
                 },
-                "description": "spaCy sentences in order (ADR-0002); sorted, non-overlapping [start, end) offsets into abstract.text."
+                "description": "spaCy sentences in order (ADR-0002), tuple rows in data.columns.sentences order; sorted, non-overlapping [start, end) offsets into abstract.text. Sentence index = row position."
               },
               "cues": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {
-                    "kind": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
                       "enum": [
                         "role",
                         "hedge",
@@ -307,52 +343,45 @@
                         "limitation"
                       ]
                     },
-                    "label": {
+                    {
                       "$ref": "_envelope.schema.json#/$defs/snake_id",
                       "description": "What the cue supports: role id, design label, category id, population id, 'causal', 'hedge', ..."
                     },
-                    "sent": {
+                    {
                       "$ref": "_envelope.schema.json#/$defs/count"
                     },
-                    "start": {
+                    {
                       "$ref": "_envelope.schema.json#/$defs/count"
                     },
-                    "end": {
+                    {
                       "$ref": "_envelope.schema.json#/$defs/count"
                     },
-                    "rule": {
+                    {
                       "type": "string",
                       "pattern": "^[A-Za-z0-9_.:-]+$",
                       "description": "Rule or lexicon entry id that matched."
                     }
-                  },
-                  "required": [
-                    "end",
-                    "kind",
-                    "label",
-                    "rule",
-                    "sent",
-                    "start"
-                  ]
+                  ],
+                  "items": false,
+                  "minItems": 6
                 },
-                "description": "Every matched cue span (one mechanism for all 'why this label?' highlights). Text is sliced from abstract.text; sorted by start, end, kind, label."
+                "description": "Every matched cue span, tuple rows in data.columns.cues order: one mechanism for all 'why this label?' highlights (design evidence passage = kind design). Text is sliced from abstract.text; sorted by start, end, kind, label."
               },
               "entities": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {
-                    "start": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
                       "$ref": "_envelope.schema.json#/$defs/count"
                     },
-                    "end": {
+                    {
                       "$ref": "_envelope.schema.json#/$defs/count"
                     },
-                    "label": {
+                    {
                       "$ref": "_envelope.schema.json#/$defs/entity_label"
                     },
-                    "id": {
+                    {
                       "anyOf": [
                         {
                           "$ref": "_envelope.schema.json#/$defs/snake_id"
@@ -363,22 +392,17 @@
                       ],
                       "description": "Canonical EntityRuler id (ADR-0002); null for NER-only entities."
                     },
-                    "source": {
+                    {
                       "enum": [
                         "ruler",
                         "ner"
                       ]
                     }
-                  },
-                  "required": [
-                    "end",
-                    "id",
-                    "label",
-                    "source",
-                    "start"
-                  ]
+                  ],
+                  "items": false,
+                  "minItems": 5
                 },
-                "description": "spaCy doc.ents, sorted by start."
+                "description": "spaCy doc.ents (EntityRuler before ner), tuple rows in data.columns.entities order, sorted by start."
               },
               "concepts": {
                 "type": "array",
@@ -472,7 +496,7 @@
                     "verb_class"
                   ]
                 },
-                "description": "Dependency-matched claim phrasing (spaCy). Surface phrasing, not causal evidence (shard caption)."
+                "description": "Dependency-matched claim phrasing (spaCy). Surface phrasing, not causal evidence (see captions.claims)."
               },
               "categories": {
                 "type": "array",
@@ -536,7 +560,7 @@
                   "labels",
                   "paradigm"
                 ],
-                "description": "Study design; the evidence passages are the cues with kind = design."
+                "description": "Study design (primary label, all labels, paradigm). Evidence passages are the cues with kind = design."
               },
               "populations": {
                 "type": "array",
@@ -749,6 +773,7 @@
       "required": [
         "attribution_notice",
         "captions",
+        "columns",
         "records",
         "shard"
       ]
@@ -783,6 +808,34 @@
           "claims": "Extracted claim phrasing: surface wording, not causal evidence.",
           "design": "Rule-based design label from cues in the abstract; not a quality rating."
         },
+        "columns": {
+          "sentences": [
+            "start",
+            "end",
+            "role",
+            "direction",
+            "verb_class",
+            "hedged",
+            "boosted",
+            "negated",
+            "tone"
+          ],
+          "cues": [
+            "kind",
+            "label",
+            "sent",
+            "start",
+            "end",
+            "rule"
+          ],
+          "entities": [
+            "start",
+            "end",
+            "label",
+            "id",
+            "source"
+          ]
+        },
         "records": [
           {
             "record_id": "W1",
@@ -815,38 +868,38 @@
               "reconstructed": true
             },
             "sentences": [
-              {
-                "start": 0,
-                "end": 21,
-                "role": "background",
-                "direction": null,
-                "verb_class": null,
-                "hedged": false,
-                "boosted": false,
-                "negated": false,
-                "tone": 0.0
-              },
-              {
-                "start": 22,
-                "end": 43,
-                "role": "finding",
-                "direction": "positive",
-                "verb_class": null,
-                "hedged": false,
-                "boosted": false,
-                "negated": false,
-                "tone": 0.0
-              }
+              [
+                0,
+                21,
+                "background",
+                null,
+                null,
+                false,
+                false,
+                false,
+                0.0
+              ],
+              [
+                22,
+                43,
+                "finding",
+                "positive",
+                null,
+                false,
+                false,
+                false,
+                0.0
+              ]
             ],
             "cues": [
-              {
-                "kind": "role",
-                "label": "finding",
-                "sent": 1,
-                "start": 22,
-                "end": 29,
-                "rule": "ROLE_FINDING_1"
-              }
+              [
+                "role",
+                "finding",
+                1,
+                22,
+                29,
+                "ROLE_FINDING_1"
+              ]
             ],
             "entities": [],
             "concepts": [

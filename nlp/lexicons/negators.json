@@ -1,0 +1,42 @@
+{
+  "cues": [
+    "cannot",
+    "n't",
+    "neither",
+    "never",
+    "no",
+    "none",
+    "nor",
+    "not",
+    "nothing",
+    "nowhere",
+    "without"
+  ],
+  "name": "eduintel-negators",
+  "pseudo_negations": [
+    [
+      "not",
+      "just"
+    ],
+    [
+      "not",
+      "only"
+    ]
+  ],
+  "scope_terminators": [
+    "!",
+    ",",
+    ".",
+    ":",
+    ";",
+    "?",
+    "although",
+    "but",
+    "however",
+    "whereas",
+    "while"
+  ],
+  "source_note": "Negators follow the NLTK mark_negation negator set (nltk/sentiment/util.py, read in NLTK 3.9.2, docs/nltk-research.md §2.10) restricted to forms produced by word_tokenize, plus 'without' and 'cannot' (EDUINTEL additions, from .claude/skills/hedging-negation-analysis/lexicon-seed.json). Scope terminators follow the same seed: unlike mark_negation, scope also ends at commas and contrastive connectives, and matching is case-insensitive.",
+  "status": "seed; scope rule not yet evaluated",
+  "version": "1.0.0"
+}

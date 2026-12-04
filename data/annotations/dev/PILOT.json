@@ -1,0 +1,49 @@
+{
+ "frozen_on": "2026-12-04",
+ "ids": [
+  "ERIC:EJ1437035",
+  "ERIC:EJ1500141",
+  "W4320926820",
+  "W4412361194",
+  "W4415521814",
+  "W7124175010",
+  "W7139954065",
+  "W7140224158",
+  "W7204479880",
+  "W7215258612"
+ ],
+ "ids_sha256": "629fb0ef2564de7be4374f4a9eb84dda3f8d601e5b20963b55d1817a76464262",
+ "ids_sha256_rule": "sha256 of sorted ids joined by '\\n', UTF-8",
+ "n": 10,
+ "seed": 20261205,
+ "snapshot": "data/raw/snapshot-2026-12-04.json",
+ "snapshot_sha256": "9a35ead3e2e5774b3be536b02bf443fb35bbea3e69c83ed618f0d95ac5ddf08b",
+ "split": "dev",
+ "split_rule": "bucket = int(sha256(record_id).hexdigest(), 16) % 10; benchmark if bucket in {6,7,8,9}, else dev",
+ "strata": [
+  "publication_year band",
+  "source"
+ ],
+ "stratum_counts": {
+  "2019-2022|openalex": 1,
+  "2023-2026|eric": 2,
+  "2023-2026|openalex": 7
+ },
+ "year_bands": [
+  [
+   "2015-2018",
+   2015,
+   2018
+  ],
+  [
+   "2019-2022",
+   2019,
+   2022
+  ],
+  [
+   "2023-2026",
+   2023,
+   2026
+  ]
+ ]
+}

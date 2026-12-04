@@ -253,16 +253,43 @@ def _eval_entities(gold: list[dict], pred: Mapping, prov: Mapping, k: int,
                          "label": s[2], **_excerpt(text, s[0], s[1])} for s in fn]
     ci = {mode: M.bootstrap_ci(per_doc[mode], M.pooled_f, n_boot=n_boot, seed=seed)
           for mode in ("exact", "overlap")}
+    id_agree = _id_agreement(rows, pred)
     return {"component": "entities", "status": "evaluated", "system": "spaCy EntityRuler + en_core_web_sm NER",
             "n_docs": len(rows), "n_gold_spans": exact["micro"]["support"],
             "n_pred_spans": exact["micro"]["n_pred"], "scored_labels": labels,
             "exact": exact, "overlap": overlap,
             "ci95": {"f_exact": ci["exact"], "f_overlap": ci["overlap"]},
+            "canonical_id_agreement": id_agree,
             "label_confusion": [{"gold": a, "pred": b, "n": n} for (a, b), n in sorted(confusion.items())],
             "unscored_pred_labels": dict(sorted(unscored.items())),
             "low_support_labels": _low_support(exact["per_label"]),
             "errors": _pick_errors(fps, fns, k), "n_fp": len(fps), "n_fn": len(fns),
             **_provenance(prov, "entities")}
+
+
+def _ids(raw: Sequence | None) -> dict[tuple[int, int, str], str | None]:
+    """(start, end, label) -> canonical id (4th list element or dict key "id")."""
+    out = {}
+    for s in raw or []:
+        if isinstance(s, Mapping):
+            out[(int(s["start"]), int(s["end"]), str(s["label"]))] = s.get("id")
+        else:
+            out[(int(s[0]), int(s[1]), str(s[2]))] = s[3] if len(s) > 3 else None
+    return out
+
+
+def _id_agreement(rows: list[dict], pred: Mapping) -> dict:
+    """Among exact-match spans whose gold span has a canonical id, share with the same predicted id."""
+    n = same = 0
+    for r in rows:
+        g = _ids(r["entities"])
+        p = _ids((pred.get(r["record_id"]) or {}).get("entities"))
+        for key, gid in g.items():
+            if gid and key in p:
+                n += 1
+                same += p[key] == gid
+    return {"n_exact_spans_with_gold_id": n, "n_same_id": same,
+            "share": round(same / n, 4) if n else None}
 
 
 def _eval_taxonomy(gold: list[dict], pred: Mapping, prov: Mapping, k: int,

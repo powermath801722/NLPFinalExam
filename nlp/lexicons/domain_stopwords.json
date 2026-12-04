@@ -1,0 +1,51 @@
+{
+  "base": "NLTK English stopwords (198 words in the vendored package) minus negators_kept",
+  "name": "eduintel-domain-stopwords",
+  "negators_kept": [
+    "against",
+    "no",
+    "nor",
+    "not"
+  ],
+  "query_terms": [
+    "ai",
+    "artificial",
+    "education",
+    "educational",
+    "intelligence"
+  ],
+  "query_terms_note": "Every record matched the acquisition query, so these terms are hidden from top-term views only (kept in collocations).",
+  "source_note": "Genre words of academic abstracts that crowd out content words in frequency lists (docs/nltk-research.md §2.3 and §4.3; knowledge/nltk-expert/stopwords.md). Applied only to frequency, top-term and collocation views; never before hedging, negation or VADER. Hedge cues (may, might, could, suggest) are deliberately absent.",
+  "version": "1.0.0",
+  "words": [
+    "abstract",
+    "al",
+    "also",
+    "among",
+    "approach",
+    "article",
+    "based",
+    "e.g",
+    "et",
+    "etc",
+    "findings",
+    "furthermore",
+    "however",
+    "i.e",
+    "moreover",
+    "paper",
+    "propose",
+    "proposed",
+    "provide",
+    "provides",
+    "research",
+    "result",
+    "results",
+    "studies",
+    "study",
+    "use",
+    "used",
+    "using",
+    "within"
+  ]
+}

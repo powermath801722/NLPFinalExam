@@ -776,7 +776,7 @@ def lexical_diversity(tokens: list[str], window: int = MATTR_WINDOW,
             if counts[old] == 0:
                 del counts[old]
             total += len(counts)
-        mattr, is_ttr = total / (n - window + 1), False
+        mattr, is_ttr = total / window / (n - window + 1), False
     fwd = _mtld_pass(tokens, threshold)
     bwd = _mtld_pass(tokens[::-1], threshold)
     mtld = (fwd + bwd) / 2 if fwd is not None and bwd is not None else None

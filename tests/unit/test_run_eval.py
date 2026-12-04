@@ -31,7 +31,7 @@ def _gold_rows() -> list[dict]:
     return [
         {"record_id": "W1", "text": T1, "text_sha256": "sha256:" + hashlib.sha256(T1.encode()).hexdigest(),
          "title": "Synthetic one",
-         "entities": [[0, 7, "AI_SYSTEM"], [19, 33, "POPULATION"]],
+         "entities": [[0, 7, "AI_SYSTEM", "chatgpt"], [19, 33, "POPULATION", "undergraduate_students"]],
          "taxonomy": ["writing", "assessment"], "study_design": "quasi_experimental",
          "sentences": [{"start": s1[0], "end": s1[1], "role": "method", "hedged": False, "negated": False},
                        {"start": s2[0], "end": s2[1], "role": "finding", "hedged": True, "negated": False},
@@ -52,7 +52,7 @@ def _preds() -> dict:
     s = g["W1"]["sentences"]
     u = g["W2"]["sentences"]
     return {
-        "W1": {"entities": [[0, 7, "AI_SYSTEM"], [15, 33, "POPULATION"], [15, 18, "CARDINAL"]],
+        "W1": {"entities": [[0, 7, "AI_SYSTEM", "gpt_4"], [15, 33, "POPULATION"], [15, 18, "CARDINAL"]],
                "taxonomy": ["writing"], "study_design": "survey",
                "sentences": [{**{k: s[0][k] for k in ("start", "end")}, "role": "method", "hedged": False, "negated": False},
                              {**{k: s[1][k] for k in ("start", "end")}, "role": "interpretation", "hedged": True, "negated": False},
@@ -86,6 +86,7 @@ def test_entities_exact_overlap_and_confusion(tmp_path):
     assert (e["exact"]["micro"]["tp"], e["exact"]["micro"]["fp"], e["exact"]["micro"]["fn"]) == (2, 2, 2)
     assert (e["overlap"]["micro"]["tp"], e["overlap"]["micro"]["fp"], e["overlap"]["micro"]["fn"]) == (3, 1, 1)
     assert e["unscored_pred_labels"] == {"CARDINAL": 1}
+    assert e["canonical_id_agreement"] == {"n_exact_spans_with_gold_id": 1, "n_same_id": 0, "share": 0.0}
     # any predicted span on gold offsets with another label is a label confusion
     assert e["label_confusion"] == [{"gold": "EDU_TECH", "pred": "ORG", "n": 1}]
     assert e["labels_provenance"] == PROV

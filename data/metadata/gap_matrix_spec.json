@@ -1,0 +1,272 @@
+{
+  "spec": "eduintel/gap_matrix_spec",
+  "version": "gap_matrix_spec v1.0.0",
+  "schema_version": "1.0.0",
+  "status": "specification, not yet implemented or evaluated. All thresholds are heuristic defaults (Recommendation), not validated values.",
+  "created": "2026-12-04",
+  "owner": "evidence-expert",
+  "implementer": "pipeline-engineer",
+  "implements_in": "nlp/advanced/gaps.py (ADR-0004), exported to site/data/gap_matrix.json and site/data/future_work.json",
+  "consumers": ["visualization-expert", "frontend-engineer", "academic-research (human verification)", "qa-engineer"],
+  "basis": [
+    "docs/advanced-nlp-methods.md §2.9 (gap matrix, retrieval and classifier artefacts, 'Apparent gaps in this corpus')",
+    "docs/research-methodology.md §2.3 (search coverage), §5 (limitations)",
+    "CLAUDE.md §10 (an empty cell is a potential gap requiring human verification)",
+    "knowledge/evidence-expert/research-limitations.md (future-work phrasing as implicit limitation)",
+    ".claude/skills/research-gap-analysis (expected-count rule, artefact reasons, verification states)",
+    "Arksey H, O'Malley L (2005), scoping studies and identifying gaps, doi:10.1080/1364557032000119616 (cited in docs/research-methodology.md §6, verified 2026-12-03)",
+    "data/metadata/claim_cues.json (future_work role, longitudinal cues, conflicts)"
+  ],
+  "purpose": "Show where this corpus has few records for a combination of category and population, or category and design group, so that a person can check whether the combination is under-studied or under-retrieved. The matrix describes this corpus only; it never claims the literature lacks anything.",
+  "grids": {
+    "category_by_population": {
+      "rows": "taxonomy.json category ids (plus an 'unclassified' row, shown, never flagged)",
+      "columns": ["k12", "higher_education", "teachers", "adult_professional", "special_needs_disability", "unspecified"],
+      "column_display": {"k12": "K-12 (school)", "higher_education": "Higher education", "teachers": "Teachers and teacher education", "adult_professional": "Adult, vocational and professional", "special_needs_disability": "Special educational needs and disability", "unspecified": "Population not stated"}
+    },
+    "category_by_design_group": {
+      "rows": "taxonomy.json category ids (plus 'unclassified')",
+      "columns": ["experimental", "non_experimental", "qualitative_or_mixed", "review", "non_empirical", "technical", "unclassified"],
+      "column_display": {"experimental": "Experimental (RCT, quasi-experimental)", "non_experimental": "Non-experimental quantitative or case-based", "qualitative_or_mixed": "Qualitative or mixed methods", "review": "Reviews and meta-analyses", "non_empirical": "Conceptual and position papers", "technical": "System development and evaluation", "unclassified": "Design not detected"}
+    },
+    "optional_era_facet": {
+      "values": {"pre_genai": "2015-2022", "genai_era": "2023-2026 (2026 partial)"},
+      "rule": "Both grids can be filtered by era. The UI must state that most records in the corpus may be recent, so era comparisons show this sample's composition, not research trends. The 2023 boundary is a convention (public release of ChatGPT in late November 2022), not a property of the data."
+    }
+  },
+  "design_groups": {
+    "experimental": ["rct", "quasi_experimental"],
+    "non_experimental": ["observational_correlational", "survey", "case_study", "design_based_research"],
+    "qualitative_or_mixed": ["qualitative", "mixed_methods"],
+    "review": ["systematic_review", "meta_analysis", "scoping_bibliometric_review"],
+    "non_empirical": ["conceptual_theoretical", "position_commentary"],
+    "technical": ["system_development_evaluation"],
+    "unclassified": ["unclassified"],
+    "source": "Design ids follow .claude/skills/study-design-classification/design-cues.json. The authoritative ids are in data/metadata/design_rules.json (owner methodology-expert); any new id (for example regression_discontinuity -> experimental) must be mapped here in a version bump. The grid uses design_primary only, so each record counts once per row in this grid.",
+    "not_a_ranking": "Groups are listed in a fixed order that is not a hierarchy."
+  },
+  "cell_semantics": {
+    "value": "n = number of distinct included, non-retracted records that carry the row category (any confidence) and the column label.",
+    "multi_label": "A record with several categories or several populations is counted in every matching cell. Cells therefore do not add up to the number of records. The caption says so.",
+    "per_cell_fields": ["n", "expected", "low_conf_share", "record_ids", "signal", "possible_artefacts", "future_work_sentence_ids", "verification", "label"],
+    "low_conf_share": "Share of the cell's records whose row label OR column label has confidence 'low' (or whose design_confidence is 'low'). Rounded to 2 decimals.",
+    "expected": {
+      "formula": "expected = row_total x column_total / grand_total, where row_total and column_total are sums of cell counts in the grid (excluding the 'unclassified' row and the 'unspecified'/'unclassified' column) and grand_total is the sum of those cells.",
+      "note": "This is the count expected if category and column label were unrelated in this corpus's cell table. It is a reference point for 'low', not a statistical test. Multi-label double counting is included in the totals; state this on the page.",
+      "rounding": "1 decimal"
+    }
+  },
+  "flag_rules": {
+    "potential_gap": {
+      "signal": "low_count_vs_expected",
+      "condition": "n <= 2 AND expected >= 5 AND row_distinct_records >= 20 AND column not in {unspecified, unclassified} AND row not 'unclassified' AND low_conf_share < 0.5 AND row_reliable.",
+      "low_count_threshold": 2,
+      "expected_floor": 5,
+      "row_minimum": 20
+    },
+    "zero_cell": {
+      "signal": "zero_count_vs_expected",
+      "condition": "n == 0 AND expected >= 3 AND the other potential_gap conditions (row minimum, column and reliability exclusions) hold.",
+      "note": "Zero is reported as 'no records in this corpus', never as 'not studied'."
+    },
+    "row_reliable": "A row is reliable if fewer than 50% of its records have category confidence 'low' AND fewer than 60% fall in the 'unspecified' (population grid) or 'unclassified' (design grid) column. Unreliable rows show counts but no flags.",
+    "corpus_minimum": "If the corpus has fewer than 200 included records with at least one category, no cell is flagged anywhere; the page shows the 'corpus_too_small' caption.",
+    "hatching": "Cells with low_conf_share >= 0.5 are hatched (pattern, not colour) and never flagged; signal 'unreliable_cell'.",
+    "not_flagged_ever": ["the 'unspecified' and 'unclassified' columns", "the 'unclassified' row", "rows with fewer than 20 distinct records (signal 'sparse_row')"],
+    "design_grid_caveat": "In the category x design-group grid, a low count of experimental records is NOT flagged for categories whose taxonomy.json entry marks the question type as non-causal (field question_type in {'experience', 'ethics', 'policy', 'implementation'} if Scholar provides it). For experience, implementation or ethics questions, qualitative and conceptual work is appropriate evidence. If taxonomy.json has no such field, all rows are treated alike and the caption states the caveat.",
+    "rationale": "Thresholds are heuristics so that 'low' means low relative to what the row and column would lead one to expect, and so that sparse or poorly classified rows do not produce spurious gaps (research-gap-analysis skill, pitfalls). They are stated on the page and versioned here."
+  },
+  "structural_signals": {
+    "note": "Row-level signals shown in a 'Notes for this category' panel beside the matrix. Each is labelled 'potential, requires human verification'.",
+    "few_experimental_with_causal_wording": {
+      "condition": "In the category row: records with any causal-wording flag (causal_language_nonexperimental or causal_language_design_uncertain) >= 10 AND experimental design-group records <= 2.",
+      "display": "Many records in this category use cause-and-effect wording, but few were classified as experimental in this corpus."
+    },
+    "few_longitudinal": {
+      "condition": "In the category row: records with longitudinal_cue (claim_cues.json) <= 2 AND row_distinct_records >= 20. Always computed for long_term_consequences; shown for other rows only if they meet the condition.",
+      "display": "Few records in this category describe longitudinal or follow-up designs in this corpus."
+    },
+    "reported_conflict": {
+      "condition": "A reported conflict exists for (category, population) under claim_cues.json conflict_detection minimum support (>= 2 positive and >= 2 null_or_negative primary-study records).",
+      "display": "Findings are reported in both directions for this category and population. See the side-by-side view."
+    }
+  },
+  "possible_artefacts": {
+    "rule": "Every flagged cell and every structural signal carries the list of artefact reasons whose condition holds. Reasons that always hold are listed for every flag.",
+    "always": [
+      "search_terms: the corpus was retrieved with fixed search strings; categories with varied vocabulary may be under-retrieved",
+      "coverage: English-language records from OpenAlex and ERIC with an available abstract only; seeded sample, not a census (ADR-0003)",
+      "abstract_only: populations and designs not named in the abstract cannot be detected"
+    ],
+    "conditional": {
+      "classifier_low_confidence": "row or column has low_conf_share >= 0.3",
+      "many_unspecified": "row has >= 30% of records in 'unspecified' (population grid) or 'unclassified' (design grid)",
+      "recency": "column or era facet includes 2026 (partial year)",
+      "vocabulary_population": "column is special_needs_disability or adult_professional (population vocabulary varies widely: for example 'learners with dyslexia', 'apprentices')",
+      "small_row": "row_distinct_records between 20 and 39"
+    }
+  },
+  "verification": {
+    "states": {
+      "not_checked": "Not yet verified by a person",
+      "confirmed_in_corpus_and_search": "Checked by a person: few records also found with a targeted search on {date}",
+      "retrieval_artefact": "Checked by a person: more records exist outside this corpus (search coverage) on {date}",
+      "classifier_artefact": "Checked by a person: records in this corpus were mislabelled on {date}"
+    },
+    "default": "not_checked",
+    "procedure": "A person (evidence-expert or academic-research) runs a targeted OpenAlex/ERIC query outside the build, checks the anchor reviews (docs/research-methodology.md §2.12) and a sample of the row's records, and records status, date, query string and note in data/metadata/gap_verifications.json (to be created by the verifier; read by the build; never edited by the build). The build copies the status into gap_matrix.json.",
+    "language_even_when_confirmed": "Even 'confirmed_in_corpus_and_search' is displayed as 'few records found in this corpus and in a targeted search', never as 'research gap' or 'not studied'."
+  },
+  "future_work_harvesting": {
+    "source": "Sentences with role 'future_work' (claim_cues.json) from included, non-retracted records.",
+    "cell_assignment": [
+      "record_cells: the sentence is attached to every cell of its record (record categories x record populations, record categories x record design group).",
+      "named_cells: if the future-work sentence itself contains a population cue or a design cue (for example 'future randomized trials in K-12 settings'), the sentence is ALSO attached to the record's categories x that named population or design group, marked 'named_by_authors': true. This captures what authors explicitly call for, even outside their own sample."
+    ],
+    "design_cues_in_future_work": {
+      "experimental": ["randomized", "randomised", "rct", "controlled trial", "experimental studies", "experimental designs", "quasi-experimental", "control group"],
+      "qualitative_or_mixed": ["qualitative", "interviews", "mixed-methods", "mixed methods"],
+      "longitudinal": ["longitudinal", "long-term", "follow-up"]
+    },
+    "display": {
+      "per_cell_cap": 5,
+      "ordering": "named_by_authors first, then publication_year descending, then record_id ascending",
+      "format": "Verbatim sentence in quotation styling, labelled 'Future research suggested by the authors (authors' words)', with short citation, year and link to the record card and source. 'Show all' opens the record list filtered to the cell.",
+      "never": ["Never summarised, paraphrased or merged into a single 'the literature needs' statement.", "Never counted as evidence that research is missing.", "Never ranked by citation count."]
+    },
+    "licensing": "Single sentences are shown with attribution and a link to the source, consistent with CLAUDE.md §7. future_work.json stores record_id, sentence index and offsets; sentence text is read from the record when displayed. There is no bulk export of sentences. Ethics review (research-ethics) required before release.",
+    "output": "site/data/future_work.json: {\"cells\": {\"<grid>|<row>|<column>\": [{\"record_id\": \"W123\", \"sent\": 9, \"start\": 1200, \"end\": 1290, \"named_by_authors\": true, \"cues\": [\"k12\"]}]}}"
+  },
+  "population_facet": {
+    "version": "population cues v1.0.0 (part of gap_matrix_spec v1.0.0)",
+    "owner_note": "Evidence defines these cues for the gap matrix and conflict views. If spacy-expert's EntityRuler POPULATION patterns or academic-research's taxonomy define population ids, ids must be reconciled (snake_case, ADR-0002 §3) and the EntityRuler patterns can implement these cues.",
+    "multi_label": "A record may carry several populations. 'unspecified' only when no other population is detected.",
+    "scope": "Cues count only in the title and in sentences with role objective, method or finding. Cues in background, interpretation, recommendation and future_work sentences do not set the record's population (they are stored as 'mentioned_populations' and used only for named_cells in future-work harvesting).",
+    "negation": "A cue inside a negation scope ('not limited to K-12', 'excluding university students') does not count.",
+    "confidence": {
+      "high": "Cue in the title, or in a method sentence together with a sample count or participant verb (recruited, surveyed, interviewed, participated, enrolled).",
+      "medium": "Cue in an objective or finding sentence.",
+      "low": "Only weak cues matched (listed under weak_cues)."
+    },
+    "teacher_rule": "When a school-level or university cue directly modifies a teacher noun ('primary school teachers', 'K-12 teachers', 'university instructors', 'pre-service teachers'), the record gets 'teachers' with sublevel set from the modifier, and the level cue does NOT also add k12 or higher_education. A teacher noun used as a modifier of something else ('teacher-led instruction', 'teacher feedback', 'teacher-written comments') does not count; 'teacher education' and 'teacher training' are exceptions and do count as teachers.",
+    "populations": {
+      "k12": {
+        "definition": "School learners from early childhood through upper secondary, or school settings.",
+        "sublevels": {
+          "early_childhood": ["preschool", "pre-school", "kindergarten", "early childhood", "pre-k", "nursery school", "early years"],
+          "primary": ["primary school", "primary schools", "primary education", "primary students", "primary pupils", "elementary school", "elementary schools", "elementary students", "elementary education", "primary-school", "elementary-school", "lower grades", "young learners"],
+          "secondary": ["secondary school", "secondary schools", "secondary education", "secondary students", "high school", "high schools", "high-school", "middle school", "middle schools", "junior high", "senior high", "lower secondary", "upper secondary", "sixth form", "gymnasium students"]
+        },
+        "general_cues": ["k-12", "k12", "k–12", "k 12", "school students", "schoolchildren", "school children", "pupils", "school-aged", "school-age", "schoolteachers"],
+        "regex": ["\\b(grade|grades|year)\\s+(\\d{1,2})(\\s*(-|–|to)\\s*\\d{1,2})?\\s+(students|pupils|learners|classrooms|classes)\\b", "\\b\\d{1,2}(st|nd|rd|th)[- ]grade(rs)?\\b", "\\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)[- ]grade(rs)?\\b"],
+        "weak_cues": ["children", "adolescents", "teenagers", "young people", "youth"],
+        "note_early_childhood": "The brief defines K-12 with primary and secondary sublevels. Early childhood is placed under k12 as a sublevel for V1; academic-research may split it."
+      },
+      "higher_education": {
+        "definition": "Learners or settings in universities, colleges and other tertiary institutions.",
+        "cues": ["higher education", "university students", "college students", "undergraduate", "undergraduates", "undergraduate students", "postgraduate", "postgraduates", "graduate students", "master's students", "masters students", "doctoral students", "phd students", "tertiary education", "tertiary students", "university", "universities", "college", "colleges", "community college", "medical students", "nursing students", "dental students", "pharmacy students", "engineering students", "law students", "business students", "computer science students", "first-year students", "freshmen", "freshman", "sophomores"],
+        "counter_cues": ["university teachers", "university instructors", "university lecturers", "college instructors", "faculty members", "university of", "college of education faculty"],
+        "counter_rule": "'university' and 'college' count only when they describe the study setting or participants (in title or method/objective/finding sentences) and not when inside 'University of <Place>' names or teacher-noun phrases (teacher_rule).",
+        "weak_cues": ["students in a course", "course", "semester"]
+      },
+      "teachers": {
+        "definition": "Teachers, instructors, faculty, pre-service teachers and school leaders as participants or as the focus of study.",
+        "sublevels": {
+          "pre_service": ["pre-service teachers", "preservice teachers", "pre-service teacher", "preservice teacher", "student teachers", "teacher candidates", "teacher trainees", "prospective teachers", "teacher education students", "initial teacher education"],
+          "in_service": ["in-service teachers", "inservice teachers", "practising teachers", "practicing teachers", "classroom teachers", "teachers' professional development", "professional development of teachers"],
+          "higher_education_staff": ["faculty members", "faculty", "university instructors", "university teachers", "university lecturers", "lecturers", "academic staff", "instructors", "professors", "teaching assistants"],
+          "school_leaders": ["principals", "school leaders", "headteachers", "head teachers", "school administrators"]
+        },
+        "general_cues": ["teachers", "teacher", "educators", "teaching staff", "teacher education", "teacher training", "teachers'"],
+        "exclusion_patterns": ["teacher-led", "teacher led", "teacher-centered", "teacher-centred", "teacher feedback", "teacher-written", "teacher-generated", "teacher grading", "teacher-assigned", "teacher-made"],
+        "rule": "'teacher(s)' or 'educator(s)' counts when it is a participant noun (subject or object of a participant verb, head of a sample-count phrase like '24 teachers', possessive 'teachers'', or in 'teachers' perceptions/use/workload/practices') and not inside an exclusion pattern."
+      },
+      "adult_professional": {
+        "definition": "Adult learners outside initial schooling and university degrees: vocational education, workforce training, continuing and professional education.",
+        "cues": ["adult learners", "adult education", "adult learning", "adult students", "workforce", "workplace learning", "workplace training", "employees", "workers", "professionals", "professional training", "continuing education", "continuing professional development", "cpd", "lifelong learning", "vocational education", "vocational training", "vocational students", "tvet", "vet", "technical and vocational", "apprentices", "apprenticeship", "corporate training", "on-the-job training", "upskilling", "reskilling", "healthcare professionals in training", "military training"],
+        "case_sensitive_cues": ["VET", "CPD", "TVET"],
+        "note": "'VET', 'CPD' and 'TVET' match only as upper-case tokens. Medical and nursing students are higher_education, not adult_professional."
+      },
+      "special_needs_disability": {
+        "definition": "Learners with special educational needs, disabilities or neurodevelopmental conditions, or special-education settings.",
+        "cues": ["special educational needs", "special education", "special needs", "students with disabilities", "learners with disabilities", "children with disabilities", "disability", "disabilities", "learning disability", "learning disabilities", "intellectual disability", "intellectual disabilities", "developmental disabilities", "dyslexia", "dyslexic", "dyscalculia", "autism", "autistic", "autism spectrum disorder", "adhd", "attention deficit", "visually impaired", "visual impairment", "blind students", "deaf", "hard of hearing", "hearing impairment", "hearing-impaired", "neurodivergent", "neurodiverse", "physical disabilities", "communication disorders", "speech and language difficulties"],
+        "case_sensitive_cues": ["SEN", "SEND", "ASD", "ADHD"],
+        "weak_cues": ["assistive technology", "accessibility", "inclusive education", "universal design for learning", "udl"],
+        "note": "Weak cues indicate an accessibility topic, not a population; alone they give low confidence. 'SEN', 'SEND' and 'ASD' match only as upper-case tokens."
+      },
+      "unspecified": {
+        "definition": "No population cue detected in the title, objective, method or finding sentences.",
+        "note": "Generic 'students' or 'learners' without a level does not set a population."
+      }
+    },
+    "equity_context_facet": {
+      "note": "Not a column of the population grid. A separate record facet that the educational_equity and accessibility rows (and filters) can use. Multi-label. Same scope, negation and confidence rules as populations.",
+      "values": {
+        "low_income": ["low-income", "low income", "low socioeconomic", "low socio-economic", "low ses", "socioeconomically disadvantaged", "socio-economically disadvantaged", "economically disadvantaged", "disadvantaged students", "disadvantaged backgrounds", "poverty", "underserved", "under-resourced", "under resourced", "title i", "free school meals", "free or reduced-price lunch"],
+        "rural": ["rural", "rural schools", "rural areas", "remote areas", "remote communities", "rural students"],
+        "multilingual": ["multilingual learners", "multilingual students", "english language learners", "english learners", "ells", "ell students", "emergent bilinguals", "emergent bilingual", "language minority", "linguistically diverse", "heritage language learners", "migrant students", "refugee students"],
+        "first_generation_underrepresented": ["first-generation", "first generation college", "underrepresented", "under-represented", "minoritized", "marginalized", "marginalised", "historically underserved"],
+        "lmic": ["low- and middle-income countries", "low and middle income countries", "lmics", "lmic", "developing countries", "global south", "sub-saharan africa"]
+      },
+      "exclusions": "EFL and ESL ('EFL learners', 'ESL students') are language-learning contexts, not equity cues; store them as language_learning_context = true, not in this facet."
+    }
+  },
+  "captions": {
+    "title": "Apparent gaps in this corpus",
+    "intro": "Each cell shows how many records in this corpus (EDUINTEL snapshot {snapshot_date}, {n_included} included records) were labelled with both the row category and the column {population_or_design_group} by EDUINTEL's rule-based classifiers. A record with several labels is counted in every matching cell, so cells do not add up to the number of records. Counts are records, not studies or participants.",
+    "flag": "Potential gap in this corpus, requires human verification.",
+    "flag_detail": "This cell has {n} records, while about {expected} would be expected from its row and column totals. A low count can come from the search terms, from English-only and abstract-only coverage, or from classifier errors, not only from a lack of research.",
+    "zero": "No records in this corpus for this combination. This does not mean the topic has not been studied.",
+    "rule": "How cells are marked ({gap_matrix_spec_version}): a cell is marked when it has 2 or fewer records while at least 5 would be expected from its row and column totals (or 0 records while at least 3 would be expected), in a row with at least 20 records. Hatched cells (mostly low-confidence labels) are never marked. The 'Population not stated' and 'Design not detected' columns are never marked. These thresholds are heuristics.",
+    "hatch": "Hatched: most labels in this cell are low-confidence, so the count is unreliable.",
+    "sparse_row": "Too few records in this corpus to identify potential gaps for this category (n = {n}).",
+    "corpus_too_small": "The corpus is too small to identify potential gaps; counts are shown without markers.",
+    "design_grid": "Design labels come from abstract wording and are not a quality ranking. For questions about experiences, implementation or ethics, qualitative and conceptual work is appropriate evidence, so few experimental records is not a shortcoming for such questions.",
+    "population_grid": "Populations are detected from the title and from aim, method and result sentences. 'Population not stated' means no population was named there; it is often the largest column.",
+    "future_work": "What the authors say future research should do (verbatim, authors' words). These sentences show what authors call for; they are not evidence that no such research exists.",
+    "verification_legend": "Verification status: {status_display}. Nothing on this page is a confirmed research gap.",
+    "era": "Era filter: records published 2015-2022 vs 2023-2026 (2026 partial). Differences show the composition of this seeded sample, not trends in research volume.",
+    "accuracy": "Population and design classifier accuracy: {evaluation_summary_or 'Accuracy not yet evaluated'} (from site/data/evaluation.json)."
+  },
+  "visual_rules": {
+    "palette": "One neutral sequential hue for counts; the count is printed in every cell. No red, orange or alarm colours; no traffic lights.",
+    "markers": "Flagged cells get a dashed outline plus the text marker 'potential gap' (accessible without colour). Hatched cells use a pattern. Verification status appears as text.",
+    "interaction": "Every cell opens the list of its records; flagged cells also show expected value, low_conf_share, artefact reasons, verification status and future-work sentences.",
+    "sorting": "Rows in taxonomy order, columns in the fixed order above. No sorting by gap count; no 'top gaps' list on the landing page."
+  },
+  "output_shape": {
+    "file": "site/data/gap_matrix.json (envelope per ADR-0001)",
+    "data_example_illustrative_not_measured": {
+      "spec_version": "gap_matrix_spec v1.0.0",
+      "thresholds": {"low_count_threshold": 2, "expected_floor": 5, "zero_expected_floor": 3, "row_minimum": 20, "hatch_low_conf_share": 0.5, "corpus_minimum": 200},
+      "grids": {
+        "category_by_population": {
+          "rows": ["educational_equity"],
+          "columns": ["k12", "higher_education", "teachers", "adult_professional", "special_needs_disability", "unspecified"],
+          "row_totals": {"educational_equity": 0},
+          "column_totals": {"k12": 0},
+          "grand_total": 0,
+          "cells": [
+            {"row": "educational_equity", "column": "special_needs_disability", "n": 0, "expected": 0.0, "low_conf_share": 0.0, "record_ids": [], "signal": "none", "possible_artefacts": [], "future_work_sentence_count": 0, "verification": {"status": "not_checked", "by": null, "date": null, "query": null, "note": null}, "label": null}
+          ],
+          "row_notes": {"educational_equity": {"row_distinct_records": 0, "row_reliable": true, "structural_signals": []}}
+        }
+      },
+      "note": "Placeholder values show the shape only. 'signal' is one of none, low_count_vs_expected, zero_count_vs_expected, unreliable_cell, sparse_row, excluded_column. 'label' is the 'flag' caption when signal is low_count_vs_expected or zero_count_vs_expected, else null."
+    },
+    "forbidden_fields": ["gap_score", "importance", "priority", "research_gap", "confirmed_gap", "severity", "rank"]
+  },
+  "tests_required": [
+    "Unit: expected-value computation on a hand-made 3x3 table.",
+    "Unit: a sparse row (19 records) never produces a flag; an unclassified row and unspecified column never produce a flag.",
+    "Unit: a hatched cell (low_conf_share 0.5) is not flagged.",
+    "Unit: teacher_rule: 'primary school teachers' -> teachers (sublevel primary), not k12; 'teacher-led instruction' -> no teachers label.",
+    "Unit: population cue only in a future_work sentence does not set the record population but creates a named_cells entry.",
+    "Unit: 'University of Hong Kong' in a method sentence alone does not set higher_education.",
+    "Forbidden-field test over site/data/gap_matrix.json.",
+    "Browser: the 'flag' caption text appears verbatim beside every flagged cell; no red colour on flagged cells (qa-engineer)."
+  ],
+  "changelog": [
+    {"version": "gap_matrix_spec v1.0.0", "date": "2026-12-04", "author": "evidence-expert", "change": "Initial specification, including population cues v1.0.0."}
+  ]
+}

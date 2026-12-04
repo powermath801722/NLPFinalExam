@@ -81,3 +81,23 @@ Atlas re-checked the following independently:
 - **No re-fetch for `best_oa_location` licences in v1.** The 940 OpenAlex records with no licence string stay `restricted`. Over-restricting is the safe direction, and a re-fetch would change the snapshot hash after dev/benchmark work has started. This is recorded as a known limitation.
 - **ERIC document-type exclusion accepted.** It applies ADR-0003's article/review limit. Method reviews it, along with the 6 pending dedup review pairs, in Phase 10.
 - **The ERIC sample has no per-year floor.** This is accepted and reported as is.
+
+## Handoff received: Evidence (Phases 2/5 specs)
+
+**Files:**
+- `data/metadata/{claim_cues,evidence_profile_spec,gap_matrix_spec}.json`
+- `docs/evidence-framework.md`
+- `reports/validity-audit.md` (pre-registered)
+
+**Checks (Evidence's own):**
+- JSON parse: ok.
+- 24 regexes compile.
+- 12/12 regex spot-checks match.
+- Category ids match `taxonomy.json` v1.0.
+
+**Notes for integration:**
+- It adds an 8th sentence role, `recommendation`.
+- It adds an N-band value, `not_applicable`.
+- The design ids still need reconciling with Method's `design_rules.json`. Pipeline maps them, and Method confirms the mapping.
+
+All thresholds are untested heuristics. Until Validation publishes scores, views show "Accuracy not yet evaluated".
