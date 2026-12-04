@@ -30,7 +30,7 @@ def make_accessible_dep_svg(svg: str, title: str, desc: str, uid: str) -> str:
     return svg
 ```
 
-(Design sketch, not run. Escape `title`/`desc` with `html.escape` before insertion.)
+Tested in `.venv` on a 4-token sentence: the output starts with `<svg viewBox="0 0 750 224.5" role="img" aria-labelledby="s1-t s1-d" …>` with `<title>` and `<desc>` as its first children. **Caveat (observed):** displaCy also writes `height: 224.5px` in the inline `style`, so add CSS `.displacy { width: 100%; height: auto !important; }` or strip that declaration as well. Escape `title`/`desc` with `html.escape` before inserting them.
 
 * `viewBox` makes the drawing scale to its container (MDN: viewBox maps a user-space rectangle "to the bounds of the viewport of an SVG element"). Remove the fixed `width`/`height` attributes and let CSS set the width.
 * `<title>` must be the first child (MDN: "for backward compatibility with SVG 1.1"). `role="img"` + `aria-labelledby` makes screen readers announce one summary instead of every token (MDN img role).
