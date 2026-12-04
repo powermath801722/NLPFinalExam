@@ -3,6 +3,7 @@ retracted, institutions, author index and evaluation."""
 
 from __future__ import annotations
 
+import html
 import re
 import unicodedata
 from collections import Counter, defaultdict
@@ -278,31 +279,58 @@ def _fold(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
-_AFFILIATION = re.compile(r"universit|universid|institut|department|\bdept\b|faculty|school of|laborator|hospital|"
-                          r"ministry|\binc\b|\bltd\b|@|https?:|www\.", re.IGNORECASE)
+_AFFILIATION = re.compile(
+    r"universit|universid|institut|department|\bdept\b|faculty|school of|college of|laborator|hospital|ministry|"
+    r"polytechnic|academy of|research (?:group|center|centre)|\bcentre for\b|\bcenter for\b|\binc\b|\bltd\b|"
+    r"@|https?:|www\.", re.IGNORECASE)
+_SUP = re.compile(r"<sup\b[^>]*>.*?</sup>", re.IGNORECASE | re.DOTALL)
+_TAG = re.compile(r"<[^>]*>")
+MAX_NAME_CHARS = 60
+MAX_NAME_WORDS = 8
+
+
+def clean_author(raw: str) -> str:
+    """Author display string without HTML residue: footnote ``<sup>`` removed, tags and entities stripped."""
+    s = _SUP.sub("", raw)
+    s = _TAG.sub(" ", s)
+    s = html.unescape(s)
+    return " ".join(s.split())
 
 
 def is_person_name_like(display: str) -> bool:
     """False for source-metadata author strings that are addresses or affiliations, not names.
 
-    Data minimisation (Ethics finding 6): a string with a digit (street numbers, postcodes) or an
-    affiliation keyword or e-mail/URL marker is not indexed. Deterministic; the rejected strings
-    are never logged, only their count.
+    Data minimisation (Ethics finding 6): a string with a digit (street numbers, postcodes), an
+    affiliation keyword, an e-mail/URL marker, HTML residue or an implausible length is not
+    indexed. Deterministic; rejected strings are never logged, only their count.
     """
-    return not (re.search(r"\d", display) or _AFFILIATION.search(display))
+    if re.search(r"\d|[<>&;]", display) or _AFFILIATION.search(display):
+        return False
+    return 0 < len(display) <= MAX_NAME_CHARS and len(display.split()) <= MAX_NAME_WORDS
+
+
+def clean_authors(authors: Sequence[str] | None) -> list[str]:
+    """Cleaned author names in source order; non-names are dropped."""
+    out = []
+    for a in authors or []:
+        c = clean_author(a)
+        if c and is_person_name_like(c):
+            out.append(c)
+    return out
 
 
 def count_non_names(records: Sequence[Mapping[str, Any]]) -> int:
-    """Number of distinct author strings the author index leaves out."""
-    return len({a for r in records for a in (r.get("authors") or [])[:20] if _fold(a) and not is_person_name_like(a)})
+    """Number of distinct author strings the author index leaves out (after HTML cleaning)."""
+    raw = {a for r in records for a in (r.get("authors") or [])[:20]}
+    return sum(1 for a in sorted(raw) if not clean_author(a) or not is_person_name_like(clean_author(a)))
 
 
 def author_index_data(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     idx: dict[str, tuple[str, set[str]]] = {}
     for r in records:
-        for a in (r.get("authors") or [])[:20]:
+        for a in clean_authors((r.get("authors") or [])[:20]):
             k = _fold(a)
-            if not k or not is_person_name_like(a):
+            if not k:
                 continue
             disp, ids = idx.setdefault(k, (a, set()))
             ids.add(r["record_id"])

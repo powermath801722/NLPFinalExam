@@ -51,6 +51,10 @@ export function panel({ title, level = 2, method, exploratory = false, caption, 
     head, badges, caption ? h("p", { class: "caption" }, caption) : null, ...body);
 }
 
+const tableNames = new Map();
+/** Call before building a new view: scrollable-table region names must be unique within one page. */
+export const resetTableNames = () => tableNames.clear();
+
 /** Accessible data table. columns: [{key,label,render?(row),numeric?,th?}] */
 export function table({ caption, columns, rows, className = "", scrollLabel }) {
   const capId = uid("cap");
@@ -61,7 +65,9 @@ export function table({ caption, columns, rows, className = "", scrollLabel }) {
       const v = c.render ? c.render(r) : r[c.key];
       return h(c.th ? "th" : "td", { class: c.numeric ? "num" : "", scope: c.th ? "row" : null }, v);
     })))));
-  return h("div", { class: "table-wrap", role: "region", tabindex: "0", "aria-labelledby": capId }, t);
+  const k = (tableNames.get(caption) ?? 0) + 1; tableNames.set(caption, k);
+  // The first table with a caption is named by it; later ones with the same caption get a numbered name so landmark names stay unique.
+  return h("div", { class: "table-wrap", role: "region", tabindex: "0", ...(k === 1 ? { "aria-labelledby": capId } : { "aria-label": `${caption} (table ${k})` }) }, t);
 }
 
 export function link(href, text, attrs = {}) { return h("a", { href, ...attrs }, text); }

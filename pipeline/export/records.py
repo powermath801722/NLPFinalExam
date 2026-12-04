@@ -237,8 +237,8 @@ def build_record_view(b: Mapping[str, Any], lic: Mapping[str, Any], gap_spec: Ma
     if disp:
         abstract_display = {"text": disp.text, "is_excerpt": disp.is_excerpt, "rights_tier": tier,
                             "attribution": attribution(rec, tier, lic), "source_url": source_url(rec)}
-    from pipeline.export.small import is_person_name_like
-    authors = [a for a in (rec.get("authors") or []) if is_person_name_like(a)]
+    from pipeline.export.small import clean_authors
+    authors = clean_authors(rec.get("authors") or [])
     n_authors = len(authors)
     shard_rec = {
         "record_id": rid, "doi": rec.get("doi"), "authors": authors[:20],

@@ -157,3 +157,14 @@ def test_conflicts_report_true_n_per_direction_and_links() -> None:
     assert sides["positive"] == {"direction": "positive", "n_total": 30, "n_shown": 20}
     assert sides["null"]["n_total"] == 4 and sides["negative"]["n_total"] == 0
     assert all(i["source_url"].startswith("http") and i["citation"] for i in g["items"])
+
+
+def test_author_html_residue_is_stripped_and_affiliations_rejected() -> None:
+    from pipeline.export.small import clean_author, clean_authors
+    assert clean_author("Ana Lopez<sup>1</sup>") == "Ana Lopez"
+    assert clean_author("Ana &amp; Co <b>Lopez</b>") == "Ana & Co Lopez"
+    assert clean_author("<p>Jane  Doe</p>") == "Jane Doe"
+    residue = "Jane Doe<sup>1</sup></p> <p>Department of Education, University of Somewhere</p>"
+    assert clean_authors([residue, "Ana Lopez<sup>2</sup>", "College of Engineering Hall", "x" * 80]) == ["Ana Lopez"]
+    assert clean_authors(None) == []
+    assert not is_person_name_like("A B C D E F G H I")  # more than 8 words

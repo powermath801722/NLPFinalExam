@@ -1,5 +1,5 @@
 // Boot, nav, footer and view rendering. No inline scripts, no analytics, no storage of user text.
-import { h, link, external, note, announce } from "./dom.js";
+import { h, link, external, note, announce, resetTableNames } from "./dom.js";
 import { loadJSON, DataError, USE_FIXTURES } from "./data.js";
 import { SECTIONS, setTaxonomy, setAttribution, attribution, ISSUES_URL, NOT_A_REVIEW } from "./labels.js";
 import { startRouter, href } from "./router.js";
@@ -61,6 +61,7 @@ function errorPanel(err, retry) {
 
 async function render(route, isCurrent) {
   main.setAttribute("aria-busy", "true");
+  resetTableNames();
   let node, title, navPath = route.path;
   try {
     if (route.kind === "section") {

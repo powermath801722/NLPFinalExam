@@ -462,3 +462,27 @@ ADR-0006 also records:
   - Interface: `.brand` accessible name, heading-order, landmark-unique, and author names rendered as text.
   - Pipeline: author-name HTML residue and affiliation strings.
 - Required before sign-off: a frozen-tree full run, once all agents have stopped editing.
+
+### Handoff: Interface (validity, Lex and axe fixes), received 2026-12-04
+- The P10 blocking items are fixed in the UI:
+  - 02: no tally headings; a neutral "M shown of N" line instead;
+  - 03: a citation and DOI or source link on every conflict entry;
+  - 04: the "seeded sample, not a census" caption is shown;
+  - 05: gap titles;
+  - 06: an `unclear` label; "No result sentence found" no longer appears.
+- Also done:
+  - P10-08 to P10-13 and the minors;
+  - the evidence-profile 1.2.0 facets;
+  - the Lex cue-scope caption and a KWIC panel on the Methodology page with a withheld-lines count;
+  - the axe fixes (.brand name, heading order, unique landmark names).
+- Reported:
+  - smoke 132/132 with real data and 132/132 with fixtures (13 new checks);
+  - charts 543/543;
+  - axe: **0 violations** over 19 routes at 2 widths.
+- Routed to Pipeline:
+  - `nltk_stats.kwic.n_dropped`, with a schema line;
+  - evidence_profile captions and spec_versions;
+  - taxonomy `unclear` display.
+- Open:
+  - no human screen-reader pass;
+  - Explorer has no direction filter, so profile facets are not linked to filtered record lists (the P10-12 traceability item, recorded for the final report).

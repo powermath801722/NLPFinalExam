@@ -134,8 +134,8 @@ export function conflictsBlock(groups, index) {
     return h("details", { class: "conflict", open: groups.length <= 2 ? true : null },
       h("summary", {}, `${catName(g.category)}: ${fmt(g.items.length)} sentences shown from ${fmt(g.n_records)} records`, g.population ? ` (${popName(g.population)})` : ""),
       h("div", { class: `grid grid--${Math.min(3, present.length) || 1}` }, present.map((d) =>
-        h("section", { class: "conflict__col", "aria-label": dirName(d) },
-          h("h4", {}, dirName(d)),
+        h("div", { class: "conflict__col" },
+          h("h3", {}, dirName(d)),
           sideShown(g, d) ? h("p", { class: "caption" }, sideShown(g, d)) : null,
           h("ul", { class: "plain" }, g.items.filter((i) => i.direction === d).map((i) => {
             const rec = index?.byId.get(i.record_id);
