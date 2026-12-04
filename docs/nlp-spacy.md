@@ -86,9 +86,10 @@ Final order (asserted in `tests/unit/test_spacy_layer.py`): `tok2vec, tagger, pa
 * `render_displacy_samples(nlp, sentences)` renders entity HTML and a compact dependency SVG with `displacy.render(..., page=False, jupyter=False)`. It never uses `serve`.
 * Determinism: displaCy's random uuid is replaced by `dx-<sha256(text)[:12]>`, so two builds are byte-identical (tested).
 * CSP: inline `style` attributes are replaced by classes (`entity entity-<LABEL>`, `entity-label`, `displacy-label-text`), and the SVG gets a `viewBox`. The label text stays in the markup, so colour is not the only carrier of meaning. `LABEL_COLORS` in the module lists the intended colours for Visual's CSS.
-* Sample selection: `select_displacy_sentences()` picks up to 4 short (≤ 20 words) open-tier sentences from Validation's **dev split**, in `record_id` order. Categories: AI → outcome claim, negated claim, hedged/attributed claim, ≥ 3 custom labels. On the 2026-12-04 snapshot it found 3; no open-tier dev sentence of ≤ 20 words carried a negated claim.
-* The four built-in synthetic sentences (`DISPLACY_SAMPLES`) cover negation and the known sm errors. `spacy_stats` schema 1.0.0 requires a `record_id`, so they are not exported there.
-* [MEASURED] Each real sample is about 15–16 KB (entity HTML plus SVG). `spacy_stats.json` data is 65,155 bytes with 3 samples (schema budget 600,000).
+* Sample selection: `select_displacy_sentences()` picks up to 4 short (≤ 20 words) open-tier sentences from Validation's **dev split**, in `record_id` order. Categories: AI → outcome claim, negated claim, hedged/attributed claim, ≥ 3 custom labels. On the full 2026-12-04 dev split it found 3; no open-tier dev sentence of ≤ 20 words carried a negated claim.
+* **Restricted-tier sentences are excluded on purpose**, because they count toward the 100-word per-record display budget (`docs/data-licensing.md`). An empty result is therefore valid. For example, the first 200 dev records in snapshot order are all restricted, so they yield 0 samples. Records passed without the abstracts join raise `ValueError`.
+* The four built-in synthetic sentences (`DISPLACY_SAMPLES`) cover negation and the known sm errors. In `spacy_stats` 1.1.0 they are exported with `record_id: null`, `sent: null`, `synthetic: true` and a caption beginning "Synthetic sentence."
+* [MEASURED, 2026-12-04] Text is HTML-escaped in both styles (`<script>` becomes `&lt;script&gt;`), and no `style=` attribute remains (unit test). Each real sample is about 15–16 KB (entity HTML plus SVG). `spacy_stats.json` data is 108,239 bytes with 3 corpus and 4 synthetic samples, i.e. 14 markup items (schema budget 600,000).
 
 ### 2.6 Throughput [MEASURED]
 
@@ -122,8 +123,8 @@ The ruler produced 63.5% of all entity mentions (26,471 vs 15,201 NER). These co
 ## 3. Technical implications
 
 * The browser never runs spaCy. Pasted text gets only `site/js/pattern-matcher.js`. It applies the exported phrase and token patterns (lower case, token boundaries, longest match first), and every hit carries `source: "js-pattern-matcher"`. Its tokenizer is not spaCy's (it splits every hyphen), so browser and corpus results can differ.
-* `entity_patterns` schema 1.0.0 has no gate fields. The JS matcher therefore applies ambiguous names ungated until `gates`/`gate_contexts` are added (`export_patterns_for_browser(include_extensions=True)` already produces them).
-* Per-record outputs are rich intermediates. `shard_fields()` and `spacy_stats_data()` project them onto `records_shard` and `spacy_stats` (schema 1.0.0); the projections are validated in tests.
+* `entity_patterns` schema 1.1.0 carries the optional `gates`/`gate_contexts`, which `export_patterns_for_browser()` now emits by default. The JS matcher therefore applies the same ambiguity gate as the build.
+* Per-record outputs are rich intermediates. `shard_fields()` and `spacy_stats_data()` project them onto `records_shard` and `spacy_stats` (schema 1.1.0, including the optional `categories`, `person`, `institution_subtypes`, `ai_system_kinds`, `dep_label_distribution` and `claims` blocks). The projections are validated in tests.
 
 ## 4. Implementation reference
 
@@ -135,7 +136,7 @@ The ruler produced 63.5% of all entity mentions (26,471 vs 15,201 NER). These co
 | `corpus_spacy_stats(per_record_outputs, *, top_n=50, top_n_per_label=15) -> dict` | Corpus aggregates |
 | `render_displacy_samples(nlp, sentences=None, *, max_bytes_per_sample=20000, strip_styles=True) -> list[dict]` | displaCy markup |
 | `select_displacy_sentences(records, outputs, *, eligible=None, max_words=20, open_tier_only=True) -> list[dict]` | Deterministic corpus sample choice |
-| `export_patterns_for_browser(patterns_path=PATTERNS_PATH, *, include_extensions=False) -> dict` | `data` of `site/data/entity_patterns.json` |
+| `export_patterns_for_browser(patterns_path=PATTERNS_PATH, *, include_extensions=True) -> dict` | `data` of `site/data/entity_patterns.json` |
 | `spacy_stats_data(stats, displacy_samples=(), *, max_top_entities=200, max_concepts=300) -> dict` | `data` of `site/data/spacy_stats.json` |
 | `shard_fields(output, max_concepts=15) -> dict` | Entity rows, concepts and claims for shards |
 | `load_snapshot_records(path) -> list[dict]` | Snapshot plus the sibling abstracts file |
@@ -173,4 +174,4 @@ Tests: `.venv/bin/python -m pytest -q tests/unit/test_spacy_layer.py` and `node 
 | OntoNotes scores do not apply to abstracts | [VERIFIED] `docs/spacy-research.md`, `docs/evaluation-and-benchmarks.md` |
 | P/R/F1 per custom label | **Not yet measured** (Validation, held-out benchmark) |
 | Ambiguity gate, ORG subtype rules, `SURFACE_SEQ` fallback | [RECOMMENDATION] design choices, evaluate on the benchmark |
-| Add `gates`/`gate_contexts` to `entity_patterns` and categories/person/subtypes/dep distribution to `spacy_stats` | [RECOMMENDATION] requested minor schema bump |
+| `gates`/`gate_contexts` in `entity_patterns`; categories/person/subtypes/dep distribution/claims in `spacy_stats` | Implemented against schema 1.1.0 (Architect, 2026-12-04) |

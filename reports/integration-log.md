@@ -270,3 +270,9 @@ ADR-0006 also records:
 - Atlas check of pass B: an initial check wrongly reported missing `direction` fields. It inspected only the first record, which has no finding sentences. A full re-check gives 168/168 finding sentences with a direction and 0 non-finding sentences with one, so the correction stands. Quality added `guidelines_sha256` (365dc982…) to all 80 records and changed no labels. Quality's disclosure: pass B was first drafted under v1.0, then rebuilt from scratch under v1.1 (the frozen file, mtime 02:39:23). The file was last written at 02:48:02. Pass B uses a regex sentence split, so Validation re-keys it to spaCy sentences before scoring.
 - Both JSONL files contain abstract text, so they stay git-ignored by design (licensing policy). Only their sha256 hashes and aggregate counts are committed. Reproducing them needs a local copy of the snapshot, as for the build.
 - Disclosure: all labels are **AI-assisted reference labels, not human gold**. The same AI team wrote the guidelines and both passes.
+
+### Handoff: Syntax (spaCy layer at schema 1.1.0), received 2026-12-04
+- `spacy_stats_data` now produces the 1.1.0 shape (`n_mentions`, row tables, claims by verb and claim type, `by_pattern` dropped). Synthetic displaCy samples carry `record_id: null` and are captioned "Synthetic sentence." `export_patterns_for_browser` includes gates by default.
+- The empty displaCy selection was explained: restricted-tier sentences are excluded under the 100-word display budget. Calling the function without the abstracts join now raises a loud `ValueError`. displaCy markup was verified to escape text and to use no `style=` attributes.
+- Atlas re-run: `pytest -q tests/unit/test_spacy_layer.py tests/schema` (result in the commit log below). Real dev-split payloads validate with 0 errors.
+- Next: Pipeline sets envelope `schema_version` 1.1.0 for both files (already instructed) and passes corpus and synthetic samples to `spacy_stats_data`.
