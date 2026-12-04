@@ -14,7 +14,7 @@ nx.spring_layout(G, k=None, pos=None, fixed=None, iterations=50, threshold=0.000
                  store_pos_as=None, *, method="auto", gravity=1.0)
 ```
 
-Here `weight` is an **attraction** strength: heavier edges pull harder. That is the opposite convention from betweenness, where weight means distance. `seed` fixes the random initial positions.
+Here `weight` is an **attraction** strength. The docstring says "Larger means a stronger attractive force", and describes the function as positioning nodes "using Fruchterman-Reingold force-directed algorithm". That is the opposite convention from betweenness, where weight means distance. `seed` fixes the random initial positions.
 
 ## What the authors of ForceAtlas2 say you cannot read from the picture
 

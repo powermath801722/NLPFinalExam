@@ -77,7 +77,7 @@ This is the starting point for the repository-root `netlify.toml`. Each block ci
 # Module workers must be served as JavaScript (MDN, Worker() constructor).
 # Netlify's MIME mapping for .mjs was not checked; this makes it explicit.
 [[headers]]
-  for = "/js/worker.mjs"
+  for = "/js/pyodide-worker.mjs"
   [headers.values]
     Content-Type = "text/javascript; charset=utf-8"
 

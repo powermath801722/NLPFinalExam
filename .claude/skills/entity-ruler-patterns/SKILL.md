@@ -24,7 +24,7 @@ Give `en_core_web_sm` the domain vocabulary it lacks, with one canonical `id` pe
 ## EDUINTEL conventions
 - Source: `nlp/patterns/entity_patterns.jsonl` (+ `concepts.json`); export: `site/data/entity_patterns.json`; UI label: "spaCy patterns applied in-browser by a JS matcher — not the spaCy model".
 - Exported shape: `{"meta": {"patterns_version", "spacy", "case": "lower", "note", "skipped": [...]}, "phrases": [{"label", "id", "text"}], "token_patterns": [{"label", "id", "pattern"}]}`; browser hits carry `"source": "js-pattern-matcher"`.
-- Supporting file: [patterns-example.jsonl](patterns-example.jsonl), 32 valid example patterns covering all 7 labels (illustrative, not the production list).
+- Supporting files: [patterns-example.jsonl](patterns-example.jsonl), 32 valid example patterns covering all 7 labels (illustrative, not the production list); [js-matcher-reference.mjs](js-matcher-reference.mjs), a dependency-free reference matcher for the exported JSON (`node js-matcher-reference.mjs entity_patterns.json "text"`), for the Pyodide engineer to port into `site/js/`.
 
 ## Tested code (spaCy 3.8.18, en_core_web_sm 3.8.0; run from the repo root)
 ```python
@@ -65,7 +65,7 @@ def export_for_js(jsonl_path, version):
 exported = export_for_js(P, "example-0.1.0")
 print(len(exported["phrases"]), len(exported["token_patterns"]), exported["meta"]["skipped"])  # 27 4 [undergraduate_students]
 ```
-A reference JS matcher (regex tokenizer, `LOWER`/`ORTH`/`IN` checks, longest-then-earliest overlap resolution, same policy as the ruler) was run under Node 22 against this export and found `meta-analysis`, `quasi-experimental`, `GPT-4`, `AI chatbots`, `K-12`, `learning outcomes` and `self-efficacy` in a test sentence. Its first version pre-tokenised phrases with spaCy and missed `GPT-4` and `K-12`, because spaCy keeps them as one token while the JS regex splits hyphens: always tokenise pattern and input with the same tokenizer.
+`js-matcher-reference.mjs` (regex tokenizer, `LOWER`/`ORTH`/`IN` checks, longest-then-earliest overlap resolution, same policy as the ruler) was run under Node 22 against this export and found `meta-analysis`, `quasi-experimental`, `GPT-4`, `AI chatbots`, `K-12`, `learning outcomes` and `self-efficacy` in a test sentence. Its first version pre-tokenised phrases with spaCy and missed `GPT-4` and `K-12`, because spaCy keeps them as one token while the JS regex splits hyphens: always tokenise pattern and input with the same tokenizer.
 
 ## Quality checklist
 - [ ] `validate=True` load passes; label set is exactly the 7 custom labels.
