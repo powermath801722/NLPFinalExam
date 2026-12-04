@@ -98,7 +98,7 @@ From the spacy.io `api/entityruler` and `usage/rule-based-matching` pages:
 
 | Config | Result on S1–S3, S5 |
 |---|---|
-| ruler `before="ner"` | Fixes all targeted errors: `ChatGPT/AI_SYSTEM/chatgpt`, `GPT-4/AI_SYSTEM/gpt-4`, `Khan Academy/EDU_TECH` (now **without** the `'s`), `Khanmigo/AI_SYSTEM`, `AI chatbots/AI_SYSTEM/ai_chatbot`, `K-12/POPULATION/k12`, `Claude`, `Gemini/AI_SYSTEM`, `Duolingo/EDU_TECH`, `NAEP/DATASET`, `EU AI Act/POLICY_FRAMEWORK`. The NER still adds ORG/CARDINAL/DATE around them. `Copilot` stays ORG because it had no pattern. |
+| ruler `before="ner"` | Fixes all targeted errors: `ChatGPT/AI_SYSTEM/chatgpt`, `GPT-4/AI_SYSTEM/gpt_4`, `Khan Academy/EDU_TECH` (now **without** the `'s`), `Khanmigo/AI_SYSTEM`, `AI chatbots/AI_SYSTEM/ai_chatbot`, `K-12/POPULATION/k12`, `Claude`, `Gemini/AI_SYSTEM`, `Duolingo/EDU_TECH`, `NAEP/DATASET`, `EU AI Act/POLICY_FRAMEWORK`. The NER still adds ORG/CARDINAL/DATE around them. `Copilot` stays ORG because it had no pattern. |
 | ruler `after="ner"`, `overwrite_ents=False` | Only adds spans that do not overlap NER output. **GPT-4 stays PERSON, Khanmigo stays ORG, AI stays ORG, K-12 stays PRODUCT, Claude stays ORG, Gemini stays PERSON, Duolingo stays LOC.** Unsuitable. |
 | ruler `after="ner"`, `overwrite_ents=True` | Same entities as "before" on these sentences. |
 
@@ -111,7 +111,7 @@ Limits:
 
 ### 2.5 Entity normalization
 
-Patterns of the form `{"label": "AI_SYSTEM", "pattern": "gpt4", "id": "gpt-4"}` give `span.ent_id_ == "gpt-4"` for every surface variant [V-run]. Use `ent_id_` as the canonical key for counts, co-occurrence and timelines, and keep `text` only for display.
+Patterns of the form `{"label": "AI_SYSTEM", "pattern": "gpt4", "id": "gpt_4"}` give `span.ent_id_ == "gpt_4"` for every surface variant [V-run]. Use `ent_id_` as the canonical key for counts, co-occurrence and timelines, and keep `text` only for display.
 
 ### 2.6 POS and lemmatization
 
@@ -268,7 +268,7 @@ def process_corpus(records, nlp, batch_size=64, n_process=1):
 
 ```jsonl
 {"label":"AI_SYSTEM","pattern":"chatgpt","id":"chatgpt"}
-{"label":"AI_SYSTEM","pattern":"gpt-4","id":"gpt_4"}
+{"label":"AI_SYSTEM","pattern":"gpt_4","id":"gpt_4"}
 {"label":"AI_SYSTEM","pattern":"gpt4","id":"gpt_4"}
 {"label":"AI_SYSTEM","pattern":"intelligent tutoring system","id":"its"}
 {"label":"AI_SYSTEM","pattern":[{"LOWER":"ai"},{"LOWER":{"IN":["chatbot","chatbots","tutor","tutors"]}}],"id":"ai_chatbot"}

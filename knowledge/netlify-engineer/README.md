@@ -1,5 +1,7 @@
 # Knowledge base: Netlify (`netlify-engineer`)
 
+> **Superseded in part by ADR-0001 (2026-12-04):** EDUINTEL uses flat, un-hashed paths (`site/data/<name>.json`, `site/nltk_data/<package>.zip`) with Netlify's default revalidating cache. Any versioned path (`data/v/...`, `nltk_data/v1/...`) or `immutable` caching described below is research context, not the build plan. See `docs/adr/0001-static-data-layout.md`.
+
 Reference notes for deploying EDUINTEL as a static site whose only Python runs in the Netlify build. Every note was re-checked against the official Netlify docs (Markdown versions of docs.netlify.com pages) on **2026-12-03** and ends with a "How this applies to EDUINTEL" section. Background research: `docs/netlify-architecture.md`, `docs/technical-recommendations.md`.
 
 | Note | One line |

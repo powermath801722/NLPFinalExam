@@ -80,7 +80,7 @@ Good practice, reflected in PRISMA-S:
    - *Education block:* education OR student* OR teacher* OR classroom OR school OR universit* OR "higher education" OR learner* …
    - Optional *dimension blocks* (one per EDUINTEL dimension, for example "academic integrity" OR plagiarism OR cheating) to make sure thinner topics are retrieved and the corpus is not dominated by "learning outcomes".
 2. **Report the exact strings, the API endpoint, the filters and the date of each run.** The OpenAlex `search` and `filter` parameters and the ERIC API `search` query are stored verbatim in `data/search_log.json`.
-3. **Fixed time window**, for example 2010 to the snapshot date, plus a separate "GenAI era" facet (≥ 2023) because the literature changed sharply after ChatGPT. Pre-2010 intelligent tutoring system (ITS) classics are cited as context and do not need to be in the corpus.
+3. **Fixed time window**, 2015 to the snapshot date (binding: ADR-0003), plus a separate "GenAI era" facet (≥ 2023) because the literature changed sharply after ChatGPT. Pre-2015 intelligent tutoring system (ITS) classics are cited as context and do not need to be in the corpus.
 4. **Sampling ceiling.** Within each query, records are taken in a deterministic order (for example by `cited_by_count` descending, then by ID) and a per-dimension cap is applied. The cap is reported, because a cap limits completeness.
 5. **Known-item check (sensitivity test).** Confirm that a list of known relevant papers (for example the reviews in §2.12) is retrieved. Report the recall on that list.
 
@@ -89,12 +89,12 @@ Good practice, reflected in PRISMA-S:
 | # | Include if … | Exclude if … | Automatable? |
 |---|---|---|---|
 | I1 | Has a non-empty abstract of at least 50 words | No abstract, or abstract under 50 words | Yes |
-| I2 | Publication year within [2010, snapshot year] | Outside the window | Yes |
+| I2 | Publication year within [2015, snapshot year] (ADR-0003) | Outside the window | Yes |
 | I3 | Language = English (OpenAlex `language`, checked against a stopword-ratio heuristic) | Non-English. This is a **known bias** and is logged as an exclusion reason. | Yes, with error |
 | I4 | Type ∈ {article, review, book-chapter, proceedings/conference paper, report, preprint (flagged)} | Erratum, retraction notice, editorial without an abstract, paratext, dataset | Yes |
 | I5 | At least one AI-block term **and** at least one education-block term in the title or abstract | AI or education only in keywords or references | Yes |
 | I6 | Relevance: an AI term appears in the title, **or** at least 2 AI-term mentions in the abstract (scored) | AI mentioned only in passing ("…in the age of AI") | Yes, rule-based with a threshold τ; borderline cases are flagged |
-| I7 | Not retracted | OpenAlex `is_retracted = true` (excluded from the analysis, listed separately) | Yes |
+| I7 | Not retracted | OpenAlex `is_retracted = true` (removed **before screening** and counted in the flow per ADR-0003; listed separately) | Yes |
 | I8 | Not a duplicate (§2.5) | Duplicate of a record already kept | Yes |
 
 Each excluded record keeps its **first failing criterion** as the exclusion reason. This is what populates the flow diagram.
@@ -107,7 +107,7 @@ Duplicates come from three places: the same paper in OpenAlex and ERIC, a prepri
 
 1. **Exact DOI match** after normalisation (lowercase, strip `https://doi.org/`).
 2. **Normalised title + year:** lowercase, strip punctuation and diacritics, collapse whitespace, then exact match.
-3. **Fuzzy title match:** token-set similarity ≥ 0.92 (or a TF-IDF cosine ≥ 0.9 on title + first 50 abstract words) **and** year difference ≤ 1 **and** at least one shared author surname. Matches are logged as "probable duplicate" pairs for spot-checking.
+3. **Fuzzy title match** (binding thresholds: ADR-0003): normalised-title similarity ≥ 0.95 **and** year difference ≤ 1 merges automatically; 0.90–0.95 goes to a manual-review list; two records with different DOIs are never merged. Matches are logged as "probable duplicate" pairs for spot-checking.
 4. **Precedence rule:** keep the record with a DOI and an abstract. Prefer the published version over the preprint, and OpenAlex over ERIC. Record the merged source IDs (`sources: ["openalex:W…", "eric:EJ…"]`) so provenance is kept.
 
 ### 2.6 Risk of bias: tools, and why NLP cannot do it
@@ -305,7 +305,7 @@ Cautionary item (verified): Wang & Fan (2025), doi:10.1057/s41599-025-04787-y, i
 | Kasneci et al. 2023 is a position/commentary paper rather than an empirical review | **Assessment** (from its abstract and framing) | Our reading; should be confirmed by the design classifier gold sample |
 | EDUINTEL should present a PRISMA-*style* flow with an explicit non-compliance statement | **Recommendation** | §2.2 |
 | Concrete inclusion criteria I1–I8 and threshold τ | **Recommendation** (thresholds to be tuned) | §2.4 |
-| Fuzzy de-duplication thresholds (0.92 / 0.9 cosine) | **Recommendation** (untested defaults) | §2.5 |
+| Fuzzy de-duplication thresholds (superseded by ADR-0003: ≥ 0.95 auto, 0.90–0.95 review) | **Decision** (ADR-0003) | §2.5 |
 | Design cue lexicon and precedence order | **Recommendation** | §2.7 |
 | Show design as a facet, not a quality rank; no GRADE-like labels; no sentiment aggregation as effectiveness | **Recommendation** (methodological stance) | §2.7, §2.11 |
 | Human-labelled gold sample of about 150 abstracts with κ | **Recommendation** | §4.6 |

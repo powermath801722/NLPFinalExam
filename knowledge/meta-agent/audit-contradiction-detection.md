@@ -1,10 +1,10 @@
 # Audit procedure: contradiction detection across docs, agents, skills and code
 
-**Owner:** Meta (`meta-agent`) · **Verified:** 2026-12-03
+**Owner:** Meta (`meta-agent`) · **Verified:** 2026-12-03 (stale lines updated 2026-12-04 after TV-023)
 
 ## Why this matters
 
-The Claude Code memory documentation warns that if two instructions contradict each other, "Claude may pick one arbitrarily", and recommends periodically reviewing CLAUDE.md files, nested CLAUDE.md files and `.claude/rules/` for outdated or conflicting instructions. EDUINTEL has many instruction surfaces (CLAUDE.md, 18 agent files, about 30 skills, 13 research docs, the knowledge notes and the code itself), so contradictions are likely to appear as these evolve.
+The Claude Code memory documentation warns that if two instructions contradict each other, "Claude may pick one arbitrarily", and recommends periodically reviewing CLAUDE.md files, nested CLAUDE.md files and `.claude/rules/` for outdated or conflicting instructions. EDUINTEL has many instruction surfaces (CLAUDE.md, 18 agent files, 39 skills, 13 research docs, the knowledge notes and the code itself), so contradictions are likely to appear as these evolve.
 
 ## Step 1: build the claim inventory
 
@@ -47,10 +47,10 @@ Each contradiction becomes one numbered finding citing **both** locations (file:
 ## Known high-risk pairs in EDUINTEL (check every audit)
 
 * `nltk==3.9.4` (build pin, `CLAUDE.md` §2) vs nltk **3.9.2** in the local venv (`docs/nltk-research.md`). This is acceptable only where the text says which environment produced a number.
-* The draft `netlify.toml` in `docs/netlify-architecture.md` §4.6 uses `python -m pipeline --snapshot ... --out site` and `PYODIDE_VERSION`, whereas `CLAUDE.md` and `docs/technical-recommendations.md` §4.4 use `python -m pipeline.build`. The real `netlify.toml` must match **one** documented command; flag any mismatch.
+* (Resolved 2026-12-04.) The draft `netlify.toml` in `docs/netlify-architecture.md` §4.6 once used `python -m pipeline --snapshot ...`; it now uses `python -m pipeline.build`, matching `CLAUDE.md`. Keep checking that every command matches.
 * Worker file name: `docs/netlify-architecture.md` §4.6 headers mention `/worker.mjs`, while the roster deliverable is `site/js/pyodide-worker.mjs`. Headers must target the real path.
 * "Explorer index below about 1.5 MB" (`docs/technical-recommendations.md` §4.3) vs what the build actually writes; check with a size test.
-* spaCy label set: the 7 custom labels in `CLAUDE.md`/the architecture brief vs the 6 listed in the `docs/evaluation-and-benchmarks.md` §2.1 table (which omits DATASET). Confirm every label has a P/R/F1 row.
+* (Resolved 2026-12-04.) spaCy label set: `docs/evaluation-and-benchmarks.md` §2.1 now lists all 7 custom labels including DATASET. Still confirm every label has a P/R/F1 row in `site/data/evaluation.json`.
 
 ## Sources
 

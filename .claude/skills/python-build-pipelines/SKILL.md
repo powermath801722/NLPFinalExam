@@ -26,7 +26,7 @@ Use it for `pipeline/build.py`, `pipeline/export/`, the build's stage order, NLT
    5. Classification (taxonomy, study design, claim/limitation/causal cues).
    6. Advanced (TF-IDF, NMF topics, similarity, trends, gaps, co-occurrence graph).
    7. Evaluation against `data/annotations/` → `evaluation.json`.
-   8. Export: validate every object against `pipeline/export/schemas/`, write `site/data/*.json`, `site/data/entity_patterns.json`, copy NLTK data zips to `site/nltk_data/`, write `site/data/build_info.json`.
+   8. Export: validate every object against `schemas/`, write `site/data/*.json`, `site/data/entity_patterns.json`, copy NLTK data zips to `site/nltk_data/`, write `site/data/build_info.json`.
 4. **Install nothing at runtime.** Dependencies come only from `requirements.txt`, which Netlify pip-installs before the command. No `pip install` or `spacy download` inside the build code.
 5. **No research-API calls.** The build reads only committed files. The only network use is Netlify's dependency install (and, if the team keeps it, an explicit, pinned NLTK data fetch done before or at the start of the build, never from library code).
 6. **Fail loudly.** Exit non-zero with a clear message if: the record count is 0; the spaCy model is missing; any JSON fails schema validation; a size budget is exceeded; a required NLTK package is missing.
@@ -55,7 +55,7 @@ Use it for `pipeline/build.py`, `pipeline/export/`, the build's stage order, NLT
 
 ## Common pitfalls
 
-- Using the docs' early draft command (`python -m pipeline --snapshot ...`) instead of the fixed `python -m pipeline.build`.
+- Using any command other than the fixed `python -m pipeline.build`.
 - Reading files relative to the current directory instead of the repo root.
 - Swallowing per-record errors and shipping partial data silently; collect them, report counts, and fail above a threshold.
 - Writing timestamps into data files (breaks caching and diffs).

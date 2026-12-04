@@ -1,5 +1,7 @@
 # Custom headers and caching on Netlify
 
+> **Superseded in part by ADR-0001 (2026-12-04):** EDUINTEL uses flat, un-hashed paths (`site/data/<name>.json`, `site/nltk_data/<package>.zip`) with Netlify's default revalidating cache. Any versioned path (`data/v/...`, `nltk_data/v1/...`) or `immutable` caching described below is research context, not the build plan. See `docs/adr/0001-static-data-layout.md`.
+
 **Owner:** Netlify (`netlify-engineer`) · **Verified:** 2026-12-03 against docs.netlify.com
 
 ## Two ways to declare headers

@@ -34,4 +34,8 @@ Research verified on **2026-12-03** against current official documentation, live
 | [expert-roster.md](expert-roster.md) | The 18-agent team: roles, responsibilities, skills, models, personalities, boundaries, and why there is no DBA or backend engineer |
 | [skill-matrix.md](skill-matrix.md) | 39 deduplicated skills: definitions, levels, expert and working holders, agent × skill grid |
 
-Generated from `scripts/team/team_data.py`. Later steps add `agent-brains.md` and `team-validation.md`.
+| [agent-brains.md](agent-brains.md) | Agent names, models (Opus/Sonnet/Haiku), personalities and why each model was chosen |
+| [team-validation.md](team-validation.md) | Step 5 validation: automated checks, Meta's independent audit (23 findings) and how each was resolved |
+| [adr/README.md](adr/README.md) | Architecture Decision Records 0001–0005: binding decisions that override older notes |
+
+The roster, matrix and agent brains are generated from `scripts/team/team_data.py`.

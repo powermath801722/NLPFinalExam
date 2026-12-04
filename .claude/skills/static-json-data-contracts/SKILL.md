@@ -18,7 +18,7 @@ Use it whenever a JSON file crosses the build/browser boundary, or when `data/pr
 
 1. **Start from the consumer.** Write down which view or worker reads the file, which fields it needs, and when it loads (on page load vs. lazily on click).
 2. **Pick or extend a file.** Reuse an existing file if the data belongs there. New files go in `site/data/<name>.json` (or `site/data/<name>/<shard>.json` for shards).
-3. **Write the schema first.** Add `pipeline/export/schemas/<name>.schema.json` (JSON Schema draft 2020-12), starting from [json-contract-template.json](json-contract-template.json). Mark required fields; set `additionalProperties: false` on records so typos fail.
+3. **Write the schema first.** Add `schemas/<name>.schema.json` (JSON Schema draft 2020-12), starting from [json-contract-template.json](json-contract-template.json). Mark required fields; set `additionalProperties: false` on records so typos fail.
 4. **Use the standard envelope.** Every file has `schema` (name), `schema_version` (semver), `provenance` and `data` (see conventions).
 5. **Name fields consistently.** `snake_case`; ids as `record_id`; counts as `n_*` or `count`; shares as `share` (0–1, not percent); years as integers; character offsets as `start`/`end` (end exclusive); labels as the canonical upper-case spaCy labels (`AI_SYSTEM`, `EDU_TECH`, `RESEARCH_METHOD`, `LEARNING_OUTCOME`, `POPULATION`, `POLICY_FRAMEWORK`, `DATASET`).
 6. **Budget the size.** Keep the Explorer index under about 1.5 MB; total processed site data about 4–6 MB; put per-record detail in shards (for example 25 shards of 100 records) loaded on demand. Measure bytes after export and record them in `site/data/build_info.json`.
@@ -28,7 +28,7 @@ Use it whenever a JSON file crosses the build/browser boundary, or when `data/pr
 
 ## EDUINTEL conventions
 
-Envelope (recommended standard):
+Envelope (binding, ADR-0001):
 
 ```json
 {
@@ -36,9 +36,11 @@ Envelope (recommended standard):
   "schema_version": "1.0.0",
   "provenance": {
     "snapshot": "data/raw/snapshot-YYYY-MM-DD.json",
+    "snapshot_date": "YYYY-MM-DD",
     "corpus_sha256": "<hex>",
     "pipeline_version": "<semver or git sha>",
-    "sources": ["OpenAlex (CC0 metadata)", "ERIC"]
+    "sources": ["OpenAlex (CC0 metadata)", "ERIC"],
+    "generated_by": ["NLTK", "spaCy", "rule-based classifier"]
   },
   "data": []
 }

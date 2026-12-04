@@ -35,6 +35,8 @@ Do not use it for:
 
 ## EDUINTEL conventions
 
+- **Always add `&include_pulled=true`** (verified 2026-12-03): without it OpenAlex hides retracted works, so they could not be counted and excluded. ADR-0003 fixes the corpus target (about 3,000 OpenAlex records, seeded per-year `sample`/`seed`, minimum 50 per year, no citation floor) and the ERIC supplement (about 1,000, seeded).
+
 - OpenAlex precision query (`oa-core-v1`; 5,478 records with a `cited_by_count:>9` floor on 2026-12-03):
   `https://api.openalex.org/works?filter=title.search:("artificial intelligence" OR ChatGPT OR "generative AI" OR "intelligent tutoring"),primary_topic.id:T14414,has_abstract:true,from_publication_date:2015-01-01,to_publication_date:2026-12-31,language:en,type:article|review&per-page=100&cursor=*&select=id,doi,title,abstract_inverted_index,publication_year,publication_date,publication_date_precision,language,type,primary_location,open_access,authorships,topics,primary_topic,keywords,study_designs,cited_by_count,is_retracted,updated_date`
 - OpenAlex broad frame (`oa-broad-v1`; 66,476 on 2026-12-03): `title_and_abstract.search:(...)` with `primary_topic.subfield.id:3304`. Sample with `sample=N&seed=<int>` (max 10,000), stratified by `publication_year`; record the seed. A citation floor biases against 2025–2026 papers; state the choice.

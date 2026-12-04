@@ -307,7 +307,7 @@ These are polite-pool singletons at 10/s. Run them serially or at concurrency �
 2. **Title + year fuzzy match** for records without a DOI match:
    - Normalise the title: HTML-unescape, Unicode NFKC, casefold, strip punctuation and collapse whitespace, drop a leading "the/a/an".
    - Candidate pairs must have |year difference| ≤ 1, because preprint and online-first dates vary.
-   - Match when the similarity (e.g. `rapidfuzz.fuzz.token_sort_ratio`) is ≥ 95. Pairs between 90 and 95 go to a manual-review list where the first-author surname must also match. These thresholds are recommendations and should be validated on a hand-labelled sample.
+   - (Binding thresholds: ADR-0003.) Match when the similarity (e.g. `difflib.SequenceMatcher` ratio × 100) is ≥ 95. Pairs between 90 and 95 go to a manual-review list where the first-author surname must also match. These thresholds are recommendations and should be validated on a hand-labelled sample.
 3. **Merge policy.**
    - Keep one canonical record (OpenAlex if present). Store all `source_ids`.
    - Take ERIC-only fields: `peerreviewed`, `subject` descriptors, `educationlevel`, `publicationtype`, `ieswwcreviewed`.
@@ -376,6 +376,8 @@ These are polite-pool singletons at 10/s. Run them serially or at concurrency �
 ```
 
 ### 4.5 Provenance
+
+> **Superseded in part by ADR-0001 (2026-12-04):** the snapshot is `data/raw/snapshot-YYYY-MM-DD.json` and the manifest is `data/metadata/manifest.json`. The directory layout below is kept as the original research proposal.
 
 Each snapshot is written to `data/snapshots/<YYYY-MM-DD>-v<n>/` and contains:
 

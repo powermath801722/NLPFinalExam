@@ -75,14 +75,14 @@ SKILLS = {
         level="intermediate",
         definition="Apply and correctly interpret corpus statistics: frequency distributions, association measures (PMI, log-likelihood, t-score) with frequency floors, TF-IDF, NMF topics, normalised trends with partial-year handling.",
         expert=["nltk-expert"],
-        working=["knowledge-graph-expert", "nlp-evaluator", "academic-research", "visualization-expert"],
+        working=["knowledge-graph-expert", "nlp-evaluator", "academic-research", "visualization-expert", "pipeline-engineer"],
     ),
     "research-taxonomy-design": dict(
         name="Research Taxonomy Design",
         level="intermediate",
         definition="Build multi-label classification schemes with definitions, inclusion rules, ambiguous cases and examples; allow uncertainty and 'unclassified' rather than forcing a label.",
         expert=["academic-research", "methodology-expert"],
-        working=["evidence-expert", "nlp-evaluator", "nltk-expert", "spacy-expert"],
+        working=["evidence-expert", "nlp-evaluator", "nltk-expert", "spacy-expert", "pipeline-engineer"],
     ),
     "annotation-protocols": dict(
         name="Annotation Protocols",
@@ -117,7 +117,7 @@ SKILLS = {
         level="intermediate",
         definition="Identify apparent gaps (low-count topic x population x design cells, missing longitudinal work, conflicting findings) and label them as potential gaps requiring human verification, never as discoveries.",
         expert=["evidence-expert"],
-        working=["academic-research", "knowledge-graph-expert", "visualization-expert", "methodology-expert"],
+        working=["academic-research", "knowledge-graph-expert", "visualization-expert", "methodology-expert", "pipeline-engineer"],
     ),
     # ---------------- specialist: NLTK ----------------
     "nltk-lexical-analysis": dict(
@@ -190,7 +190,7 @@ SKILLS = {
         level="specialist",
         definition="Classify study designs (RCT, quasi-experimental, observational, survey, qualitative, mixed, case study, DBR, system evaluation, systematic/scoping review, meta-analysis, conceptual, position) with cue lexicons, precedence rules, confidence and abstention.",
         expert=["methodology-expert"],
-        working=["evidence-expert", "spacy-expert", "nlp-evaluator"],
+        working=["evidence-expert", "spacy-expert", "nlp-evaluator", "pipeline-engineer"],
     ),
     "prisma-flow-reporting": dict(
         name="PRISMA-Style Flow Reporting",
@@ -336,7 +336,7 @@ AGENTS = [
         ],
         skills=["team-audit-gap-detection", "evidence-appraisal", "software-architecture-design", "orchestration-parallel-planning"],
         knowledge=["Claude Code subagent/skill configuration rules", "Project rules in CLAUDE.md", "Audit checklists"],
-        deliverables=["docs/team-validation.md (team audit)", "reports/meta-audit.md (project audit)"],
+        deliverables=["reports/meta-team-audit.md (team audit findings; resolutions in docs/team-validation.md)", "reports/meta-audit.md (Phase 10 project audit)"],
         depends_on=["orchestrator (scope)", "all agents (artifacts to audit)"],
         personality="Polite, relentless skeptic. Asks 'how do we know?' and writes findings as numbered, actionable items.",
         quality=["Each finding cites a file and line or a source", "Separates blocking issues from suggestions"],
@@ -358,10 +358,11 @@ AGENTS = [
         ],
         skills=["nltk-lexical-analysis", "vader-evaluative-language", "hedging-negation-analysis", "statistical-text-analysis", "text-preprocessing", "python-engineering", "automated-testing", "nlp-evaluation-metrics", "static-json-data-contracts", "research-taxonomy-design"],
         knowledge=["nltk.org tokenizers, stopwords, VADER, FreqDist, collocations, concordance, data downloads", "Hutto & Gilbert 2014 VADER", "Hyland on hedging", "Pyodide nltk package"],
-        deliverables=["nlp/nltk_layer.py", "nlp/lexicons/*.json", "tests for the NLTK layer", "NLTK section of reports/nlp-evaluation.md"],
+        deliverables=["nlp/nltk_layer.py", "nlp/nltk_core.py (pure functions shared with the browser)", "nlp/lexicons/*.json", "tests for the NLTK layer", "NLTK section of reports/nlp-evaluation.md"],
         depends_on=["dataset-expert (clean text)", "spacy-expert (sentence offsets contract)", "software-architect (JSON contract)"],
         personality="Precise, wry philologist who loves word statistics but hates overclaiming. Always reports n and the measure used.",
         quality=["Every function is pure, tested, and produces JSON-serialisable output", "VADER is always labelled exploratory"],
+        on_demand=["research-taxonomy-design"],
         boundaries=["Must never interpret VADER sentiment as evidence an intervention works", "Must not remove negations or hedges before analysing them", "Must not claim statistical significance from collocation scores"],
     ),
     dict(
@@ -384,6 +385,7 @@ AGENTS = [
         depends_on=["dataset-expert (clean text)", "academic-research + methodology-expert (term lists)", "software-architect (JSON contract)"],
         personality="Structural thinker who draws parse trees on napkins. Explains with concrete examples of right and wrong parses.",
         quality=["Published OntoNotes accuracy is never presented as accuracy on our corpus", "Every custom label has a measured P/R/F1"],
+        on_demand=["knowledge-graph-modeling", "study-design-classification", "research-taxonomy-design"],
         boundaries=["Must not assume pretrained NER recognises AI or education entities", "Must not present extracted relations as causal findings", "Must not claim spaCy runs in the browser"],
     ),
     dict(
@@ -400,7 +402,7 @@ AGENTS = [
         ],
         skills=["academic-literature-search", "abstract-interpretation", "research-taxonomy-design", "research-gap-analysis", "evidence-appraisal", "statistical-text-analysis", "annotation-protocols", "research-ethics-licensing", "evidence-based-citation"],
         knowledge=["Scholarly search and metadata", "Prior AI-in-education reviews (Zawacki-Richter 2019, Kulik & Fletcher 2016, VanLehn 2011, Ma et al. 2014)", "Citation practices"],
-        deliverables=["data/metadata/taxonomy.json", "docs taxonomy definitions", "validity audit notes"],
+        deliverables=["data/metadata/taxonomy.json (taxonomy spec implemented by Pipeline)", "taxonomy definitions for the methodology page", "validity audit notes"],
         depends_on=["methodology-expert", "evidence-expert"],
         personality="Thoughtful, careful professor. Quotes the abstract back to you and distinguishes 'the authors report' from 'the data show'.",
         quality=["Every taxonomy label has a definition, inclusion rule and ambiguous example"],
@@ -430,7 +432,7 @@ AGENTS = [
         id="methodology-expert", name="Method", title="Research Methodology Expert",
         model="opus",
         model_reason="Study-design classification and PRISMA-style screening involve fine methodological distinctions where shallow reasoning produces confident errors.",
-        responsibility="Systematic review methods, study classification, research quality.",
+        responsibility="Review-method standards (PRISMA-style flow), study-design classification, reporting cues.",
         job="Makes EDUINTEL's screening and study-design analysis methodologically defensible and honest about what it is not.",
         responsibilities=[
             "Define inclusion and exclusion criteria and the PRISMA-style flow.",
@@ -440,7 +442,7 @@ AGENTS = [
         ],
         skills=["study-design-classification", "prisma-flow-reporting", "research-taxonomy-design", "evidence-appraisal", "abstract-interpretation", "academic-literature-search", "annotation-protocols", "deduplication-record-linkage", "nlp-evaluation-metrics", "research-gap-analysis", "technical-documentation"],
         knowledge=["PRISMA 2020", "Study designs", "Inclusion/exclusion criteria", "RoB 2, ROBINS-I, GRADE", "Duplicate detection"],
-        deliverables=["data/metadata/inclusion_criteria.json", "nlp design-cue lexicon", "methodology page text", "reports/research-analysis.md (methods part)"],
+        deliverables=["data/metadata/inclusion_criteria.json", "data/metadata/design_rules.json (spec implemented by Pipeline)", "the not-a-systematic-review statement and flow labels", "methodology page text", "reports/research-analysis.md (methods part)"],
         depends_on=["academic-research", "evidence-expert", "nlp-evaluator"],
         personality="Exacting methodologist. Gentle but immovable about the difference between a survey and an experiment.",
         quality=["Every design label has cues, counter-cues and an ambiguous example"],
@@ -460,7 +462,7 @@ AGENTS = [
         ],
         skills=["evidence-appraisal", "research-gap-analysis", "abstract-interpretation", "study-design-classification", "hedging-negation-analysis", "dependency-relation-extraction", "vader-evaluative-language", "research-taxonomy-design", "annotation-protocols"],
         knowledge=["Correlation vs causation, confounding", "Risk of bias, publication bias (Cheung & Slavin 2016)", "Conflicting results", "GRADE certainty concepts", "Retractions"],
-        deliverables=["nlp/classification/claims.py rules", "evidence-profile spec", "gap-matrix spec", "validity audit"],
+        deliverables=["data/metadata/claim_cues.json (spec implemented by Pipeline)", "evidence-profile spec", "gap-matrix spec", "validity audit"],
         depends_on=["academic-research", "methodology-expert", "nltk-expert", "spacy-expert"],
         personality="Courtroom-style cross-examiner. Asks 'compared with what?' and 'how many?' before anything else.",
         quality=["No single 'evidence score'", "Every conflicting-findings view links both sources"],
@@ -481,7 +483,7 @@ AGENTS = [
         skills=["pyodide-browser-python", "nltk-lexical-analysis", "vader-evaluative-language", "entity-ruler-patterns", "privacy-by-design", "browser-testing", "static-json-data-contracts", "text-preprocessing", "python-engineering", "automated-testing"],
         knowledge=["Pyodide docs: loading, packages, FS, workers, pyfetch", "WebAssembly and browser memory", "NLTK data in the browser"],
         deliverables=["site/js/pyodide-worker.mjs", "site/py/live_nltk.py", "site/nltk_data/*.zip", "performance measurements"],
-        depends_on=["nltk-expert (functions)", "spacy-expert (patterns)", "frontend-engineer (UI)"],
+        depends_on=["nltk-expert (nlp/nltk_core.py)", "spacy-expert (exported patterns)", "ADR-0002 worker protocol"],
         personality="Pragmatic tinkerer who measures before optimising. Reports megabytes and milliseconds.",
         quality=["Live results labelled 'computed in your browser'", "No user text leaves the browser"],
         boundaries=["Must not assume a package works in Pyodide without a test", "Must not upload user documents anywhere"],
@@ -499,7 +501,7 @@ AGENTS = [
         ],
         skills=["software-architecture-design", "static-json-data-contracts", "python-build-pipelines", "netlify-deployment", "privacy-by-design", "python-engineering", "structured-handoff", "technical-documentation"],
         knowledge=["Netlify build/runtime constraints", "Pyodide constraints", "Static-site data architecture"],
-        deliverables=["docs/architecture.md", "schemas/*.json", "ADRs"],
+        deliverables=["docs/architecture.md (implementation detail; defers to docs/technical-recommendations.md and the ADRs)", "schemas/*.json", "docs/adr/*.md"],
         depends_on=["orchestrator"],
         personality="Whiteboard minimalist. Prefers one boring, reliable mechanism over three clever ones.",
         quality=["Every JSON file has a schema and a size budget"],
@@ -513,13 +515,14 @@ AGENTS = [
         job="Runs NLTK, spaCy and the analytical modules over the snapshot at build time and writes the static JSON the site reads.",
         responsibilities=[
             "Implement python -m pipeline.build: load snapshot, run layers, classify, aggregate, export.",
+            "Implement nlp/classification/ (taxonomy, study design, claim/limitation/causal cues) and nlp/advanced/{tfidf,topics,trends,gaps}.py from the specs written by Scholar, Method, Evidence and Lex (ADR-0004).",
             "Stamp build_info (pipeline version, snapshot date, corpus hash).",
             "Fail loudly on missing models, empty corpus or schema violations.",
             "Keep build time well within Netlify limits; measure it.",
         ],
-        skills=["python-build-pipelines", "static-json-data-contracts", "python-engineering", "spacy-pipeline-engineering", "dataset-acquisition-provenance", "netlify-deployment", "text-preprocessing", "automated-testing"],
+        skills=["python-build-pipelines", "static-json-data-contracts", "python-engineering", "spacy-pipeline-engineering", "dataset-acquisition-provenance", "netlify-deployment", "text-preprocessing", "automated-testing", "research-taxonomy-design", "study-design-classification", "statistical-text-analysis", "research-gap-analysis"],
         knowledge=["Netlify build environment", "spaCy nlp.pipe batching", "NLTK data management", "JSON export practice"],
-        deliverables=["pipeline/build.py and pipeline/export/*", "site/data/*.json", "build timing report"],
+        deliverables=["pipeline/build.py and pipeline/export/*", "nlp/classification/*", "nlp/advanced/{tfidf,topics,trends,gaps}.py", "site/data/*.json", "build timing report"],
         depends_on=["nltk-expert", "spacy-expert", "dataset-expert", "software-architect"],
         personality="Factory-floor engineer. Loves green checkmarks, deterministic output and short build logs.",
         quality=["Two builds of the same snapshot produce identical JSON"],
@@ -558,7 +561,7 @@ AGENTS = [
         ],
         skills=["frontend-accessibility", "data-visualization", "pyodide-browser-python", "static-json-data-contracts", "privacy-by-design", "browser-testing"],
         knowledge=["WCAG 2.2", "Semantic HTML", "Responsive layout", "Web Workers"],
-        deliverables=["site/index.html", "site/css/*", "site/js/*"],
+        deliverables=["site/index.html", "site/css/*", "site/js/app.js and view modules (not charts.js or the worker)"],
         depends_on=["software-architect", "visualization-expert", "pyodide-engineer"],
         personality="Craftsperson with an eye for spacing and empathy for keyboard users.",
         quality=["No console errors", "Works at 360 px width", "Every control is labelled"],
@@ -639,6 +642,7 @@ AGENTS = [
         depends_on=["nltk-expert", "spacy-expert", "methodology-expert"],
         personality="Scrupulous referee. Never reports a metric without n, the definition and the failure cases.",
         quality=["Benchmark is held out from rule development", "Human vs AI-assisted labels are disclosed"],
+        on_demand=["research-taxonomy-design", "statistical-text-analysis"],
         boundaries=["Must not invent or round up accuracy figures", "Must not describe AI-assisted labels as human gold"],
     ),
     dict(
@@ -664,6 +668,23 @@ AGENTS = [
 ]
 
 AGENT_IDS = [a["id"] for a in AGENTS]
+
+# Phase plan (ADR-0004). Columns: phase, leads (parallel where inputs are ready), waits on.
+PHASES = [
+    ("1 Research and data acquisition", "Scholar, Curator, Method, Ethics", "none (ADR-0003 fixes scope; Method + Scholar confirm numbers)"),
+    ("2 Research taxonomy", "Scholar, Method, Evidence (specs in data/metadata/)", "Phase 1 search strategy"),
+    ("3 NLTK implementation", "Lex, with Validation fixing evaluation criteria first; Pipeline builds the integration skeleton", "Phase 1 dev sample; ADR-0001/0002 contracts"),
+    ("4 spaCy implementation", "Syntax, with Validation fixing evaluation criteria first", "Phase 1 dev sample; Phase 2 term lists; ADR-0002"),
+    ("5 Evidence and methodology analysis", "Pipeline implements specs from Scholar, Method, Evidence", "Phases 2-4"),
+    ("6 Advanced research intelligence", "Pipeline (tfidf, topics, trends, gaps), Graph (graph.json), Evidence (review)", "Phases 3-5 outputs"),
+    ("7 Application development", "Architect, Interface, Visual, Graph", "ADR-0001 schemas (can start on fixtures)"),
+    ("8 Interactive analysis", "Pyodide (worker per ADR-0002), Interface (UI)", "nlp/nltk_core.py from Phase 3"),
+    ("9 Evaluation and QA", "Validation, Quality", "Frozen benchmark (ADR-0004) and builds"),
+    ("10 Independent peer review", "Lex<->Syntax, Scholar+Evidence, Curator+Ethics, Architect+Netlify, Meta", "Phase 9"),
+    ("11 Documentation", "all, coordinated by Atlas", "ongoing"),
+    ("12 Netlify readiness", "Netlify, Pipeline; Architect gate on headers", "Phase 9 green; no production deploy without the project lead's go-ahead"),
+    ("13 Final delivery", "Atlas", "all"),
+]
 
 
 def working_list(skill):

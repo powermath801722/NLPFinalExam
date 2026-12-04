@@ -20,12 +20,12 @@ Run the same NLTK functions as the build on text the user pastes, entirely in th
 5. **Mount data**: fetch `site/nltk_data/punkt_tab_en.zip` and `stopwords_en.zip` and `unpackArchive(buf, "zip", {extractDir: "/nltk_data"})`; write `vader_lexicon.zip` as-is to `/nltk_data/sentiment/` (NLTK reads it from the zip). Then `nltk.data.path.insert(0, "/nltk_data")`. English-only zips are ~195 KB total; the full `punkt_tab.zip` is 4.3 MB.
 6. **Run** `site/py/live_nltk.py`, returning a JSON string (cheap `postMessage`), with the same shape as the build's `record_nlp`.
 7. **Patterns**: entities come from the JS matcher over `site/data/entity_patterns.json`, labelled "spaCy patterns applied in-browser by a JS matcher — not the spaCy model".
-8. **Timeouts and errors**: wrap init (e.g. 60 s) and each analysis (e.g. 15 s); post `{type: "error", stage, message}` and show a retry; slow links need 8-12 s or more for a cold load (estimate).
+8. **Timeouts and errors**: wrap init (e.g. 60 s) and each analysis (e.g. 15 s); post `{type: "error", id, message}` and show a retry; slow links need 8-12 s or more for a cold load (estimate).
 9. **Measure**: time-to-ready, first result, bytes transferred (Playwright, cold cache), main-thread responsiveness.
 
 ## EDUINTEL conventions
 - Files: `site/js/pyodide-worker.mjs`, `site/py/live_nltk.py`, `site/nltk_data/{punkt_tab_en,stopwords_en,vader_lexicon}.zip` (copied by `pipeline/export`), versions in `site/data/build_info.json`.
-- Messages: main to worker `{id, text}`; worker to main `{type: "ready" | "result" | "error", id?, json?, stage?, message?}`.
+- Messages (binding, ADR-0002): page to worker `{type: "analyze", id, text}`; worker to page `{type: "status", stage: "loading-pyodide" | "loading-nltk" | "loading-data" | "ready" | "analyzing"}`, `{type: "result", id, result}`, `{type: "error", id | null, message}`. The panel label must say sentences are split by NLTK Punkt in the browser while the corpus uses spaCy sentences.
 - Result JSON adds `"computed": "in your browser (Pyodide)"` and `env` versions; pasted text never leaves the browser (no fetch/beacon of content, no analytics on content).
 
 ## Worker sketch (pattern verified in Chromium in `docs/netlify-architecture.md` §2.5; the timeout wrapper is not browser-tested)
@@ -56,15 +56,17 @@ const ready = withTimeout((async () => {
   return py;
 })(), 60000, "init");
 
-ready.then(() => self.postMessage({ type: "ready" }),
-           (e) => self.postMessage({ type: "error", stage: "init", message: String(e) }));
+ready.then(() => self.postMessage({ type: "status", stage: "ready" }),
+           (e) => self.postMessage({ type: "error", id: null, message: "init: " + String(e) }));
 self.onmessage = async ({ data }) => {
   try {
     const py = await ready;
+    if (data.type !== "analyze") return;
+    self.postMessage({ type: "status", stage: "analyzing" });
     const json = await withTimeout(Promise.resolve(py.globals.get("analyze")(data.text)), 15000, "analyze");
-    self.postMessage({ type: "result", id: data.id, json });
+    self.postMessage({ type: "result", id: data.id, result: JSON.parse(json) });
   } catch (e) {
-    self.postMessage({ type: "error", id: data.id, stage: "analyze", message: String(e) });
+    self.postMessage({ type: "error", id: data.id, message: "analyze: " + String(e) });
   }
 };
 ```

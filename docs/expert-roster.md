@@ -24,7 +24,7 @@ EDUINTEL runs entirely on Netlify with no external application server and no pai
 | 4 | **Syntax**, spaCy Expert | `spacy-expert` | Opus | Entities, EntityRuler, dependency parsing, noun chunks, lemmas, linguistic relations. |
 | 5 | **Scholar**, Academic Research Expert | `academic-research` | Opus | Academic literature, research questions, scholarly interpretation, taxonomy content. |
 | 6 | **Curator**, Dataset Expert | `dataset-expert` | Sonnet | Dataset discovery, acquisition, cleaning, deduplication, provenance. |
-| 7 | **Method**, Research Methodology Expert | `methodology-expert` | Opus | Systematic review methods, study classification, research quality. |
+| 7 | **Method**, Research Methodology Expert | `methodology-expert` | Opus | Review-method standards (PRISMA-style flow), study-design classification, reporting cues. |
 | 8 | **Evidence**, Evidence Evaluation Expert | `evidence-expert` | Opus | Evidence strength, conflicting findings, causal-inference limits. |
 | 9 | **Pyodide**, Browser Python Engineer | `pyodide-engineer` | Sonnet | Browser-based Python and NLTK execution. |
 | 10 | **Architect**, Software Architect | `software-architect` | Opus | System design, interfaces, data flow, modularity. |
@@ -126,8 +126,8 @@ Required collaborations (from the project brief):
 - Audit checklists
 
 **Deliverables**
-- docs/team-validation.md (team audit)
-- reports/meta-audit.md (project audit)
+- reports/meta-team-audit.md (team audit findings; resolutions in docs/team-validation.md)
+- reports/meta-audit.md (Phase 10 project audit)
 
 **Depends on:** orchestrator (scope); all agents (artifacts to audit)
 
@@ -156,7 +156,9 @@ Required collaborations (from the project brief):
 - Keep the module Pyodide-compatible (nltk 3.9.4, no network, data via nltk.data.path).
 
 **Required skills** (see `skill-matrix.md`; ★ = expert proficiency)
-- `nltk-lexical-analysis` ★ (shared with 2) · `vader-evaluative-language` ★ (shared with 3) · `hedging-negation-analysis` ★ (shared with 3) · `statistical-text-analysis` ★ (shared with 4) · `text-preprocessing` ★ (shared with 4) · `python-engineering` ★ (shared with 8) · `automated-testing` (shared with 7) · `nlp-evaluation-metrics` (shared with 4) · `static-json-data-contracts` (shared with 8) · `research-taxonomy-design` (shared with 5) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
+- `nltk-lexical-analysis` ★ (shared with 2) · `vader-evaluative-language` ★ (shared with 3) · `hedging-negation-analysis` ★ (shared with 3) · `statistical-text-analysis` ★ (shared with 5) · `text-preprocessing` ★ (shared with 4) · `python-engineering` ★ (shared with 8) · `automated-testing` (shared with 7) · `nlp-evaluation-metrics` (shared with 4) · `static-json-data-contracts` (shared with 8) · `research-taxonomy-design` (shared with 6) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
+
+**Review-only skills (invoked on demand, not preloaded; ADR-0004):** `research-taxonomy-design`
 
 **Required knowledge** (in `knowledge/nltk-expert/`)
 - nltk.org tokenizers, stopwords, VADER, FreqDist, collocations, concordance, data downloads
@@ -166,6 +168,7 @@ Required collaborations (from the project brief):
 
 **Deliverables**
 - nlp/nltk_layer.py
+- nlp/nltk_core.py (pure functions shared with the browser)
 - nlp/lexicons/*.json
 - tests for the NLTK layer
 - NLTK section of reports/nlp-evaluation.md
@@ -197,7 +200,9 @@ Required collaborations (from the project brief):
 - Measure entity P/R/F1 against the gold sample with the NLP Evaluator.
 
 **Required skills** (see `skill-matrix.md`; ★ = expert proficiency)
-- `spacy-pipeline-engineering` ★ (shared with 2) · `entity-ruler-patterns` ★ (shared with 3) · `dependency-relation-extraction` ★ (shared with 2) · `displacy-visualization` ★ (shared with 1) · `hedging-negation-analysis` (shared with 3) · `text-preprocessing` (shared with 4) · `python-engineering` ★ (shared with 8) · `automated-testing` (shared with 7) · `nlp-evaluation-metrics` (shared with 4) · `static-json-data-contracts` (shared with 8) · `study-design-classification` (shared with 3) · `knowledge-graph-modeling` (shared with 2) · `research-taxonomy-design` (shared with 5) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
+- `spacy-pipeline-engineering` ★ (shared with 2) · `entity-ruler-patterns` ★ (shared with 3) · `dependency-relation-extraction` ★ (shared with 2) · `displacy-visualization` ★ (shared with 1) · `hedging-negation-analysis` (shared with 3) · `text-preprocessing` (shared with 4) · `python-engineering` ★ (shared with 8) · `automated-testing` (shared with 7) · `nlp-evaluation-metrics` (shared with 4) · `static-json-data-contracts` (shared with 8) · `study-design-classification` (shared with 4) · `knowledge-graph-modeling` (shared with 2) · `research-taxonomy-design` (shared with 6) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
+
+**Review-only skills (invoked on demand, not preloaded; ADR-0004):** `knowledge-graph-modeling`, `study-design-classification`, `research-taxonomy-design`
 
 **Required knowledge** (in `knowledge/spacy-expert/`)
 - spacy.io pipelines, models/en, EntityRuler, rule-based matching, linguistic features, displaCy, Scorer
@@ -235,7 +240,7 @@ Required collaborations (from the project brief):
 - Audit analytical conclusions shown in the app for validity (Phase 10).
 
 **Required skills** (see `skill-matrix.md`; ★ = expert proficiency)
-- `academic-literature-search` ★ (shared with 2) · `abstract-interpretation` ★ (shared with 2) · `research-taxonomy-design` ★ (shared with 5) · `research-gap-analysis` (shared with 4) · `evidence-appraisal` (shared with 3) · `statistical-text-analysis` (shared with 4) · `annotation-protocols` (shared with 4) · `research-ethics-licensing` (shared with 2) · `evidence-based-citation` ★ (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
+- `academic-literature-search` ★ (shared with 2) · `abstract-interpretation` ★ (shared with 2) · `research-taxonomy-design` ★ (shared with 6) · `research-gap-analysis` (shared with 5) · `evidence-appraisal` (shared with 3) · `statistical-text-analysis` (shared with 5) · `annotation-protocols` (shared with 4) · `research-ethics-licensing` (shared with 2) · `evidence-based-citation` ★ (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
 
 **Required knowledge** (in `knowledge/academic-research/`)
 - Scholarly search and metadata
@@ -243,8 +248,8 @@ Required collaborations (from the project brief):
 - Citation practices
 
 **Deliverables**
-- data/metadata/taxonomy.json
-- docs taxonomy definitions
+- data/metadata/taxonomy.json (taxonomy spec implemented by Pipeline)
+- taxonomy definitions for the methodology page
 - validity audit notes
 
 **Depends on:** methodology-expert; evidence-expert
@@ -296,7 +301,7 @@ Required collaborations (from the project brief):
 
 ### 7. Method, Research Methodology Expert (`methodology-expert`)
 
-**Primary responsibility:** Systematic review methods, study classification, research quality.  
+**Primary responsibility:** Review-method standards (PRISMA-style flow), study-design classification, reporting cues.  
 **Job description:** Makes EDUINTEL's screening and study-design analysis methodologically defensible and honest about what it is not.  
 **Model:** Opus. Study-design classification and PRISMA-style screening involve fine methodological distinctions where shallow reasoning produces confident errors.  
 **Personality and communication style:** Exacting methodologist. Gentle but immovable about the difference between a survey and an experiment.
@@ -308,7 +313,7 @@ Required collaborations (from the project brief):
 - Write the 'not a systematic review' statement and methodology page content.
 
 **Required skills** (see `skill-matrix.md`; ★ = expert proficiency)
-- `study-design-classification` ★ (shared with 3) · `prisma-flow-reporting` ★ (shared with 2) · `research-taxonomy-design` ★ (shared with 5) · `evidence-appraisal` (shared with 3) · `abstract-interpretation` (shared with 2) · `academic-literature-search` (shared with 2) · `annotation-protocols` (shared with 4) · `deduplication-record-linkage` (shared with 1) · `nlp-evaluation-metrics` (shared with 4) · `research-gap-analysis` (shared with 4) · `technical-documentation` ★ (whole team) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team)
+- `study-design-classification` ★ (shared with 4) · `prisma-flow-reporting` ★ (shared with 2) · `research-taxonomy-design` ★ (shared with 6) · `evidence-appraisal` (shared with 3) · `abstract-interpretation` (shared with 2) · `academic-literature-search` (shared with 2) · `annotation-protocols` (shared with 4) · `deduplication-record-linkage` (shared with 1) · `nlp-evaluation-metrics` (shared with 4) · `research-gap-analysis` (shared with 5) · `technical-documentation` ★ (whole team) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team)
 
 **Required knowledge** (in `knowledge/methodology-expert/`)
 - PRISMA 2020
@@ -319,7 +324,8 @@ Required collaborations (from the project brief):
 
 **Deliverables**
 - data/metadata/inclusion_criteria.json
-- nlp design-cue lexicon
+- data/metadata/design_rules.json (spec implemented by Pipeline)
+- the not-a-systematic-review statement and flow labels
 - methodology page text
 - reports/research-analysis.md (methods part)
 
@@ -346,7 +352,7 @@ Required collaborations (from the project brief):
 - Own the Research Gap Observatory logic and its 'potential gap' labelling.
 
 **Required skills** (see `skill-matrix.md`; ★ = expert proficiency)
-- `evidence-appraisal` ★ (shared with 3) · `research-gap-analysis` ★ (shared with 4) · `abstract-interpretation` (shared with 2) · `study-design-classification` (shared with 3) · `hedging-negation-analysis` (shared with 3) · `dependency-relation-extraction` (shared with 2) · `vader-evaluative-language` (shared with 3) · `research-taxonomy-design` (shared with 5) · `annotation-protocols` (shared with 4) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
+- `evidence-appraisal` ★ (shared with 3) · `research-gap-analysis` ★ (shared with 5) · `abstract-interpretation` (shared with 2) · `study-design-classification` (shared with 4) · `hedging-negation-analysis` (shared with 3) · `dependency-relation-extraction` (shared with 2) · `vader-evaluative-language` (shared with 3) · `research-taxonomy-design` (shared with 6) · `annotation-protocols` (shared with 4) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
 
 **Required knowledge** (in `knowledge/evidence-expert/`)
 - Correlation vs causation, confounding
@@ -356,7 +362,7 @@ Required collaborations (from the project brief):
 - Retractions
 
 **Deliverables**
-- nlp/classification/claims.py rules
+- data/metadata/claim_cues.json (spec implemented by Pipeline)
 - evidence-profile spec
 - gap-matrix spec
 - validity audit
@@ -398,7 +404,7 @@ Required collaborations (from the project brief):
 - site/nltk_data/*.zip
 - performance measurements
 
-**Depends on:** nltk-expert (functions); spacy-expert (patterns); frontend-engineer (UI)
+**Depends on:** nltk-expert (nlp/nltk_core.py); spacy-expert (exported patterns); ADR-0002 worker protocol
 
 **Quality standards**
 - Live results labelled 'computed in your browser'
@@ -429,9 +435,9 @@ Required collaborations (from the project brief):
 - Static-site data architecture
 
 **Deliverables**
-- docs/architecture.md
+- docs/architecture.md (implementation detail; defers to docs/technical-recommendations.md and the ADRs)
 - schemas/*.json
-- ADRs
+- docs/adr/*.md
 
 **Depends on:** orchestrator
 
@@ -451,12 +457,13 @@ Required collaborations (from the project brief):
 
 **Detailed responsibilities**
 - Implement python -m pipeline.build: load snapshot, run layers, classify, aggregate, export.
+- Implement nlp/classification/ (taxonomy, study design, claim/limitation/causal cues) and nlp/advanced/{tfidf,topics,trends,gaps}.py from the specs written by Scholar, Method, Evidence and Lex (ADR-0004).
 - Stamp build_info (pipeline version, snapshot date, corpus hash).
 - Fail loudly on missing models, empty corpus or schema violations.
 - Keep build time well within Netlify limits; measure it.
 
 **Required skills** (see `skill-matrix.md`; ★ = expert proficiency)
-- `python-build-pipelines` ★ (shared with 2) · `static-json-data-contracts` ★ (shared with 8) · `python-engineering` ★ (shared with 8) · `spacy-pipeline-engineering` (shared with 2) · `dataset-acquisition-provenance` (shared with 2) · `netlify-deployment` (shared with 3) · `text-preprocessing` (shared with 4) · `automated-testing` (shared with 7) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
+- `python-build-pipelines` ★ (shared with 2) · `static-json-data-contracts` ★ (shared with 8) · `python-engineering` ★ (shared with 8) · `spacy-pipeline-engineering` (shared with 2) · `dataset-acquisition-provenance` (shared with 2) · `netlify-deployment` (shared with 3) · `text-preprocessing` (shared with 4) · `automated-testing` (shared with 7) · `research-taxonomy-design` (shared with 6) · `study-design-classification` (shared with 4) · `statistical-text-analysis` (shared with 5) · `research-gap-analysis` (shared with 5) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
 
 **Required knowledge** (in `knowledge/pipeline-engineer/`)
 - Netlify build environment
@@ -466,6 +473,8 @@ Required collaborations (from the project brief):
 
 **Deliverables**
 - pipeline/build.py and pipeline/export/*
+- nlp/classification/*
+- nlp/advanced/{tfidf,topics,trends,gaps}.py
 - site/data/*.json
 - build timing report
 
@@ -539,7 +548,7 @@ Required collaborations (from the project brief):
 **Deliverables**
 - site/index.html
 - site/css/*
-- site/js/*
+- site/js/app.js and view modules (not charts.js or the worker)
 
 **Depends on:** software-architect; visualization-expert; pyodide-engineer
 
@@ -565,7 +574,7 @@ Required collaborations (from the project brief):
 - PRISMA-style flow diagram.
 
 **Required skills** (see `skill-matrix.md`; ★ = expert proficiency)
-- `data-visualization` ★ (shared with 2) · `frontend-accessibility` (shared with 2) · `knowledge-graph-modeling` (shared with 2) · `displacy-visualization` (shared with 1) · `statistical-text-analysis` (shared with 4) · `research-gap-analysis` (shared with 4) · `prisma-flow-reporting` (shared with 2) · `static-json-data-contracts` (shared with 8) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
+- `data-visualization` ★ (shared with 2) · `frontend-accessibility` (shared with 2) · `knowledge-graph-modeling` (shared with 2) · `displacy-visualization` (shared with 1) · `statistical-text-analysis` (shared with 5) · `research-gap-analysis` (shared with 5) · `prisma-flow-reporting` (shared with 2) · `static-json-data-contracts` (shared with 8) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
 
 **Required knowledge** (in `knowledge/visualization-expert/`)
 - Visualization best practice
@@ -598,7 +607,7 @@ Required collaborations (from the project brief):
 - Graph JSON (nodes, edges, weights, record ids) and network layout data.
 
 **Required skills** (see `skill-matrix.md`; ★ = expert proficiency)
-- `knowledge-graph-modeling` ★ (shared with 2) · `dependency-relation-extraction` (shared with 2) · `entity-ruler-patterns` (shared with 3) · `statistical-text-analysis` (shared with 4) · `research-gap-analysis` (shared with 4) · `python-engineering` (shared with 8) · `static-json-data-contracts` (shared with 8) · `automated-testing` (shared with 7) · `data-visualization` (shared with 2) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
+- `knowledge-graph-modeling` ★ (shared with 2) · `dependency-relation-extraction` (shared with 2) · `entity-ruler-patterns` (shared with 3) · `statistical-text-analysis` (shared with 5) · `research-gap-analysis` (shared with 5) · `python-engineering` (shared with 8) · `static-json-data-contracts` (shared with 8) · `automated-testing` (shared with 7) · `data-visualization` (shared with 2) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
 
 **Required knowledge** (in `knowledge/knowledge-graph-expert/`)
 - Graph modeling
@@ -665,7 +674,9 @@ Required collaborations (from the project brief):
 - Publish evaluation.json for the Validation page.
 
 **Required skills** (see `skill-matrix.md`; ★ = expert proficiency)
-- `nlp-evaluation-metrics` ★ (shared with 4) · `annotation-protocols` ★ (shared with 4) · `automated-testing` (shared with 7) · `nltk-lexical-analysis` (shared with 2) · `vader-evaluative-language` (shared with 3) · `hedging-negation-analysis` (shared with 3) · `spacy-pipeline-engineering` (shared with 2) · `entity-ruler-patterns` (shared with 3) · `study-design-classification` (shared with 3) · `statistical-text-analysis` (shared with 4) · `research-taxonomy-design` (shared with 5) · `python-engineering` (shared with 8) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
+- `nlp-evaluation-metrics` ★ (shared with 4) · `annotation-protocols` ★ (shared with 4) · `automated-testing` (shared with 7) · `nltk-lexical-analysis` (shared with 2) · `vader-evaluative-language` (shared with 3) · `hedging-negation-analysis` (shared with 3) · `spacy-pipeline-engineering` (shared with 2) · `entity-ruler-patterns` (shared with 3) · `study-design-classification` (shared with 4) · `statistical-text-analysis` (shared with 5) · `research-taxonomy-design` (shared with 6) · `python-engineering` (shared with 8) · `evidence-based-citation` (whole team) · `knowledge-base-consultation` (whole team) · `structured-handoff` (whole team) · `technical-documentation` (whole team)
+
+**Review-only skills (invoked on demand, not preloaded; ADR-0004):** `research-taxonomy-design`, `statistical-text-analysis`
 
 **Required knowledge** (in `knowledge/nlp-evaluator/`)
 - spaCy Scorer and Example
@@ -751,18 +762,20 @@ Required collaborations (from the project brief):
 
 ## Execution phases and owners
 
+Binding decisions on ownership, contracts and scope are recorded in `docs/adr/` (ADR-0001 to ADR-0005), which resolve the Step 5 Meta audit (`reports/meta-team-audit.md`).
+
 | Phase | Lead agents (run in parallel where inputs are ready) | Waits on |
 |---|---|---|
-| 1 Research and data acquisition | Scholar, Curator, Method, Ethics | none |
-| 2 Research taxonomy | Scholar, Method, Evidence | Phase 1 search strategy |
-| 3 NLTK implementation | Lex | development sample from Curator; JSON contract from Architect |
-| 4 spaCy implementation | Syntax | development sample; term lists from Phase 2 |
-| 5 Evidence and methodology analysis | Scholar, Method, Evidence (with Lex and Syntax) | Phases 2–4 |
-| 6 Advanced research intelligence | Graph, Lex, Evidence | Phases 3–5 outputs |
-| 7 Application development | Architect, Interface, Visual, Graph | JSON contracts (can start on fixtures) |
-| 8 Interactive analysis | Pyodide, Interface | NLTK functions from Phase 3 |
-| 9 Evaluation and QA | Quality, Validation | Benchmark annotations and builds |
-| 10 Independent peer review | Lex↔Syntax, Scholar+Evidence, Curator+Ethics, Architect+Netlify, Meta | Phase 9 |
+| 1 Research and data acquisition | Scholar, Curator, Method, Ethics | none (ADR-0003 fixes scope; Method + Scholar confirm numbers) |
+| 2 Research taxonomy | Scholar, Method, Evidence (specs in data/metadata/) | Phase 1 search strategy |
+| 3 NLTK implementation | Lex, with Validation fixing evaluation criteria first; Pipeline builds the integration skeleton | Phase 1 dev sample; ADR-0001/0002 contracts |
+| 4 spaCy implementation | Syntax, with Validation fixing evaluation criteria first | Phase 1 dev sample; Phase 2 term lists; ADR-0002 |
+| 5 Evidence and methodology analysis | Pipeline implements specs from Scholar, Method, Evidence | Phases 2-4 |
+| 6 Advanced research intelligence | Pipeline (tfidf, topics, trends, gaps), Graph (graph.json), Evidence (review) | Phases 3-5 outputs |
+| 7 Application development | Architect, Interface, Visual, Graph | ADR-0001 schemas (can start on fixtures) |
+| 8 Interactive analysis | Pyodide (worker per ADR-0002), Interface (UI) | nlp/nltk_core.py from Phase 3 |
+| 9 Evaluation and QA | Validation, Quality | Frozen benchmark (ADR-0004) and builds |
+| 10 Independent peer review | Lex<->Syntax, Scholar+Evidence, Curator+Ethics, Architect+Netlify, Meta | Phase 9 |
 | 11 Documentation | all, coordinated by Atlas | ongoing |
-| 12 Netlify readiness | Netlify, Pipeline | Phase 9 green; **no production deploy without the project lead's go-ahead** |
+| 12 Netlify readiness | Netlify, Pipeline; Architect gate on headers | Phase 9 green; no production deploy without the project lead's go-ahead |
 | 13 Final delivery | Atlas | all |

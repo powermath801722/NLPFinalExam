@@ -332,7 +332,7 @@ pipeline/nlp_nltk.py
 
 ### 4.7 Reproducibility
 
-- `requirements-build.txt`: `nltk==3.9.4` (to match Pyodide 314.0.8). Optionally document a planned move to 3.10.x after testing.
+- `requirements.txt`: `nltk==3.9.4` (to match Pyodide 314.0.8). Optionally document a planned move to 3.10.x after testing.
 - Vendor the NLTK data zips we use (`punkt_tab` English only, `stopwords`, `vader_lexicon`, optionally `wordnet`) into `nlp_data/nltk_data/` with a `SHA256SUMS` file.
   - Alternatively download them at build time with `python -m nltk.downloader -d $NLTK_DATA punkt_tab stopwords vader_lexicon` and verify the checksums afterwards.
   - Set `NLTK_DATA` in `netlify.toml` `[build.environment]`.

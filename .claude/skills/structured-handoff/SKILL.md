@@ -23,7 +23,7 @@ You do not need a full handoff for an answer to a quick question that produces n
 ## Procedure
 
 1. **List inputs consumed.** Exact paths, versions and dates, for example `data/raw/snapshot-2026-12-01.json` (sha256 prefix), `docs/spacy-research.md` §4.
-2. **List outputs produced.** Exact paths, and for JSON the top-level shape and `schema_version`. Point to the schema file (`pipeline/export/schemas/<name>.schema.json`) or include a short example.
+2. **List outputs produced.** Exact paths, and for JSON the top-level shape and `schema_version`. Point to the schema file (`schemas/<name>.schema.json`) or include a short example.
 3. **State what was verified.** Commands you ran and their results (`pytest tests/unit -q` → 42 passed), measurements with n. Do not report unexecuted checks as passed.
 4. **State assumptions.** Anything you took as given that, if false, breaks the output (for example "spaCy owns sentence boundaries; offsets are character offsets into the cleaned abstract").
 5. **State open risks and known gaps.** Unverified items, failing edge cases, TODOs, size-budget concerns.
@@ -35,7 +35,7 @@ You do not need a full handoff for an answer to a quick question that produces n
 - Agent ids (use these, not display names alone): `orchestrator`, `meta-agent`, `nltk-expert`, `spacy-expert`, `academic-research`, `dataset-expert`, `methodology-expert`, `evidence-expert`, `pyodide-engineer`, `software-architect`, `pipeline-engineer`, `netlify-engineer`, `frontend-engineer`, `visualization-expert`, `knowledge-graph-expert`, `qa-engineer`, `nlp-evaluator`, `research-ethics`.
 - Paths are repo-relative: `nlp/nltk_layer.py`, `nlp/spacy_layer.py`, `pipeline/build.py`, `pipeline/export/`, `data/raw/`, `data/processed/`, `data/annotations/`, `site/data/*.json`, `tests/{unit,integration,browser,benchmarks}`, `reports/`.
 - Key standing contracts:
-  - Syntax → Lex: spaCy owns sentence boundaries; NLTK consumes `{"record_id", "sentences": [{"start", "end"}]}` character offsets.
+  - Syntax → Lex: spaCy owns sentence boundaries; NLTK consumes `{"record_id": "W123", "sentences": [[start, end], ...]}` character offsets (ADR-0002).
   - Syntax → Pyodide/Interface: `site/data/entity_patterns.json` for the JS matcher, labelled "spaCy patterns applied in-browser by a JS matcher — not the spaCy model".
   - Curator → Pipeline: dated snapshot in `data/raw/` plus `data/metadata/manifest.json`.
   - Pipeline → front end: `site/data/*.json` with `schema_version` and provenance.

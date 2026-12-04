@@ -49,8 +49,8 @@ Do not use it for:
 
 - `decision` ∈ `merge | review | distinct`; `rule` ∈ `doi_exact | title_year_exact | title_fuzzy | title_fuzzy_author | year_gap | below_threshold | manual`.
 - Counts flow into `flow.json` as `removed_before_screening.duplicates_doi` and `duplicates_title` (title covers exact and fuzzy).
-- Retraction is not a dedup concern: a retracted work is kept as a record, excluded at screening (`is_retracted = true`) and listed in the Retracted records panel.
-- The two research docs give slightly different fuzzy thresholds (`research-methodology.md` §2.5: token-set ≥ 0.92 plus a shared surname; `academic-datasets.md` §4.3: ≥ 95 with a 90–95 review band). This skill uses the second as the default. Whichever is used must be written into `data/metadata/manifest.json` (`dedup.thresholds`).
+- Retraction is not a dedup concern: a retracted work (`is_retracted = true`) is removed **before screening** and counted (ADR-0003), and listed in the Retracted records panel.
+- Thresholds are binding per ADR-0003 (≥ 0.95 merge, 0.90–0.95 review, never merge two different DOIs); both research docs now point to it. Write them into `data/metadata/manifest.json` (`dedup.thresholds`).
 
 ## Quality checklist
 
