@@ -1032,10 +1032,10 @@ def _dep_svg_without_styles(svg: str) -> str:
 
 
 def _stable_dep_svg(doc: Doc | Span, key: str) -> str:
-    """Render a compact dependency SVG with displaCy's random uuid replaced by ``key``."""
+    """Render a compact dependency SVG (each token shows its lemma, via displaCy ``add_lemma``) with displaCy's random uuid replaced by ``key``."""
     svg = displacy.render(doc, style="dep", page=False, jupyter=False,
                           options={"compact": True, "distance": 110, "bg": "transparent",
-                                   "color": "currentColor"})
+                                   "color": "currentColor", "add_lemma": True})
     for found in sorted(set(_UUID_RE.findall(svg))):
         svg = svg.replace(found, key)
     return svg

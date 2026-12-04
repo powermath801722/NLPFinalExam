@@ -566,3 +566,18 @@ def test_js_matcher_against_real_export(tmp_path):
                           capture_output=True, text=True, timeout=60, cwd=ROOT)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "# 12 passed" in proc.stdout
+
+
+
+def test_dependency_svg_shows_each_tokens_lemma(nlp_model=None) -> None:
+    """Checklist item 17: the published dependency SVGs expose spaCy's lemmatizer output."""
+    import re
+    import spacy
+    from nlp.spacy_layer import _stable_dep_svg
+    nlp = spacy.load("en_core_web_sm")
+    doc = nlp("Students were using chatbots in classrooms.")
+    svg = _stable_dep_svg(doc, "dx-test")
+    lemmas = re.findall(r'<tspan class="displacy-lemma"[^>]*>([^<]*)</tspan>', svg)
+    # displaCy collapses punctuation into the preceding token (collapse_punct), so punctuation has no lemma of its own
+    assert lemmas == [t.lemma_ for t in doc if not t.is_punct], lemmas
+    assert "student" in lemmas and "use" in lemmas

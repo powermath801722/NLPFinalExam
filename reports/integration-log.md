@@ -681,3 +681,15 @@ No agents were editing during this run.
 - Unchanged:
   - DOI reachability is UNVERIFIED (doi.org is blocked by the sandbox proxy);
   - the pytest licensing failure is lead decision 9.
+
+### Step 8 complete: 32-item checklist, 2026-12-04
+- **Final local result: 29 PASS, 2 PARTIAL (5 DOI reachability blocked by the sandbox; 19 error examples withheld for licensing), 0 FAIL, 1 NOT VERIFIED (32 Netlify deploy).**
+- Interface added the corpus-language panels (B5), the analyser binding (B3) and the error-example note (B4). Atlas fixed B1 and B2.
+- Item 17: Atlas enabled displaCy `add_lemma` (unit test added, build rerun) and made the checklist check stricter: rendered lemmas are compared with native spaCy, 7/7 SVGs with 0 mismatches. Item 16 status now follows what is displayed, and the stale evidence strings are updated.
+- Suites:
+
+  | Suite | Result |
+  |---|---|
+  | Smoke (fixtures, real) | 137/137 each |
+  | Charts | 543/543 |
+  | pytest | 830 passed, 1 failed (lead decision 9), 1 skipped |

@@ -10,6 +10,36 @@ Consulted: `knowledge/qa-engineer/README.md`, `netlify-deploy-verification.md`, 
 
 ## 1. Totals
 
+### Final run after the fixes (2026-12-04, Atlas re-run of `node tests/browser/test_checklist.mjs`, local production build)
+
+| Status | Count | Items |
+|---|---|---|
+| PASS | **29/32** | 1–4, 6–18, 20–31 |
+| PARTIAL | 2/32 | **5**: DOI reachability is UNVERIFIED, because the sandbox proxy blocks doi.org. All 3,029 DOIs and 7,110 URLs are well-formed and match the shards. **19**: error examples are deliberately not published (the benchmark abstracts are third-party text); the page says so, and every other limitation is documented. |
+| FAIL | 0/32 | — |
+| NOT VERIFIED | 1/32 | **32**: Netlify production deployment. Nothing is deployed; this waits for lead decision 1 and the go-ahead. |
+
+Fixes between the first run and the final run:
+- **B1:** the gap inspector rendered "[object …]" (fixed by Atlas in `gaps.js`).
+- **B2:** the flow diagram double-counted `duplicates_total` and showed a false "does not reconcile" warning (Atlas, `charts.js`).
+- **B3:** analyser field binding (Interface).
+- **B4:** the page now says why no error examples are shown (Interface).
+- **B5:** NLTK and spaCy corpus-language panels showing top terms, bigrams, trigrams, noun-chunk concepts, and POS and dependency distributions (Interface).
+- **Item 17, a real fix:** the build-time displaCy dependency SVGs now render each token's lemma (`add_lemma`, with a unit test in `tests/unit/test_spacy_layer.py`).
+- **Item 17's check is now stricter:** it no longer passes on the word "lemma" appearing on a page. Every rendered lemma row must equal native spaCy `lemma_` for that sentence (7/7 SVGs, 0 mismatches).
+
+Other suites on the same tree:
+
+| Suite | Result |
+|---|---|
+| `test_site_smoke.mjs` (fixtures) | 137/137 |
+| `test_site_smoke.mjs --real` | 137/137 |
+| `test_charts.mjs` | 543/543 |
+| `pytest -q` | 830 passed, 1 failed (lead decision 9), 1 skipped |
+
+### First run (Quality, before fixes), kept for the record
+
+
 Run: `node tests/browser/test_checklist.mjs --json <path>` (about 1 min 50 s, includes a real Pyodide cold load from cdn.jsdelivr.net).
 
 | Status | Items |

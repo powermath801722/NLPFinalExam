@@ -11,7 +11,6 @@ const STAGES = {
   ready: "Ready. Paste text and press Analyze.",
   analyzing: "Analyzing in your browser…",
 };
-const MEASURE_ORDER = ["positive_evaluative", "negative_evaluative", "neutral_descriptive", "hedging", "negation"];
 
 let client = null;      // { analyzer, mod }
 let lastStage = null;   // survives navigation so a revisit shows the current state
@@ -90,8 +89,17 @@ export async function render(route, ctx) {
 
 function results(r, text, corpus) {
   const slice = (s) => text.slice(s.start, s.end);
-  const measures = MEASURE_ORDER.map((k) => r.measures?.[k]).filter(Boolean);
-  if (r.boosters?.label) measures.push(r.boosters);
+  // The worker result (schemas/live_result.schema.json) carries per-sentence values and the tone summary; it has no
+  // `measures` block and no tone label. Counts below are taken from the per-sentence arrays that exist.
+  const nS = r.sentences.length;
+  const countOf = (f) => r.sentences.filter(f).length;
+  const measures = [
+    { label: "positive tone (VADER)", n: r.tone?.share_pos == null ? null : Math.round(r.tone.share_pos * nS), share: r.tone?.share_pos, definition: "Sentence tone score at or above the positive threshold; exploratory." },
+    { label: "negative tone (VADER)", n: r.tone?.share_neg == null ? null : Math.round(r.tone.share_neg * nS), share: r.tone?.share_neg, definition: "Sentence tone score at or below the negative threshold; exploratory." },
+    { label: "hedging cue present", n: countOf((s) => (s.hedges ?? []).length > 0), definition: "Sentence contains a hedge cue from the lexicon." },
+    { label: "booster cue present", n: countOf((s) => (s.boosters ?? []).length > 0), definition: "Sentence contains a booster cue from the lexicon." },
+    { label: "negated", n: countOf((s) => s.negated === true), definition: "Sentence contains a negation cue." },
+  ].map((m) => ({ ...m, share: m.share ?? (nS ? m.n / nS : null) }));
   const env = r.env && typeof r.env === "object" ? Object.entries(r.env).map(([k, v]) => `${k} ${v}`).join(", ") : "";
   const ents = r.entities;
   const cd = corpus?.lexical_diversity, vd = corpus?.vader;
@@ -104,14 +112,13 @@ function results(r, text, corpus) {
       h("dl", { class: "stats" }, stat(fmt(r.n_chars), "characters"), stat(fmt(r.sentences.length), "sentences (NLTK Punkt)"), stat(fmt(r.tokens.n_tokens), "words"),
         stat(fmt(r.tokens.n_types), "distinct words"), stat(num(r.tokens.ttr), "type-token ratio"))),
     panel({ title: "Sentence-level measures", level: 3, method: "NLTK (in your browser)", exploratory: true, caption: r.tone?.caveat ?? "Evaluative tone (VADER) is exploratory; it does not measure whether anything works." },
-      measures.length ? table({ caption: `Share of the ${fmt(r.sentences.length)} sentences with each property`, columns: [{ key: "label", label: "Measure", th: true, render: (m) => humanize(m.label) }, { key: "n", label: "Sentences", numeric: true, render: (m) => fmt(m.n_sentences) },
-        { key: "s", label: "Share", numeric: true, render: (m) => pct(m.share, 0) }, { key: "d", label: "Definition", render: (m) => m.definition ?? "" }], rows: measures }) :
-        h("p", {}, `Mean sentence tone ${r.tone.mean == null ? "n/a" : num(r.tone.mean)}; ${pct(r.tone.share_pos)} of sentences positive in tone, ${pct(r.tone.share_neg)} negative in tone (VADER).`),
+      h("p", {}, `Mean sentence tone ${r.tone?.mean == null ? "n/a" : num(r.tone.mean)} (VADER, n = ${fmt(nS)} sentences).`),
+      table({ caption: `Number and share of the ${fmt(nS)} sentences with each property`, columns: [{ key: "label", label: "Measure", th: true, render: (m) => humanize(m.label) }, { key: "n", label: "Sentences", numeric: true, render: (m) => (m.n == null ? "n/a" : fmt(m.n)) },
+        { key: "s", label: "Share", numeric: true, render: (m) => (m.share == null ? "n/a" : pct(m.share, 0)) }, { key: "d", label: "Definition", render: (m) => m.definition }], rows: measures }),
       (r.caveats ?? []).length ? h("ul", { class: "plain caption" }, r.caveats.map((c) => h("li", {}, c))) : null),
     panel({ title: "Sentences", level: 3, method: "NLTK (in your browser)", exploratory: true },
       table({ caption: "Each sentence with tone and cues found", columns: [{ key: "i", label: "#", numeric: true, render: (s) => String(r.sentences.indexOf(s) + 1) }, { key: "t", label: "Sentence", render: slice },
-        { key: "tone", label: "Tone (VADER)", numeric: true, render: (s) => num(s.tone) }, { key: "tl", label: "Tone label", render: (s) => s.tone_label ?? "" },
-        { key: "h", label: "Hedges", render: (s) => (s.hedges ?? []).map((x) => x.text ?? x.cue).join(", ") || "none" }, { key: "b", label: "Boosters", render: (s) => (s.boosters ?? []).map((x) => x.text ?? x.cue).join(", ") || "none" },
+        { key: "tone", label: "Tone (VADER)", numeric: true, render: (s) => num(s.tone) }, { key: "h", label: "Hedges", render: (s) => (s.hedges ?? []).map((x) => x.text ?? x.cue).join(", ") || "none" }, { key: "b", label: "Boosters", render: (s) => (s.boosters ?? []).map((x) => x.text ?? x.cue).join(", ") || "none" },
         { key: "n", label: "Negation", render: (s) => (s.negations ?? []).map((x) => x.text ?? x.cue).join(", ") || (s.negated ? "yes" : "none") }], rows: r.sentences })),
     panel({ title: "Most frequent content words", level: 3, method: "NLTK (in your browser)" },
       table({ caption: "Top terms after stopword removal", columns: [{ key: "term", label: "Term", th: true }, { key: "count", label: "Count", numeric: true, render: (t) => fmt(t.count) }], rows: r.top_terms }),

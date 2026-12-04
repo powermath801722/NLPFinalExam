@@ -530,7 +530,7 @@ await item(9, "Frequency distributions are displayed", async () => {
   // corpus-wide top-term list: built (nltk_stats.top_terms) but is it displayed anywhere?
   let shownCorpusTop = false; const probeTerm = nl.top_terms[0].term, probeCount = fmt(nl.top_terms[0].count);
   for (const r of SECTION_ROUTES) { await go(page, r); const t = await mainText(page); if (new RegExp(`\\b${probeTerm}\\b[^\\n]{0,40}${probeCount.replace(",", ",")}`).test(t)) { shownCorpusTop = true; break; } }
-  return { status: shownCorpusTop ? "PASS" : "PARTIAL", method: "Analyze term counts vs native NLTK; VADER-distribution figure data vs nltk_stats; Trends 'Term' series vs trends.json; scan every page for the corpus-wide nltk_stats.top_terms list", evidence: `Analyze top-terms counts equal native NLTK; VADER histogram (${histFig.filter((k) => k !== "bar").length} chart kinds on /methodology) sums to ${fmt(nl.vader.n_sents)} sentences = nltk_stats; Trends offers ${termSeries.length} term series (share per year). GAP: the ${nl.top_terms.length}-term corpus frequency list nltk_stats.top_terms ("${probeTerm}" ${probeCount}) is built but ${shownCorpusTop ? "shown" : "NOT displayed on any page"}` };
+  return { status: shownCorpusTop ? "PASS" : "PARTIAL", method: "Analyze term counts vs native NLTK; VADER-distribution figure data vs nltk_stats; Trends 'Term' series vs trends.json; scan every page for the corpus-wide nltk_stats.top_terms list", evidence: `Analyze top-terms counts equal native NLTK; VADER histogram (${histFig.filter((k) => k !== "bar").length} chart kinds on /methodology) sums to ${fmt(nl.vader.n_sents)} sentences = nltk_stats; Trends offers ${termSeries.length} term series (share per year). ${shownCorpusTop ? "SHOWN" : "GAP"}: the ${nl.top_terms.length}-term corpus frequency list nltk_stats.top_terms ("${probeTerm}" ${probeCount}) is ${shownCorpusTop ? "displayed (Corpus language: NLTK panel)" : "NOT displayed on any page"}` };
 });
 
 await item(10, "Collocations are generated", async () => {
@@ -545,7 +545,7 @@ await item(10, "Collocations are generated", async () => {
   const { page } = await newPage(); let shownIn = [];
   for (const r of SECTION_ROUTES.filter((x) => x !== "/resources")) { await go(page, r); const t = (await mainText(page)).toLowerCase(); if (/collocation|\bpmi\b|likelihood ratio/.test(t)) shownIn.push(r); }
   const analyser = AN.ok ? ((AN.raw.bigrams ?? []).length > 0 || /collocation|word pairs/i.test(AN.text_ui)) : null;
-  return { status: shownIn.length || analyser ? "PASS" : "PARTIAL", method: "validate nltk_stats.json bigram/trigram collocation tables (ranking, thresholds, finite PMI/t); scan all pages and the live analyser result for any collocation display", evidence: `GENERATED: ${b.items.length} bigram + ${tri} trigram collocations (measure ${b.measure}, min_freq ${b.min_freq}, top "${top}" freq ${b.items[0].freq}, PMI ${b.items[0].pmi}); DISPLAYED: ${shownIn.length ? shownIn.join(", ") : "no page shows collocations (only the library blurb on /resources mentions the word)"}; live analyser returns bigrams: ${analyser === null ? "not run" : analyser}. GAP: collocations exist only in the data file, not in the UI` };
+  return { status: shownIn.length || analyser ? "PASS" : "PARTIAL", method: "validate nltk_stats.json bigram/trigram collocation tables (ranking, thresholds, finite PMI/t); scan all pages and the live analyser result for any collocation display", evidence: `GENERATED: ${b.items.length} bigram + ${tri} trigram collocations (measure ${b.measure}, min_freq ${b.min_freq}, top "${top}" freq ${b.items[0].freq}, PMI ${b.items[0].pmi}); DISPLAYED: ${shownIn.length ? shownIn.join(", ") : "no page shows collocations (only the library blurb on /resources mentions the word)"}; live analyser returns bigrams: ${analyser === null ? "not run" : analyser}.${shownIn.length || analyser ? "" : " GAP: collocations exist only in the data file, not in the UI"}` };
 });
 
 await item(11, "VADER is clearly labeled as exploratory", async () => {
@@ -567,7 +567,7 @@ await item(11, "VADER is clearly labeled as exploratory", async () => {
 await item(12, "Negation and hedging analysis works", async () => {
   const x = needAN(); if (x) return x;
   const rows = AN.tables["Each sentence with tone and cues found"]; ok(rows?.length === 6, `6 sentence rows: the 5 fixture sentences plus the privacy-canary token (got ${rows?.length})`);
-  const by = rows.map((r) => ({ s: r[1], hedges: r[4], boosters: r[5], neg: r[6] }));
+  const by = rows.map((r) => ({ s: r[1], hedges: r[3], boosters: r[4], neg: r[5] }));
   eq(by[0].hedges, "may", 'hedge "may" in sentence 1'); eq(by[1].neg, "yes", '"did not improve" flagged negated'); eq(by[1].boosters, "significantly", 'booster "significantly"');
   eq(by[2].neg, "none", "sentence without negation not flagged"); eq(by[3].neg, "yes", '"were not engaged" flagged'); eq(by[4].neg, "yes", '"No effect" flagged');
   ok(by[2].hedges === "none" && by[1].hedges === "none", "no spurious hedges");
@@ -653,21 +653,30 @@ await item(16, "Noun chunks are displayed", async () => {
   let withConcepts = 0, n = 0, maxC = 0; for (let i = 0; i < IDX.n_records / IDX.records_per_shard; i++) for (const r of await shardOf(i)) { n++; if (r.concepts.length) withConcepts++; maxC = Math.max(maxC, r.concepts.length); }
   const sp = await D("spacy_stats"); const top = sp.concepts[0];
   let corpusShown = false; for (const r of ["/methodology", "/", "/evidence", "/graph"]) { await go(page, r); if ((await mainText(page)).includes(top.concept) && /noun.chunk/i.test(await mainText(page))) corpusShown = true; }
-  return { status: "PARTIAL", method: "open a record page and compare the 'Noun-chunk concepts' line with the shard; count records with concepts; look for the corpus-level concept list spacy_stats.concepts in the UI", evidence: `PER RECORD: record ${d.record_id} lists ${d.concepts.length} concepts identical to the shard; ${fmt(withConcepts)} of ${fmt(n)} records carry concepts (max ${maxC}). These are FILTERED, normalised noun-chunk concepts (pronoun/number/generic heads and entities dropped; docs/nlp-spacy.md), not raw chunks. NOT DISPLAYED: corpus list spacy_stats.concepts (${sp.concepts.length}; top "${top.concept}" in ${fmt(top.n_records)} records) is ${corpusShown ? "shown" : "not shown on any page"}, and the browser analyser has no noun chunks (spaCy cannot run in Pyodide)` };
+  return { status: corpusShown ? "PASS" : "PARTIAL", method: "open a record page and compare the 'Noun-chunk concepts' line with the shard; count records with concepts; look for the corpus-level concept list spacy_stats.concepts in the UI", evidence: `PER RECORD: record ${d.record_id} lists ${d.concepts.length} concepts identical to the shard; ${fmt(withConcepts)} of ${fmt(n)} records carry concepts (max ${maxC}). These are FILTERED, normalised noun-chunk concepts (pronoun/number/generic heads and entities dropped; docs/nlp-spacy.md), not raw chunks. ${corpusShown ? "DISPLAYED" : "NOT DISPLAYED"}: corpus list spacy_stats.concepts (${sp.concepts.length}; top "${top.concept}" in ${fmt(top.n_records)} records) is ${corpusShown ? "shown" : "not shown on any page"}, and the browser analyser has no noun chunks (spaCy cannot run in Pyodide)` };
 });
 
 await item(17, "Lemmatization works", async () => {
-  // is a lemma exposed to users? search data and UI
-  const keys = new Set(); const scan = (o) => { if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) { keys.add(k); scan(v); } };
-  for (const f of ["spacy_stats", "nltk_stats", "taxonomy", "lexicons", "entity_patterns"]) scan(await D(f));
-  for (const e of [0, 1]) for (const r of (await shardOf(e)).slice(0, 5)) scan(r);
-  const lemmaKeys = [...keys].filter((k) => /lemma/i.test(k));
-  const { page } = await newPage(); let uiHits = 0;
-  for (const r of [...SECTION_ROUTES, `/record/${sampleRecs.restricted.record_id}`]) { await go(page, r); if (/\blemma/i.test(await mainText(page))) uiHits++; }
-  // indirect evidence: concept keys use the head LEMMA ("writers" -> "writer")
-  let ex = []; for (let i = 0; i < 12 && ex.length < 3; i++) for (const r of await shardOf(i)) { const t = (r.abstract_display?.text ?? "").toLowerCase(); for (const c of r.concepts) if (t && !new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(t) && new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s\\b`).test(t)) { ex.push(`"${c}" (text: "${c}s")`); break; } if (ex.length >= 3) break; }
-  const nofield = lemmaKeys.length === 0 && uiHits === 0;
-  return { status: nofield ? "PARTIAL" : "PASS", method: "scan every site/data key, a sample of record shards and every page's text for a lemma field or lemma display; look for the lemmatizer's indirect effect in the noun-chunk concepts", evidence: `the spaCy lemmatizer runs at build time (docs/nlp-spacy.md: tok2vec, tagger, parser, attribute_ruler, lemmatizer) and its effect is visible only inside concept keys, e.g. ${ex.join(", ") || "none found in the sample"}. NOT EXPOSED: ${lemmaKeys.length} lemma fields in data, ${uiHits} pages mention lemmas, no token/lemma table anywhere, and the browser analyser has no lemmatisation. A user cannot see or check lemmas` };
+  // Stricter than a keyword scan: the page must RENDER spaCy lemmas (displaCy add_lemma rows under each token in the
+  // dependency SVGs on /methodology) and every rendered lemma row must equal native spaCy's lemma_ for that sentence.
+  const sp = await D("spacy_stats");
+  const deps = (sp.displacy_samples || []).filter((x) => x.style === "dep");
+  const { page } = await newPage(); await go(page, "/methodology");
+  const rendered = await page.locator("svg.displacy").evaluateAll((svgs) => svgs.map((s) => ({
+    words: [...s.querySelectorAll("tspan.displacy-word")].map((t) => t.textContent),
+    lemmas: [...s.querySelectorAll("tspan.displacy-lemma")].map((t) => t.textContent) })));
+  const withLemmas = rendered.filter((r) => r.lemmas.length && r.lemmas.length === r.words.length);
+  if (!withLemmas.length) return { status: "PARTIAL", method: "look for rendered displaCy lemma rows on /methodology and compare with native spaCy", evidence: `${rendered.length} dependency SVGs rendered, ${withLemmas.length} with a lemma under every token; lemmas are not exposed to users` };
+  let native = null; let compared = 0; let mismatches = 0;
+  if (!REMOTE && deps.length) {
+    const texts = deps.map((x) => x.text);
+    native = JSON.parse(execFileSync(PY, ["-I", "-c", "import json,sys; sys.path.insert(0,'.'); from nlp.spacy_layer import load_nlp; nlp=load_nlp(); print(json.dumps([[t.lemma_ for t in nlp(x) if not t.is_punct] for x in json.load(sys.stdin)]))"], { cwd: ROOT, input: JSON.stringify(texts), encoding: "utf8" }));
+    const nativeSets = native.map((l) => l.join("|"));
+    for (const r of withLemmas) { compared++; if (!nativeSets.includes(r.lemmas.join("|"))) mismatches++; }
+  }
+  const ok = withLemmas.length > 0 && (REMOTE || (compared > 0 && mismatches === 0));
+  const ex = withLemmas[0].words.map((w, i) => `${w}->${withLemmas[0].lemmas[i]}`).slice(0, 6).join(", ");
+  return { status: ok ? "PASS" : (mismatches ? "FAIL" : "PARTIAL"), method: "render /methodology; read displaCy word and lemma rows from every dependency SVG; compare each lemma row with native spaCy (load_nlp) lemma_ for the same sentence text from spacy_stats.displacy_samples", evidence: `${withLemmas.length} of ${rendered.length} dependency SVGs show a lemma under every token (e.g. ${ex}); ${REMOTE ? "native comparison skipped in --base mode" : `${compared} compared with native spaCy, ${mismatches} mismatches`}. Lemmatisation also normalises noun-chunk heads in concept keys. The browser analyser (NLTK in Pyodide) does not lemmatise` };
 });
 
 await item(18, "Dependency relationships are available", async () => {

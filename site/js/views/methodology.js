@@ -36,7 +36,7 @@ export async function render(route, ctx) {
       c.per_label.length ? table({ caption: "Per-label scores", columns: [{ key: "label", label: "Label", th: true, render: (l) => humanize(l.label) }, { key: "p", label: "P", numeric: true, render: (l) => metric(l.p) }, { key: "r", label: "R", numeric: true, render: (l) => metric(l.r) },
         { key: "f", label: "F1", numeric: true, render: (l) => metric(l.f1) }, { key: "s", label: "Support", numeric: true, render: (l) => fmt(l.support) }], rows: c.per_label }) : null,
       h("p", { class: "caption" }, `Reference labels: ${c.label_provenance.text}${c.label_provenance.human_spot_check_n != null ? ` (${fmt(c.label_provenance.human_spot_check_n)} items spot-checked by a person)` : ""}.${c.benchmark_used_for_tuning ? " The benchmark was used for tuning." : ""}`),
-      c.error_examples.length ? h("details", {}, h("summary", {}, `Error examples (${c.error_examples.length})`), h("ul", { class: "plain" }, c.error_examples.map((e) => h("li", { class: "quote" }, h("blockquote", {}, h("p", {}, `“${e.text}”`)), h("p", { class: "quote__meta" }, `${e.kind}: gold ${e.gold ?? "none"}, predicted ${e.predicted ?? "none"}`))))) : null);
+      c.error_examples.length ? h("details", {}, h("summary", {}, `Error examples (${c.error_examples.length})`), h("ul", { class: "plain" }, c.error_examples.map((e) => h("li", { class: "quote" }, h("blockquote", {}, h("p", {}, `“${e.text}”`)), h("p", { class: "quote__meta" }, `${e.kind}: gold ${e.gold ?? "none"}, predicted ${e.predicted ?? "none"}`))))) : h("p", { class: "caption" }, "Error examples are not published: the benchmark abstracts are third-party text; see reports/nlp-evaluation.md for the dev-split error analysis."));
   });
 
   const dq = ev.dataset_quality;
@@ -73,6 +73,8 @@ export async function render(route, ctx) {
     panel({ title: "NLTK layer (computed at build time)", method: methodLabel(d.env.nltk_stats), exploratory: true, caption: nl.vader.caveat },
       h("ul", {}, [`${fmt(nl.n_docs)} abstracts, ${fmt(nl.n_tokens)} tokens.`, lex.ttr.median != null ? `Median type-token ratio ${num(lex.ttr.median, 3)} (n = ${fmt(lex.ttr.n)} records).` : "Lexical diversity: not available.", `Lexicon version ${nl.lexicon_version}; stoplists ${nl.stoplists_version}.`].map((t) => h("li", {}, t))), vSlot),
     kwicPanel(nl, d.env.nltk_stats),
+    nltkCorpusPanel(nl, d.env.nltk_stats),
+    spacyCorpusPanel(sp, d.env.spacy_stats, v),
     panel({ title: "Exploratory themes", method: methodLabel(d.env.topics), exploratory: true, caption: d.topics.caption }, h("p", {}, `Method ${d.topics.method}, k = ${d.topics.k}, ${fmt(d.topics.n_docs)} documents. Themes are word groups, not validated categories; see the dashboard for the list.`)),
     panel({ title: "Known limits" }, h("ul", {}, [
       "Labels are rule-based and read titles and abstracts only; full texts were not assessed.",
@@ -132,4 +134,52 @@ function selectionLimits(flowEnv) {
   }
   items.push(h("li", {}, "Some records have no DOI. For these, duplicates could only be found by comparing titles, and the link goes to the publisher's landing page or the source record instead of a DOI."));
   return panel({ title: "How records were selected: limitations", method: "screening rules (flow.json)" }, h("ul", {}, ...items));
+}
+
+const ngramName = (x) => x.ngram.join(" ");
+const measureName = (m) => humanize(m ?? "score").toLowerCase();
+
+/** Corpus language, NLTK: term frequencies and collocations exactly as exported by the build (nltk_stats.json). */
+function nltkCorpusPanel(nl, env) {
+  const method = `computed by NLTK at build time (${methodLabel(env)})`;
+  const colloc = (c, name) => {
+    if (!c?.items?.length) return null;
+    const meas = measureName(c.measure);
+    return table({ caption: `${name}: top ${fmt(Math.min(20, c.items.length))} of ${fmt(c.items.length)} exported, ranked by ${meas} score (n = ${fmt(nl.n_docs)} abstracts; at least ${fmt(c.min_freq)} occurrences in at least ${fmt(c.min_docs)} abstracts)`,
+      columns: [{ key: "g", label: "Words", th: true, render: ngramName }, { key: "f", label: "Frequency", numeric: true, render: (x) => fmt(x.freq) }, { key: "d", label: "Abstracts", numeric: true, render: (x) => fmt(x.n_docs) },
+        { key: "s", label: `Score (${meas})`, numeric: true, render: (x) => String(x.score) }, { key: "p", label: "PMI", numeric: true, render: (x) => String(x.pmi) }, { key: "t", label: "Student t", numeric: true, render: (x) => String(x.student_t) }], rows: c.items.slice(0, 20) });
+  };
+  const q = nl.trigrams_with_query_bigram;
+  return panel({ title: "Corpus language: NLTK", method, exploratory: true,
+    caption: "Word and phrase counts in titles and abstracts. These describe wording in this corpus, not whether any intervention works." },
+    h("p", {}, `Tokens are lower-cased words from ${fmt(nl.n_docs)} abstracts (${fmt(nl.n_tokens)} tokens). Stoplist: ${nl.stoplists_version} (negation words are kept). Collocations: at least ${fmt(nl.bigrams?.min_freq)} occurrences and at least ${fmt(nl.bigrams?.min_docs)} abstracts; ranking by ${measureName(nl.bigrams?.measure)}.`),
+    h("h3", {}, "Most frequent terms"),
+    table({ caption: `Top ${fmt(Math.min(30, nl.top_terms.length))} terms after stopword removal (n = ${fmt(nl.n_tokens)} tokens in ${fmt(nl.n_docs)} abstracts)`,
+      columns: [{ key: "t", label: "Term", th: true, render: (x) => x.term }, { key: "c", label: "Count", numeric: true, render: (x) => fmt(x.count) }, { key: "d", label: "Records", numeric: true, render: (x) => fmt(x.n_docs) }], rows: nl.top_terms.slice(0, 30) }),
+    h("h3", {}, "Collocations: word pairs"), colloc(nl.bigrams, "Bigrams"),
+    h("h3", {}, "Collocations: word triples"), colloc(nl.trigrams, "Trigrams"),
+    q?.items?.length ? [h("h3", {}, "Trigrams containing the search-query bigram"),
+      h("p", { class: "caption" }, "These triples contain a word pair that was part of the search query used to build the corpus, so their high counts partly reflect how the corpus was collected."),
+      colloc(q, "Trigrams containing the query bigram")] : null);
+}
+
+/** Corpus language, spaCy: noun-chunk concepts, part-of-speech and dependency-label distributions (spacy_stats.json). */
+function spacyCorpusPanel(sp, env, versions) {
+  const method = `spaCy (${sp.model ?? "en_core_web_sm"} ${versions?.en_core_web_sm ?? ""}) at build time`.replace(/\s+\)/, ")");
+  const sum = (rows) => rows.reduce((a, r) => a + r.n, 0);
+  const posSlot = h("div", { class: "chart-slot" });
+  if (sp.pos_distribution?.length) chart.bar(posSlot, { title: "Part-of-speech tags", data: sp.pos_distribution.map((r) => ({ label: r.pos, value: r.n })), xLabel: "Tag", yLabel: "Tokens", method, unit: "tokens",
+    caption: `Tokens by part-of-speech tag (n = ${fmt(sum(sp.pos_distribution))} tokens)` });
+  const dep = sp.dep_label_distribution;
+  return panel({ title: "Corpus language: spaCy", method, caption: "Counts of grammatical patterns in this corpus's abstracts, from model output that may be wrong. They do not show that anything works." },
+    h("h3", {}, "Noun-chunk concepts"),
+    h("p", {}, "A concept is a spaCy noun chunk. Its key is the lower-cased text of up to three words before the head noun, plus the head noun's spaCy lemma (lemma_), so the plural \u201cstudents\u201d and the singular \u201cstudent\u201d are counted as one concept. Only the head is lemmatised; the words before it keep their written form. Chunks are dropped when the head is a pronoun, stopword, number or a generic word such as \u201cstudy\u201d, or lies inside a custom entity."),
+    sp.concepts?.length ? table({ caption: `Top ${fmt(Math.min(30, sp.concepts.length))} noun-chunk concepts, by number of records containing the concept (n = ${fmt(sp.concepts.length)} concepts exported)`,
+      columns: [{ key: "c", label: "Concept", th: true, render: (x) => x.concept }, { key: "n", label: "Records", numeric: true, render: (x) => fmt(x.n_records) }], rows: sp.concepts.slice(0, 30) }) : note("No concepts are available in this build."),
+    h("h3", {}, "Part-of-speech distribution"),
+    posSlot,
+    sp.pos_distribution?.length ? table({ caption: `Part-of-speech tag counts (n = ${fmt(sum(sp.pos_distribution))} tokens)`, columns: [{ key: "p", label: "Tag", th: true, render: (r) => r.pos }, { key: "n", label: "Tokens", numeric: true, render: (r) => fmt(r.n) }, { key: "s", label: "Share", numeric: true, render: (r) => pct(r.share, 1) }], rows: sp.pos_distribution }) : null,
+    h("h3", {}, "Dependency-label distribution"),
+    dep?.length ? table({ caption: `Dependency label counts (n = ${fmt(sum(dep))} tokens)`, columns: [{ key: "p", label: "Label", th: true, render: (r) => r.dep }, { key: "n", label: "Tokens", numeric: true, render: (r) => fmt(r.n) }, { key: "s", label: "Share", numeric: true, render: (r) => pct(r.share, 1) }], rows: dep }) : note("No dependency-label counts are available in this build."),
+    h("p", { class: "caption" }, "Dependency relations describe sentence grammar; they do not imply causation."));
 }

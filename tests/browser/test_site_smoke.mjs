@@ -275,6 +275,87 @@ for (const { w, h } of WIDTHS) {
     assert.ok(evald.length >= 1, "evaluation.json has evaluated components");
     for (const c of evald) assert.ok(t.includes(`Scored ${fmtN(c.n_items)} items in ${fmtN(c.n_docs)} documents`), `${c.component}: n shown`);
   });
+  await check("methodology: 'Corpus language' panels show nltk_stats / spacy_stats rows exactly as exported (B5)", async () => {
+    await goto(page, "/methodology");
+    const nl = J("nltk_stats").data, sp = J("spacy_stats").data;
+    const rowsOf = async (panelTitle, captionStart) => {
+      const sec = page.locator("main section.panel", { has: page.getByRole("heading", { level: 2, name: panelTitle, exact: true }) });
+      assert.equal(await sec.count(), 1, `one panel "${panelTitle}"`);
+      const tab = sec.locator("table", { has: page.locator(`caption:text-matches("^${esc(captionStart)}")`) });
+      assert.equal(await tab.count(), 1, `one table "${captionStart}" in "${panelTitle}"`);
+      return { sec, caption: await tab.locator("caption").innerText(), rows: await tab.locator("tbody tr").evaluateAll((trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent.trim().replace(/,/g, "")))) };
+    };
+    const secN = page.locator("main section.panel", { has: page.getByRole("heading", { level: 2, name: "Corpus language: NLTK", exact: true }) });
+    const labN = await secN.locator(".badge--method").innerText();
+    assert.ok(/computed by NLTK at build time/.test(labN), `NLTK method label: ${labN}`);
+    assert.ok((await secN.innerText()).includes(nl.stoplists_version), "stoplist version shown");
+    assert.ok(new RegExp(`at least ${nl.bigrams.min_freq} occurrences`).test((await secN.innerText()).replace(/,/g, "")), "min-frequency note shown");
+    const t = await rowsOf("Corpus language: NLTK", "Top ");
+    const nTop = Math.min(30, nl.top_terms.length);
+    assert.deepEqual(t.rows, nl.top_terms.slice(0, nTop).map((x) => [x.term, String(x.count), String(x.n_docs)]), "top terms rows = JSON");
+    assert.ok(t.caption.replace(/,/g, "").includes(`n = ${nl.n_tokens} tokens in ${nl.n_docs} abstracts`), "n in top-terms caption");
+    for (const [key, cap] of [["bigrams", "Bigrams: top "], ["trigrams", "Trigrams: top "], ["trigrams_with_query_bigram", "Trigrams containing the query bigram: top "]]) {
+      const c = nl[key];
+      if (!c?.items?.length) { continue; }
+      const r = await rowsOf("Corpus language: NLTK", cap);
+      const want = c.items.slice(0, 20).map((x) => [x.ngram.join(" "), String(x.freq), String(x.n_docs), String(x.score), String(x.pmi), String(x.student_t)]);
+      assert.deepEqual(r.rows, want, `${key} rows = JSON`);
+      assert.ok(r.caption.includes(c.measure.replace(/_/g, " ")), `${key}: association measure named in caption`);
+    }
+    if (nl.trigrams_with_query_bigram?.items?.length) assert.ok(/search-query bigram/i.test(await secN.innerText()), "query-bigram trigrams labelled");
+    // spaCy panel
+    const secS = page.locator("main section.panel", { has: page.getByRole("heading", { level: 2, name: "Corpus language: spaCy", exact: true }) });
+    const labS = await secS.locator(".badge--method").innerText();
+    assert.ok(/spaCy \(en_core_web_sm [\d.]+\) at build time/.test(labS), `spaCy method label: ${labS}`);
+    const txt = squash(await secS.innerText());
+    assert.ok(/lemma_/.test(txt) && /Only the head is lemmatised/.test(txt), "concept normalisation explained");
+    const c = await rowsOf("Corpus language: spaCy", "Top ");
+    assert.deepEqual(c.rows, sp.concepts.slice(0, 30).map((x) => [x.concept, String(x.n_records)]), "concept rows = JSON");
+    const sum = (a) => a.reduce((z, r) => z + r.n, 0);
+    const pos = await rowsOf("Corpus language: spaCy", "Part-of-speech tag counts");
+    assert.deepEqual(pos.rows.map((r) => r.slice(0, 2)), sp.pos_distribution.map((x) => [x.pos, String(x.n)]), "POS rows = JSON");
+    assert.ok(pos.caption.replace(/,/g, "").includes(`n = ${sum(sp.pos_distribution)} tokens`), "POS n in caption");
+    if (sp.dep_label_distribution) {
+      const dep = await rowsOf("Corpus language: spaCy", "Dependency label counts");
+      assert.deepEqual(dep.rows.map((r) => r.slice(0, 2)), sp.dep_label_distribution.map((x) => [x.dep, String(x.n)]), "dependency rows = JSON");
+      assert.ok(dep.caption.replace(/,/g, "").includes(`n = ${sum(sp.dep_label_distribution)} tokens`), "dependency n in caption");
+    }
+    assert.ok(await secS.locator("figure[data-chart] details, figure[data-chart] table").count() >= 1, "POS chart has a data-table fallback");
+    // unique region names (landmark rule) and no inline style attributes
+    const names = await page.locator("main [role=region][aria-labelledby], main [role=region][aria-label]").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? document.getElementById(e.getAttribute("aria-labelledby"))?.textContent));
+    assert.equal(new Set(names).size, names.length, "region names unique on /methodology");
+    assert.equal(await page.locator("main [style]:not(svg *):not(.displacy *)").count(), 0, "no inline style attributes in the new panels");
+  });
+  await check("methodology: empty error_examples says so plainly (B4)", async () => {
+    await goto(page, "/methodology");
+    const ev = J("evaluation").data;
+    const empties = ev.components.filter((c) => c.status === "evaluated" && (c.error_examples ?? []).length === 0).length;
+    if (empties) assert.equal(await page.getByText("Error examples are not published: the benchmark abstracts are third-party text; see reports/nlp-evaluation.md for the dev-split error analysis.").count(), empties);
+  });
+  await check("analyze: per-sentence and measures tables bind to the worker result shape (stub worker, no Pyodide) (B3)", async () => {
+    const text = "Alpha may help. Beta did not work.";
+    const result = { method_label: "computed in your browser", parity_note: "stub", nltk_version: "3.9.4", n_chars: text.length, hedge_lexicon_version: "stub-1",
+      sentences: [{ start: 0, end: 15, tone: 0.4, hedges: [{ cue: "may", start: 6, end: 9 }], boosters: [], negated: false }, { start: 16, end: 34, tone: -0.3, hedges: [], boosters: [], negated: true }],
+      tokens: { n_tokens: 7, n_types: 7, ttr: 1, mattr: null, mtld: null }, top_terms: [{ term: "alpha", count: 1 }],
+      tone: { n_sents: 2, mean: 0.05, share_pos: 0.5, share_neg: 0.5, caveat: "Evaluative tone (VADER) is exploratory." } };
+    const stub = `self.postMessage({type:"status",stage:"ready"});self.onmessage=({data})=>{if(data.type==="analyze")self.postMessage({type:"result",id:data.id,result:${JSON.stringify(result)},computed:"in your browser (Pyodide)",env:{python:"stub",nltk:"3.9.4"}});};`;
+    await ctx.route("**/js/pyodide-worker.mjs", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: stub }));
+    const p = await ctx.newPage();   // fresh page: the analyser client is a per-page singleton that may already have started the real worker
+    try {
+      await goto(p, "/analyze");
+      await p.waitForFunction(() => /Ready/.test(document.querySelector("#an-status")?.textContent ?? ""), null, { timeout: 10000 });
+      await p.getByLabel("Text to analyse").fill(text);
+      await p.getByRole("button", { name: "Analyze" }).click();
+      await p.waitForSelector(".results table", { timeout: 10000 });
+      const grab = async (cap) => p.locator("table", { has: p.locator(`caption:text-matches("^${esc(cap)}")`) }).first().locator("tbody tr").evaluateAll((trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent.trim())));
+      const sent = await grab("Each sentence with tone and cues found");
+      assert.deepEqual(sent.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5]]), [["1", "Alpha may help.", "0.40", "may", "none", "none"], ["2", "Beta did not work.", "-0.30", "none", "none", "yes"]]);
+      assert.equal((await p.locator(".results thead th").allInnerTexts()).filter((x) => /tone label/i.test(x)).length, 0, "no empty Tone label column");
+      const meas = await grab("Number and share of the 2 sentences");
+      assert.deepEqual(meas.map((r) => r.slice(0, 3)), [["Positive tone (VADER)", "1", "50%"], ["Negative tone (VADER)", "1", "50%"], ["Hedging cue present", "1", "50%"], ["Booster cue present", "0", "0%"], ["Negated", "1", "50%"]]);
+    } finally { await p.close(); await ctx.unroute("**/js/pyodide-worker.mjs"); }
+  });
+
   await check("category sections list exactly the taxonomy categories whose view matches (outcomes section)", async () => {
     const tx = J("taxonomy").data;
     await goto(page, "/outcomes");
