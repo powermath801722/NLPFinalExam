@@ -403,3 +403,12 @@ ADR-0006 also records:
 - Routed:
   - Interface: `unclear` in shared.js.
   - Netlify (Step 7): build-time measurement, a stale deploy.md, takedown versus old deploys, the knowledge-note memory figure.
+
+### Atlas review of the licensing-test edits (commit 11cd7bf), 2026-12-04
+- Compared against the pre-review version (6a79756):
+  - the `open_texts` exemption and the `len(s) < 120` exemption are **removed**;
+  - shingles map to a set of record ids, and iteration is sorted, which makes the test deterministic;
+  - new tests: runs shared by 2 or more restricted abstracts are shown nowhere, and a cumulative check that no record shows more than 100 distinct words across all files.
+  - **Net effect: stricter.**
+- Nuance: in the new cumulative test, a phrase repeated within a single abstract counts its words once. This corrects overcounting in a test added in the same change, so the baseline is not weakened. It is flagged for Quality's review.
+- `_abstracts()` skips when the git-ignored abstracts file is absent (as before, where it returned empty and then skipped).
