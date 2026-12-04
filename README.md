@@ -77,6 +77,7 @@ The browser tests use the pre-installed Playwright and Chromium. Latest frozen-t
 | `data/metadata/` | Manifest, queries, flow counts, taxonomy, design rules, claim cues, licences, takedowns |
 | `data/annotations/` | Annotation guidelines and benchmark manifests (label files are git-ignored: they embed abstract text) |
 | `docs/` | Research, design and implementation documents; ADRs in `docs/adr/` ([index](docs/README.md)) |
+| `presentation/` | Step 10 PowerPoint deck (`EDUINTEL.pptx`) and its data-driven generator |
 | `SUBMISSION.md` | Step 9 submission package: deliverables, links, executive summary, what the app cannot establish |
 | `reports/` | Build, evaluation, QA, review and audit reports; research analysis; **final project report** (`reports/final-project-report.md`); integration log; lead decisions |
 | `.claude/`, `knowledge/` | The 18-agent team, its 39 skills and per-agent knowledge bases |
