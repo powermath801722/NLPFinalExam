@@ -276,3 +276,10 @@ ADR-0006 also records:
 - The empty displaCy selection was explained: restricted-tier sentences are excluded under the 100-word display budget. Calling the function without the abstracts join now raises a loud `ValueError`. displaCy markup was verified to escape text and to use no `style=` attributes.
 - Atlas re-run: `pytest -q tests/unit/test_spacy_layer.py tests/schema` (result in the commit log below). Real dev-split payloads validate with 0 errors.
 - Next: Pipeline sets envelope `schema_version` 1.1.0 for both files (already instructed) and passes corpus and synthetic samples to `spacy_stats_data`.
+
+### Handoff: Visual (SVG chart library), received 2026-12-04
+- Files: `site/js/charts.js`, `site/css/charts.css`, `docs/visualization-guide.md`, `tests/browser/test_charts.mjs` plus harness and invented layout fixtures (test-only, labelled, never shipped).
+- Atlas re-run: `node tests/browser/test_charts.mjs` gives **543/543 checks passed** (58 renders at 1000 px and 360 px, Chromium). The run checks for no console errors or CSP violations, zero `[style]` attributes, `Method:` and `n =` in every caption, data-table fallbacks, and deterministic output.
+- Palette adjusted for 3:1 non-text contrast; yellow dropped. axe-core and screen-reader passes are **not run** (UNVERIFIED) and are routed to Quality in Phase 9.
+- Bug Visual found in Interface's `site/js/views/gaps.js`: `!!c.signal` flags every cell (signal is "none" when unflagged). **Major.** Atlas confirmed it at lines 26 and 50 and routed the fix to Interface with a regression test.
+- Knowledge-note palette update proposed for `knowledge/visualization-expert/colour-and-colour-blind-safe-palettes.md`. Routed to Phase 10.

@@ -5,18 +5,22 @@
 import { h, fmt, num, setVar, table } from "./dom.js";
 
 let modPromise = null;
+let snapshot = null;
+/** Set once at boot so every chart caption can state the data snapshot date. */
+export function setSnapshot(date) { snapshot = date; }
 function charts() {
   modPromise ??= import("./charts.js").catch(() => null);
   return modPromise;
 }
 export const chartsAvailable = () => charts().then(Boolean);
 
-async function draw(name, el, opts, fallback) {
+async function draw(name, el, opts, fallback, extra) {
   el.replaceChildren();
   const m = await charts();
   if (m && typeof m[name] === "function") {
     try {
-      const out = m[name](el, opts);
+      const withSnap = opts && typeof opts === "object" && !Array.isArray(opts) && name !== "flowDiagram" ? { snapshot, ...opts } : opts;
+      const out = name === "flowDiagram" ? m[name](el, opts, { snapshot, ...(extra ?? {}) }) : m[name](el, withSnap);
       if (out instanceof Node && !el.contains(out)) el.append(out);
       if (el.childNodes.length) return el;
     } catch (e) {
@@ -114,7 +118,20 @@ export function flow(el, flowData, extra = {}) {
         h("li", {}, h("strong", {}, "Included in the research map: "), `${fmt(d.included.records_in_map)} records`,
           h("ul", {}, h("li", {}, `${fmt(d.included.classified_to_at_least_one_category)} classified to at least one category`),
             h("li", {}, `${fmt(d.included.design_confidence_medium_or_high)} with a study design at medium or high confidence`)))));
-  });
+  }, extra);
+}
+
+/** distribution(el, {bins:[{lo,hi,n}], stats, xLabel, yLabel, caption, method, caveat, exploratory}) */
+export function dist(el, opts) {
+  return draw("distribution", el, opts, (o) => figure(o, table({ caption: `${o.caption ?? "Distribution"} (data table)`,
+    columns: [{ key: "r", label: o.xLabel ?? "Bin", th: true, render: (b) => `${num(b.lo, 2)} to ${num(b.hi, 2)}` }, { key: "n", label: o.yLabel ?? "Count", numeric: true, render: (b) => fmt(b.n) }], rows: o.bins })));
+}
+
+/** confusionMatrix(el, {labels, matrix, caption, method, provenance}) */
+export function confusion(el, opts) {
+  return draw("confusionMatrix", el, opts, (o) => figure(o, table({ caption: `${o.caption ?? "Confusion matrix"} (rows: reference labels; columns: predictions)`,
+    columns: [{ key: "l", label: "Reference label", th: true }, ...o.labels.map((l, i) => ({ key: i, label: l, numeric: true, render: (r) => fmt(r.v[i]) }))],
+    rows: o.labels.map((l, i) => ({ l, v: o.matrix[i] })) })));
 }
 
 /** networkEgo(el, {center, nodes:[{id,label,display,n_records}], edges:[{source,target,n_records}], caption, method}) */

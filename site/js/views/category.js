@@ -17,14 +17,14 @@ export async function render(route, ctx) {
 
   const bars = h("div", { class: "chart-slot" }), trend = h("div", { class: "chart-slot" });
   chart.bar(bars, { data: cats.map((id) => ({ label: catName(id), value: count(id), n: count(id), href: href("/explorer", { cat: id }) })),
-    xLabel: "Category", yLabel: "Records", method: methodLabel(d.env.aggregates),
+    xLabel: "Category", yLabel: "Records", method: methodLabel(d.env.aggregates), n: inSection.length, multiLabel: true,
     caption: `${fmt(inSection.length)} records in this corpus carry at least one of these categories (titles and abstracts, snapshot ${ctx.buildInfo.provenance.snapshot_date}). Records can carry several labels.` });
 
   const partial = d.trends.partial_years ?? [];
   const series = d.trends.series.filter((s) => s.dimension === "category" && cats.includes(s.key));
   const suppressed = [...new Set(series.flatMap((s) => s.points.filter((p) => p.suppressed).map((p) => p.year)))].sort();
-  chart.line(trend, { series: series.map((s) => ({ name: catName(s.key), points: s.points.filter((p) => !p.suppressed && p.share != null).map((p) => ({ x: p.year, y: p.share, n: p.n, partial: p.partial_year })) })),
-    xLabel: "Publication year", yLabel: "Share of that year's records", yFormat: "share", method: methodLabel(d.env.trends),
+  chart.line(trend, { series: series.map((s) => ({ name: catName(s.key), points: s.points.map((p) => ({ x: p.year, y: p.suppressed ? null : p.share, n: p.n, partial: p.partial_year, suppressed: p.suppressed })) })),
+    xLabel: "Publication year", yLabel: "Share of that year's records", yFormat: "share", minN: d.trends.min_n_year, method: methodLabel(d.env.trends),
     caption: `Share of each year's included records. ${partial.length ? `${partial.join(", ")} is incomplete (indexing lag). ` : ""}${suppressed.length ? `Years with fewer than ${d.trends.min_n_year} records in total are suppressed (${suppressed.join(", ")}). ` : ""}Not a forecast.` });
 
   const profiles = d.evidence_profile.profiles.filter((p) => cats.includes(p.category));

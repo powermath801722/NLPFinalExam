@@ -1,0 +1,75 @@
+"""Build-time screening of ERIC records: inclusion criteria I5(b) and I6 (Atlas decision).
+
+``data/metadata/inclusion_criteria.json`` (owner Method) says OpenAlex records pass I5(b) and I6
+by construction (the query requires an AI term in the title) while the ERIC query matches any
+field. This stage applies both criteria to ERIC records at build time, reports the exclusions as
+a separately labelled stage in ``flow.json`` and drops the excluded records from every output.
+
+Rule (first failing criterion wins, in the spec's order):
+
+* I5(b): at least one AI term in the title or abstract (both ``ai_terms`` regexes).
+* I6: an AI term in the title, or at least ``tau`` = 2 non-overlapping abstract matches after
+  merging overlapping spans. Exactly one abstract match and none in the title is excluded and
+  counted as borderline (for the human audit sample). Passing only through the title with zero
+  abstract matches is included and also counted as borderline.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any, Mapping, Sequence
+
+from nlp.classification.common import compile_rx, load_spec
+
+KEY_NO_AI = "no_ai_term_in_title_or_abstract"
+KEY_PASSING = "ai_in_passing_below_threshold"
+
+
+@dataclass(frozen=True)
+class ScreenResult:
+    kept: list[dict[str, Any]]
+    excluded: dict[str, list[str]]  # reason key -> record ids
+    borderline_excluded: list[str]
+    borderline_included: list[str]
+    tau: int
+    criteria_version: str
+
+
+def _spans(rxs: Sequence[re.Pattern[str]], text: str) -> list[tuple[int, int]]:
+    raw = sorted((m.start(), m.end()) for rx in rxs for m in rx.finditer(text or ""))
+    merged: list[list[int]] = []
+    for s, e in raw:
+        if merged and s < merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], e)
+        else:
+            merged.append([s, e])
+    return [(s, e) for s, e in merged]
+
+
+def screen_records(records: Sequence[Mapping[str, Any]]) -> ScreenResult:
+    """Apply I5(b) and I6 to ERIC records; other sources pass unchanged."""
+    spec = load_spec("inclusion_criteria")
+    crit = {c["id"]: c for c in spec["criteria"]}
+    rxs = [compile_rx(t) for t in crit["I5"]["terms"]["ai_terms"]]
+    tau = int(crit["I6"]["threshold"]["tau_abstract_mentions"])
+    kept: list[dict[str, Any]] = []
+    excluded: dict[str, list[str]] = {KEY_NO_AI: [], KEY_PASSING: []}
+    b_ex: list[str] = []
+    b_in: list[str] = []
+    for r in records:
+        if r.get("source") != "eric":
+            kept.append(dict(r))
+            continue
+        n_title = len(_spans(rxs, r.get("title") or ""))
+        n_abs = len(_spans(rxs, r.get("abstract") or ""))
+        if n_title + n_abs == 0:
+            excluded[KEY_NO_AI].append(r["record_id"])
+        elif n_title == 0 and n_abs < tau:
+            excluded[KEY_PASSING].append(r["record_id"])
+            b_ex.append(r["record_id"])
+        else:
+            if n_title > 0 and n_abs == 0:
+                b_in.append(r["record_id"])
+            kept.append(dict(r))
+    return ScreenResult(kept, excluded, sorted(b_ex), sorted(b_in), tau, spec["version"])

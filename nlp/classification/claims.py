@@ -25,6 +25,7 @@ REVIEW = {"literature_review", "systematic_review", "scoping_review", "meta_anal
 FINDING_ROLES = frozenset({"finding", "interpretation", "recommendation"})
 _COMPARATIVES_UP = {"higher", "greater", "more", "larger", "bigger"}
 _COMPARATIVES_DOWN = {"lower", "less", "fewer", "smaller"}
+_ADJ_DEPS = frozenset({"amod", "compound", "nmod"})
 _AI_SUBJECT = re.compile(r"\b(?:ai|a\.i\.|chatgpt|gpt|chatbot|tool|system|model|assistant|technology|tutor|"
                          r"tutoring|llm|algorithm|software|platform|application|app|agent|intervention)\b", re.I)
 _PERCEPTION_CONTEXT = re.compile(r"\b(?:reported|perceived|perceive|found|rated|felt|expressed|participants|"
@@ -306,7 +307,7 @@ class ClaimAnalyzer:
         """Return (class, cues, has_non_weak_or_significant_causal)."""
         causal: list[tuple[dict[str, Any], bool]] = []
         for t in toks:
-            if t.pos == "VERB" and t.lemma in self.causal_lemmas:
+            if t.pos == "VERB" and t.lemma in self.causal_lemmas and t.dep not in _ADJ_DEPS:
                 causal.append(({"text": t.text, "start": t.start, "end": t.end, "rule": "VERB_CAUSAL"},
                                t.lemma in self.weak_causal))
         for m in self.causal_phrase.finditer(text):
@@ -400,6 +401,8 @@ class ClaimAnalyzer:
             if not free(s, e):
                 continue
             low = t.lower
+            if t.pos == "VERB" and t.dep in _ADJ_DEPS and low not in _COMPARATIVES_UP | _COMPARATIVES_DOWN:
+                continue
             if t.pos == "VERB" and t.lemma in self.fav_lemmas:
                 if t.lemma in ("support", "help"):
                     subj = [u for u in doc.tokens if u.head == t.i and u.dep.startswith("nsubj")]

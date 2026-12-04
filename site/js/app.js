@@ -3,6 +3,7 @@ import { h, link, external, note, announce } from "./dom.js";
 import { loadJSON, DataError, USE_FIXTURES } from "./data.js";
 import { SECTIONS, setTaxonomy, ATTRIBUTION, ISSUES_URL, NOT_A_REVIEW } from "./labels.js";
 import { startRouter, href } from "./router.js";
+import { setSnapshot } from "./chartbridge.js";
 
 const main = document.getElementById("main");
 const ctx = { buildInfo: null, taxonomy: null };
@@ -103,6 +104,7 @@ async function boot() {
     const [bi, tx] = await Promise.all([loadJSON("build_info"), loadJSON("taxonomy")]);
     ctx.buildInfo = bi; ctx.taxonomy = tx.data;
     setTaxonomy(tx.data);
+    setSnapshot(bi.provenance.snapshot_date);
   } catch (e) {
     console.error(e);
     buildFooter();

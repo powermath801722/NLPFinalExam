@@ -16,15 +16,15 @@ export async function render(route, ctx) {
 
   chart.bar(catSlot, {
     data: a.by_category.map((c) => ({ label: catName(c.key), value: c.n, n: c.n, href: href("/explorer", { cat: c.key }) })),
-    xLabel: "Category (a record can have several)", yLabel: "Records", method: m,
+    xLabel: "Category (a record can have several)", yLabel: "Records", method: m, n: a.n_records, multiLabel: true,
     caption: `${fmt(a.n_records)} records in this corpus; each bar counts records carrying that category label (titles and abstracts, snapshot ${snap}). ${fmt(a.n_unclassified_category)} records have no category.` });
   chart.bar(yearSlot, {
     data: a.by_year.map((y) => ({ label: partial.includes(y.key) ? `${y.key} (partial year)` : String(y.key), value: y.n, n: y.n })),
-    xLabel: "Publication year", yLabel: "Records", method: methodLabel(d.env.aggregates),
+    xLabel: "Publication year", yLabel: "Records", method: methodLabel(d.env.aggregates), n: a.n_records, orientation: "vertical",
     caption: `Records per publication year. Raw counts mostly reflect growth in publishing and indexing, so see Temporal Research Trends for shares. ${partial.length ? `Partial year(s): ${partial.join(", ")}.` : ""}` });
   chart.bar(designSlot, {
     data: a.by_design.map((x) => ({ label: x.key === "unclassified" ? "Unclassified" : designName(x.key), value: x.n, n: x.n })),
-    xLabel: "Study design (primary label)", yLabel: "Records", method: m,
+    xLabel: "Study design (primary label)", yLabel: "Records", method: m, n: a.n_records,
     caption: `Study design as labelled by a rule-based classifier from abstracts. ${fmt(a.n_unclassified_design)} records are unclassified. Not a quality rating.` });
   chart.flow(flowSlot, d.flow);
 

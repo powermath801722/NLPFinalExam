@@ -1,0 +1,1156 @@
+{
+ "_synthetic_render_fixture": "Invented numbers used ONLY to exercise chart layouts (partial years, suppression, hatching, 15 neighbours). They are not corpus data and must never be shown on the site.",
+ "bar": {
+  "caption": "N records in this corpus carry each design label, detected from abstract wording. Design is not a quality ranking.",
+  "data": [
+   {
+    "label": "Experimental (RCT or quasi-experimental)",
+    "n": 120,
+    "value": 120
+   },
+   {
+    "label": "Survey or questionnaire",
+    "n": 88,
+    "value": 88
+   },
+   {
+    "label": "Qualitative or interview study",
+    "n": 61,
+    "value": 61
+   },
+   {
+    "label": "Systematic or scoping review",
+    "n": 40,
+    "value": 40
+   },
+   {
+    "label": "Conceptual or position paper",
+    "n": 33,
+    "value": 33
+   },
+   {
+    "label": "Technical system evaluation",
+    "n": 0,
+    "value": 0
+   },
+   {
+    "label": "Design not detected (unclassified)",
+    "n": 210,
+    "value": 210
+   },
+   {
+    "label": "Mixed methods (too few to chart)",
+    "n": 3,
+    "suppressed": true,
+    "value": 3
+   }
+  ],
+  "method": "rule-based classifier",
+  "minN": 5,
+  "n": 555,
+  "orientation": "horizontal",
+  "snapshot": "2026-12-05",
+  "sortNote": "fixed design order, not sorted by count",
+  "title": "Records by primary study design",
+  "xLabel": "Study design (primary label)",
+  "yLabel": "Records in this corpus"
+ },
+ "barVertical": {
+  "caption": "N records in this corpus carry each design label, detected from abstract wording. Design is not a quality ranking.",
+  "data": [
+   {
+    "label": "Experimental",
+    "n": 120,
+    "value": 120
+   },
+   {
+    "label": "Survey or questionnaire",
+    "n": 88,
+    "value": 88
+   },
+   {
+    "label": "Qualitative or interview study",
+    "n": 61,
+    "value": 61
+   },
+   {
+    "label": "Systematic or scoping review",
+    "n": 40,
+    "value": 40
+   },
+   {
+    "label": "Conceptual or position paper",
+    "n": 33,
+    "value": 33
+   },
+   {
+    "label": "Technical system evaluation",
+    "n": 0,
+    "value": 0
+   },
+   {
+    "label": "Design not detected",
+    "n": 210,
+    "value": 210
+   },
+   {
+    "label": "Mixed methods",
+    "n": 3,
+    "suppressed": true,
+    "value": 3
+   }
+  ],
+  "method": "rule-based classifier",
+  "minN": 5,
+  "n": 555,
+  "orientation": "vertical",
+  "snapshot": "2026-12-05",
+  "sortNote": "fixed design order, not sorted by count",
+  "title": "Records by primary study design",
+  "xLabel": "Study design (primary label)",
+  "yLabel": "Records in this corpus"
+ },
+ "confusion": {
+  "caption": "Reference labels versus rule-based predictions on the held-out benchmark.",
+  "labels": [
+   "experimental",
+   "non_experimental",
+   "qualitative",
+   "review",
+   "unclassified"
+  ],
+  "matrix": [
+   [
+    40,
+    3,
+    1,
+    0,
+    6
+   ],
+   [
+    4,
+    35,
+    2,
+    1,
+    8
+   ],
+   [
+    0,
+    2,
+    30,
+    1,
+    5
+   ],
+   [
+    0,
+    0,
+    1,
+    22,
+    2
+   ],
+   [
+    3,
+    5,
+    4,
+    1,
+    60
+   ]
+  ],
+  "method": "benchmark scoring",
+  "provenance": "AI-assisted reference labels, not human gold",
+  "snapshot": "2026-12-05",
+  "title": "Study design: reference vs predicted"
+ },
+ "distribution": {
+  "bins": [
+   {
+    "hi": -0.8,
+    "lo": -1.0,
+    "n": 4
+   },
+   {
+    "hi": -0.6,
+    "lo": -0.8,
+    "n": 6
+   },
+   {
+    "hi": -0.4,
+    "lo": -0.6,
+    "n": 12
+   },
+   {
+    "hi": -0.2,
+    "lo": -0.4,
+    "n": 30
+   },
+   {
+    "hi": 0.0,
+    "lo": -0.2,
+    "n": 80
+   },
+   {
+    "hi": 0.2,
+    "lo": 0.0,
+    "n": 400
+   },
+   {
+    "hi": 0.4,
+    "lo": 0.2,
+    "n": 95
+   },
+   {
+    "hi": 0.6,
+    "lo": 0.4,
+    "n": 60
+   },
+   {
+    "hi": 0.8,
+    "lo": 0.6,
+    "n": 35
+   },
+   {
+    "hi": 1.0,
+    "lo": 0.8,
+    "n": 22
+   }
+  ],
+  "caption": "Distribution of sentence-level VADER compound scores.",
+  "caveat": "Evaluative tone (VADER) is exploratory and sentence-level; it does not measure whether an intervention works.",
+  "markers": [
+   {
+    "label": "-0.05",
+    "x": -0.05
+   },
+   {
+    "label": "+0.05",
+    "x": 0.05
+   }
+  ],
+  "method": "NLTK",
+  "snapshot": "2026-12-05",
+  "stats": {
+   "max": 0.98,
+   "mean": 0.1,
+   "median": 0.08,
+   "min": -0.9,
+   "n": 744,
+   "q1": 0.0,
+   "q3": 0.4
+  },
+  "title": "Evaluative tone of sentences (exploratory)",
+  "unit": "sentences",
+  "xLabel": "VADER compound score of a sentence (-1 to +1)",
+  "yLabel": "Number of sentences"
+ },
+ "flow": {
+  "data": {
+   "checks": [
+    {
+     "passed": true,
+     "rule": "records_identified == sum(sources[].records_retrieved)"
+    }
+   ],
+   "generated_from": "record status fields",
+   "honesty_statement": "This diagram follows the layout of the PRISMA 2020 flow diagram. EDUINTEL is not a PRISMA-compliant systematic review.",
+   "identification": {
+    "records_identified": 1000,
+    "removed_before_screening": {
+     "duplicates_doi": 40,
+     "duplicates_title": 10,
+     "missing_abstract": 100,
+     "retracted": 5
+    },
+    "sources": [
+     {
+      "query_ids": [
+       "oa-core-v1"
+      ],
+      "records_retrieved": 600,
+      "reported_total": 12345,
+      "retrieved_at": "2026-12-05T09:00:00Z",
+      "source": "openalex"
+     },
+     {
+      "query_ids": [
+       "eric-v1"
+      ],
+      "records_retrieved": 400,
+      "reported_total": null,
+      "retrieved_at": "2026-12-05T09:30:00Z",
+      "source": "eric"
+     }
+    ]
+   },
+   "included": {
+    "classified_to_at_least_one_category": 580,
+    "design_confidence_medium_or_high": 300,
+    "records_in_map": 600
+   },
+   "labels": {
+    "duplicates_doi": "Duplicates removed: same DOI",
+    "duplicates_title": "Duplicates removed: near-identical title and year",
+    "missing_abstract": "Missing abstract",
+    "not_english": "Not in English (known bias)",
+    "retracted": "Retracted (removed before screening)"
+   },
+   "layout_basis": "PRISMA 2020 flow diagram layout",
+   "screening": {
+    "borderline_flagged": 12,
+    "excluded": {
+     "abstract_too_short": 20,
+     "excluded_type": 10,
+     "no_ai_or_education_term": 150,
+     "not_english": 60,
+     "outside_year_window": 5
+    },
+    "method": "automated, rule-based, title and abstract only",
+    "records_screened": 845,
+    "relevance_threshold_tau": null
+   }
+  },
+  "provenance": {
+   "snapshot_date": "2026-12-05"
+  },
+  "schema": "eduintel/flow",
+  "schema_version": "1.0.0"
+ },
+ "heatmap": {
+  "caption": "Records per category and population.",
+  "cells": [
+   {
+    "col": "K-12",
+    "expected": 15.6,
+    "lowConfShare": 0.1,
+    "row": "Learning outcomes",
+    "value": 8
+   },
+   {
+    "col": "Higher education",
+    "expected": 24.1,
+    "lowConfShare": 0,
+    "row": "Learning outcomes",
+    "value": 13
+   },
+   {
+    "col": "Teachers",
+    "expected": 3.7,
+    "lowConfShare": 0,
+    "row": "Learning outcomes",
+    "value": 1
+   },
+   {
+    "col": "Adult or vocational",
+    "expected": 15.6,
+    "lowConfShare": 0,
+    "row": "Learning outcomes",
+    "value": 8
+   },
+   {
+    "col": "Population not stated",
+    "expected": 59.8,
+    "lowConfShare": 0.1,
+    "row": "Learning outcomes",
+    "value": 34
+   },
+   {
+    "col": "K-12",
+    "expected": 2.0,
+    "lowConfShare": 0,
+    "row": "Tutoring",
+    "value": 0
+   },
+   {
+    "col": "Higher education",
+    "expected": 24.1,
+    "lowConfShare": 0.6,
+    "lowConfidence": true,
+    "row": "Tutoring",
+    "value": 13
+   },
+   {
+    "col": "Teachers",
+    "expected": 3.7,
+    "lowConfShare": 0.1,
+    "row": "Tutoring",
+    "value": 1
+   },
+   {
+    "col": "Adult or vocational",
+    "expected": 3.7,
+    "lowConfShare": 0.6,
+    "lowConfidence": true,
+    "row": "Tutoring",
+    "value": 1
+   },
+   {
+    "col": "Population not stated",
+    "expected": 2.0,
+    "lowConfShare": 0,
+    "row": "Tutoring",
+    "value": 0
+   },
+   {
+    "col": "K-12",
+    "expected": 7.1,
+    "lowConfShare": 0,
+    "row": "Critical thinking",
+    "value": 3
+   },
+   {
+    "col": "Higher education",
+    "expected": 95.5,
+    "lowConfShare": 0.6,
+    "lowConfidence": true,
+    "row": "Critical thinking",
+    "value": 55
+   },
+   {
+    "col": "Teachers",
+    "expected": 2.0,
+    "lowConfShare": 0.1,
+    "row": "Critical thinking",
+    "value": 0
+   },
+   {
+    "col": "Adult or vocational",
+    "expected": 2.0,
+    "lowConfShare": 0.1,
+    "row": "Critical thinking",
+    "value": 0
+   },
+   {
+    "col": "Population not stated",
+    "expected": 10.5,
+    "lowConfShare": 0.6,
+    "lowConfidence": true,
+    "row": "Critical thinking",
+    "value": 5
+   },
+   {
+    "col": "K-12",
+    "expected": 5.4,
+    "flag": true,
+    "lowConfShare": 0,
+    "row": "Teachers",
+    "value": 2
+   },
+   {
+    "col": "Higher education",
+    "expected": 95.5,
+    "lowConfShare": 0.3,
+    "row": "Teachers",
+    "value": 55
+   },
+   {
+    "col": "Teachers",
+    "expected": 59.8,
+    "lowConfShare": 0.1,
+    "row": "Teachers",
+    "value": 34
+   },
+   {
+    "col": "Adult or vocational",
+    "expected": 3.7,
+    "lowConfShare": 0.1,
+    "row": "Teachers",
+    "value": 1
+   },
+   {
+    "col": "Population not stated",
+    "expected": 15.6,
+    "lowConfShare": 0,
+    "row": "Teachers",
+    "value": 8
+   },
+   {
+    "col": "K-12",
+    "expected": 59.8,
+    "lowConfShare": 0,
+    "row": "Equity and accessibility",
+    "value": 34
+   },
+   {
+    "col": "Higher education",
+    "expected": 95.5,
+    "lowConfShare": 0,
+    "row": "Equity and accessibility",
+    "value": 55
+   },
+   {
+    "col": "Teachers",
+    "expected": 95.5,
+    "lowConfShare": 0.1,
+    "row": "Equity and accessibility",
+    "value": 55
+   },
+   {
+    "col": "Adult or vocational",
+    "expected": 37.7,
+    "lowConfShare": 0.6,
+    "lowConfidence": true,
+    "row": "Equity and accessibility",
+    "value": 21
+   },
+   {
+    "col": "Population not stated",
+    "expected": 15.6,
+    "lowConfShare": 0.6,
+    "lowConfidence": true,
+    "row": "Equity and accessibility",
+    "value": 8
+   },
+   {
+    "col": "K-12",
+    "expected": 95.5,
+    "lowConfShare": 0.6,
+    "lowConfidence": true,
+    "row": "Ethics, privacy and bias",
+    "value": 55
+   },
+   {
+    "col": "Higher education",
+    "expected": 15.6,
+    "lowConfShare": 0.3,
+    "row": "Ethics, privacy and bias",
+    "value": 8
+   },
+   {
+    "col": "Teachers",
+    "expected": 7.1,
+    "lowConfShare": 0.1,
+    "row": "Ethics, privacy and bias",
+    "value": 3
+   },
+   {
+    "col": "Adult or vocational",
+    "expected": 7.1,
+    "lowConfShare": 0,
+    "row": "Ethics, privacy and bias",
+    "value": 3
+   },
+   {
+    "col": "Population not stated",
+    "expected": 95.5,
+    "lowConfShare": 0.3,
+    "row": "Ethics, privacy and bias",
+    "value": 55
+   },
+   {
+    "col": "K-12",
+    "expected": 59.8,
+    "lowConfShare": 0.6,
+    "lowConfidence": true,
+    "row": "Academic integrity",
+    "value": 34
+   },
+   {
+    "col": "Higher education",
+    "expected": 15.6,
+    "lowConfShare": 0.6,
+    "lowConfidence": true,
+    "row": "Academic integrity",
+    "value": 8
+   },
+   {
+    "col": "Teachers",
+    "expected": 10.5,
+    "lowConfShare": 0,
+    "row": "Academic integrity",
+    "value": 5
+   },
+   {
+    "col": "Adult or vocational",
+    "expected": 3.7,
+    "lowConfShare": 0.6,
+    "lowConfidence": true,
+    "row": "Academic integrity",
+    "value": 1
+   },
+   {
+    "col": "Population not stated",
+    "expected": 5.4,
+    "lowConfShare": 0.3,
+    "row": "Academic integrity",
+    "value": 2
+   }
+  ],
+  "colLabel": "Population",
+  "cols": [
+   "K-12",
+   "Higher education",
+   "Teachers",
+   "Adult or vocational",
+   "Population not stated"
+  ],
+  "gap": true,
+  "method": "rule-based classifier",
+  "n": 400,
+  "rowLabel": "Category",
+  "rows": [
+   "Learning outcomes",
+   "Tutoring",
+   "Critical thinking",
+   "Teachers",
+   "Equity and accessibility",
+   "Ethics, privacy and bias",
+   "Academic integrity"
+  ],
+  "snapshot": "2026-12-05",
+  "title": "Potential gaps in this corpus (requiring human verification)"
+ },
+ "line": {
+  "caption": "Share of each year's included records. 2026 is incomplete (indexing lag).",
+  "method": "rule-based classifier",
+  "minN": 20,
+  "n": 1500,
+  "series": [
+   {
+    "name": "Academic integrity",
+    "points": [
+     {
+      "n": 15,
+      "partial": false,
+      "suppressed": true,
+      "x": 2015,
+      "y": null
+     },
+     {
+      "n": 15,
+      "partial": false,
+      "suppressed": true,
+      "x": 2016,
+      "y": null
+     },
+     {
+      "n": 180,
+      "partial": false,
+      "suppressed": false,
+      "x": 2017,
+      "y": 0.12
+     },
+     {
+      "n": 220,
+      "partial": false,
+      "suppressed": false,
+      "x": 2018,
+      "y": 0.13
+     },
+     {
+      "n": 260,
+      "partial": false,
+      "suppressed": false,
+      "x": 2019,
+      "y": 0.14
+     },
+     {
+      "n": 300,
+      "partial": false,
+      "suppressed": false,
+      "x": 2020,
+      "y": 0.15
+     },
+     {
+      "n": 340,
+      "partial": false,
+      "suppressed": false,
+      "x": 2021,
+      "y": 0.16
+     },
+     {
+      "n": 380,
+      "partial": false,
+      "suppressed": false,
+      "x": 2022,
+      "y": 0.17
+     },
+     {
+      "n": 420,
+      "partial": false,
+      "suppressed": false,
+      "x": 2023,
+      "y": 0.18
+     },
+     {
+      "n": 460,
+      "partial": false,
+      "suppressed": false,
+      "x": 2024,
+      "y": 0.19
+     },
+     {
+      "n": 500,
+      "partial": false,
+      "suppressed": false,
+      "x": 2025,
+      "y": 0.2
+     },
+     {
+      "n": 540,
+      "partial": true,
+      "suppressed": false,
+      "x": 2026,
+      "y": 0.21
+     }
+    ]
+   },
+   {
+    "name": "Equity and accessibility",
+    "points": [
+     {
+      "n": 9,
+      "partial": false,
+      "suppressed": true,
+      "x": 2015,
+      "y": null
+     },
+     {
+      "n": 9,
+      "partial": false,
+      "suppressed": true,
+      "x": 2016,
+      "y": null
+     },
+     {
+      "n": 108,
+      "partial": false,
+      "suppressed": false,
+      "x": 2017,
+      "y": 0.072
+     },
+     {
+      "n": 132,
+      "partial": false,
+      "suppressed": false,
+      "x": 2018,
+      "y": 0.078
+     },
+     {
+      "n": 156,
+      "partial": false,
+      "suppressed": false,
+      "x": 2019,
+      "y": 0.084
+     },
+     {
+      "n": 180,
+      "partial": false,
+      "suppressed": false,
+      "x": 2020,
+      "y": 0.09
+     },
+     {
+      "n": 204,
+      "partial": false,
+      "suppressed": false,
+      "x": 2021,
+      "y": 0.096
+     },
+     {
+      "n": 228,
+      "partial": false,
+      "suppressed": false,
+      "x": 2022,
+      "y": 0.102
+     },
+     {
+      "n": 252,
+      "partial": false,
+      "suppressed": false,
+      "x": 2023,
+      "y": 0.108
+     },
+     {
+      "n": 276,
+      "partial": false,
+      "suppressed": false,
+      "x": 2024,
+      "y": 0.114
+     },
+     {
+      "n": 300,
+      "partial": false,
+      "suppressed": false,
+      "x": 2025,
+      "y": 0.12
+     },
+     {
+      "n": 324,
+      "partial": true,
+      "suppressed": false,
+      "x": 2026,
+      "y": 0.126
+     }
+    ]
+   },
+   {
+    "name": "Teacher workload",
+    "points": [
+     {
+      "n": 4,
+      "partial": false,
+      "suppressed": true,
+      "x": 2015,
+      "y": null
+     },
+     {
+      "n": 4,
+      "partial": false,
+      "suppressed": true,
+      "x": 2016,
+      "y": null
+     },
+     {
+      "n": 54,
+      "partial": false,
+      "suppressed": false,
+      "x": 2017,
+      "y": 0.036
+     },
+     {
+      "n": 66,
+      "partial": false,
+      "suppressed": false,
+      "x": 2018,
+      "y": 0.039
+     },
+     {
+      "n": 78,
+      "partial": false,
+      "suppressed": false,
+      "x": 2019,
+      "y": 0.042
+     },
+     {
+      "n": 90,
+      "partial": false,
+      "suppressed": false,
+      "x": 2020,
+      "y": 0.045
+     },
+     {
+      "n": 102,
+      "partial": false,
+      "suppressed": false,
+      "x": 2021,
+      "y": 0.048
+     },
+     {
+      "n": 114,
+      "partial": false,
+      "suppressed": false,
+      "x": 2022,
+      "y": 0.051
+     },
+     {
+      "n": 126,
+      "partial": false,
+      "suppressed": false,
+      "x": 2023,
+      "y": 0.054
+     },
+     {
+      "n": 138,
+      "partial": false,
+      "suppressed": false,
+      "x": 2024,
+      "y": 0.057
+     },
+     {
+      "n": 150,
+      "partial": false,
+      "suppressed": false,
+      "x": 2025,
+      "y": 0.06
+     },
+     {
+      "n": 162,
+      "partial": true,
+      "suppressed": false,
+      "x": 2026,
+      "y": 0.063
+     }
+    ]
+   }
+  ],
+  "snapshot": "2026-12-05",
+  "title": "Share of each year's records by theme",
+  "xLabel": "Publication year",
+  "yFormat": "percent",
+  "yLabel": "Share of that year's records (%)"
+ },
+ "network": {
+  "center": {
+   "id": "generative_ai",
+   "label": "Generative AI",
+   "n_records": 120
+  },
+  "method": "spaCy",
+  "minSupport": 5,
+  "neighbours": [
+   {
+    "id": "chatgpt",
+    "kind": "AI_SYSTEM",
+    "label": "ChatGPT",
+    "n_records": 123,
+    "weight": 41
+   },
+   {
+    "id": "critical_thinking",
+    "kind": "LEARNING_OUTCOME",
+    "label": "Critical thinking",
+    "n_records": 99,
+    "weight": 33
+   },
+   {
+    "id": "higher_education",
+    "kind": "POPULATION",
+    "label": "Higher education students",
+    "n_records": 90,
+    "weight": 30
+   },
+   {
+    "id": "academic_integrity",
+    "kind": "LEARNING_OUTCOME",
+    "label": "Academic integrity",
+    "n_records": 66,
+    "weight": 22
+   },
+   {
+    "id": "rct",
+    "kind": "RESEARCH_METHOD",
+    "label": "Randomised controlled trial",
+    "n_records": 54,
+    "weight": 18
+   },
+   {
+    "id": "k12",
+    "kind": "POPULATION",
+    "label": "K-12 students",
+    "n_records": 45,
+    "weight": 15
+   },
+   {
+    "id": "khanmigo",
+    "kind": "AI_SYSTEM",
+    "label": "Khanmigo",
+    "n_records": 36,
+    "weight": 12
+   },
+   {
+    "id": "gdpr",
+    "kind": "POLICY_FRAMEWORK",
+    "label": "GDPR",
+    "n_records": 27,
+    "weight": 9
+   },
+   {
+    "id": "survey",
+    "kind": "RESEARCH_METHOD",
+    "label": "Survey",
+    "n_records": 27,
+    "weight": 9
+   },
+   {
+    "id": "llm",
+    "kind": "AI_SYSTEM",
+    "label": "Large language model",
+    "n_records": 24,
+    "weight": 8
+   },
+   {
+    "id": "feedback",
+    "kind": "EDU_TECH",
+    "label": "Automated feedback",
+    "n_records": 21,
+    "weight": 7
+   },
+   {
+    "id": "teachers",
+    "kind": "POPULATION",
+    "label": "Teachers",
+    "n_records": 21,
+    "weight": 7
+   },
+   {
+    "id": "pisa",
+    "kind": "DATASET",
+    "label": "PISA",
+    "n_records": 18,
+    "weight": 6
+   },
+   {
+    "id": "its",
+    "kind": "EDU_TECH",
+    "label": "Intelligent tutoring system",
+    "n_records": 18,
+    "weight": 6
+   },
+   {
+    "id": "essay",
+    "kind": "EDU_TECH",
+    "label": "Essay scoring",
+    "n_records": 15,
+    "weight": 5
+   }
+  ],
+  "snapshot": "2026-12-05"
+ },
+ "stacked": {
+  "caption": "Each bar is the year's records split by primary design label; 2026 is incomplete.",
+  "categories": [
+   {
+    "label": "2022"
+   },
+   {
+    "label": "2023"
+   },
+   {
+    "label": "2024"
+   },
+   {
+    "label": "2025"
+   },
+   {
+    "label": "2026",
+    "partial": true
+   },
+   {
+    "label": "2015",
+    "suppressed": true
+   }
+  ],
+  "method": "rule-based classifier",
+  "n": 1000,
+  "normalize": true,
+  "orientation": "horizontal",
+  "series": [
+   {
+    "name": "Experimental",
+    "values": [
+     10,
+     25,
+     60,
+     90,
+     30,
+     0
+    ]
+   },
+   {
+    "name": "Non-experimental",
+    "values": [
+     22,
+     40,
+     100,
+     140,
+     50,
+     0
+    ]
+   },
+   {
+    "name": "Qualitative or mixed",
+    "values": [
+     8,
+     30,
+     70,
+     95,
+     40,
+     0
+    ]
+   },
+   {
+    "name": "Unclassified",
+    "values": [
+     30,
+     60,
+     120,
+     160,
+     70,
+     0
+    ]
+   }
+  ],
+  "snapshot": "2026-12-05",
+  "title": "Design mix by year",
+  "xLabel": "Publication year",
+  "yLabel": "Share of the year's records"
+ },
+ "stackedVertical": {
+  "caption": "Each bar is the year's records split by primary design label; 2026 is incomplete.",
+  "categories": [
+   {
+    "label": "2022"
+   },
+   {
+    "label": "2023"
+   },
+   {
+    "label": "2024"
+   },
+   {
+    "label": "2025"
+   },
+   {
+    "label": "2026",
+    "partial": true
+   },
+   {
+    "label": "2015",
+    "suppressed": true
+   }
+  ],
+  "method": "rule-based classifier",
+  "n": 1000,
+  "normalize": false,
+  "orientation": "vertical",
+  "series": [
+   {
+    "name": "Experimental",
+    "values": [
+     10,
+     25,
+     60,
+     90,
+     30,
+     0
+    ]
+   },
+   {
+    "name": "Non-experimental",
+    "values": [
+     22,
+     40,
+     100,
+     140,
+     50,
+     0
+    ]
+   },
+   {
+    "name": "Qualitative or mixed",
+    "values": [
+     8,
+     30,
+     70,
+     95,
+     40,
+     0
+    ]
+   },
+   {
+    "name": "Unclassified",
+    "values": [
+     30,
+     60,
+     120,
+     160,
+     70,
+     0
+    ]
+   }
+  ],
+  "snapshot": "2026-12-05",
+  "title": "Design mix by year",
+  "xLabel": "Publication year",
+  "yLabel": "Records in this corpus"
+ }
+}

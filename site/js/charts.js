@@ -183,6 +183,7 @@ function frame(container, spec, type, info) {
   for (let i = 2; doc.getElementById(`${prefix}-t`); i += 1) prefix = `${spec.id || `c${seed}`}-${i}`;
 
   const root = html(doc, "figure", { class: `chart chart--${type}`, id: `${prefix}-fig`, "data-chart": type });
+  container.appendChild(root);
   const cap = html(doc, "figcaption", { class: "chart__caption" }, null, root);
   const titleRow = html(doc, "p", { class: "chart__titlerow" }, null, cap);
   html(doc, "strong", { class: "chart__title" }, title, titleRow);
@@ -324,8 +325,9 @@ const SHAPES = ["circle", "square", "triangle", "diamond", "circle", "square", "
  * spec: {data:[{label,value,n?,suppressed?,href?}], xLabel, yLabel, caption, method, orientation,
  *        title?, n?, valueFormat?: "count"|"percent", unit?, multiLabel?, tableOnly?, snapshot?,
  *        sortNote?, caveat?, exploratory?, minN?}
- * xLabel is the horizontal axis title, yLabel the vertical one (for orientation "horizontal",
- * xLabel is the value axis, yLabel names the categories).
+ * Axis titles are semantic, in both orientations: xLabel names the CATEGORIES (what the bars are),
+ * yLabel names the VALUE (e.g. "Records"). Horizontal bars draw the category title at top left and the
+ * value title under the axis; vertical bars draw them at the bottom and left.
  */
 export function barChart(container, spec) {
   const data = Array.isArray(spec?.data) ? spec.data : null;
@@ -345,7 +347,7 @@ export function barChart(container, spec) {
 
   const table = () => f.table({
     caption: `Data for: ${f.title}`,
-    head: [spec.yLabel && !vertical ? spec.yLabel : (spec.xLabel || "Category"), kind === "percent" ? "Share" : humanize(unit), "n", "Records"],
+    head: [spec.xLabel || "Category", spec.yLabel || (kind === "percent" ? "Share" : humanize(unit)), "n", "Records"],
     rows: data.map((d) => [d.label, d.suppressed ? "suppressed" : fmtVal(d.value, kind),
       d.n !== undefined && d.n !== null ? fmtInt(d.n) : "", d.href ? { text: "View records", href: d.href } : ""]),
   });
@@ -373,14 +375,14 @@ export function barChart(container, spec) {
     const x0 = Math.round(labelW + 14);
     const valueRoom = 112;
     const plotW = Math.max(60, W - x0 - valueRoom);
-    const top = spec.yLabel ? 26 : 8;
+    const top = spec.xLabel ? 26 : 8;
     const rows = data.map((d) => wrapText(d.label, maxChars));
     const rowH = rows.map((l) => Math.max(30, l.length * 14 + 10));
     const plotH = rowH.reduce((a, b) => a + b, 0);
-    const H = top + plotH + 22 + (spec.xLabel ? 24 : 6);
+    const H = top + plotH + 22 + (spec.yLabel ? 24 : 6);
     const svg = f.mount(H, summary, x0 + 60 + valueRoom > W ? x0 + 60 + valueRoom : W);
     const X = (v) => x0 + (v / sc.max) * plotW;
-    if (spec.yLabel) drawText(doc, svg, 0, 14, spec.yLabel, { cls: "c-text--axistitle" });
+    if (spec.xLabel) drawText(doc, svg, 0, 14, spec.xLabel, { cls: "c-text--axistitle" });
     sc.ticks.forEach((t) => {
       svgEl(doc, "line", { x1: X(t), y1: top, x2: X(t), y2: top + plotH, class: t === 0 ? "c-axis" : "c-grid" }, svg);
       drawText(doc, svg, X(t), top + plotH + 14, tickText(t), { cls: "c-text--small c-text--muted", anchor: "middle" });
@@ -395,7 +397,7 @@ export function barChart(container, spec) {
       drawText(doc, svg, (d.suppressed || !isNum(d.value) ? x0 : X(d.value)) + 6, cy + 4, valueText(d), { cls: d.suppressed ? "c-text--muted c-text--small" : "c-text--small" });
       y += rowH[i];
     });
-    if (spec.xLabel) drawText(doc, svg, x0 + plotW / 2, H - 6, spec.xLabel, { cls: "c-text--axistitle", anchor: "middle" });
+    if (spec.yLabel) drawText(doc, svg, x0 + plotW / 2, H - 6, spec.yLabel, { cls: "c-text--axistitle", anchor: "middle" });
   } else {
     const left = 58;
     const plotW = W - left - 10;
@@ -430,12 +432,19 @@ export function barChart(container, spec) {
 /**
  * Stacked bars (counts, or shares of each category's total when normalize is true).
  * spec: {categories:[string|{label,partial?,suppressed?}], series:[{name,values:[number|null]}],
- *        xLabel, yLabel, caption, method, orientation?: "horizontal"|"vertical", normalize?, n?,
- *        unit?, title?, multiLabel?}
+ *        xLabel (names the categories), yLabel (names the value, e.g. "Records"), caption, method,
+ *        orientation?: "horizontal"|"vertical", normalize?, n?, unit?, title?, multiLabel?}
+ * Also accepts Interface's shape {groups:[{label, parts:[{key,label,n}]}]}, converted to categories/series.
  * Series are told apart by colour AND texture AND a direct legend. Include "Unclassified" and
  * "Not stated" as ordinary series: they are never dropped.
  */
-export function stackedBar(container, spec) {
+export function stackedBar(container, specIn) {
+  let spec = specIn;
+  if (spec && Array.isArray(spec.groups) && !spec.categories) {
+    const keys = [...new Map(spec.groups.flatMap((g) => g.parts).map((x) => [x.key, x.label ?? humanize(x.key)])).entries()];
+    spec = { ...spec, categories: spec.groups.map((g) => ({ label: g.label, partial: g.partial, suppressed: g.suppressed })),
+      series: keys.map(([k, name]) => ({ name, values: spec.groups.map((g) => (g.parts.find((x) => x.key === k) || { n: 0 }).n) })) };
+  }
   if (!Array.isArray(spec?.categories) || !Array.isArray(spec?.series)) throw new TypeError("stackedBar: spec.categories and spec.series must be arrays");
   const cats = spec.categories.map((c) => (typeof c === "string" ? { label: c } : c));
   const series = spec.series;
@@ -451,7 +460,7 @@ export function stackedBar(container, spec) {
   const { doc, W } = f;
   const table = () => f.table({
     caption: `Data for: ${f.title}`,
-    head: [spec.yLabel || "Category", ...series.map((s) => s.name), "Total"],
+    head: [spec.xLabel || "Category", ...series.map((s) => s.name), "Total"],
     rows: cats.map((c, i) => [`${c.label}${c.partial ? " (partial)" : ""}`,
       ...series.map((s) => (c.suppressed ? "suppressed" : (isNum(s.values[i]) ? fmtInt(s.values[i]) : "n/a"))),
       c.suppressed ? "suppressed" : fmtInt(totals[i])]),
@@ -487,15 +496,15 @@ export function stackedBar(container, spec) {
     const plotW = Math.max(80, W - x0 - 56);
     const rows = cats.map((c, i) => wrapText(labelFor(c, i), maxChars));
     const rowH = rows.map((l) => Math.max(34, l.length * 14 + 12));
-    const top = spec.yLabel ? 26 : 8;
+    const top = spec.xLabel ? 26 : 8;
     const plotH = rowH.reduce((a, b) => a + b, 0);
     const natH = Math.max(W, x0 + 80 + 56);
     const lgH = legendHeight(legendItems, natH - 10);
-    const H = top + plotH + 22 + (spec.xLabel ? 24 : 6) + lgH + 8;
+    const H = top + plotH + 22 + (spec.yLabel ? 24 : 6) + lgH + 8;
     const svg = f.mount(H, summary, natH);
     defs(doc, svg, f.prefix, { series: series.length });
     const X = (v) => x0 + (v / sc.max) * plotW;
-    if (spec.yLabel) drawText(doc, svg, 0, 14, spec.yLabel, { cls: "c-text--axistitle" });
+    if (spec.xLabel) drawText(doc, svg, 0, 14, spec.xLabel, { cls: "c-text--axistitle" });
     sc.ticks.forEach((t) => {
       svgEl(doc, "line", { x1: X(t), y1: top, x2: X(t), y2: top + plotH, class: t === 0 ? "c-axis" : "c-grid" }, svg);
       drawText(doc, svg, X(t), top + plotH + 14, tickText(t), { cls: "c-text--small c-text--muted", anchor: "middle" });
@@ -518,7 +527,7 @@ export function stackedBar(container, spec) {
       }
       y += rowH[i];
     });
-    if (spec.xLabel) drawText(doc, svg, x0 + plotW / 2, top + plotH + 38, spec.xLabel, { cls: "c-text--axistitle", anchor: "middle" });
+    if (spec.yLabel) drawText(doc, svg, x0 + plotW / 2, top + plotH + 38, spec.yLabel, { cls: "c-text--axistitle", anchor: "middle" });
     legend(doc, svg, legendItems, 0, H - lgH + 14, natH - 10, f.prefix);
   } else {
     const left = 58;
@@ -574,7 +583,7 @@ export function stackedBar(container, spec) {
  */
 export function lineChart(container, spec) {
   if (!Array.isArray(spec?.series)) throw new TypeError("lineChart: spec.series must be an array");
-  const kind = spec.yFormat === "count" ? "count" : "percent";
+  const kind = spec.yFormat === "count" ? "count" : "percent"; // "share" and "percent" are the same: y is 0-1
   const unit = spec.unit || "records";
   const series = spec.series;
   const xs = [...new Set(series.flatMap((s) => s.points.map((p) => p.x)))].sort((a, b) => a - b);
@@ -600,7 +609,7 @@ export function lineChart(container, spec) {
     table();
     return f.root;
   }
-  const left = 58; const right = 16; const top = 30;
+  const left = 58; const right = partialXs.size ? 34 : 16; const top = 30;
   const natural = Math.max(W, left + right + xs.length * 28);
   const plotW = natural - left - right;
   const plotH = 220;
@@ -622,7 +631,7 @@ export function lineChart(container, spec) {
   [...partialXs].sort((a, b) => a - b).forEach((px) => {
     const step = xs.length > 1 ? plotW / (xs.length) : 40;
     svgEl(doc, "rect", { x: X(px) - step / 2, y: top, width: step, height: plotH, class: "c-band" }, svg);
-    drawText(doc, svg, X(px), top - 8, spec.partialLabel || "partial year", { cls: "c-text--small c-text--muted", anchor: "middle" });
+    drawText(doc, svg, X(px) + step / 2, top - 8, spec.partialLabel || "partial year", { cls: "c-text--small c-text--muted", anchor: "end" });
   });
   sc.ticks.forEach((t) => {
     svgEl(doc, "line", { x1: left, y1: Y(t), x2: left + plotW, y2: Y(t), class: t === 0 ? "c-axis" : "c-grid" }, svg);
@@ -665,12 +674,16 @@ export function lineChart(container, spec) {
  * lowConfidence: diagonal hatch pattern; such cells are never flagged by the build.
  * Zero is drawn white with a printed "0": no records is the cell readers care about.
  */
-export function heatmap(container, spec) {
+export function heatmap(container, specIn) {
+  let spec = specIn;
   if (!Array.isArray(spec?.rows) || !Array.isArray(spec?.cols) || !Array.isArray(spec?.cells)) throw new TypeError("heatmap: spec.rows, spec.cols and spec.cells must be arrays");
   const norm = (a) => a.map((x) => (typeof x === "string" ? { id: x, label: humanize(x) } : { id: x.id, label: x.label ?? humanize(x.id) }));
   const rows = norm(spec.rows); const cols = norm(spec.cols);
+  // accept {n, low} as aliases of {value, lowConfidence}
+  const cellsIn = spec.cells.map((c) => ({ ...c, value: c.value ?? c.n, lowConfidence: c.lowConfidence ?? c.low, lowConfShare: c.lowConfShare ?? c.low_conf_share, flag: c.flag ?? c.flagged }));
+  spec = { ...spec, cells: cellsIn };
   const cellMap = new Map(spec.cells.map((c) => [`${c.row}\u0000${c.col}`, c]));
-  const isGap = spec.gap ?? spec.cells.some((c) => c.flag);
+  const isGap = spec.gap ?? (spec.cells.some((c) => c.flag) || /potential gap/i.test(`${spec.title || ""} ${spec.caption || ""}`));
   const unit = spec.unit || "records";
   const vals = spec.cells.filter((c) => isNum(c.value)).map((c) => c.value);
   const maxV = Math.max(0, ...vals);
@@ -713,7 +726,7 @@ export function heatmap(container, spec) {
   const labelW = clamp(Math.max(...rows.map((r) => r.label.length)) * CHAR_W, 90, 190);
   const gutter = Math.round(labelW + 12);
   const cellW = Math.max(64, Math.min(120, Math.floor((W - gutter - 4) / cols.length)));
-  const cellH = 46;
+  const cellH = spec.cells.some((c) => c.flag) && cellW < 84 ? 56 : 46;
   const colChars = Math.max(7, Math.floor(cellW / 6.2));
   const colLines = cols.map((c) => wrapText(c.label, colChars));
   const headH = Math.max(...colLines.map((l) => l.length)) * 13 + 14 + (spec.colLabel ? 16 : 0);
@@ -750,13 +763,13 @@ export function heatmap(container, spec) {
       const dark = textOn(PALETTE.sequential[b]) === "dark";
       const hatched = cell && cell.lowConfidence;
       if (hatched) svgEl(doc, "rect", { x: x + cellW / 2 - 20, y: y + 11, width: 40, height: 24, class: "c-chip" }, svg);
-      drawText(doc, svg, x + cellW / 2, y + (cell && cell.flag ? 22 : 28), v === null ? "n/a" : fmtInt(v), { cls: `c-text--cell ${hatched || dark ? "" : "c-text--inv"}`, anchor: "middle" });
+      drawText(doc, svg, x + cellW / 2, y + (cell && cell.flag ? (cellW >= 84 ? 22 : 20) : cellH / 2 + 5), v === null ? "n/a" : fmtInt(v), { cls: `c-text--cell ${hatched || dark ? "" : "c-text--inv"}`, anchor: "middle" });
       if (cell && cell.flag) {
-        drawText(doc, svg, x + cellW / 2, y + 37, cellW >= 84 ? "potential gap" : "gap?", { cls: `c-text--small c-text--bold ${dark ? "" : "c-text--inv"}`, anchor: "middle" });
+        drawText(doc, svg, x + cellW / 2, y + (cellW >= 84 ? 38 : 33), cellW >= 84 ? "potential gap" : ["potential", "gap"], { cls: `c-text--small c-text--bold ${dark ? "" : "c-text--inv"}`, anchor: "middle", lh: 12 });
       }
     });
   });
-  legend(doc, svg, lgItems, 0, plotTop + rows.length * cellH + 22, natural - 10, f.prefix);
+  legend(doc, svg, lgItems, 0, plotTop + rows.length * cellH + 24, natural - 10, f.prefix);
   return f.root;
 }
 
@@ -818,7 +831,7 @@ export function flowDiagram(container, flowData, opts = {}) {
   const bands = [];
   const band = (text) => { bands.push({ text, y }); y += 24; };
   const addBox = (x, w, m, cls, yy) => els.push({ x, y: yy, w, h: m.h, ls: m.ls, cls });
-  const arrow = (x1, y1, x2, y2) => els.push({ arrow: [x1, y1, x2, y2] });
+  const arrow = (d, head = true) => els.push({ path: d, head });
 
   band("Identification");
   const nS = ident.sources.length;
@@ -833,14 +846,17 @@ export function flowDiagram(container, flowData, opts = {}) {
   const srcBottom = y + sH;
   y += sH + 26;
   const totM = measure([{ t: "Records identified", b: true }, { t: `n = ${fmtInt(ident.records_identified)}` }], colL);
-  ident.sources.forEach((_, i) => arrow(pad + i * (sw + gap) + sw / 2, srcBottom, pad + colL / 2, y));
+  const xt = pad + colL - 14; // vertical arrows run at the right of the main column, clear of the band labels
+  const busY = srcBottom + 13;
+  ident.sources.forEach((_, i) => arrow(`M${rnd(pad + i * (sw + gap) + sw / 2)} ${rnd(srcBottom)}V${rnd(busY)}H${rnd(xt)}`, false));
+  arrow(`M${rnd(xt)} ${rnd(busY)}V${rnd(y - 1)}`);
   const idY = y;
   addBox(pad, colL, totM, "c-flowbox", idY);
   let rowH1 = totM.h;
   if (removed.length) {
     const rm = measure([{ t: "Removed before screening", b: true }, ...removed.map(([k, v]) => ({ t: `${lab(k)}: n = ${fmtInt(v)}` }))], colR);
     addBox(pad + colL + gap, colR, rm, "c-flowbox c-flowbox--side", idY);
-    arrow(pad + colL, idY + totM.h / 2, pad + colL + gap, idY + totM.h / 2);
+    arrow(`M${rnd(pad + colL)} ${rnd(idY + totM.h / 2)}H${rnd(pad + colL + gap - 1)}`);
     rowH1 = Math.max(rowH1, rm.h);
   }
   y = idY + rowH1 + 26;
@@ -849,14 +865,14 @@ export function flowDiagram(container, flowData, opts = {}) {
   if (isNum(scr.relevance_threshold_tau)) scrLines.push({ t: `Relevance threshold: ${scr.relevance_threshold_tau}` });
   if (scr.borderline_flagged) scrLines.push({ t: `Borderline records flagged: ${fmtInt(scr.borderline_flagged)}` });
   const scM = measure(scrLines, colL);
-  arrow(pad + colL / 2, idY + totM.h, pad + colL / 2, y);
+  arrow(`M${rnd(xt)} ${rnd(idY + totM.h)}V${rnd(y - 1)}`);
   const scY = y;
   addBox(pad, colL, scM, "c-flowbox", scY);
   let rowH2 = scM.h;
   if (excluded.length) {
     const ex = measure([{ t: "Excluded (first failing criterion only)", b: true }, ...excluded.map(([k, v]) => ({ t: `${lab(k)}: n = ${fmtInt(v)}` }))], colR);
     addBox(pad + colL + gap, colR, ex, "c-flowbox c-flowbox--side", scY);
-    arrow(pad + colL, scY + scM.h / 2, pad + colL + gap, scY + scM.h / 2);
+    arrow(`M${rnd(pad + colL)} ${rnd(scY + scM.h / 2)}H${rnd(pad + colL + gap - 1)}`);
     rowH2 = Math.max(rowH2, ex.h);
   }
   y = scY + rowH2 + 26;
@@ -864,7 +880,7 @@ export function flowDiagram(container, flowData, opts = {}) {
   const inM = measure([{ t: "Included in the research map", b: true }, { t: `n = ${fmtInt(inc.records_in_map)}` },
     { t: `Classified to at least one category: ${fmtInt(inc.classified_to_at_least_one_category)}` },
     { t: `Study design classified with medium or high confidence: ${fmtInt(inc.design_confidence_medium_or_high)}` }], colL);
-  arrow(pad + colL / 2, scY + scM.h, pad + colL / 2, y);
+  arrow(`M${rnd(xt)} ${rnd(scY + scM.h)}V${rnd(y - 1)}`);
   addBox(pad, colL, inM, "c-flowbox c-flowbox--final", y);
   const H = y + inM.h + 10;
 
@@ -872,9 +888,8 @@ export function flowDiagram(container, flowData, opts = {}) {
   defs(doc, svg, f.prefix, { arrow: true });
   bands.forEach((b) => drawText(doc, svg, pad, b.y + 14, b.text.toUpperCase(), { cls: "c-text--band" }));
   els.forEach((e) => {
-    if (e.arrow) {
-      const [x1, y1, x2, y2] = e.arrow;
-      svgEl(doc, "line", { x1, y1, x2, y2: y2 - 1, class: "c-flowarrow", "marker-end": `url(#${f.prefix}-arrow)` }, svg);
+    if (e.path) {
+      svgEl(doc, "path", { d: e.path, class: "c-flowarrow", "marker-end": e.head ? `url(#${f.prefix}-arrow)` : null }, svg);
       return;
     }
     svgEl(doc, "rect", { x: e.x, y: e.y, width: e.w, height: e.h, rx: 3, class: e.cls }, svg);
@@ -892,9 +907,21 @@ export function flowDiagram(container, flowData, opts = {}) {
  *        caption?, method?, title?, n?, minSupport?}
  * weight = number of records mentioning both entities (co-occurrence in abstracts).
  */
-export function networkEgo(container, spec) {
+export function networkEgo(container, specIn) {
+  let spec = specIn;
+  // Interface's shape: {center:{id,display|label,n_records?}, nodes:[{id,label,display,n_records}], edges:[{source,target,weight?,n_records}]}
+  if (spec && !Array.isArray(spec.neighbours) && Array.isArray(spec.edges) && spec.center) {
+    const cid = typeof spec.center === "string" ? spec.center : spec.center.id;
+    const byId = new Map((spec.nodes || []).map((x) => [x.id, x]));
+    const neighbours = spec.edges.filter((e) => e.source === cid || e.target === cid).map((e) => {
+      const id = e.source === cid ? e.target : e.source; const nd = byId.get(id) || {};
+      return { id, label: nd.display || nd.label_display || humanize(id), weight: e.weight ?? e.n_records, n_records: nd.n_records, kind: nd.label, href: e.href };
+    });
+    const cn = byId.get(cid) || (typeof spec.center === "object" ? spec.center : {});
+    spec = { ...spec, neighbours, center: { id: cid, label: cn.display || humanize(cid), n_records: cn.n_records } };
+  }
   if (!spec || !Array.isArray(spec.neighbours)) throw new TypeError("networkEgo: spec.neighbours must be an array");
-  const center = typeof spec.center === "string" ? { id: spec.center, label: humanize(spec.center) } : (spec.center || { id: "?", label: "?" });
+  const center = typeof spec.center === "string" ? { id: spec.center, label: humanize(spec.center) } : { ...(spec.center || { id: "?" }), label: spec.center?.label || spec.center?.display || humanize(spec.center?.id || "?") };
   const nb = [...spec.neighbours].sort((a, b) => (b.weight - a.weight) || String(a.label).localeCompare(String(b.label)) || String(a.id).localeCompare(String(b.id)));
   const fixed = "Co-occurrence in abstracts, not causation: entities are connected when they are mentioned together in the same abstract, not because one affects the other.";
   const method = spec.method || "spaCy";
@@ -928,17 +955,18 @@ export function networkEgo(container, spec) {
   });
   nb.forEach((x, i) => {
     const { px, py, th } = x._p;
-    marker(doc, svg, "circle", px, py, 7, x.kind ? 0 : 6, false);
+    marker(doc, svg, "circle", px, py, 7, 0, false);
     const right = Math.cos(th) >= 0;
     const lx = px + (right ? 12 : -12);
     const maxC = Math.max(10, Math.floor((labelRoom - 20) / CHAR_W));
-    const lines = [...wrapText(x.label, maxC), `${fmtInt(x.weight)} records together`];
+    const lines = [...wrapText(x.label, maxC), `${fmtInt(x.weight)} records together`, ...(x.kind ? [String(x.kind).replace(/_/g, " ").toLowerCase()] : [])];
     drawText(doc, svg, lx, py - ((lines.length - 1) * 13) / 2 + 4, lines, { anchor: right ? "start" : "end", cls: "c-text--small", lh: 13 });
     delete x._p;
     return i;
   });
-  svgEl(doc, "circle", { cx, cy, r: 30, class: "c-fill-1 c-centre" }, svg);
-  drawText(doc, svg, cx, cy + 4, wrapText(center.label, 9).slice(0, 3), { cls: "c-text--inv c-text--small c-text--bold", anchor: "middle", lh: 12 });
+  svgEl(doc, "circle", { cx, cy, r: 38, class: "c-centre" }, svg);
+  const cl = wrapText(center.label, 11).slice(0, 3);
+  drawText(doc, svg, cx, cy + 4 - ((cl.length - 1) * 12) / 2, cl, { cls: "c-text--inv c-text--small c-text--bold", anchor: "middle", lh: 12 });
   table();
   return f.root;
 }
@@ -974,7 +1002,8 @@ export function distribution(container, spec) {
     table();
     return f.root;
   }
-  const left = 58; const right = 16; const top = 26; const plotH = 190;
+  const hasMarks = isNum(stats.median) || (spec.markers || []).length > 0;
+  const left = 58; const right = 16; const top = hasMarks ? 56 : 26; const plotH = 190;
   const natural = Math.max(W, left + right + bins.length * 16);
   const plotW = natural - left - right;
   const H = top + plotH + 28 + (spec.xLabel ? 26 : 6);
@@ -994,8 +1023,8 @@ export function distribution(container, spec) {
   const marks = [...(spec.markers || [])];
   if (isNum(stats.median)) marks.push({ x: stats.median, label: `median ${fmtNum(stats.median)}`, solid: true });
   marks.forEach((m, i) => {
-    svgEl(doc, "line", { x1: X(m.x), y1: top, x2: X(m.x), y2: top + plotH, class: `c-ref${m.solid ? " c-ref--solid" : ""}` }, svg);
-    drawText(doc, svg, X(m.x) + 4, top + 10 + (i % 3) * 13, m.label, { cls: "c-text--small c-text--bold" });
+    svgEl(doc, "line", { x1: X(m.x), y1: top - 4 - (i % 3) * 13 - 10, x2: X(m.x), y2: top + plotH, class: `c-ref${m.solid ? " c-ref--solid" : ""}` }, svg);
+    drawText(doc, svg, X(m.x) + 4, top - 6 - (i % 3) * 13, m.label, { cls: "c-text--small c-text--bold" });
   });
   if (spec.yLabel) drawText(doc, svg, 14, top + plotH / 2, spec.yLabel, { cls: "c-text--axistitle", anchor: "middle", rotate: -90 });
   if (spec.xLabel) drawText(doc, svg, left + plotW / 2, H - 6, spec.xLabel, { cls: "c-text--axistitle", anchor: "middle" });
@@ -1041,7 +1070,9 @@ export function confusionMatrix(container, spec) {
   const colLines = L.map((l) => wrapText(l, Math.floor(cell / 6.2)));
   const headH = Math.max(...colLines.map((l) => l.length)) * 13 + 36;
   const natural = gutter + L.length * cell + 4;
-  const H = headH + L.length * cell + 30;
+  const lgItems = [{ kind: "seq", idx: 0, text: "0" }, { kind: "seq", idx: 3, text: "darker = more items" }, { kind: "diag", text: "heavy outline = reference and prediction agree" }];
+  const lgH = legendHeight(lgItems, Math.max(W, natural) - 10);
+  const H = headH + L.length * cell + lgH + 24;
   const svg = f.mount(H, summary, natural);
   drawText(doc, svg, gutter + (L.length * cell) / 2, 12, "Predicted label", { cls: "c-text--axistitle", anchor: "middle" });
   drawText(doc, svg, 0, headH - 6, "Reference label", { cls: "c-text--axistitle" });
@@ -1057,7 +1088,7 @@ export function confusionMatrix(container, spec) {
       drawText(doc, svg, x + cell / 2, y + cell / 2 + 5, fmtInt(v), { cls: `c-text--cell ${textOn(PALETTE.sequential[b]) === "dark" ? "" : "c-text--inv"}`, anchor: "middle" });
     });
   });
-  legend(doc, svg, [{ kind: "seq", idx: 0, text: "0" }, { kind: "seq", idx: 3, text: "darker = more items" }, { kind: "diag", text: "heavy outline = reference and prediction agree" }], 0, headH + L.length * cell + 20, natural - 10, f.prefix);
+  legend(doc, svg, lgItems, 0, headH + L.length * cell + 24, Math.max(W, natural) - 10, f.prefix);
   table();
   return f.root;
 }
@@ -1091,7 +1122,7 @@ export function barSpecFromAggregates(env, facet, o = {}) {
   const rows = a[facet] || [];
   return {
     data: rows.map((r) => ({ label: nameOf(o.labels, r.key), value: r.n, n: r.n, href: o.href ? o.href(r.key) : undefined })),
-    xLabel: o.xLabel || "Records in this corpus", yLabel: o.yLabel || humanize(facet.replace(/^by_/, "")),
+    xLabel: o.xLabel || humanize(facet.replace(/^by_/, "")), yLabel: o.yLabel || "Records in this corpus",
     title: o.title, caption: o.caption || a.caption, method: o.method || "rule-based classifier", orientation: "horizontal",
     n: o.n ?? a.n_records, snapshot: snapOf(env), multiLabel: o.multiLabel ?? facet !== "by_year", sortNote: o.sortNote,
   };
@@ -1116,7 +1147,7 @@ export function heatmapSpecFromGapMatrix(env, o = {}) {
   const cols = grid === "population" ? g.populations : g.design_groups;
   const cells = g.cells.map((c) => ({
     row: c.category, col: c[grid], value: c.n, expected: c.expected, lowConfShare: c.low_conf_share,
-    flag: c.signal === "low_count_vs_expected" || c.signal === "potential_gap" || undefined,
+    flag: c.signal === "low_count_vs_expected" || c.signal === "zero_count_vs_expected" || undefined,
     lowConfidence: c.signal === "unreliable_cell" || (isNum(c.low_conf_share) && c.low_conf_share >= (o.hatchAt ?? 0.5)) || undefined,
     href: o.href ? o.href(c) : undefined,
   }));
@@ -1136,7 +1167,7 @@ export function barSpecFromEvidenceProfile(env, categoryId, facet, o = {}) {
   const tooFew = p.n_records < (o.minN ?? 5);
   return {
     data: (p[facet] || []).map((r) => ({ label: nameOf(o.labels, r.key), value: r.n })),
-    xLabel: "Records in this corpus", yLabel: humanize(facet.replace(/^by_/, "")), orientation: "horizontal",
+    xLabel: humanize(facet.replace(/^by_/, "")), yLabel: "Records in this corpus", orientation: "horizontal",
     title: o.title || `Evidence profile: ${nameOf(o.categoryLabels, categoryId)}, by ${facet.replace(/^by_/, "").replace(/_/g, " ")}`,
     caption: o.caption || e.caption, caveat: tooFew ? `Too few records in this corpus to chart this category (n = ${p.n_records}). The numbers are listed in the data table.` : o.caveat,
     method: o.method || "rule-based classifier + spaCy + NLTK", n: p.n_records, snapshot: snapOf(env), sortNote: "fixed facet order, not sorted by count", tableOnly: tooFew,
@@ -1153,8 +1184,8 @@ export function distributionSpecFromNltkStats(env, path, o = {}) {
     bins: dist.histogram, stats: dist,
     xLabel: o.xLabel || (tone ? "VADER compound score of a sentence (-1 to +1)" : humanize(path.split(".").pop())),
     yLabel: o.yLabel || (tone ? "Number of sentences" : "Number of abstracts"), unit: tone ? "sentences" : "abstracts",
-    title: o.title || (tone ? "Evaluative tone of sentences (exploratory)" : `Lexical diversity: ${path.split(".").pop().toUpperCase()}`),
-    caption: o.caption || (tone ? "Distribution of sentence-level VADER compound scores across abstracts in this corpus." : "Distribution of lexical diversity across abstracts in this corpus."),
+    title: o.title || (tone ? "Evaluative tone of sentences" : `Lexical diversity: ${path.split(".").pop().toUpperCase()}`),
+    caption: o.caption || (tone ? "Distribution of sentence-level VADER compound scores across abstracts in this corpus. Dotted lines mark the conventional neutral-tone thresholds (plus and minus 0.05); the solid line is the median." : "Distribution of lexical diversity across abstracts in this corpus."),
     caveat: tone ? s.vader.caveat : o.caveat, method: "NLTK", snapshot: snapOf(env), exploratory: true,
     markers: tone && Array.isArray(s.vader.thresholds) ? s.vader.thresholds.map((x) => ({ x, label: `${x > 0 ? "+" : ""}${x}` })) : undefined,
   };
@@ -1166,7 +1197,7 @@ export function confusionSpecFromEvaluation(env, componentId, o = {}) {
   const c = (e.components || []).find((x) => x.component === componentId);
   if (!c) throw new Error(`evaluation component ${componentId} not found`);
   return {
-    labels: c.confusion ? c.confusion.labels : [], matrix: c.confusion ? c.confusion.matrix : [],
+    labels: c.confusion ? c.confusion.labels.map((l) => l.replace(/_/g, " ")) : [], matrix: c.confusion ? c.confusion.matrix : [],
     title: o.title || `Confusion matrix: ${humanize(componentId)}`,
     caption: o.caption || `Reference labels versus predictions of the ${c.system} on the held-out benchmark${c.status === "not_yet_evaluated" ? " (not yet evaluated)" : ""}.`,
     method: "benchmark scoring", provenance: c.label_provenance ? c.label_provenance.text : undefined, snapshot: snapOf(env),
@@ -1184,4 +1215,43 @@ export function egoSpecFromGraph(env, centerId, o = {}) {
     return { id, label: nd.display || humanize(id), weight: e.weight, n_records: nd.n_records, kind: nd.label, href: o.href ? o.href(centerId, id) : undefined };
   });
   return { center: { id: c.id, label: c.display || humanize(c.id), n_records: c.n_records }, neighbours, caption: g.caption, method: "spaCy", minSupport: g.min_support, snapshot: snapOf(env), n: c.n_records };
+}
+
+/** aggregates.json matrix (category_by_design, category_by_population, category_by_year) -> stackedBar spec. */
+export function stackedSpecFromAggregates(env, matrix, o = {}) {
+  const a = unwrap(env);
+  const cells = a[matrix] || [];
+  const rowIds = [...new Set(cells.map((c) => c.row))];
+  const colIds = [...new Set(cells.map((c) => c.col))];
+  const get = (r, c) => (cells.find((x) => x.row === r && x.col === c) || { n: 0 }).n;
+  return {
+    categories: rowIds.map((r) => ({ label: nameOf(o.labels, r) })),
+    series: colIds.map((c) => ({ name: nameOf(o.colLabels, c), values: rowIds.map((r) => get(r, c)) })),
+    xLabel: o.xLabel || "Category", yLabel: o.yLabel || "Records in this corpus", orientation: "horizontal",
+    title: o.title, caption: o.caption || a.caption, method: o.method || "rule-based classifier", n: o.n ?? a.n_records,
+    snapshot: snapOf(env), multiLabel: true,
+  };
+}
+
+/** topics.json -> barChart spec (records whose dominant theme this is); always labelled exploratory. */
+export function barSpecFromTopics(env, o = {}) {
+  const t = unwrap(env);
+  return {
+    data: (t.topics || []).map((x) => ({ label: `Theme ${x.topic_id + 1}: ${x.top_terms.slice(0, 4).map((w) => w.term).join(", ")}`, value: x.n_records_dominant, n: x.n_records_dominant })),
+    xLabel: "Theme (top terms)", yLabel: "Records whose strongest theme this is", orientation: "horizontal",
+    title: o.title || `Exploratory themes (NMF, k = ${t.k})`, caption: o.caption || t.caption,
+    caveat: t.stability === null || t.stability === undefined ? "Theme stability across random seeds has not been reported." : undefined,
+    method: "scikit-learn NMF", n: t.n_docs, snapshot: snapOf(env), exploratory: true,
+  };
+}
+
+/** spacy_stats.json entity_counts_by_label -> barChart spec (records mentioning an entity of each label). */
+export function barSpecFromSpacyStats(env, o = {}) {
+  const s = unwrap(env);
+  return {
+    data: (s.entity_counts_by_label || []).map((x) => ({ label: nameOf(o.labels, x.label), value: x.n_records, n: x.n_records })),
+    xLabel: "Entity label", yLabel: "Records with at least one mention", orientation: "horizontal",
+    title: o.title || "Records mentioning each entity type", caption: o.caption || s.caption,
+    method: "spaCy", n: o.n, snapshot: snapOf(env), multiLabel: true,
+  };
 }

@@ -78,7 +78,7 @@
 .c-ref { stroke: var(--c-ink); stroke-width: 1.25; stroke-dasharray: 2 3; }
 .c-ref--solid { stroke-dasharray: none; stroke-width: 1.75; }
 .c-edge { stroke: var(--c-axis); stroke-width: 1.5; }
-.c-centre { stroke: var(--c-ink); stroke-width: 2; }
+.c-centre { fill: var(--c-ink); stroke: var(--c-ink); stroke-width: 2; }
 .c-empty { fill: #ffffff; stroke: var(--c-axis); stroke-dasharray: 4 3; }
 .c-swatch { stroke: var(--c-axis); stroke-width: 0.75; }
 
@@ -121,7 +121,4 @@
 }
 @media (forced-colors: active) {
   .chart__svg { forced-color-adjust: auto; }
-}
-@media print {
-  .chart__data { display: block; }
 }
