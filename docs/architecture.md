@@ -208,6 +208,13 @@ These come from synthetic sizing fixtures with realistic field lengths (not rese
 
 Reading: the index costs about 375–400 B per record and a shard record about 4.6–6.0 KB. The budgets hold up to about 3,750 included records (moderate profile) or about 3,300 (pessimistic, once the other files are counted). ADR-0003 targets about 4,000 records *before* deduplication and screening, so the included count is expected to be lower. Pipeline must re-measure on the real snapshot and record the sizes in `build_info.files`.
 
+**Final build** [MEASURED by Atlas, 2026-12-04, from `site/data` after `python -m pipeline.build`; n = 3,555 records in the map]:
+* index `records_index.json` 1,273,253 B (251,432 gzip at level 9), budget 1,500,000;
+* 72 shards of 50 records, largest 258,371 B (mean 200,020), budget 500,000;
+* index + shards 15,674,738 B; all JSON under `site/data` 18,327,689 B, budget 25 MB;
+* every file schema-validated at export (`build_info.json` records per-file sizes).
+
+
 ### 6.3 If a budget is exceeded
 
 The build fails. Pipeline does not trim silently. The Architect then chooses from this order and bumps the schema version:

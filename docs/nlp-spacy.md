@@ -79,7 +79,9 @@ Final order (asserted in `tests/unit/test_spacy_layer.py`): `tok2vec, tagger, pa
 * **Fixed values on every claim:** `causal: false`, `confidence: "low"` and `note: "surface phrasing, not causal evidence"`. No code path sets `causal` to true.
 * **Other fields:** `verb_class` is `causal_wording` (improve, increase, enhance, ...), `associational` (associate, ..., predict) or `comparative` (outperform). It classifies **wording**, not study design. `claim_type` is `ai_to_outcome` or `ai_to_other`.
 
-[MEASURED, dev split only, n = 2,337 abstracts; the published full-corpus figure is in `site/data/spacy_stats.json`; it was not copied here because `site/data/` was being rebuilt during this revision (2026-12-04) (`claims`)] 659 claims in 412 records: SVO_ACTIVE 507, SVO_CONJ 61, ASSOC_WITH 56, SURFACE_SEQ 31, SVO_PASSIVE 4. 142 are `ai_to_outcome`. 16 are negated, 53 hedged and 18 attributed (from `claim_patterns`). These are counts of phrasing, **not** evidence that AI improves anything. Precision has **not** been measured; a hand check of 30 dev claims was used only to find error types (it produced the "?" and numeric-object filters).
+[MEASURED, published full corpus; `site/data/spacy_stats.json` and `site/data/build_info.json`, build 2026-12-04T07:56:48Z, n = 3,555 records] 1,063 claims in 656 records: SVO_ACTIVE 836, SVO_CONJ 95, ASSOC_WITH 77, SURFACE_SEQ 50, SVO_PASSIVE 5. 240 are `ai_to_outcome`. 23 are negated, 75 hedged and 29 attributed (`claims.by_pattern_class`). These are counts of phrasing, **not** evidence that AI improves anything.
+
+[MEASURED, dev split only, n = 2,337 abstracts, used during development] 659 claims in 412 records: SVO_ACTIVE 507, SVO_CONJ 61, ASSOC_WITH 56, SURFACE_SEQ 31, SVO_PASSIVE 4. 142 are `ai_to_outcome`. 16 are negated, 53 hedged and 18 attributed (from `claim_patterns`). These are counts of phrasing, **not** evidence that AI improves anything. Precision has **not** been measured; a hand check of 30 dev claims was used only to find error types (it produced the "?" and numeric-object filters).
 
 ### 2.5 displaCy
 
@@ -89,7 +91,7 @@ Final order (asserted in `tests/unit/test_spacy_layer.py`): `tok2vec, tagger, pa
 * Sample selection: `select_displacy_sentences()` picks up to 4 short (≤ 20 words) open-tier sentences from Validation's **dev split**, in `record_id` order. Categories: AI → outcome claim, negated claim, hedged/attributed claim, ≥ 3 custom labels. On the full 2026-12-04 dev split it found 3; no open-tier dev sentence of ≤ 20 words carried a negated claim.
 * **Restricted-tier sentences are excluded on purpose**, because they count toward the 100-word per-record display budget (`docs/data-licensing.md`). An empty result is therefore valid. For example, the first 200 dev records in snapshot order are all restricted, so they yield 0 samples. Records passed without the abstracts join raise `ValueError`.
 * The four built-in synthetic sentences (`DISPLACY_SAMPLES`) cover negation and the known sm errors. In `spacy_stats` 1.1.0 they are exported with `record_id: null`, `sent: null`, `synthetic: true` and a caption beginning "Synthetic sentence."
-* [MEASURED, 2026-12-04] Text is HTML-escaped in both styles (`<script>` becomes `&lt;script&gt;`), and no `style=` attribute remains (unit test). Each real sample is about 15–16 KB (entity HTML plus SVG). The `data` payload alone (no envelope) measured 108,239 bytes on the dev split with 3 corpus and 4 synthetic samples, i.e. 14 markup items (schema budget 600,000). The size of the built `site/data/spacy_stats.json` (full corpus, with envelope) is a different number, reported per file in `build_info.json`.
+* [MEASURED, 2026-12-04] Text is HTML-escaped in both styles (`<script>` becomes `&lt;script&gt;`), and no `style=` attribute remains (unit test). Each real sample is about 15–16 KB (entity HTML plus SVG). The `data` payload alone (no envelope) measured 108,239 bytes on the dev split with 3 corpus and 4 synthetic samples, i.e. 14 markup items (schema budget 600,000). The built `site/data/spacy_stats.json` (full corpus, with envelope) is **108,755 bytes** (11,029 gzip; budget 600,000; `build_info.json` `files`), with 14 markup items, 8 of them synthetic.
 
 ### 2.6 Throughput [MEASURED]
 
@@ -100,11 +102,29 @@ Command: `python -m nlp.spacy_layer throughput data/raw/snapshot-2026-12-04.json
 | `n_process=1` | 2 | 48.7, 49.9 | 9,622, 9,860 |
 | `n_process=2` | 1 | 89.5 | 17,694 |
 
-Model load: 0.39 s. Output with `n_process=2` was byte-identical to `n_process=1` on 300 dev records. In the build, the spaCy stage measured **34.8 s** for 3,638 records with `n_process = 2` (`reports/build-report.md`, 2026-12-04; stage timings vary between builds, see `build_info.json` `durations` for the current build). This is slower than the synthetic 63–77 docs/s in `docs/spacy-research.md` §2.11, because real abstracts are longer and the layer also extracts claims, concepts and counts.
+Model load: 0.39 s. Output with `n_process=2` was byte-identical to `n_process=1` on 300 dev records. In the published build the spaCy stage (`analysis_spacy`) measured **33.6 s** for 3,555 records with `n_process = 2` (`build_info.json` `durations`, build 2026-12-04T07:56:48Z). An earlier build measured 34.8 s for 3,638 records (`reports/build-report.md`); stage times vary between builds. This is slower than the synthetic 63–77 docs/s in `docs/spacy-research.md` §2.11, because real abstracts are longer and the layer also extracts claims, concepts and counts.
 
-### 2.7 Corpus-level descriptive counts (dev split, for orientation only) [MEASURED]
+### 2.7 Corpus-level descriptive counts (published corpus and dev split; descriptive only) [MEASURED]
 
-For the 3,638 published records, the published full-corpus figure is in `site/data/spacy_stats.json`; it was not copied here because `site/data/` was being rebuilt during this revision (2026-12-04) (`categories`, `top_entities`).
+**Published full corpus** [MEASURED; `site/data/spacy_stats.json` and `site/data/build_info.json`, build 2026-12-04T07:56:48Z, n = 3,555 records], from `categories` (records with ≥ 1 mention / mentions):
+
+| Category | Records | Mentions |
+|---|---|---|
+| ai_systems | 3,162 | 18,128 |
+| educational_institutions | 54 | 58 |
+| educational_technologies | 492 | 916 |
+| generative_ai_models | 1,633 | 7,553 |
+| learning_outcomes | 1,873 | 5,297 |
+| policy_frameworks | 85 | 120 |
+| research_datasets | 197 | 407 |
+| research_methodologies | 2,119 | 5,233 |
+| researchers | 608 | 1,390 |
+| student_populations | 1,827 | 4,027 |
+| universities | 258 | 358 |
+
+`researchers` is the noisy PERSON-type span count (counted only, never listed; §5). Ruler share of emitted entities (`source_counts`): ruler 41,681 vs NER 9,450, i.e. **81.5%**. `artificial_intelligence` appears in 2,982 of 3,555 records (15,754 mentions, `top_entities`).
+
+The development figures below were measured earlier on the dev split and are kept for traceability.
 
 These counts come from `corpus_spacy_stats` on the 2,337 dev abstracts. Records with ≥ 1 mention:
 
@@ -156,7 +176,7 @@ Tests: `.venv/bin/python -m pytest -q tests/unit/test_spacy_layer.py` and `node 
 * **OntoNotes accuracy does not transfer.** The published `en_core_web_sm` figures (ents_F 0.8433, LAS 0.8992; `docs/spacy-research.md`) are OntoNotes news/web numbers and say nothing about academic abstracts. Per-label P/R/F1 on this corpus now exist: held-out benchmark (n = 80 records, AI-assisted reference labels, not human gold) in `site/data/evaluation.json` `components[entities].per_label` and `reports/nlp-evaluation.md` (Updated 2026-12-04 by Meta, audit MA-011: was "No P/R/F1 on this corpus exists yet"). Every custom label needs a measured P/R/F1 from Validation's held-out benchmark (`site/data/evaluation.json`) before any accuracy is shown.
 * **PERSON is counted, never shown.** Researcher names are personal data (ADR-0005). PERSON spans, and ORG spans containing "et al.", are only counted. NER still labels some author surnames as `ORG` (for example single surnames cited in method sentences) and some non-names as PERSON (Likert, Cronbach and non-English words were seen in the dev split). The count is therefore a noisy count of name-like spans, not a count of researchers, and consumers must not list `other_org` texts as institutions.
 * **Claims are surface phrasing, not causal evidence.** A triple says how a sentence is worded. It does not say whether the claim is true, what the design was, or how large any effect is. Do not aggregate claims into "N papers show AI improves X". Negation scope beyond the verb or matrix clause, comparisons ("than controls") and most attribution are not modelled. The fallback can attach the wrong object in long sentences. Claim precision is not yet measured.
-* **Generic terms dominate counts.** `artificial_intelligence` appears in 1,880 of 2,337 dev records (for all 3,638 published records, see `top_entities` in `site/data/spacy_stats.json`) and partly reflects the search query. It is flagged `generic` in `entity_kinds.json`.
+* **Generic terms dominate counts.** `artificial_intelligence` appears in 2,982 of 3,555 published records (`top_entities`; 1,880 of 2,337 on the dev split) and partly reflects the search query. It is flagged `generic` in `entity_kinds.json`.
 * **Gazetteer coverage.** Patterns were written from the task's term list, the skill examples and a dev-split error analysis (no benchmark records). New AI product names appear constantly, and forms such as "GPT-4-based" (one spaCy token) are missed. Bare `survey`, `interview`, `retention` and `achievement` can over-match.
 * **The ORG subtype is rule-based** and keyword-driven. A "Graduate School of Education" without a university keyword becomes `educational_institution`. ROR-based institution data from OpenAlex (ADR-0005) remains the authoritative source for institutions.
 * **Non-English text** in the dev split (for example Indonesian sentences) produces NER noise. Language filtering is upstream (Curator).

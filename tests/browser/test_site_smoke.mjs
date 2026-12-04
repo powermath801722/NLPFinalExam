@@ -371,7 +371,8 @@ for (const { w, h } of WIDTHS) {
   await check("P10-02 conflicts: no counts in column headings or aria-labels (as built)", async () => {
     await goto(page, "/evidence");
     const heads = await page.locator(".conflict__col h3").allTextContents();
-    const labels = [];
+    // MA-017: keep querying aria-labels on the columns and their headings (null treated as empty), so a re-added counted label fails
+    const labels = (await page.locator(".conflict__col, .conflict__col h3").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") || "")));
     assert.ok(heads.length >= 1 || CONFLICTS.groups.length === 0, "conflict columns rendered");
     for (const t of [...heads, ...labels]) assert.ok(!/\d/.test(t), "no digit in a direction heading or aria-label");
   });

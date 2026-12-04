@@ -22,8 +22,31 @@
     "design_rules": "1.0",
     "taxonomy": "1.0"
    }
+  },
+  {
+   "date": "2026-12-04",
+   "gold_sha256": "b94cb0f6752d0455c5e19d3f86f910a01983c5e942b81227b7c366bf945d84d0",
+   "label": "run 3: inclusion_criteria v1.1 language check (2 non-English benchmark records left the map)",
+   "pre_declared_tables": {
+    "primary": "all 80 frozen records; out-of-map records scored as empty predictions",
+    "secondary": "76 in-map records with predictions"
+   },
+   "predictions_file": "build/predictions/benchmark_predictions.json (latest build, 2026-12-04 07:56)",
+   "predictions_sha256": "f4bd1383810c6382aa63172392042595db5eaa440445a4ef16bceecd2e182114",
+   "reason": "inclusion_criteria v1.1 build-time English-language check (rules A+B) removed W7216583169 and W7217592056 from the map (3,638 -> 3,555 records); criterion enforcement, not tuning",
+   "run": 3,
+   "scorer_commit": "dc6c5ad6eca29ffba0f96d483093b8fa29560a98",
+   "scorer_sha256": "1b8f889e941366c3a75f9a198bf6860f8977a0f699f59db66fa1e2572aeb6e5c",
+   "scorer_uncommitted_changes": [],
+   "spec_versions": {
+    "claim_cues": "1.0.1",
+    "design_rules": "1.0",
+    "inclusion_criteria": "1.1",
+    "taxonomy": "1.0"
+   },
+   "used_for_tuning": false
   }
  ],
- "runs": 2,
+ "runs": 3,
  "used_for_tuning": false
 }
