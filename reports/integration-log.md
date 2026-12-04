@@ -727,3 +727,9 @@ No agents were editing during this run.
 - Decision 9: cumulative licensing test with a 20-word window and titles excluded by path; 0 over budget, no data change.
 - Tests: **`pytest -q` 844 passed, 0 failed, 1 skipped**. `python -m pipeline.verify` OK. `tests/unit/test_verify.py` shows verify fails on 6 kinds of tampering.
 - Decision 7 (dev history rewrite) is left pending the lead's explicit choice of option.
+
+### Decision 7: dev-branch history rewritten, 2026-12-04
+- The lead chose to rewrite. Removed `pass_b.jsonl` and `pilot_pass_a.jsonl` (the only files in git history that carried abstract text) from all 103 commits with `git filter-branch --index-filter`, then force-pushed with lease.
+- Final tree byte-identical; 0 commits reference either file on origin.
+- Commit signatures were dropped, so all ids changed. `main` is unaffected.
+- GitHub may keep the old objects reachable by SHA until its garbage collection. A full purge needs GitHub Support.
