@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/flow.schema.json",
+  "title": "Record selection flow (PRISMA 2020-style layout, not a PRISMA review)",
+  "description": "Counts from identification to inclusion, computed from record statuses, with the verbatim statement that EDUINTEL is not a PRISMA-compliant systematic review. Arithmetic checks are enforced by the build.",
+  "x-eduintel": {
+    "file": "site/data/flow.json",
+    "budget_bytes": 50000,
+    "content_owner": "methodology-expert (counts: dataset-expert)",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/methods.js (Research Methodology Explorer), views/methodology.js, views/dashboard.js",
+    "load": "on entering those views",
+    "schema_version": "1.1.0"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/flow"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layout_basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "honesty_statement": {
+          "type": "string",
+          "pattern": "EDUINTEL is not a PRISMA-compliant systematic review"
+        },
+        "generated_from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identification": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "source": {
+                    "$ref": "_envelope.schema.json#/$defs/source"
+                  },
+                  "query_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1
+                  },
+                  "retrieved_at": {
+                    "$ref": "_envelope.schema.json#/$defs/datetime"
+                  },
+                  "reported_total": {
+                    "anyOf": [
+                      {
+                        "$ref": "_envelope.schema.json#/$defs/count"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "records_retrieved": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  }
+                },
+                "required": [
+                  "query_ids",
+                  "records_retrieved",
+                  "reported_total",
+                  "retrieved_at",
+                  "source"
+                ]
+              }
+            },
+            "records_identified": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "removed_before_screening": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "propertyNames": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "description": "e.g. duplicates_doi, duplicates_title, missing_abstract, retracted."
+            }
+          },
+          "required": [
+            "records_identified",
+            "removed_before_screening",
+            "sources"
+          ]
+        },
+        "screening": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "type": "string",
+              "minLength": 1
+            },
+            "records_screened": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "excluded": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "propertyNames": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              }
+            },
+            "relevance_threshold_tau": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "borderline_flagged": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "stages": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Optional (since 1.1.0): the screening stages in order. 'excluded' above stays the union over stages; the build checks that each key of 'excluded' equals the sum of that key over stages.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "$ref": "_envelope.schema.json#/$defs/snake_id"
+                  },
+                  "applied_by": {
+                    "enum": [
+                      "acquisition",
+                      "build"
+                    ],
+                    "description": "pipeline.acquisition (developer machine) or pipeline.build."
+                  },
+                  "applies_to": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "_envelope.schema.json#/$defs/source"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "method": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "records_screened": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "excluded": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "propertyNames": {
+                      "$ref": "_envelope.schema.json#/$defs/snake_id"
+                    }
+                  }
+                },
+                "required": [
+                  "applied_by",
+                  "applies_to",
+                  "excluded",
+                  "id",
+                  "method",
+                  "records_screened"
+                ]
+              }
+            }
+          },
+          "required": [
+            "borderline_flagged",
+            "excluded",
+            "method",
+            "records_screened",
+            "relevance_threshold_tau"
+          ]
+        },
+        "included": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "records_in_map": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "classified_to_at_least_one_category": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "design_confidence_medium_or_high": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            }
+          },
+          "required": [
+            "classified_to_at_least_one_category",
+            "design_confidence_medium_or_high",
+            "records_in_map"
+          ]
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "propertyNames": {
+            "$ref": "_envelope.schema.json#/$defs/snake_id"
+          },
+          "description": "Display label for every count key used above."
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rule": {
+                "type": "string",
+                "minLength": 1
+              },
+              "passed": {
+                "const": true
+              }
+            },
+            "required": [
+              "passed",
+              "rule"
+            ]
+          },
+          "description": "Arithmetic checks; the build fails before writing if any fails."
+        }
+      },
+      "required": [
+        "checks",
+        "generated_from",
+        "honesty_statement",
+        "identification",
+        "included",
+        "labels",
+        "layout_basis",
+        "screening"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/flow",
+      "schema_version": "1.1.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "source metadata",
+          "rule-based classifier"
+        ]
+      },
+      "data": {
+        "layout_basis": "PRISMA 2020 flow diagram layout (Identification -> Screening -> Included)",
+        "honesty_statement": "This diagram follows the layout of the PRISMA 2020 flow diagram. EDUINTEL is not a PRISMA-compliant systematic review.",
+        "generated_from": "record status fields; never hand-edited",
+        "identification": {
+          "sources": [
+            {
+              "source": "openalex",
+              "query_ids": [
+                "oa-core-v1"
+              ],
+              "retrieved_at": "2026-12-05T09:00:00Z",
+              "reported_total": null,
+              "records_retrieved": 2
+            }
+          ],
+          "records_identified": 2,
+          "removed_before_screening": {
+            "retracted": 1
+          }
+        },
+        "screening": {
+          "method": "automated, rule-based, title and abstract only",
+          "records_screened": 1,
+          "excluded": {},
+          "relevance_threshold_tau": null,
+          "borderline_flagged": 0,
+          "stages": [
+            {
+              "id": "metadata_rules",
+              "applied_by": "acquisition",
+              "applies_to": [
+                "openalex"
+              ],
+              "method": "automated metadata rules",
+              "records_screened": 1,
+              "excluded": {}
+            }
+          ]
+        },
+        "included": {
+          "records_in_map": 1,
+          "classified_to_at_least_one_category": 1,
+          "design_confidence_medium_or_high": 0
+        },
+        "labels": {
+          "retracted": "Retracted (removed before screening)"
+        },
+        "checks": [
+          {
+            "rule": "records_identified == sum(sources[].records_retrieved)",
+            "passed": true
+          },
+          {
+            "rule": "screening.excluded[k] == sum(stages[].excluded[k]) for every k",
+            "passed": true
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

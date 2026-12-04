@@ -1,0 +1,47 @@
+{
+  "nltk_version": "3.9.4",
+  "note": "NLTK data packages are not versioned with the library; these zips are vendored and checksummed. English only for punkt_tab and stopwords.",
+  "packages": {
+    "punkt_tab": {
+      "bytes": 102846,
+      "members": [
+        "punkt_tab/",
+        "punkt_tab/README",
+        "punkt_tab/english/",
+        "punkt_tab/english/abbrev_types.txt",
+        "punkt_tab/english/collocations.tab",
+        "punkt_tab/english/ortho_context.tab",
+        "punkt_tab/english/sent_starters.txt"
+      ],
+      "path": "tokenizers/punkt_tab.zip",
+      "sha256": "5133bbf79c50682894d7228b8caa969de1b65830bac6d105903bd4543f527a7f",
+      "upstream_zip_bytes": 4319076,
+      "upstream_zip_sha256": "e57f64187974277726a3417ca6f181ec5403676c717672eef6a748a7b20e0106"
+    },
+    "stopwords": {
+      "bytes": 1173,
+      "members": [
+        "stopwords/",
+        "stopwords/README",
+        "stopwords/english"
+      ],
+      "path": "corpora/stopwords.zip",
+      "sha256": "512cdc1e7fc91dd106695be68af9b3a08a8a15c174531f126c61dc165bb9ebb2",
+      "upstream_zip_bytes": 37733,
+      "upstream_zip_sha256": "48c0e52d8b52546e827f53761fb30300c0ab94f70660d28bd65ba0a86270946b"
+    },
+    "vader_lexicon": {
+      "bytes": 90424,
+      "members": [
+        "vader_lexicon/",
+        "vader_lexicon/vader_lexicon.txt"
+      ],
+      "path": "sentiment/vader_lexicon.zip",
+      "sha256": "b977bdf34074ac385e3587345a5156c880d502492e44af3e44fdd89041cc324b",
+      "upstream_zip_bytes": 90486,
+      "upstream_zip_sha256": "8adba4294eef3964d820bf655e37e61bdc3a341994356af59b74fb3b4a36ce5c"
+    }
+  },
+  "provisioned_on": "2026-12-04",
+  "source": "nltk.download() from the NLTK data index (https://www.nltk.org/nltk_data/)"
+}

@@ -1,0 +1,1090 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/evaluation.schema.json",
+  "title": "NLP evaluation on the held-out benchmark",
+  "description": "P/R/F1 with support n, CIs, confusion data, agreement, label provenance and error examples per component; optional overlap view, entity label confusion, canonical-id agreement, exclusion counts and a dataset_quality block. The only source of accuracy numbers in the app (CLAUDE.md section 9). AI-assisted labels must carry the text 'AI-assisted reference labels, not human gold'.",
+  "x-eduintel": {
+    "file": "site/data/evaluation.json",
+    "budget_bytes": 500000,
+    "content_owner": "nlp-evaluator",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/methodology.js (NLP Methodology & Validation), accuracy notes in other views",
+    "load": "on entering the view",
+    "schema_version": "1.2.0"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/evaluation"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "benchmark": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "split": {
+              "const": "benchmark"
+            },
+            "n_docs": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "frozen_sha256": {
+              "anyOf": [
+                {
+                  "$ref": "_envelope.schema.json#/$defs/sha256"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "n_benchmark_runs": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Times the benchmark has been scored (ADR-0004)."
+            },
+            "dev_benchmark_disjoint": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "dev_benchmark_disjoint",
+            "frozen_sha256",
+            "n_benchmark_runs",
+            "n_docs",
+            "split"
+          ]
+        },
+        "definitions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "p": {
+              "type": "string",
+              "minLength": 1
+            },
+            "r": {
+              "type": "string",
+              "minLength": 1
+            },
+            "f1": {
+              "type": "string",
+              "minLength": 1
+            },
+            "macro_f1": {
+              "type": "string",
+              "minLength": 1
+            },
+            "support": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "f1",
+            "macro_f1",
+            "p",
+            "r",
+            "support"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "component": {
+                "enum": [
+                  "entities",
+                  "taxonomy",
+                  "study_design",
+                  "sentence_roles",
+                  "hedges",
+                  "negation",
+                  "boosters",
+                  "causal_language",
+                  "finding_direction"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "evaluated",
+                  "not_yet_evaluated"
+                ]
+              },
+              "system": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unit": {
+                "enum": [
+                  "span",
+                  "document",
+                  "sentence"
+                ]
+              },
+              "match": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "exact",
+                      "overlap"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "n_docs": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "n_items": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "overall": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "p": {
+                        "anyOf": [
+                          {
+                            "$ref": "_envelope.schema.json#/$defs/share"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "0-1; null when undefined (zero denominator)."
+                      },
+                      "r": {
+                        "anyOf": [
+                          {
+                            "$ref": "_envelope.schema.json#/$defs/share"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "0-1; null when undefined (zero denominator)."
+                      },
+                      "f1": {
+                        "anyOf": [
+                          {
+                            "$ref": "_envelope.schema.json#/$defs/share"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "0-1; null when undefined (zero denominator)."
+                      },
+                      "tp": {
+                        "$ref": "_envelope.schema.json#/$defs/count"
+                      },
+                      "fp": {
+                        "$ref": "_envelope.schema.json#/$defs/count"
+                      },
+                      "fn": {
+                        "$ref": "_envelope.schema.json#/$defs/count"
+                      },
+                      "support": {
+                        "$ref": "_envelope.schema.json#/$defs/count"
+                      }
+                    },
+                    "required": [
+                      "f1",
+                      "fn",
+                      "fp",
+                      "p",
+                      "r",
+                      "support",
+                      "tp"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "macro_f1": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/share"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "0-1; null when undefined (zero denominator)."
+              },
+              "per_label": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "p": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/share"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "0-1; null when undefined (zero denominator)."
+                    },
+                    "r": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/share"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "0-1; null when undefined (zero denominator)."
+                    },
+                    "f1": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/share"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "0-1; null when undefined (zero denominator)."
+                    },
+                    "tp": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "fp": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "fn": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "support": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    }
+                  },
+                  "required": [
+                    "f1",
+                    "fn",
+                    "fp",
+                    "label",
+                    "p",
+                    "r",
+                    "support",
+                    "tp"
+                  ]
+                }
+              },
+              "ci95": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "metric": {
+                        "enum": [
+                          "f1",
+                          "macro_f1",
+                          "accuracy"
+                        ]
+                      },
+                      "lo": {
+                        "$ref": "_envelope.schema.json#/$defs/share"
+                      },
+                      "hi": {
+                        "$ref": "_envelope.schema.json#/$defs/share"
+                      },
+                      "method": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "n_boot": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "seed": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "hi",
+                      "lo",
+                      "method",
+                      "metric",
+                      "n_boot",
+                      "seed"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "confusion": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "labels": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "matrix": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "_envelope.schema.json#/$defs/count"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "labels",
+                      "matrix"
+                    ],
+                    "description": "matrix[i][j] = gold labels[i] predicted as labels[j]."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "agreement": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "metric": {
+                        "enum": [
+                          "cohen_kappa",
+                          "span_f1"
+                        ]
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": -1,
+                            "maximum": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "n": {
+                        "$ref": "_envelope.schema.json#/$defs/count"
+                      },
+                      "between": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "between",
+                      "metric",
+                      "n",
+                      "value"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "label_provenance": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "human",
+                      "ai_assisted",
+                      "human_checked_ai_assisted"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "human_spot_check_n": {
+                    "anyOf": [
+                      {
+                        "$ref": "_envelope.schema.json#/$defs/count"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "human_spot_check_n",
+                  "kind",
+                  "text"
+                ]
+              },
+              "benchmark_used_for_tuning": {
+                "type": "boolean"
+              },
+              "error_examples": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "record_id": {
+                      "$ref": "_envelope.schema.json#/$defs/record_id"
+                    },
+                    "kind": {
+                      "enum": [
+                        "fp",
+                        "fn",
+                        "confusion"
+                      ]
+                    },
+                    "level": {
+                      "enum": [
+                        "span",
+                        "sentence",
+                        "document"
+                      ],
+                      "description": "Optional; document-level errors have no offsets."
+                    },
+                    "gold": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "predicted": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "start": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/count"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "end": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/count"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Short excerpt (or the title for document-level errors); counts toward the restricted-tier display budget."
+                    }
+                  },
+                  "required": [
+                    "record_id",
+                    "kind",
+                    "gold",
+                    "predicted",
+                    "text"
+                  ]
+                },
+                "maxItems": 400,
+                "description": "Up to 20 per label, from the benchmark run, with record ids."
+              },
+              "overlap": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "overall": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "p": {
+                            "anyOf": [
+                              {
+                                "$ref": "_envelope.schema.json#/$defs/share"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "0-1; null when undefined (zero denominator)."
+                          },
+                          "r": {
+                            "anyOf": [
+                              {
+                                "$ref": "_envelope.schema.json#/$defs/share"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "0-1; null when undefined (zero denominator)."
+                          },
+                          "f1": {
+                            "anyOf": [
+                              {
+                                "$ref": "_envelope.schema.json#/$defs/share"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "0-1; null when undefined (zero denominator)."
+                          },
+                          "tp": {
+                            "$ref": "_envelope.schema.json#/$defs/count"
+                          },
+                          "fp": {
+                            "$ref": "_envelope.schema.json#/$defs/count"
+                          },
+                          "fn": {
+                            "$ref": "_envelope.schema.json#/$defs/count"
+                          },
+                          "support": {
+                            "$ref": "_envelope.schema.json#/$defs/count"
+                          }
+                        },
+                        "required": [
+                          "f1",
+                          "fn",
+                          "fp",
+                          "p",
+                          "r",
+                          "support",
+                          "tp"
+                        ]
+                      },
+                      "macro_f1": {
+                        "anyOf": [
+                          {
+                            "$ref": "_envelope.schema.json#/$defs/share"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "0-1; null when undefined (zero denominator)."
+                      },
+                      "per_label": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "label": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "p": {
+                              "anyOf": [
+                                {
+                                  "$ref": "_envelope.schema.json#/$defs/share"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "0-1; null when undefined (zero denominator)."
+                            },
+                            "r": {
+                              "anyOf": [
+                                {
+                                  "$ref": "_envelope.schema.json#/$defs/share"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "0-1; null when undefined (zero denominator)."
+                            },
+                            "f1": {
+                              "anyOf": [
+                                {
+                                  "$ref": "_envelope.schema.json#/$defs/share"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "0-1; null when undefined (zero denominator)."
+                            },
+                            "tp": {
+                              "$ref": "_envelope.schema.json#/$defs/count"
+                            },
+                            "fp": {
+                              "$ref": "_envelope.schema.json#/$defs/count"
+                            },
+                            "fn": {
+                              "$ref": "_envelope.schema.json#/$defs/count"
+                            },
+                            "support": {
+                              "$ref": "_envelope.schema.json#/$defs/count"
+                            }
+                          },
+                          "required": [
+                            "f1",
+                            "fn",
+                            "fp",
+                            "label",
+                            "p",
+                            "r",
+                            "support",
+                            "tp"
+                          ]
+                        }
+                      },
+                      "ci95": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "metric": {
+                                "enum": [
+                                  "f1",
+                                  "macro_f1",
+                                  "accuracy"
+                                ]
+                              },
+                              "lo": {
+                                "$ref": "_envelope.schema.json#/$defs/share"
+                              },
+                              "hi": {
+                                "$ref": "_envelope.schema.json#/$defs/share"
+                              },
+                              "method": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "n_boot": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "seed": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "hi",
+                              "lo",
+                              "method",
+                              "metric",
+                              "n_boot",
+                              "seed"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "overall"
+                    ],
+                    "description": "Optional secondary span view (same label, at least one shared character). Never replaces the exact view in `overall`."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "label_confusion": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "gold": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "predicted": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "n": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    }
+                  },
+                  "required": [
+                    "gold",
+                    "n",
+                    "predicted"
+                  ]
+                },
+                "description": "Optional: entity label confusion on overlapping spans (gold label vs predicted label)."
+              },
+              "canonical_id_agreement": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "n_exact_spans_with_gold_id": {
+                        "$ref": "_envelope.schema.json#/$defs/count"
+                      },
+                      "n_same_id": {
+                        "$ref": "_envelope.schema.json#/$defs/count"
+                      },
+                      "share": {
+                        "anyOf": [
+                          {
+                            "$ref": "_envelope.schema.json#/$defs/share"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "0-1; null when undefined (zero denominator)."
+                      }
+                    },
+                    "required": [
+                      "n_exact_spans_with_gold_id",
+                      "n_same_id",
+                      "share"
+                    ],
+                    "description": "Optional: share of exact-match entity spans whose canonical EntityRuler id equals the gold id."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "excluded": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "_envelope.schema.json#/$defs/snake_id"
+                },
+                "additionalProperties": {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                "description": "Optional: items excluded from scoring, by reason (e.g. unsure, unaligned, null_gold, missing_prediction)."
+              }
+            },
+            "required": [
+              "component",
+              "status",
+              "system",
+              "unit",
+              "match",
+              "n_docs",
+              "n_items",
+              "overall",
+              "macro_f1",
+              "per_label",
+              "ci95",
+              "confusion",
+              "agreement",
+              "label_provenance",
+              "benchmark_used_for_tuning",
+              "error_examples"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "label_provenance": {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "ai_assisted",
+                            "human_checked_ai_assisted"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "label_provenance": {
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "pattern": "AI-assisted reference labels, not human gold"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "evaluated"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "overall": {
+                      "type": "object"
+                    },
+                    "n_docs": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Sorted by component."
+        },
+        "dataset_quality": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "n_records": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "completeness": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/share"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "description": "Share of records with each field present (e.g. abstract, doi, year, title, venue)."
+            },
+            "missing_metadata": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/share"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "description": "Share of records missing each field."
+            },
+            "duplicate_rate": {
+              "anyOf": [
+                {
+                  "$ref": "_envelope.schema.json#/$defs/share"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Duplicates removed / records identified (dedup_log)."
+            },
+            "n_duplicates_removed": {
+              "anyOf": [
+                {
+                  "$ref": "_envelope.schema.json#/$defs/count"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "n_retracted": {
+              "$ref": "_envelope.schema.json#/$defs/count"
+            },
+            "by_source": {
+              "type": "array",
+              "items": {
+                "$ref": "_envelope.schema.json#/$defs/keyed_count"
+              }
+            }
+          },
+          "required": [
+            "n_records",
+            "completeness",
+            "missing_metadata",
+            "duplicate_rate",
+            "n_retracted"
+          ],
+          "description": "Optional: dataset quality measured directly on the snapshot (not a benchmark)."
+        },
+        "spec_versions": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "Since 1.2.0. Rule and spec versions the scored predictions were made with (e.g. claim_cues, design_rules, taxonomy, entity patterns), copied from the frozen evaluation result. If they differ from build_info.data.spec_versions, the methodology view states that the published metrics describe the older rules (audit P10-14).",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "benchmark",
+        "definitions",
+        "components"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/evaluation",
+      "schema_version": "1.2.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "benchmark scoring",
+          "source metadata"
+        ]
+      },
+      "data": {
+        "benchmark": {
+          "split": "benchmark",
+          "n_docs": 0,
+          "frozen_sha256": null,
+          "n_benchmark_runs": 0,
+          "dev_benchmark_disjoint": true
+        },
+        "definitions": {
+          "p": "TP / (TP + FP)",
+          "r": "TP / (TP + FN)",
+          "f1": "2PR / (P + R)",
+          "macro_f1": "unweighted mean of per-label F1",
+          "support": "number of gold items for the label"
+        },
+        "components": [
+          {
+            "component": "study_design",
+            "status": "not_yet_evaluated",
+            "system": "rule-based design classifier",
+            "unit": "document",
+            "match": null,
+            "n_docs": null,
+            "n_items": null,
+            "overall": null,
+            "macro_f1": null,
+            "per_label": [],
+            "ci95": null,
+            "confusion": null,
+            "agreement": null,
+            "label_provenance": {
+              "kind": "ai_assisted",
+              "text": "AI-assisted reference labels, not human gold",
+              "human_spot_check_n": null
+            },
+            "benchmark_used_for_tuning": false,
+            "error_examples": []
+          }
+        ],
+        "dataset_quality": {
+          "n_records": 1,
+          "completeness": {
+            "abstract": 1.0,
+            "doi": 1.0
+          },
+          "missing_metadata": {
+            "venue": 0.0
+          },
+          "duplicate_rate": 0.0,
+          "n_duplicates_removed": 0,
+          "n_retracted": 0,
+          "by_source": [
+            {
+              "key": "openalex",
+              "n": 1
+            }
+          ]
+        },
+        "spec_versions": {
+          "claim_cues": "claim_cues v1.0.0",
+          "design_rules": "design_rules v1.0",
+          "taxonomy": "taxonomy v1.0"
+        }
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

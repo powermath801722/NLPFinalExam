@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUINTEL: AI in Education research map</title>
+  <meta name="description" content="EDUINTEL is a descriptive research map of the academic literature on AI in education, built with NLTK and spaCy. It is not a systematic review.">
+  <meta name="color-scheme" content="light">
+  <!-- Mirrors the CSP measured with Pyodide 314.0.8 (docs/browser-analysis.md section 6). The Netlify header is authoritative
+       and must also be set on /js/pyodide-worker.mjs; a meta CSP does not govern the module worker. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'self'">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/charts.css">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" id="skip-link">Skip to main content</a>
+  <div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="site-header" role="banner">
+    <div class="site-header__inner">
+      <a class="brand" href="#/">
+        <span class="brand__name">EDUINTEL</span>
+        <span class="brand__tag">AI in Education: Research, Evidence, Impact &amp; Ethics Intelligence</span>
+      </a>
+      <nav class="header-links" aria-label="Quick links">
+        <a href="#/resources">Resources</a>
+        <a href="#/privacy">Privacy</a>
+      </nav>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" hidden>Menu: 18 sections</button>
+    </div>
+    <p class="map-banner">A descriptive research map, not a systematic review. It reports what abstracts in this corpus say, not whether any intervention works. The corpus is a seeded sample of indexed literature, not a census.</p>
+  </header>
+
+  <div class="layout">
+    <nav class="site-nav" id="site-nav" aria-label="Sections"></nav>
+    <main id="main" class="main" tabindex="-1">
+      <p class="loading" role="status">Loading EDUINTEL…</p>
+      <noscript><p class="note note--error">EDUINTEL needs JavaScript to show the research map. No data leaves your device and nothing is tracked.</p></noscript>
+    </main>
+  </div>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="site-footer__inner" id="site-footer"></div>
+  </footer>
+</body>
+</html>

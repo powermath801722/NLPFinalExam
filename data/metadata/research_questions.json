@@ -1,0 +1,121 @@
+{
+  "version": "research questions v1.0",
+  "date": "2026-12-04",
+  "owner": "academic-research (Scholar)",
+  "taxonomy_version": "taxonomy v1.0",
+  "scope_statement": "EDUINTEL is a descriptive research map of a seeded sample of indexed, English-language titles and abstracts (OpenAlex primary, ERIC supplement, 2015-2026; ADR-0003). Every question below is answered descriptively about THIS corpus. None is answered about 'the literature' as a whole, and none asks whether an AI intervention works.",
+  "wording_rules": [
+    "Write 'N records in this corpus are tagged X' or 'N records mention X', never 'research shows X'.",
+    "Write 'associated with' for relations; write 'the authors report' for findings and 'the authors interpret' for interpretations.",
+    "Gap cells are 'potential gaps in this corpus, requiring human verification'.",
+    "Counts are records, not studies, participants or effects; multi-label records count once in each of their categories."
+  ],
+  "data_file_note": "site/data file names are the planned names used in the skills and ADR-0001; the binding names and shapes are the Architect's schemas in schemas/.",
+  "questions": [
+    {
+      "id": "RQ1",
+      "question": "Which of the 18 taxonomy categories do the records in this corpus address, how many records does each category have, at what classifier confidence, and how many records remain unclassified?",
+      "sections": ["executive_research_dashboard", "research_explorer", "evidence_landscape"],
+      "data": ["per-record categories with cues and confidence (rule-based classifier, taxonomy v1.0)", "site/data/build_info.json (snapshot date, corpus size, taxonomy version)"],
+      "methods": ["rule-based classifier (spaCy tokens and lemmas)"],
+      "cannot_answer": [
+        "Which topics matter most, or which are best supported: a count measures how often a category is addressed in this sample, not its importance or evidence strength.",
+        "How the whole literature is distributed: the corpus is a seeded per-year sample of two indexes, English only, abstracts only.",
+        "Exact category sizes: per-category precision and recall are 'not yet evaluated' until site/data/evaluation.json exists."
+      ]
+    },
+    {
+      "id": "RQ2",
+      "question": "How has the share of records in each category changed by publication year from 2015 to 2026, and how do the pre-2023 and 2023-onwards (generative-AI era) periods compare?",
+      "sections": ["temporal_research_trends", "executive_research_dashboard"],
+      "data": ["site/data/trends.json (counts and shares per year; 2026 marked partial; low-n years suppressed)", "per-record categories"],
+      "methods": ["rule-based classifier", "NLTK ConditionalFreqDist (shares by year)"],
+      "cannot_answer": [
+        "Why a share changed: shifts may reflect research interest, indexing coverage, abstract availability or vocabulary drift (e.g. new terms after ChatGPT) rather than topic change.",
+        "Future trends: no extrapolation.",
+        "Complete 2026 figures: the latest year is partial because of indexing lag."
+      ]
+    },
+    {
+      "id": "RQ3",
+      "question": "For each category, which study designs, populations and stated sample sizes appear in the abstracts?",
+      "sections": ["research_methodology_explorer", "evidence_landscape"],
+      "data": ["site/data/evidence_profiles.json (counts by design, population, sample-size band; descriptive)", "study-design labels (Method's specification)"],
+      "methods": ["rule-based classifier (taxonomy)", "rule-based classifier (study design, Method)", "spaCy (sample-size and population cues)"],
+      "cannot_answer": [
+        "The quality, risk of bias or certainty of any study or category: these need full texts and expert dual appraisal (docs/research-methodology.md §2.6).",
+        "Designs the abstract does not state: such records are 'unclassified' or 'not stated'.",
+        "Total participants: sample sizes are never summed across records."
+      ]
+    },
+    {
+      "id": "RQ4",
+      "question": "What do authors report, in their own words, about learner outcomes (learning achievement, knowledge retention, critical thinking, creativity, student engagement, motivation), in which reported directions, and against which comparison conditions?",
+      "sections": ["learning_outcomes_observatory", "critical_thinking_cognitive_outcomes", "evidence_landscape"],
+      "data": ["finding, interpretation and limitation sentences (claim layer, Evidence's specification)", "site/data/evidence_profiles.json (reported directions from finding sentences only)"],
+      "methods": ["rule-based classifier", "spaCy sentences and dependency cues", "NLTK hedge, booster and negation lexicons"],
+      "cannot_answer": [
+        "Whether AI improves (or harms) any learner outcome: reported directions are not effect sizes, and counting positive abstracts is vote counting.",
+        "How large any effect is: abstracts do not give consistent effect sizes or standard errors, and EDUINTEL does not extract them.",
+        "Whether positive findings are over-represented because of publication bias: the corpus cannot test for it."
+      ]
+    },
+    {
+      "id": "RQ5",
+      "question": "How are AI tutoring and personalized learning studied in this corpus: which AI systems are named, which outcomes they appear with, and which comparison conditions (human tutoring, conventional instruction, none stated) are reported?",
+      "sections": ["ai_tutoring_personalized_learning", "entity_relationship_knowledge_graph"],
+      "data": ["per-record categories (ai_tutoring, personalized_learning)", "spaCy EntityRuler AI-system and outcome entities", "site/data/graph.json (co-occurrence with supporting record ids)"],
+      "methods": ["rule-based classifier", "spaCy EntityRuler", "co-occurrence counts"],
+      "cannot_answer": [
+        "Whether AI tutors are as effective as human tutors: established meta-analyses address that question and are linked as syntheses to read first (docs/research-methodology.md §2.12); EDUINTEL does not re-estimate it.",
+        "Any causal link between a named system and an outcome: co-occurrence means 'mentioned together', not that one affects the other."
+      ]
+    },
+    {
+      "id": "RQ6",
+      "question": "What do records in this corpus address about teachers' work (productivity, workload) and about institutional governance of AI (policies, regulation, adoption)?",
+      "sections": ["teachers_institutional_impact", "researcher_institution_explorer"],
+      "data": ["per-record categories (teacher_productivity, teacher_workload, institutional_governance)", "population facet (teachers)", "institution and country aggregates (ADR-0005)"],
+      "methods": ["rule-based classifier", "spaCy population cues", "OpenAlex affiliation metadata"],
+      "cannot_answer": [
+        "Whether AI saves teachers time or reduces workload in practice.",
+        "Which institutions or researchers are 'leading': no rankings or per-person metrics (ADR-0005, CLAUDE.md §7).",
+        "What policies institutions actually have: most institutional policies are not journal articles and are outside the corpus."
+      ]
+    },
+    {
+      "id": "RQ7",
+      "question": "How often, in which designs and for which populations do records address ethical and social concerns: privacy, algorithmic bias, educational equity, accessibility and academic integrity?",
+      "sections": ["ethics_privacy_algorithmic_bias", "educational_equity_accessibility", "academic_integrity"],
+      "data": ["per-record categories", "site/data/evidence_profiles.json", "per-dimension retrieval counts and known-item recall (dataset report)"],
+      "methods": ["rule-based classifier", "rule-based classifier (study design)"],
+      "cannot_answer": [
+        "How common harms (privacy breaches, biased outputs, cheating) are in practice.",
+        "Whether these topics are under-studied in the wider literature: their vocabulary is varied and may be under-retrieved by the search strings (docs/research-methodology.md §5)."
+      ]
+    },
+    {
+      "id": "RQ8",
+      "question": "Which combinations of category, population and study design have few or no records in this corpus relative to expectation, and what future work do authors themselves name?",
+      "sections": ["research_gap_observatory"],
+      "data": ["site/data/gap_matrix.json (n, expected count, low-confidence share, artefact reasons, verification status)", "site/data/future_work.json (verbatim future-work sentences with citations)"],
+      "methods": ["rule-based classifier", "cross-tabulation with expected counts under independence", "future-work cue sentences (excluded from category scoring, collected as gap cues)"],
+      "cannot_answer": [
+        "Whether a gap exists in the literature: an empty or low cell is a potential gap in this corpus requiring human verification, and may be a retrieval, coverage or classifier artefact.",
+        "What should be researched next: authors' future-work sentences are their own recommendations, quoted, not EDUINTEL's."
+      ]
+    },
+    {
+      "id": "RQ9",
+      "question": "How accurately does the rule-based taxonomy classifier assign the 18 categories, per category, when scored against an independently annotated held-out benchmark?",
+      "sections": ["nlp_methodology_validation", "research_sources_resources"],
+      "data": ["site/data/evaluation.json (per-category precision, recall, F1, support; micro and macro F1; Hamming loss; benchmark run count)", "data/annotations/benchmark/FROZEN.json"],
+      "methods": ["benchmark scoring (Validation)", "Cohen's kappa between annotation passes"],
+      "cannot_answer": [
+        "Accuracy on records outside the benchmark sample distribution, or on full texts.",
+        "Reliable per-category accuracy for rare categories with very few benchmark positives: these are reported with their support and flagged.",
+        "Human-gold accuracy, if any pass is AI-assisted: then the labels are disclosed as 'AI-assisted reference labels, not human gold'."
+      ]
+    }
+  ]
+}

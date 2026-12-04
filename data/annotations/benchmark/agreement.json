@@ -1,0 +1,1301 @@
+{
+ "all_records": {
+  "entities": {
+   "canonical_id_agreement": {
+    "n_both_new_ids": 231,
+    "n_exact_matches": 1256,
+    "note": "ids prefixed 'new:' are free-text keys chosen by each annotator; differences between two new: ids are naming differences, not concept disagreements",
+    "same_id": 978,
+    "share_same": 0.7787
+   },
+   "exact": {
+    "ci95": {
+     "hi": 0.9253,
+     "lo": 0.884,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "seed": 13
+    },
+    "f1": 0.9042,
+    "only_a": 141,
+    "only_b": 125,
+    "per_label": {
+     "AI_SYSTEM": {
+      "f1": 0.9427,
+      "n_a": 612,
+      "n_b": 610
+     },
+     "DATASET": {
+      "f1": 0.8276,
+      "n_a": 16,
+      "n_b": 13
+     },
+     "EDU_TECH": {
+      "f1": 0.5909,
+      "n_a": 25,
+      "n_b": 19
+     },
+     "LEARNING_OUTCOME": {
+      "f1": 0.851,
+      "n_a": 211,
+      "n_b": 205
+     },
+     "ORG": {
+      "f1": 0.8525,
+      "n_a": 31,
+      "n_b": 30
+     },
+     "POLICY_FRAMEWORK": {
+      "f1": 0.4444,
+      "n_a": 6,
+      "n_b": 3
+     },
+     "POPULATION": {
+      "f1": 0.9233,
+      "n_a": 320,
+      "n_b": 319
+     },
+     "RESEARCH_METHOD": {
+      "f1": 0.8659,
+      "n_a": 176,
+      "n_b": 182
+     }
+    },
+    "tp": 1256
+   },
+   "exact_unlabelled_f1": 0.905,
+   "labels": [
+    "AI_SYSTEM",
+    "DATASET",
+    "EDU_TECH",
+    "LEARNING_OUTCOME",
+    "ORG",
+    "POLICY_FRAMEWORK",
+    "POPULATION",
+    "RESEARCH_METHOD"
+   ],
+   "n_docs": 80,
+   "n_spans_a": 1397,
+   "n_spans_b": 1381,
+   "overlap": {
+    "ci95": {
+     "hi": 0.952,
+     "lo": 0.9219,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "seed": 13
+    },
+    "f1": 0.9374,
+    "only_a": 95,
+    "only_b": 79,
+    "per_label": {
+     "AI_SYSTEM": {
+      "f1": 0.9804,
+      "n_a": 612,
+      "n_b": 610
+     },
+     "DATASET": {
+      "f1": 0.8966,
+      "n_a": 16,
+      "n_b": 13
+     },
+     "EDU_TECH": {
+      "f1": 0.5909,
+      "n_a": 25,
+      "n_b": 19
+     },
+     "LEARNING_OUTCOME": {
+      "f1": 0.8702,
+      "n_a": 211,
+      "n_b": 205
+     },
+     "ORG": {
+      "f1": 0.9836,
+      "n_a": 31,
+      "n_b": 30
+     },
+     "POLICY_FRAMEWORK": {
+      "f1": 0.4444,
+      "n_a": 6,
+      "n_b": 3
+     },
+     "POPULATION": {
+      "f1": 0.9452,
+      "n_a": 320,
+      "n_b": 319
+     },
+     "RESEARCH_METHOD": {
+      "f1": 0.905,
+      "n_a": 176,
+      "n_b": 182
+     }
+    },
+    "tp": 1302
+   }
+  },
+  "excluded_records": [],
+  "n_records": 80,
+  "sentences": {
+   "direction": {
+    "ci95": {
+     "hi": 0.9127,
+     "lo": 0.7486,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "n_undefined_resamples": 0,
+     "seed": 13
+    },
+    "confusion": {
+     "mixed": {
+      "mixed": 8,
+      "negative": 0,
+      "null": 0,
+      "positive": 0,
+      "unclear": 0
+     },
+     "negative": {
+      "mixed": 1,
+      "negative": 12,
+      "null": 0,
+      "positive": 1,
+      "unclear": 1
+     },
+     "null": {
+      "mixed": 0,
+      "negative": 0,
+      "null": 5,
+      "positive": 0,
+      "unclear": 0
+     },
+     "positive": {
+      "mixed": 0,
+      "negative": 0,
+      "null": 0,
+      "positive": 67,
+      "unclear": 0
+     },
+     "unclear": {
+      "mixed": 1,
+      "negative": 6,
+      "null": 0,
+      "positive": 7,
+      "unclear": 53
+     }
+    },
+    "kappa": 0.8401,
+    "n": 162,
+    "n_docs": 55,
+    "n_finding_a_only": 3,
+    "n_finding_b_only": 4,
+    "p_expected": 0.3436,
+    "p_observed": 0.8951,
+    "scope": "mapped sentences that both passes label 'finding'",
+    "undefined": false
+   },
+   "hedged": {
+    "ci95": {
+     "hi": 0.8853,
+     "lo": 0.7197,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "n_undefined_resamples": 0,
+     "seed": 13
+    },
+    "confusion": {
+     "False": {
+      "False": 605,
+      "True": 13
+     },
+     "True": {
+      "False": 4,
+      "True": 39
+     }
+    },
+    "kappa": 0.8073,
+    "n": 661,
+    "n_docs": 80,
+    "p_expected": 0.8665,
+    "p_observed": 0.9743,
+    "undefined": false
+   },
+   "mapping_kinds": {
+    "one_to_one": 661,
+    "other_sentence_spans_several_ref_sentences": 24,
+    "ref_sentence_split_in_other": 1
+   },
+   "n_mapped_one_to_one": 661,
+   "n_not_one_to_one": 25,
+   "n_sentences_a": 686,
+   "n_sentences_b": 675,
+   "negated": {
+    "ci95": {
+     "hi": 1.0,
+     "lo": 0.6961,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "n_undefined_resamples": 0,
+     "seed": 13
+    },
+    "confusion": {
+     "False": {
+      "False": 644,
+      "True": 3
+     },
+     "True": {
+      "False": 0,
+      "True": 12
+     }
+    },
+    "kappa": 0.8866,
+    "n": 659,
+    "n_docs": 80,
+    "p_expected": 0.9599,
+    "p_observed": 0.9954,
+    "undefined": false
+   },
+   "not_one_to_one": [
+    {
+     "end": 1307,
+     "record_id": "EJ1519046",
+     "start": 1211
+    },
+    {
+     "end": 1392,
+     "record_id": "EJ1519046",
+     "start": 1308
+    },
+    {
+     "end": 441,
+     "record_id": "W4385432609",
+     "start": 431
+    },
+    {
+     "end": 626,
+     "record_id": "W4385432609",
+     "start": 442
+    },
+    {
+     "end": 635,
+     "record_id": "W4385432609",
+     "start": 627
+    },
+    {
+     "end": 773,
+     "record_id": "W4385432609",
+     "start": 636
+    },
+    {
+     "end": 2016,
+     "record_id": "W4385432609",
+     "start": 1100
+    },
+    {
+     "end": 967,
+     "record_id": "W4399009513",
+     "start": 904
+    },
+    {
+     "end": 1088,
+     "record_id": "W4399009513",
+     "start": 968
+    },
+    {
+     "end": 674,
+     "record_id": "W4414153743",
+     "start": 670
+    },
+    {
+     "end": 744,
+     "record_id": "W4414153743",
+     "start": 675
+    },
+    {
+     "end": 2410,
+     "record_id": "W7168337838",
+     "start": 2315
+    },
+    {
+     "end": 2462,
+     "record_id": "W7168337838",
+     "start": 2411
+    },
+    {
+     "end": 620,
+     "record_id": "W7203614122",
+     "start": 361
+    },
+    {
+     "end": 653,
+     "record_id": "W7203614122",
+     "start": 621
+    },
+    {
+     "end": 357,
+     "record_id": "W7217592056",
+     "start": 192
+    },
+    {
+     "end": 425,
+     "record_id": "W7217592056",
+     "start": 358
+    },
+    {
+     "end": 162,
+     "record_id": "W7224325157",
+     "start": 0
+    },
+    {
+     "end": 288,
+     "record_id": "W7224325157",
+     "start": 163
+    },
+    {
+     "end": 541,
+     "record_id": "W7225028749",
+     "start": 468
+    },
+    {
+     "end": 660,
+     "record_id": "W7225028749",
+     "start": 542
+    },
+    {
+     "end": 1208,
+     "record_id": "W7225028749",
+     "start": 1114
+    },
+    {
+     "end": 1329,
+     "record_id": "W7225028749",
+     "start": 1209
+    },
+    {
+     "end": 1986,
+     "record_id": "W7225322223",
+     "start": 1978
+    },
+    {
+     "end": 1998,
+     "record_id": "W7225322223",
+     "start": 1987
+    }
+   ],
+   "reference_segmentation": "spaCy parser sentences (pass A; ADR-0002)",
+   "role": {
+    "ci95": {
+     "hi": 0.949,
+     "lo": 0.8961,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "n_undefined_resamples": 0,
+     "seed": 13
+    },
+    "confusion": {
+     "background": {
+      "background": 96,
+      "finding": 0,
+      "future_work": 0,
+      "interpretation": 1,
+      "limitation": 0,
+      "method": 0,
+      "objective": 0,
+      "recommendation": 0,
+      "unsure": 2
+     },
+     "finding": {
+      "background": 0,
+      "finding": 162,
+      "future_work": 0,
+      "interpretation": 1,
+      "limitation": 0,
+      "method": 1,
+      "objective": 0,
+      "recommendation": 0,
+      "unsure": 1
+     },
+     "future_work": {
+      "background": 0,
+      "finding": 0,
+      "future_work": 7,
+      "interpretation": 1,
+      "limitation": 0,
+      "method": 0,
+      "objective": 0,
+      "recommendation": 0,
+      "unsure": 0
+     },
+     "interpretation": {
+      "background": 1,
+      "finding": 3,
+      "future_work": 0,
+      "interpretation": 76,
+      "limitation": 0,
+      "method": 0,
+      "objective": 1,
+      "recommendation": 9,
+      "unsure": 0
+     },
+     "limitation": {
+      "background": 0,
+      "finding": 0,
+      "future_work": 0,
+      "interpretation": 0,
+      "limitation": 1,
+      "method": 0,
+      "objective": 0,
+      "recommendation": 0,
+      "unsure": 0
+     },
+     "method": {
+      "background": 1,
+      "finding": 0,
+      "future_work": 0,
+      "interpretation": 0,
+      "limitation": 0,
+      "method": 130,
+      "objective": 2,
+      "recommendation": 0,
+      "unsure": 1
+     },
+     "objective": {
+      "background": 1,
+      "finding": 1,
+      "future_work": 0,
+      "interpretation": 3,
+      "limitation": 0,
+      "method": 6,
+      "objective": 105,
+      "recommendation": 0,
+      "unsure": 0
+     },
+     "recommendation": {
+      "background": 1,
+      "finding": 0,
+      "future_work": 0,
+      "interpretation": 2,
+      "limitation": 0,
+      "method": 0,
+      "objective": 2,
+      "recommendation": 40,
+      "unsure": 0
+     },
+     "unsure": {
+      "background": 0,
+      "finding": 0,
+      "future_work": 0,
+      "interpretation": 0,
+      "limitation": 0,
+      "method": 0,
+      "objective": 0,
+      "recommendation": 0,
+      "unsure": 3
+     }
+    },
+    "kappa": 0.9244,
+    "n": 661,
+    "n_docs": 80,
+    "p_expected": 0.1791,
+    "p_observed": 0.938,
+    "undefined": false
+   },
+   "role_excluding_unsure": {
+    "ci95": {
+     "hi": 0.9534,
+     "lo": 0.9054,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "n_undefined_resamples": 0,
+     "seed": 13
+    },
+    "kappa": 0.9309,
+    "n": 654,
+    "n_docs": 80,
+    "p_expected": 0.1817,
+    "p_observed": 0.9434,
+    "undefined": false
+   }
+  },
+  "study_design": {
+   "ci95": {
+    "hi": 0.9155,
+    "lo": 0.7313,
+    "method": "percentile bootstrap over documents",
+    "n_boot": 1000,
+    "n_undefined_resamples": 0,
+    "seed": 13
+   },
+   "confusion": {
+    "case_study": {
+     "case_study": 1,
+     "conceptual_theoretical": 0,
+     "design_based_research": 0,
+     "literature_review": 0,
+     "mixed_methods": 0,
+     "observational": 0,
+     "position_editorial": 0,
+     "qualitative": 0,
+     "quasi_experimental": 0,
+     "scoping_review": 0,
+     "survey": 0,
+     "system_evaluation": 0,
+     "systematic_review": 0,
+     "unclassified": 1
+    },
+    "conceptual_theoretical": {
+     "case_study": 0,
+     "conceptual_theoretical": 5,
+     "design_based_research": 0,
+     "literature_review": 0,
+     "mixed_methods": 0,
+     "observational": 0,
+     "position_editorial": 2,
+     "qualitative": 0,
+     "quasi_experimental": 0,
+     "scoping_review": 0,
+     "survey": 0,
+     "system_evaluation": 0,
+     "systematic_review": 0,
+     "unclassified": 2
+    },
+    "design_based_research": {
+     "case_study": 0,
+     "conceptual_theoretical": 0,
+     "design_based_research": 1,
+     "literature_review": 0,
+     "mixed_methods": 1,
+     "observational": 0,
+     "position_editorial": 0,
+     "qualitative": 0,
+     "quasi_experimental": 0,
+     "scoping_review": 0,
+     "survey": 0,
+     "system_evaluation": 0,
+     "systematic_review": 0,
+     "unclassified": 0
+    },
+    "literature_review": {
+     "case_study": 0,
+     "conceptual_theoretical": 0,
+     "design_based_research": 0,
+     "literature_review": 4,
+     "mixed_methods": 0,
+     "observational": 0,
+     "position_editorial": 0,
+     "qualitative": 0,
+     "quasi_experimental": 0,
+     "scoping_review": 0,
+     "survey": 0,
+     "system_evaluation": 0,
+     "systematic_review": 0,
+     "unclassified": 0
+    },
+    "mixed_methods": {
+     "case_study": 0,
+     "conceptual_theoretical": 0,
+     "design_based_research": 0,
+     "literature_review": 0,
+     "mixed_methods": 5,
+     "observational": 0,
+     "position_editorial": 0,
+     "qualitative": 0,
+     "quasi_experimental": 0,
+     "scoping_review": 0,
+     "survey": 0,
+     "system_evaluation": 0,
+     "systematic_review": 0,
+     "unclassified": 0
+    },
+    "observational": {
+     "case_study": 0,
+     "conceptual_theoretical": 0,
+     "design_based_research": 0,
+     "literature_review": 0,
+     "mixed_methods": 0,
+     "observational": 1,
+     "position_editorial": 0,
+     "qualitative": 0,
+     "quasi_experimental": 0,
+     "scoping_review": 0,
+     "survey": 0,
+     "system_evaluation": 0,
+     "systematic_review": 0,
+     "unclassified": 0
+    },
+    "position_editorial": {
+     "case_study": 0,
+     "conceptual_theoretical": 0,
+     "design_based_research": 0,
+     "literature_review": 0,
+     "mixed_methods": 0,
+     "observational": 0,
+     "position_editorial": 8,
+     "qualitative": 0,
+     "quasi_experimental": 0,
+     "scoping_review": 0,
+     "survey": 0,
+     "system_evaluation": 0,
+     "systematic_review": 0,
+     "unclassified": 0
+    },
+    "qualitative": {
+     "case_study": 0,
+     "conceptual_theoretical": 0,
+     "design_based_research": 0,
+     "literature_review": 0,
+     "mixed_methods": 0,
+     "observational": 0,
+     "position_editorial": 0,
+     "qualitative": 5,
+     "quasi_experimental": 0,
+     "scoping_review": 0,
+     "survey": 0,
+     "system_evaluation": 0,
+     "systematic_review": 0,
+     "unclassified": 0
+    },
+    "quasi_experimental": {
+     "case_study": 0,
+     "conceptual_theoretical": 0,
+     "design_based_research": 0,
+     "literature_review": 0,
+     "mixed_methods": 0,
+     "observational": 0,
+     "position_editorial": 0,
+     "qualitative": 0,
+     "quasi_experimental": 4,
+     "scoping_review": 0,
+     "survey": 0,
+     "system_evaluation": 0,
+     "systematic_review": 0,
+     "unclassified": 0
+    },
+    "scoping_review": {
+     "case_study": 0,
+     "conceptual_theoretical": 0,
+     "design_based_research": 0,
+     "literature_review": 0,
+     "mixed_methods": 0,
+     "observational": 0,
+     "position_editorial": 0,
+     "qualitative": 0,
+     "quasi_experimental": 0,
+     "scoping_review": 2,
+     "survey": 0,
+     "system_evaluation": 0,
+     "systematic_review": 0,
+     "unclassified": 0
+    },
+    "survey": {
+     "case_study": 1,
+     "conceptual_theoretical": 0,
+     "design_based_research": 0,
+     "literature_review": 0,
+     "mixed_methods": 0,
+     "observational": 2,
+     "position_editorial": 0,
+     "qualitative": 0,
+     "quasi_experimental": 0,
+     "scoping_review": 0,
+     "survey": 16,
+     "system_evaluation": 0,
+     "systematic_review": 0,
+     "unclassified": 0
+    },
+    "system_evaluation": {
+     "case_study": 0,
+     "conceptual_theoretical": 0,
+     "design_based_research": 0,
+     "literature_review": 0,
+     "mixed_methods": 2,
+     "observational": 0,
+     "position_editorial": 0,
+     "qualitative": 0,
+     "quasi_experimental": 0,
+     "scoping_review": 0,
+     "survey": 0,
+     "system_evaluation": 5,
+     "systematic_review": 0,
+     "unclassified": 0
+    },
+    "systematic_review": {
+     "case_study": 0,
+     "conceptual_theoretical": 0,
+     "design_based_research": 0,
+     "literature_review": 0,
+     "mixed_methods": 0,
+     "observational": 0,
+     "position_editorial": 0,
+     "qualitative": 0,
+     "quasi_experimental": 0,
+     "scoping_review": 0,
+     "survey": 0,
+     "system_evaluation": 0,
+     "systematic_review": 7,
+     "unclassified": 0
+    },
+    "unclassified": {
+     "case_study": 0,
+     "conceptual_theoretical": 0,
+     "design_based_research": 0,
+     "literature_review": 0,
+     "mixed_methods": 0,
+     "observational": 0,
+     "position_editorial": 0,
+     "qualitative": 1,
+     "quasi_experimental": 0,
+     "scoping_review": 0,
+     "survey": 0,
+     "system_evaluation": 0,
+     "systematic_review": 0,
+     "unclassified": 4
+    }
+   },
+   "kappa": 0.8327,
+   "n": 80,
+   "n_docs": 80,
+   "p_expected": 0.1036,
+   "p_observed": 0.85,
+   "undefined": false
+  },
+  "taxonomy": {
+   "exact_set_agreement": 0.6,
+   "krippendorff_alpha_masi": {
+    "alpha": 0.6672,
+    "ci95": {
+     "hi": 0.7527,
+     "lo": 0.5709,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "n_undefined_resamples": 0,
+     "seed": 13
+    },
+    "d_expected": 0.9194,
+    "d_observed": 0.306,
+    "distance": "MASI (NLTK 3.9.4 weights 1/0.67/0.33/0)",
+    "n": 80,
+    "undefined": false
+   },
+   "macro_kappa": {
+    "ci95": {
+     "hi": 0.8243,
+     "lo": 0.662,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "n_undefined_resamples": 0,
+     "seed": 13
+    },
+    "definition": "unweighted mean of per-category yes/no kappa over the 18 categories with defined kappa ('none' excluded)",
+    "n_categories": 18,
+    "n_categories_defined": 17,
+    "value": 0.764
+   },
+   "mean_labels_a": 1.85,
+   "mean_labels_b": 2.2375,
+   "n_docs": 80,
+   "per_category": {
+    "academic_integrity": {
+     "ci95": {
+      "hi": 1.0,
+      "lo": 0.5778,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 0.8614,
+     "n": 80,
+     "n_a": 7,
+     "n_b": 9,
+     "n_docs": 80,
+     "p_expected": 0.8197,
+     "p_observed": 0.975,
+     "undefined": false
+    },
+    "accessibility": {
+     "ci95": {
+      "hi": null,
+      "lo": null,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 1000,
+      "seed": 13
+     },
+     "kappa": null,
+     "n": 80,
+     "n_a": 0,
+     "n_b": 0,
+     "n_docs": 80,
+     "p_expected": 1.0,
+     "p_observed": 1.0,
+     "undefined": true
+    },
+    "ai_tutoring": {
+     "ci95": {
+      "hi": 1.0,
+      "lo": 0.0,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 2,
+      "seed": 13
+     },
+     "kappa": 0.6491,
+     "n": 80,
+     "n_a": 3,
+     "n_b": 6,
+     "n_docs": 80,
+     "p_expected": 0.8931,
+     "p_observed": 0.9625,
+     "undefined": false
+    },
+    "algorithmic_bias": {
+     "ci95": {
+      "hi": 1.0,
+      "lo": 0.375,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 0.7872,
+     "n": 80,
+     "n_a": 4,
+     "n_b": 6,
+     "n_docs": 80,
+     "p_expected": 0.8825,
+     "p_observed": 0.975,
+     "undefined": false
+    },
+    "automated_assessment": {
+     "ci95": {
+      "hi": 0.8026,
+      "lo": 0.1813,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 0.541,
+     "n": 80,
+     "n_a": 7,
+     "n_b": 10,
+     "n_docs": 80,
+     "p_expected": 0.8094,
+     "p_observed": 0.9125,
+     "undefined": false
+    },
+    "creativity": {
+     "ci95": {
+      "hi": 1.0,
+      "lo": 0.0,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 8,
+      "seed": 13
+     },
+     "kappa": 0.7368,
+     "n": 80,
+     "n_a": 4,
+     "n_b": 4,
+     "n_docs": 80,
+     "p_expected": 0.905,
+     "p_observed": 0.975,
+     "undefined": false
+    },
+    "critical_thinking": {
+     "ci95": {
+      "hi": 0.9163,
+      "lo": 0.3623,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 0.6721,
+     "n": 80,
+     "n_a": 7,
+     "n_b": 10,
+     "n_docs": 80,
+     "p_expected": 0.8094,
+     "p_observed": 0.9375,
+     "undefined": false
+    },
+    "educational_equity": {
+     "ci95": {
+      "hi": 0.7938,
+      "lo": 0.0,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 0.4702,
+     "n": 80,
+     "n_a": 3,
+     "n_b": 9,
+     "n_docs": 80,
+     "p_expected": 0.8584,
+     "p_observed": 0.925,
+     "undefined": false
+    },
+    "institutional_governance": {
+     "ci95": {
+      "hi": 1.0,
+      "lo": 0.5,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 0.8026,
+     "n": 80,
+     "n_a": 9,
+     "n_b": 8,
+     "n_docs": 80,
+     "p_expected": 0.81,
+     "p_observed": 0.9625,
+     "undefined": false
+    },
+    "knowledge_retention": {
+     "ci95": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 115,
+      "seed": 13
+     },
+     "kappa": 1.0,
+     "n": 80,
+     "n_a": 2,
+     "n_b": 2,
+     "n_docs": 80,
+     "p_expected": 0.9513,
+     "p_observed": 1.0,
+     "undefined": false
+    },
+    "learning_achievement": {
+     "ci95": {
+      "hi": 0.9526,
+      "lo": 0.6078,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 0.8,
+     "n": 80,
+     "n_a": 15,
+     "n_b": 16,
+     "n_docs": 80,
+     "p_expected": 0.6875,
+     "p_observed": 0.9375,
+     "undefined": false
+    },
+    "long_term_consequences": {
+     "ci95": {
+      "hi": 0.9452,
+      "lo": 0.5115,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 0.7727,
+     "n": 80,
+     "n_a": 8,
+     "n_b": 12,
+     "n_docs": 80,
+     "p_expected": 0.78,
+     "p_observed": 0.95,
+     "undefined": false
+    },
+    "motivation": {
+     "ci95": {
+      "hi": 1.0,
+      "lo": 0.5821,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 0.8209,
+     "n": 80,
+     "n_a": 10,
+     "n_b": 9,
+     "n_docs": 80,
+     "p_expected": 0.7906,
+     "p_observed": 0.9625,
+     "undefined": false
+    },
+    "none": {
+     "ci95": {
+      "hi": 0.8566,
+      "lo": 0.4706,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 0.6878,
+     "n": 80,
+     "n_a": 17,
+     "n_b": 15,
+     "n_docs": 80,
+     "p_expected": 0.6797,
+     "p_observed": 0.9,
+     "undefined": false
+    },
+    "personalized_learning": {
+     "ci95": {
+      "hi": 0.8802,
+      "lo": 0.5364,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 0.7277,
+     "n": 80,
+     "n_a": 15,
+     "n_b": 23,
+     "n_docs": 80,
+     "p_expected": 0.6328,
+     "p_observed": 0.9,
+     "undefined": false
+    },
+    "privacy": {
+     "ci95": {
+      "hi": 1.0,
+      "lo": -0.0169,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 1,
+      "seed": 13
+     },
+     "kappa": 0.6471,
+     "n": 80,
+     "n_a": 4,
+     "n_b": 5,
+     "n_docs": 80,
+     "p_expected": 0.8938,
+     "p_observed": 0.9625,
+     "undefined": false
+    },
+    "student_engagement": {
+     "ci95": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 1.0,
+     "n": 80,
+     "n_a": 12,
+     "n_b": 12,
+     "n_docs": 80,
+     "p_expected": 0.745,
+     "p_observed": 1.0,
+     "undefined": false
+    },
+    "teacher_productivity": {
+     "ci95": {
+      "hi": 0.96,
+      "lo": 0.6399,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 0,
+      "seed": 13
+     },
+     "kappa": 0.8172,
+     "n": 80,
+     "n_a": 17,
+     "n_b": 18,
+     "n_docs": 80,
+     "p_expected": 0.6581,
+     "p_observed": 0.9375,
+     "undefined": false
+    },
+    "teacher_workload": {
+     "ci95": {
+      "hi": 1.0,
+      "lo": 0.4904,
+      "method": "percentile bootstrap over documents",
+      "n_boot": 1000,
+      "n_undefined_resamples": 3,
+      "seed": 13
+     },
+     "kappa": 0.8824,
+     "n": 80,
+     "n_a": 4,
+     "n_b": 5,
+     "n_docs": 80,
+     "p_expected": 0.8938,
+     "p_observed": 0.9875,
+     "undefined": false
+    }
+   }
+  }
+ },
+ "between": "pass A (Validation, AI) vs pass B (Quality, AI): agreement between two AI-assisted passes, not human inter-annotator agreement",
+ "bootstrap": {
+  "n_boot": 1000,
+  "seed": 13
+ },
+ "definitions": {
+  "alpha_masi": "Krippendorff's alpha with MASI set distance, cross-checked against nltk.metrics.agreement.AnnotationTask.alpha (NLTK 3.9.4)",
+  "ci95": "percentile bootstrap over records (documents), n_boot and seed as stated",
+  "kappa": "Cohen's kappa = (p_o - p_e) / (1 - p_e) (Cohen 1960, doi:10.1177/001316446002000104)",
+  "sentence_mapping": "pass B sentences (regex split) re-keyed onto pass A spaCy parser sentences (ADR-0002) by shared non-whitespace characters; only one-to-one pairs count",
+  "span_f1_exact": "pairwise F1, pass A as reference (F1 is symmetric): same start, end and label",
+  "span_f1_overlap": "same label and at least one shared character (spans are token-aligned, so this is label-match at the token-overlap level); each span matched once"
+ },
+ "english_only": {
+  "entities": {
+   "canonical_id_agreement": {
+    "n_both_new_ids": 229,
+    "n_exact_matches": 1240,
+    "note": "ids prefixed 'new:' are free-text keys chosen by each annotator; differences between two new: ids are naming differences, not concept disagreements",
+    "same_id": 962,
+    "share_same": 0.7758
+   },
+   "exact": {
+    "ci95": {
+     "hi": 0.9235,
+     "lo": 0.8827,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "seed": 13
+    },
+    "f1": 0.9031,
+    "only_a": 141,
+    "only_b": 125,
+    "per_label": {
+     "AI_SYSTEM": {
+      "f1": 0.9416,
+      "n_a": 600,
+      "n_b": 598
+     },
+     "DATASET": {
+      "f1": 0.8276,
+      "n_a": 16,
+      "n_b": 13
+     },
+     "EDU_TECH": {
+      "f1": 0.5909,
+      "n_a": 25,
+      "n_b": 19
+     },
+     "LEARNING_OUTCOME": {
+      "f1": 0.851,
+      "n_a": 211,
+      "n_b": 205
+     },
+     "ORG": {
+      "f1": 0.8421,
+      "n_a": 29,
+      "n_b": 28
+     },
+     "POLICY_FRAMEWORK": {
+      "f1": 0.4444,
+      "n_a": 6,
+      "n_b": 3
+     },
+     "POPULATION": {
+      "f1": 0.9233,
+      "n_a": 320,
+      "n_b": 319
+     },
+     "RESEARCH_METHOD": {
+      "f1": 0.8644,
+      "n_a": 174,
+      "n_b": 180
+     }
+    },
+    "tp": 1240
+   },
+   "exact_unlabelled_f1": 0.9039,
+   "labels": [
+    "AI_SYSTEM",
+    "DATASET",
+    "EDU_TECH",
+    "LEARNING_OUTCOME",
+    "ORG",
+    "POLICY_FRAMEWORK",
+    "POPULATION",
+    "RESEARCH_METHOD"
+   ],
+   "n_docs": 78,
+   "n_spans_a": 1381,
+   "n_spans_b": 1365,
+   "overlap": {
+    "ci95": {
+     "hi": 0.9514,
+     "lo": 0.921,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "seed": 13
+    },
+    "f1": 0.9366,
+    "only_a": 95,
+    "only_b": 79,
+    "per_label": {
+     "AI_SYSTEM": {
+      "f1": 0.98,
+      "n_a": 600,
+      "n_b": 598
+     },
+     "DATASET": {
+      "f1": 0.8966,
+      "n_a": 16,
+      "n_b": 13
+     },
+     "EDU_TECH": {
+      "f1": 0.5909,
+      "n_a": 25,
+      "n_b": 19
+     },
+     "LEARNING_OUTCOME": {
+      "f1": 0.8702,
+      "n_a": 211,
+      "n_b": 205
+     },
+     "ORG": {
+      "f1": 0.9825,
+      "n_a": 29,
+      "n_b": 28
+     },
+     "POLICY_FRAMEWORK": {
+      "f1": 0.4444,
+      "n_a": 6,
+      "n_b": 3
+     },
+     "POPULATION": {
+      "f1": 0.9452,
+      "n_a": 320,
+      "n_b": 319
+     },
+     "RESEARCH_METHOD": {
+      "f1": 0.904,
+      "n_a": 174,
+      "n_b": 180
+     }
+    },
+    "tp": 1286
+   }
+  },
+  "excluded_records": [
+   "W7216583169",
+   "W7217592056"
+  ],
+  "n_records": 78
+ },
+ "guidelines_version": "guidelines-v1.1",
+ "label_provenance": "AI-assisted reference labels, not human gold",
+ "pass_a_sha256": "87cad1f4abe05a268ca97504de47a787261293e2713a8d5d7747dc14254d7319",
+ "pass_b_sha256": "ceab1b8bb3a0e1d70021d526dc644143be7e2b72c5b20788dc708239fa23b721",
+ "schema": "eduintel.annotation_agreement",
+ "stage": "pre-adjudication",
+ "version": "1.0.0"
+}

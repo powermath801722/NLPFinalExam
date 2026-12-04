@@ -9,5 +9,6 @@ These are binding decisions for the EDUINTEL team (format: Michael Nygard, "Docu
 | [0003](0003-corpus-scope-and-screening.md) | Corpus scope, sampling, retractions, deduplication | Accepted 2026-12-04 (numbers confirmed in Phase 1) | TV-008, TV-009, TV-010, TV-013, TV-014 |
 | [0004](0004-ownership-and-benchmark-integrity.md) | Implementation ownership, phase plan, benchmark protection | Accepted 2026-12-04 | TV-004, TV-005, TV-006, TV-012, TV-022 |
 | [0005](0005-privacy-safe-researcher-explorer.md) | Privacy-safe Researcher & Institution Explorer; network view scope | Accepted 2026-12-04 | TV-011, TV-018 |
+| [0006](0006-json-contracts-and-file-set.md) | JSON contracts, file set, record ids (`ERIC:` form), abstract display tiers, compact layout (row tables, 50 records per shard) | Accepted 2026-12-04 | Step 6 contracts; record-id conflict between skills |
 
 The audit itself is `reports/meta-team-audit.md`, and the resolution log is `docs/team-validation.md`.

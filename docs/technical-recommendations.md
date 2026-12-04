@@ -46,7 +46,7 @@ Which architecture lets EDUINTEL use NLTK and spaCy for what each does best, run
  │   │                     hedges/boosters/negation                                             │
  │   ├─ nlp/spacy_layer    NER + EntityRuler, lemmas/POS, noun chunks, dependency relations,    │
  │   │                     sentence offsets, displaCy SVG for sample sentences                  │
- │   ├─ nlp/classification taxonomy (12 dimensions), study design, claim/limitation/causal cues │
+ │   ├─ nlp/classification taxonomy (18 categories), study design, claim/limitation/causal cues │
  │   ├─ nlp/advanced       TF-IDF terms, NMF topics, similarity, trends, gap matrix, co-occurrence│
  │   ├─ nlp/evaluation     scores vs data/annotations benchmark ─► evaluation.json              │
  │   └─ pipeline/export    site/data/*.json  + nltk data zips + entity patterns JSON            │
@@ -76,13 +76,13 @@ Which architecture lets EDUINTEL use NLTK and spaCy for what each does best, run
 ### 4.3 Size estimates
 
 * Raw snapshot: about 4,000 records before screening (ADR-0003: about 3,000 OpenAlex + about 1,000 ERIC) × about 2 KB ≈ 8–10 MB of JSON (committed).
-* Processed site data: split per page (index, per-record details, aggregates), about 4–6 MB total. The Explorer index is kept below about 1.5 MB, and details load lazily.
+* Processed site data: split per page (index, per-record details, aggregates), about 4–6 MB total (original estimate; ADR-0006 sets the binding budget at 25 MB for all of `site/data/`, and the built size is recorded in `site/data/build_info.json` `totals`; note by Meta, MA-011, 2026-12-04). The Explorer index is kept below about 1.5 MB, and details load lazily.
 * Pyodide cold load: about 7.5 MiB (measured), cached by the browser after the first visit.
 
 ### 4.4 Build strategy
 
-* `netlify.toml`: `command = "python -m pipeline.build"`, `publish = "site"`, `[build.environment] PYTHON_VERSION = "3.13"`, `NLTK_DATA` pointing into the repo-local cache.
-* NLTK data downloaded at build time into a project-local directory, with the exact package list pinned. The same zips are copied into `site/nltk_data/` for Pyodide.
+* `netlify.toml`: `command = "python -m pipeline.build"`, `publish = "site"`, `[build.environment] PYTHON_VERSION = "3.13"`. (As built, `netlify.toml` sets no `NLTK_DATA`; `pipeline/build.py` defaults it to `<repo>/site/nltk_data`. Note by Meta, MA-011, 2026-12-04.)
+* NLTK data downloaded at build time into a project-local directory, with the exact package list pinned. The same zips are copied into `site/nltk_data/` for Pyodide. **[Superseded, Atlas 2026-12-04]:** the implemented build does **not** download NLTK data. The zips are vendored in `nlp/nltk_data/` with `SHA256SUMS`, and `pipeline/staging.py` copies them to `site/nltk_data/`. `pipeline.build` makes no network access (CLAUDE.md §6).
 * Build output stamped with the pipeline version, the snapshot date and a corpus hash (`site/data/build_info.json`).
 * The build fails loudly if the record count is 0, if the spaCy model is missing, or if any JSON fails schema validation.
 

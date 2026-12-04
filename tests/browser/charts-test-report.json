@@ -1,0 +1,541 @@
+{
+ "passed": 543,
+ "failed": 0,
+ "total": 543,
+ "contrast": [
+  {
+   "group": "categorical mark",
+   "name": "blue",
+   "hex": "#0072B2",
+   "vs": "#FFFFFF",
+   "ratio": 5.19,
+   "need": 3
+  },
+  {
+   "group": "categorical mark",
+   "name": "vermillion",
+   "hex": "#D55E00",
+   "vs": "#FFFFFF",
+   "ratio": 3.87,
+   "need": 3
+  },
+  {
+   "group": "categorical mark",
+   "name": "bluish green",
+   "hex": "#009E73",
+   "vs": "#FFFFFF",
+   "ratio": 3.42,
+   "need": 3
+  },
+  {
+   "group": "categorical mark",
+   "name": "reddish purple",
+   "hex": "#B6709F",
+   "vs": "#FFFFFF",
+   "ratio": 3.62,
+   "need": 3
+  },
+  {
+   "group": "categorical mark",
+   "name": "dark orange",
+   "hex": "#B07A00",
+   "vs": "#FFFFFF",
+   "ratio": 3.73,
+   "need": 3
+  },
+  {
+   "group": "categorical mark",
+   "name": "mid blue",
+   "hex": "#4890C8",
+   "vs": "#FFFFFF",
+   "ratio": 3.44,
+   "need": 3
+  },
+  {
+   "group": "categorical mark",
+   "name": "grey",
+   "hex": "#767676",
+   "vs": "#FFFFFF",
+   "ratio": 4.54,
+   "need": 3
+  },
+  {
+   "group": "non-text",
+   "name": "axis and edges",
+   "hex": "#767676",
+   "vs": "#FFFFFF",
+   "ratio": 4.54,
+   "need": 3
+  },
+  {
+   "group": "non-text",
+   "name": "heatmap cell border",
+   "hex": "#767676",
+   "vs": "#FFFFFF",
+   "ratio": 4.54,
+   "need": 3
+  },
+  {
+   "group": "text",
+   "name": "ink (text)",
+   "hex": "#1A1A1A",
+   "vs": "#FFFFFF",
+   "ratio": 17.4,
+   "need": 4.5
+  },
+  {
+   "group": "text",
+   "name": "muted (text)",
+   "hex": "#595959",
+   "vs": "#FFFFFF",
+   "ratio": 7,
+   "need": 4.5
+  },
+  {
+   "group": "cell text on sequential step",
+   "name": "step 0 #FFFFFF (dark text)",
+   "hex": "#FFFFFF",
+   "vs": "#000000",
+   "ratio": 21,
+   "need": 4.5
+  },
+  {
+   "group": "cell text on sequential step",
+   "name": "step 1 #E3EDF7 (dark text)",
+   "hex": "#E3EDF7",
+   "vs": "#000000",
+   "ratio": 17.72,
+   "need": 4.5
+  },
+  {
+   "group": "cell text on sequential step",
+   "name": "step 2 #B7D0E8 (dark text)",
+   "hex": "#B7D0E8",
+   "vs": "#000000",
+   "ratio": 13.2,
+   "need": 4.5
+  },
+  {
+   "group": "cell text on sequential step",
+   "name": "step 3 #86AED6 (dark text)",
+   "hex": "#86AED6",
+   "vs": "#000000",
+   "ratio": 9.04,
+   "need": 4.5
+  },
+  {
+   "group": "cell text on sequential step",
+   "name": "step 4 #4F86BE (dark text)",
+   "hex": "#4F86BE",
+   "vs": "#000000",
+   "ratio": 5.49,
+   "need": 4.5
+  },
+  {
+   "group": "cell text on sequential step",
+   "name": "step 5 #1F5F9E (white text)",
+   "hex": "#1F5F9E",
+   "vs": "#FFFFFF",
+   "ratio": 6.59,
+   "need": 4.5
+  },
+  {
+   "group": "cell text as styled",
+   "name": "step 0 with ink #1A1A1A",
+   "hex": "#FFFFFF",
+   "vs": "#1A1A1A",
+   "ratio": 17.4,
+   "need": 4.5
+  },
+  {
+   "group": "cell text as styled",
+   "name": "step 1 with ink #1A1A1A",
+   "hex": "#E3EDF7",
+   "vs": "#1A1A1A",
+   "ratio": 14.69,
+   "need": 4.5
+  },
+  {
+   "group": "cell text as styled",
+   "name": "step 2 with ink #1A1A1A",
+   "hex": "#B7D0E8",
+   "vs": "#1A1A1A",
+   "ratio": 10.94,
+   "need": 4.5
+  },
+  {
+   "group": "cell text as styled",
+   "name": "step 3 with ink #1A1A1A",
+   "hex": "#86AED6",
+   "vs": "#1A1A1A",
+   "ratio": 7.49,
+   "need": 4.5
+  },
+  {
+   "group": "cell text as styled",
+   "name": "step 4 with ink #1A1A1A",
+   "hex": "#4F86BE",
+   "vs": "#1A1A1A",
+   "ratio": 4.55,
+   "need": 4.5
+  },
+  {
+   "group": "cell text as styled",
+   "name": "step 5 with white text",
+   "hex": "#1F5F9E",
+   "vs": "#FFFFFF",
+   "ratio": 6.59,
+   "need": 4.5
+  }
+ ],
+ "renders": [
+  {
+   "width": 1000,
+   "name": "schema/aggregates by_category -> barChart",
+   "rows": 1,
+   "bytes": 2588
+  },
+  {
+   "width": 1000,
+   "name": "schema/aggregates by_design -> barChart (unclassified shown)",
+   "rows": 1,
+   "bytes": 2575
+  },
+  {
+   "width": 1000,
+   "name": "schema/aggregates category_by_design -> stackedBar",
+   "rows": 1,
+   "bytes": 3140
+  },
+  {
+   "width": 1000,
+   "name": "schema/trends -> lineChart (suppressed + partial)",
+   "rows": 1,
+   "bytes": 3370
+  },
+  {
+   "width": 1000,
+   "name": "schema/gap_matrix population -> heatmap",
+   "rows": 1,
+   "bytes": 3344
+  },
+  {
+   "width": 1000,
+   "name": "schema/gap_matrix design_group -> heatmap",
+   "rows": 1,
+   "bytes": 3386
+  },
+  {
+   "width": 1000,
+   "name": "schema/evidence_profile (n < 5 -> table only) -> barChart",
+   "rows": 1,
+   "bytes": 1162
+  },
+  {
+   "width": 1000,
+   "name": "schema/flow -> flowDiagram",
+   "rows": 7,
+   "bytes": 5876
+  },
+  {
+   "width": 1000,
+   "name": "schema/graph -> networkEgo",
+   "rows": 1,
+   "bytes": 2577
+  },
+  {
+   "width": 1000,
+   "name": "schema/nltk_stats vader (n = 0) -> distribution",
+   "rows": 0,
+   "bytes": 1867
+  },
+  {
+   "width": 1000,
+   "name": "schema/nltk_stats mattr (n = 0) -> distribution",
+   "rows": 0,
+   "bytes": 1415
+  },
+  {
+   "width": 1000,
+   "name": "schema/evaluation (confusion null) -> confusionMatrix",
+   "rows": 0,
+   "bytes": 1894
+  },
+  {
+   "width": 1000,
+   "name": "schema/topics -> barChart (exploratory)",
+   "rows": 1,
+   "bytes": 2595
+  },
+  {
+   "width": 1000,
+   "name": "schema/spacy_stats -> barChart",
+   "rows": 1,
+   "bytes": 2542
+  },
+  {
+   "width": 1000,
+   "name": "interface shape: bar {xLabel:'Category', yLabel:'Records'}",
+   "rows": 2,
+   "bytes": 2930
+  },
+  {
+   "width": 1000,
+   "name": "interface shape: line {yFormat:'share', suppressed points removed}",
+   "rows": 3,
+   "bytes": 4279
+  },
+  {
+   "width": 1000,
+   "name": "interface shape: heatmap cells {row,col,n,low,flagged}",
+   "rows": 4,
+   "bytes": 5572
+  },
+  {
+   "width": 1000,
+   "name": "interface shape: stackedBar {groups:[{label, parts:[{key,label,n}]}]}",
+   "rows": 2,
+   "bytes": 4047
+  },
+  {
+   "width": 1000,
+   "name": "interface shape: networkEgo {center, nodes, edges}",
+   "rows": 2,
+   "bytes": 2948
+  },
+  {
+   "width": 1000,
+   "name": "fixture bar horizontal (suppressed, zero, long labels)",
+   "rows": 8,
+   "bytes": 5782
+  },
+  {
+   "width": 1000,
+   "name": "fixture bar vertical",
+   "rows": 8,
+   "bytes": 6273
+  },
+  {
+   "width": 1000,
+   "name": "fixture stacked normalised horizontal (partial + suppressed)",
+   "rows": 6,
+   "bytes": 11523
+  },
+  {
+   "width": 1000,
+   "name": "fixture stacked counts vertical",
+   "rows": 6,
+   "bytes": 10272
+  },
+  {
+   "width": 1000,
+   "name": "fixture line (3 series, suppressed years, partial 2026)",
+   "rows": 12,
+   "bytes": 12473
+  },
+  {
+   "width": 1000,
+   "name": "fixture heatmap (flags, hatching, zeros)",
+   "rows": 35,
+   "bytes": 18123
+  },
+  {
+   "width": 1000,
+   "name": "fixture flow (two sources, 4 removal reasons, 5 exclusion reasons)",
+   "rows": 16,
+   "bytes": 8763
+  },
+  {
+   "width": 1000,
+   "name": "fixture network (15 neighbours)",
+   "rows": 15,
+   "bytes": 9598
+  },
+  {
+   "width": 1000,
+   "name": "fixture distribution (VADER-like)",
+   "rows": 10,
+   "bytes": 6107
+  },
+  {
+   "width": 1000,
+   "name": "fixture confusion (5 labels)",
+   "rows": 5,
+   "bytes": 9541
+  },
+  {
+   "width": 360,
+   "name": "schema/aggregates by_category -> barChart",
+   "rows": 1,
+   "bytes": 2593
+  },
+  {
+   "width": 360,
+   "name": "schema/aggregates by_design -> barChart (unclassified shown)",
+   "rows": 1,
+   "bytes": 2570
+  },
+  {
+   "width": 360,
+   "name": "schema/aggregates category_by_design -> stackedBar",
+   "rows": 1,
+   "bytes": 3132
+  },
+  {
+   "width": 360,
+   "name": "schema/trends -> lineChart (suppressed + partial)",
+   "rows": 1,
+   "bytes": 3352
+  },
+  {
+   "width": 360,
+   "name": "schema/gap_matrix population -> heatmap",
+   "rows": 1,
+   "bytes": 3344
+  },
+  {
+   "width": 360,
+   "name": "schema/gap_matrix design_group -> heatmap",
+   "rows": 1,
+   "bytes": 3392
+  },
+  {
+   "width": 360,
+   "name": "schema/evidence_profile (n < 5 -> table only) -> barChart",
+   "rows": 1,
+   "bytes": 1163
+  },
+  {
+   "width": 360,
+   "name": "schema/flow -> flowDiagram",
+   "rows": 7,
+   "bytes": 6216
+  },
+  {
+   "width": 360,
+   "name": "schema/graph -> networkEgo",
+   "rows": 1,
+   "bytes": 2692
+  },
+  {
+   "width": 360,
+   "name": "schema/nltk_stats vader (n = 0) -> distribution",
+   "rows": 0,
+   "bytes": 1862
+  },
+  {
+   "width": 360,
+   "name": "schema/nltk_stats mattr (n = 0) -> distribution",
+   "rows": 0,
+   "bytes": 1415
+  },
+  {
+   "width": 360,
+   "name": "schema/evaluation (confusion null) -> confusionMatrix",
+   "rows": 0,
+   "bytes": 1894
+  },
+  {
+   "width": 360,
+   "name": "schema/topics -> barChart (exploratory)",
+   "rows": 1,
+   "bytes": 2595
+  },
+  {
+   "width": 360,
+   "name": "schema/spacy_stats -> barChart",
+   "rows": 1,
+   "bytes": 2537
+  },
+  {
+   "width": 360,
+   "name": "interface shape: bar {xLabel:'Category', yLabel:'Records'}",
+   "rows": 2,
+   "bytes": 2962
+  },
+  {
+   "width": 360,
+   "name": "interface shape: line {yFormat:'share', suppressed points removed}",
+   "rows": 3,
+   "bytes": 4259
+  },
+  {
+   "width": 360,
+   "name": "interface shape: heatmap cells {row,col,n,low,flagged}",
+   "rows": 4,
+   "bytes": 5594
+  },
+  {
+   "width": 360,
+   "name": "interface shape: stackedBar {groups:[{label, parts:[{key,label,n}]}]}",
+   "rows": 2,
+   "bytes": 4058
+  },
+  {
+   "width": 360,
+   "name": "interface shape: networkEgo {center, nodes, edges}",
+   "rows": 2,
+   "bytes": 3068
+  },
+  {
+   "width": 360,
+   "name": "fixture bar horizontal (suppressed, zero, long labels)",
+   "rows": 8,
+   "bytes": 6081
+  },
+  {
+   "width": 360,
+   "name": "fixture bar vertical",
+   "rows": 8,
+   "bytes": 6725
+  },
+  {
+   "width": 360,
+   "name": "fixture stacked normalised horizontal (partial + suppressed)",
+   "rows": 6,
+   "bytes": 10957
+  },
+  {
+   "width": 360,
+   "name": "fixture stacked counts vertical",
+   "rows": 6,
+   "bytes": 10258
+  },
+  {
+   "width": 360,
+   "name": "fixture line (3 series, suppressed years, partial 2026)",
+   "rows": 12,
+   "bytes": 11957
+  },
+  {
+   "width": 360,
+   "name": "fixture heatmap (flags, hatching, zeros)",
+   "rows": 35,
+   "bytes": 18307
+  },
+  {
+   "width": 360,
+   "name": "fixture flow (two sources, 4 removal reasons, 5 exclusion reasons)",
+   "rows": 16,
+   "bytes": 9337
+  },
+  {
+   "width": 360,
+   "name": "fixture network (15 neighbours)",
+   "rows": 15,
+   "bytes": 9819
+  },
+  {
+   "width": 360,
+   "name": "fixture distribution (VADER-like)",
+   "rows": 10,
+   "bytes": 5377
+  },
+  {
+   "width": 360,
+   "name": "fixture confusion (5 labels)",
+   "rows": 5,
+   "bytes": 9647
+  }
+ ]
+}

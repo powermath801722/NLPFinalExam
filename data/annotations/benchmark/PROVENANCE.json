@@ -1,0 +1,133 @@
+{
+ "components": {
+  "entities": {
+   "agreement": {
+    "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement)",
+    "ci95": {
+     "hi": 0.9253,
+     "lo": 0.884,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "seed": 13
+    },
+    "metric": "span_f1",
+    "n": 1397,
+    "overlap_f1": 0.9374,
+    "value": 0.9042
+   },
+   "human_spot_check_n": 0,
+   "kind": "ai_assisted",
+   "label_provenance": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)"
+  },
+  "hedge_negation": {
+   "agreement": {
+    "hedged": {
+     "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement); one-to-one mapped spaCy sentences",
+     "metric": "cohen_kappa",
+     "n": 661,
+     "value": 0.8073
+    },
+    "negated": {
+     "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement); one-to-one mapped spaCy sentences",
+     "metric": "cohen_kappa",
+     "n": 659,
+     "value": 0.8866
+    }
+   },
+   "human_spot_check_n": 0,
+   "kind": "ai_assisted",
+   "label_provenance": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)"
+  },
+  "sentence_roles": {
+   "agreement": {
+    "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement); one-to-one mapped spaCy sentences",
+    "metric": "cohen_kappa",
+    "n": 661,
+    "n_not_one_to_one": 25,
+    "value": 0.9244
+   },
+   "human_spot_check_n": 0,
+   "kind": "ai_assisted",
+   "label_provenance": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)"
+  },
+  "study_design": {
+   "agreement": {
+    "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement)",
+    "ci95": {
+     "hi": 0.9155,
+     "lo": 0.7313,
+     "method": "percentile bootstrap over documents",
+     "n_boot": 1000,
+     "n_undefined_resamples": 0,
+     "seed": 13
+    },
+    "metric": "cohen_kappa",
+    "n": 80,
+    "value": 0.8327
+   },
+   "human_spot_check_n": 0,
+   "kind": "ai_assisted",
+   "label_provenance": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)",
+   "labels": [
+    "case_study",
+    "conceptual_theoretical",
+    "design_based_research",
+    "literature_review",
+    "meta_analysis",
+    "mixed_methods",
+    "observational",
+    "position_editorial",
+    "qualitative",
+    "quasi_experimental",
+    "randomized_controlled_trial",
+    "scoping_review",
+    "survey",
+    "system_evaluation",
+    "systematic_review",
+    "unclassified"
+   ]
+  },
+  "taxonomy": {
+   "agreement": {
+    "alpha_masi": 0.6672,
+    "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement); mean of per-category yes/no Cohen's kappa",
+    "metric": "cohen_kappa",
+    "n": 80,
+    "value": 0.764
+   },
+   "human_spot_check_n": 0,
+   "kind": "ai_assisted",
+   "label_provenance": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)",
+   "labels": [
+    "academic_integrity",
+    "accessibility",
+    "ai_tutoring",
+    "algorithmic_bias",
+    "automated_assessment",
+    "creativity",
+    "critical_thinking",
+    "educational_equity",
+    "institutional_governance",
+    "knowledge_retention",
+    "learning_achievement",
+    "long_term_consequences",
+    "motivation",
+    "personalized_learning",
+    "privacy",
+    "student_engagement",
+    "teacher_productivity",
+    "teacher_workload"
+   ]
+  }
+ },
+ "finding_direction_agreement": {
+  "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement)",
+  "metric": "cohen_kappa",
+  "n": 162,
+  "value": 0.8401
+ },
+ "gold_sha256": "b94cb0f6752d0455c5e19d3f86f910a01983c5e942b81227b7c366bf945d84d0",
+ "guidelines_sha256": "365dc98284a9c8711cc364a93fa70268fde5f2d3aa07459ac69dec8756a295da",
+ "guidelines_version": "guidelines-v1.1",
+ "split": "benchmark"
+}

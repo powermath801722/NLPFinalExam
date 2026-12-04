@@ -1,0 +1,74 @@
+{
+ "data": {
+  "built_at": "2026-12-05T10:00:00Z",
+  "commit_ref": null,
+  "context": "local",
+  "counts": {
+   "n_entity_mentions": 0,
+   "n_errors_tolerated": 0,
+   "n_records": 12,
+   "n_retracted_excluded": 0,
+   "n_sentences": 0,
+   "n_shards": 2,
+   "records_per_shard": 6
+  },
+  "durations": [
+   {
+    "n": null,
+    "seconds": 0.1,
+    "stage": "preflight"
+   }
+  ],
+  "files": [
+   {
+    "budget_bytes": 1500000,
+    "bytes": 1,
+    "gzip_bytes": 1,
+    "path": "data/records_index.json",
+    "schema": "eduintel/records_index"
+   }
+  ],
+  "nltk_data": [
+   {
+    "bytes": 1,
+    "package": "sentiment/vader_lexicon",
+    "path": "nltk_data/sentiment/vader_lexicon.zip",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+   }
+  ],
+  "spec_versions": {
+   "taxonomy": "taxonomy v1.0"
+  },
+  "totals": {
+   "data_budget_bytes": 25000000,
+   "data_bytes": 1,
+   "data_gzip_bytes": 1,
+   "n_files": 1
+  },
+  "versions": {
+   "en_core_web_sm": "3.8.0",
+   "jsonschema": "4.0.0",
+   "nltk": "3.9.4",
+   "pyodide": "314.0.8",
+   "pyodide_nltk": "3.9.4",
+   "python": "3.13.1",
+   "scikit_learn": "1.0.0",
+   "spacy": "3.8.0"
+  }
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "source metadata"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/build_info",
+ "schema_version": "1.1.0"
+}

@@ -1,0 +1,267 @@
+{
+ "data": {
+  "caption": "Findings reported in both directions (authors' words). Not netted or averaged.",
+  "groups": [
+   {
+    "category": "ai_tutoring",
+    "items": [
+     {
+      "design": "rct",
+      "design_confidence": "high",
+      "direction": "positive",
+      "end": 235,
+      "hedged": false,
+      "negated": false,
+      "record_id": "W9000001",
+      "sample_n": 120,
+      "sent": 3,
+      "start": 191,
+      "text": "Scores were higher in the placeholder group."
+     },
+     {
+      "design": "quasi_experimental",
+      "design_confidence": "medium",
+      "direction": "null",
+      "end": 173,
+      "hedged": false,
+      "negated": true,
+      "record_id": "W9000002",
+      "sample_n": null,
+      "sent": 2,
+      "start": 118,
+      "text": "No significant difference was found between the groups."
+     },
+     {
+      "design": "survey",
+      "design_confidence": "medium",
+      "direction": "negative",
+      "end": 122,
+      "hedged": false,
+      "negated": false,
+      "record_id": "W9000009",
+      "sample_n": null,
+      "sent": 1,
+      "start": 63,
+      "text": "Reported engagement was lower in the placeholder condition."
+     }
+    ],
+    "n_records": 3,
+    "population": null
+   },
+   {
+    "category": "algorithmic_bias",
+    "items": [
+     {
+      "design": "systematic_review",
+      "design_confidence": "high",
+      "direction": "positive",
+      "end": 107,
+      "hedged": false,
+      "negated": false,
+      "record_id": "W9000004",
+      "sample_n": null,
+      "sent": 1,
+      "start": 63,
+      "text": "Scores were higher in the placeholder group."
+     },
+     {
+      "design": "quasi_experimental",
+      "design_confidence": "medium",
+      "direction": "negative",
+      "end": 177,
+      "hedged": false,
+      "negated": false,
+      "record_id": "W9000011",
+      "sample_n": null,
+      "sent": 2,
+      "start": 118,
+      "text": "Reported engagement was lower in the placeholder condition."
+     }
+    ],
+    "n_records": 2,
+    "population": null
+   },
+   {
+    "category": "automated_assessment",
+    "items": [
+     {
+      "design": "unclassified",
+      "design_confidence": null,
+      "direction": "positive",
+      "end": 116,
+      "hedged": false,
+      "negated": false,
+      "record_id": "W9000005",
+      "sample_n": null,
+      "sent": 1,
+      "start": 72,
+      "text": "Scores were higher in the placeholder group."
+     },
+     {
+      "design": "quasi_experimental",
+      "design_confidence": "medium",
+      "direction": "negative",
+      "end": 177,
+      "hedged": false,
+      "negated": false,
+      "record_id": "W9000011",
+      "sample_n": null,
+      "sent": 2,
+      "start": 118,
+      "text": "Reported engagement was lower in the placeholder condition."
+     }
+    ],
+    "n_records": 2,
+    "population": null
+   },
+   {
+    "category": "creativity",
+    "items": [
+     {
+      "design": "rct",
+      "design_confidence": "high",
+      "direction": "positive",
+      "end": 172,
+      "hedged": false,
+      "negated": false,
+      "record_id": "W9000012",
+      "sample_n": 120,
+      "sent": 2,
+      "start": 128,
+      "text": "Scores were higher in the placeholder group."
+     },
+     {
+      "design": "rct",
+      "design_confidence": "high",
+      "direction": "null",
+      "end": 228,
+      "hedged": false,
+      "negated": true,
+      "record_id": "W9000012",
+      "sample_n": 120,
+      "sent": 3,
+      "start": 173,
+      "text": "No significant difference was found between the groups."
+     }
+    ],
+    "n_records": 1,
+    "population": null
+   },
+   {
+    "category": "educational_equity",
+    "items": [
+     {
+      "design": "qualitative_interview",
+      "design_confidence": "medium",
+      "direction": "positive",
+      "end": 159,
+      "hedged": false,
+      "negated": false,
+      "record_id": "W9000006",
+      "sample_n": null,
+      "sent": 2,
+      "start": 115,
+      "text": "Scores were higher in the placeholder group."
+     },
+     {
+      "design": "survey",
+      "design_confidence": "medium",
+      "direction": "negative",
+      "end": 122,
+      "hedged": false,
+      "negated": false,
+      "record_id": "W9000009",
+      "sample_n": null,
+      "sent": 1,
+      "start": 63,
+      "text": "Reported engagement was lower in the placeholder condition."
+     }
+    ],
+    "n_records": 2,
+    "population": null
+   },
+   {
+    "category": "knowledge_retention",
+    "items": [
+     {
+      "design": "rct",
+      "design_confidence": "high",
+      "direction": "positive",
+      "end": 172,
+      "hedged": false,
+      "negated": false,
+      "record_id": "W9000012",
+      "sample_n": 120,
+      "sent": 2,
+      "start": 128,
+      "text": "Scores were higher in the placeholder group."
+     },
+     {
+      "design": "rct",
+      "design_confidence": "high",
+      "direction": "null",
+      "end": 228,
+      "hedged": false,
+      "negated": true,
+      "record_id": "W9000012",
+      "sample_n": 120,
+      "sent": 3,
+      "start": 173,
+      "text": "No significant difference was found between the groups."
+     }
+    ],
+    "n_records": 1,
+    "population": null
+   },
+   {
+    "category": "learning_achievement",
+    "items": [
+     {
+      "design": "rct",
+      "design_confidence": "high",
+      "direction": "positive",
+      "end": 235,
+      "hedged": false,
+      "negated": false,
+      "record_id": "W9000001",
+      "sample_n": 120,
+      "sent": 3,
+      "start": 191,
+      "text": "Scores were higher in the placeholder group."
+     },
+     {
+      "design": "quasi_experimental",
+      "design_confidence": "low",
+      "direction": "negative",
+      "end": 168,
+      "hedged": false,
+      "negated": false,
+      "record_id": "ERIC:EJ9000007",
+      "sample_n": null,
+      "sent": 2,
+      "start": 109,
+      "text": "Reported engagement was lower in the placeholder condition."
+     }
+    ],
+    "n_records": 2,
+    "population": null
+   }
+  ]
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "rule-based classifier",
+   "spaCy"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/conflicts",
+ "schema_version": "1.1.0"
+}

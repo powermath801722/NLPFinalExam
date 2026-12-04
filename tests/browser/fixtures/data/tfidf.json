@@ -1,0 +1,80 @@
+{
+ "data": {
+  "by_category": [
+   {
+    "key": "academic_integrity",
+    "n_docs": 1,
+    "terms": [
+     {
+      "score": 0.1,
+      "term": "fixture term"
+     }
+    ]
+   },
+   {
+    "key": "accessibility",
+    "n_docs": 1,
+    "terms": [
+     {
+      "score": 0.1,
+      "term": "fixture term"
+     }
+    ]
+   },
+   {
+    "key": "ai_tutoring",
+    "n_docs": 3,
+    "terms": [
+     {
+      "score": 0.1,
+      "term": "fixture term"
+     }
+    ]
+   },
+   {
+    "key": "algorithmic_bias",
+    "n_docs": 2,
+    "terms": [
+     {
+      "score": 0.1,
+      "term": "fixture term"
+     }
+    ]
+   }
+  ],
+  "by_period": [],
+  "caption": "Distinctive vocabulary of each group, not a measure of importance.",
+  "params": {
+   "max_df": 0.8,
+   "min_df": 3,
+   "ngram_range": [
+    1,
+    2
+   ],
+   "top_n": 25
+  },
+  "periods": [
+   {
+    "from_year": 2023,
+    "key": "2023-2026",
+    "to_year": 2026
+   }
+  ]
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "scikit-learn",
+   "spaCy"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/tfidf",
+ "schema_version": "1.0.0"
+}

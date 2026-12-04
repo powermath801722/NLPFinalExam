@@ -1,0 +1,4884 @@
+{
+  "version": "taxonomy v1.0",
+  "date": "2026-12-04",
+  "owner": "academic-research (Scholar); implemented by pipeline-engineer in nlp/classification/taxonomy.py (ADR-0004)",
+  "status": "Specification. Not yet piloted or evaluated; per-category accuracy is 'not yet evaluated' until Validation scores it on the held-out benchmark.",
+  "human_readable_doc": "docs/research-taxonomy.md",
+  "categories": [
+    {
+      "id": "learning_achievement",
+      "label": "Learning achievement",
+      "definition": "Records that study, compare or explicitly discuss learners' academic achievement or learning performance in connection with an AI system: test or exam scores, grades, learning gains, or performance on a learning task (e.g. writing, mathematics, programming). Measured and self-reported achievement both count; the claim layer, not the taxonomy, separates them.",
+      "include_rules": [
+        "One strong term (e.g. 'academic performance', 'learning gains', 'post-test') in the title or in a non-future-work abstract sentence.",
+        "Or two distinct weak terms (e.g. 'achievement', 'performance' with a learner context word, 'proficiency').",
+        "Reviews and meta-analyses that synthesise achievement outcomes are included.",
+        "Studies that predict student achievement (learning analytics) are included because achievement is the studied construct; the design facet shows they are prediction studies, not intervention studies."
+      ],
+      "exclude_rules": [
+        "'Performance' of a model, classifier, chatbot or system (accuracy, F1, benchmark scores) is not learner achievement.",
+        "'Grade' as a school level ('grade 7', 'fifth-grade students') is a population cue, not achievement.",
+        "UTAUT 'performance expectancy' is an acceptance construct, not achievement.",
+        "Delayed recall or retention tests only: use knowledge_retention; add learning_achievement only if an immediate outcome is also reported.",
+        "Teacher or teaching performance: use teacher_productivity."
+      ],
+      "seed_terms": [
+        {
+          "term": "academic achievement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "academic performance",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learning achievement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "student achievement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "student performance",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learning performance",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learning outcome",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learning gain",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "test score",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "exam score",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "examination score",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "post-test",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "posttest",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "achievement test",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "mathematics achievement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "math achievement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "writing performance",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "academic outcome",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "achievement",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "performance",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "score",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "proficiency",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "pre-test",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "pretest",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "final grade",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "course grade",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "gpa",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "learning effectiveness",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "writing quality",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "reading comprehension",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "mastery",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "model performance",
+        "classification performance",
+        "predictive performance",
+        "prediction performance",
+        "system performance",
+        "performance of the model",
+        "performance expectancy",
+        "grade level",
+        "achievement goal",
+        "teaching performance",
+        "job performance",
+        "propensity score",
+        "credit score",
+        "f1 score",
+        "bleu score",
+        "delayed post-test",
+        "delayed posttest"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "'Students perceived that ChatGPT improved their learning' (survey of perceptions).",
+          "decision": "Assign learning_achievement only if the abstract treats learning or performance as an outcome; a perception of usefulness alone is not achievement. The claim layer marks it as perceived."
+        },
+        {
+          "case": "Grade-prediction model with high accuracy for student performance.",
+          "decision": "Assign (achievement is the studied construct). The 'accuracy' belongs to the model and is not a learner outcome; the design facet separates prediction from intervention studies."
+        },
+        {
+          "case": "'AI has the potential to improve learning outcomes' as the first, background sentence only.",
+          "decision": "The matcher assigns at most low confidence (one strong abstract term). Annotators label it absent when it is a passing background mention."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Students who used the AI writing assistant achieved higher exam scores than the comparison group.",
+          "expected": [
+            "learning_achievement"
+          ],
+          "matcher_expected": {
+            "learning_achievement": "low"
+          },
+          "why": "strong term 'exam score' in a finding sentence",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "The classifier reached high performance in predicting course dropout.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "'performance' belongs to the model (negative term); dropout points to student_engagement only as a single weak term",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Learning gains on the post-test were similar for the chatbot and the human-tutor groups.",
+          "expected": [
+            "learning_achievement",
+            "ai_tutoring"
+          ],
+          "matcher_expected": {
+            "ai_tutoring": "low",
+            "learning_achievement": "medium"
+          },
+          "why": "two strong achievement terms; 'chatbot' + 'human tutor' are two weak tutoring terms",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "knowledge_retention",
+        "ai_tutoring",
+        "personalized_learning",
+        "automated_assessment",
+        "motivation"
+      ]
+    },
+    {
+      "id": "knowledge_retention",
+      "label": "Knowledge retention",
+      "definition": "Records that study or explicitly discuss whether learners keep knowledge or skills after a delay: delayed post-tests, retention or recall tests, long-term memory and forgetting, and retention-oriented techniques (spaced repetition, retrieval practice) delivered or supported by AI.",
+      "include_rules": [
+        "One strong term (e.g. 'delayed post-test', 'knowledge retention', 'spaced repetition').",
+        "Or two distinct weak terms, where 'retention', 'retained' and 'recall' count only with a memory or learning context word in the same sentence."
+      ],
+      "exclude_rules": [
+        "'Student retention', 'retention rate' or 'course retention' (staying enrolled): use student_engagement.",
+        "'Recall' as an evaluation metric ('precision and recall').",
+        "Teacher or employee retention; data retention policies (use privacy if a privacy concern is discussed).",
+        "Machine-learning 'catastrophic forgetting' and 'long short-term memory' (LSTM) networks."
+      ],
+      "seed_terms": [
+        {
+          "term": "knowledge retention",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "retention of knowledge",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "long-term retention",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "delayed post-test",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "delayed posttest",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "delayed test",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "retention test",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "spaced repetition",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "retrieval practice",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "vocabulary retention",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "memory retention",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "retention of learning",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "forgetting curve",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "retention",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "retained",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "recall",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "forgetting",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "long-term memory",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "memorization",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "memorisation",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "durable learning",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "remembering",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "consolidation",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "student retention",
+        "retention rate",
+        "course retention",
+        "employee retention",
+        "teacher retention",
+        "data retention",
+        "customer retention",
+        "user retention",
+        "precision and recall",
+        "recall score",
+        "recall rate",
+        "catastrophic forgetting",
+        "long short-term memory",
+        "short-term memory network"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "A study reports both an immediate and a delayed post-test.",
+          "decision": "Assign both learning_achievement and knowledge_retention."
+        },
+        {
+          "case": "'Long-term retention of students in the programme'.",
+          "decision": "Enrolment, not memory: do not assign; the negative-term rule removes 'student retention' but annotators check paraphrases like this one."
+        },
+        {
+          "case": "Longitudinal study of AI-supported vocabulary learning over one year.",
+          "decision": "Assign knowledge_retention if delayed recall is measured; assign long_term_consequences as well because the study spans a long period."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Vocabulary retention was assessed with a delayed post-test four weeks after the chatbot sessions.",
+          "expected": [
+            "knowledge_retention"
+          ],
+          "matcher_expected": {
+            "knowledge_retention": "medium"
+          },
+          "why": "two strong terms",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "The model achieved a recall of 0.82 on the test set.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "'recall' is a metric (negative term)",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Flashcards scheduled by spaced repetition reduced forgetting among first-year students.",
+          "expected": [
+            "knowledge_retention"
+          ],
+          "matcher_expected": {
+            "knowledge_retention": "medium"
+          },
+          "why": "strong 'spaced repetition' plus weak 'forgetting'",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "learning_achievement",
+        "long_term_consequences",
+        "personalized_learning"
+      ]
+    },
+    {
+      "id": "critical_thinking",
+      "label": "Critical thinking",
+      "definition": "Records that study or explicitly discuss learners' critical thinking or related higher-order reasoning (evaluating information and arguments, reflective, analytical or independent thinking, evaluative judgement), whether as an outcome, a skill to be supported, or a concern that AI may weaken it.",
+      "include_rules": [
+        "One strong term (e.g. 'critical thinking', 'higher-order thinking', 'evaluative judgement').",
+        "Or two distinct weak terms (e.g. 'argumentation', 'metacognition', 'problem solving').",
+        "A stated concern ('may undermine critical thinking') counts; the design facet shows whether it is empirical or a position."
+      ],
+      "exclude_rules": [
+        "Generic uses of 'critical' ('critical role', 'critical review', 'critical success factors').",
+        "Computational thinking (a different construct; often abbreviated CT, so the abbreviation 'CT' is never matched).",
+        "Reasoning by a model ('LLM reasoning', 'chain-of-thought reasoning')."
+      ],
+      "seed_terms": [
+        {
+          "term": "critical thinking",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "higher-order thinking",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "higher order thinking",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "critical reasoning",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "independent thinking",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "independent reasoning",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "reflective thinking",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "analytical thinking",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "evaluative judgement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "evaluative judgment",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "critical thinking disposition",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "reasoning",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "problem solving",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "argumentation",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "metacognition",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "metacognitive",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "information literacy",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "fact-checking",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "epistemic",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "higher-order skill",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "cognitive skill",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "reflection",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "critical evaluation",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "computational thinking",
+        "critical role",
+        "critical review",
+        "critical factor",
+        "critical success factor",
+        "critical incident",
+        "critically important",
+        "critical discourse analysis",
+        "critical period",
+        "chain of thought",
+        "chain-of-thought",
+        "llm reasoning",
+        "model reasoning",
+        "reasoning model"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "'AI may erode students' critical thinking' in a position paper.",
+          "decision": "Assign critical_thinking (explicit concern). Add long_term_consequences only if dependency, over-reliance or long-term change is named."
+        },
+        {
+          "case": "Problem-solving performance in a programming course.",
+          "decision": "'Problem solving' is weak: assign critical_thinking only with a second weak or a strong term; the achievement side is covered by learning_achievement."
+        },
+        {
+          "case": "Metacognitive prompts in a self-regulated-learning tool.",
+          "decision": "Metacognition is weak; one cue alone does not assign. Self-regulated learning is not institutional regulation (see institutional_governance negatives)."
+        }
+      ],
+      "examples": [
+        {
+          "text": "We examined whether reliance on ChatGPT was associated with lower critical thinking scores.",
+          "expected": [
+            "critical_thinking",
+            "long_term_consequences"
+          ],
+          "matcher_expected": {
+            "critical_thinking": "low"
+          },
+          "why": "strong 'critical thinking'; 'reliance' is only one weak long-term term, so the matcher assigns long_term_consequences only if another long-term term appears; annotators assign it because over-reliance is the studied concern",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Low-performing items played a critical role in the reliability of the scale.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "'critical role' is a negative term",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "The tutor prompted argumentation and reflection on the evidence students cited.",
+          "expected": [
+            "critical_thinking"
+          ],
+          "matcher_expected": {
+            "critical_thinking": "low"
+          },
+          "why": "two weak terms; plus 'tutor' as one weak ai_tutoring term (not enough alone)",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "creativity",
+        "long_term_consequences",
+        "academic_integrity",
+        "learning_achievement"
+      ]
+    },
+    {
+      "id": "creativity",
+      "label": "Creativity",
+      "definition": "Records that study or explicitly discuss learners' creativity: creative thinking, divergent thinking, creative performance or self-efficacy, originality of ideas and ideation, including concerns that AI homogenises or replaces creative work.",
+      "include_rules": [
+        "One strong term (e.g. 'creativity', 'creative thinking', 'divergent thinking').",
+        "Or two distinct weak terms (e.g. 'ideation', 'originality', 'design thinking')."
+      ],
+      "exclude_rules": [
+        "'Novelty effect' (a validity threat) and 'the novelty of this study'.",
+        "'Creative Commons' licences.",
+        "Content creation by teachers with AI (lesson materials): use teacher_productivity.",
+        "Creativity of the AI system itself with no learner construct (e.g. evaluating image-generator outputs)."
+      ],
+      "seed_terms": [
+        {
+          "term": "creativity",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "creative thinking",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "divergent thinking",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "creative problem solving",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "creative self-efficacy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "creative performance",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "creative ability",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "creative potential",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "creative",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "originality",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "novelty",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "idea generation",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "ideation",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "imagination",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "design thinking",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "brainstorming",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "creative writing",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "artistic",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "novelty effect",
+        "novelty of this study",
+        "novelty of the study",
+        "creative commons",
+        "content creation",
+        "creative industries"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "Students used an image generator in an art course; the abstract reports satisfaction only.",
+          "decision": "'artistic' plus no other creativity term: not assigned by the matcher. Annotators assign creativity only if creative process or outcome is studied."
+        },
+        {
+          "case": "'Originality' in a plagiarism-detection paper.",
+          "decision": "Usually academic_integrity. Count it for creativity only when it describes the novelty of learners' ideas."
+        },
+        {
+          "case": "Creative writing course using ChatGPT for drafting.",
+          "decision": "'creative writing' is weak (genre). Assign creativity only with a second cue; writing quality goes to learning_achievement."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Ideation sessions with a generative AI partner produced more ideas but lower originality.",
+          "expected": [
+            "creativity"
+          ],
+          "matcher_expected": {
+            "creativity": "low"
+          },
+          "why": "two weak terms",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "A novelty effect may explain the early rise in usage.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "'novelty effect' is a negative term",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Divergent thinking scores did not differ between the AI-assisted and control classes.",
+          "expected": [
+            "creativity"
+          ],
+          "matcher_expected": {
+            "creativity": "low"
+          },
+          "why": "strong 'divergent thinking'; a null finding is still about creativity",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "critical_thinking",
+        "long_term_consequences",
+        "learning_achievement"
+      ]
+    },
+    {
+      "id": "student_engagement",
+      "label": "Student engagement",
+      "definition": "Records that study or explicitly discuss learners' engagement with learning (behavioural, cognitive, emotional or agentic), participation, time on task, persistence, course completion and dropout, in connection with AI.",
+      "include_rules": [
+        "One strong term (e.g. 'student engagement', 'cognitive engagement', 'time on task').",
+        "Or two distinct weak terms; 'participation', 'attention' and 'attendance' count only with a learner context word in the same sentence.",
+        "Dropout prediction and course persistence are included (engagement and persistence are the studied constructs)."
+      ],
+      "exclude_rules": [
+        "Stakeholder, community, civic or public engagement.",
+        "Neural 'attention' (attention mechanism, self-attention).",
+        "Technology-acceptance constructs (behavioural intention, perceived usefulness) without an engagement construct.",
+        "Teacher engagement: use teacher_productivity or teacher_workload."
+      ],
+      "seed_terms": [
+        {
+          "term": "student engagement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learner engagement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learning engagement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "behavioral engagement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "behavioural engagement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "cognitive engagement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "emotional engagement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "affective engagement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "academic engagement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "classroom engagement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "disengagement",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "time on task",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "engagement",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "engaged",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "participation",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "persistence",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "dropout",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "drop out",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "attendance",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "course completion",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "completion rate",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "student retention",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "active learning",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "involvement",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "attention",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "interactivity",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "stakeholder engagement",
+        "community engagement",
+        "public engagement",
+        "civic engagement",
+        "attention mechanism",
+        "self attention",
+        "multi head attention",
+        "attention based",
+        "survey participation",
+        "behavioral intention",
+        "behavioural intention",
+        "teacher engagement",
+        "engagement with the literature"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "'The chatbot was engaging' (descriptive adjective about the tool).",
+          "decision": "'engaging' is not a seed (only 'engaged' surface and 'engagement'). Annotators do not assign for a tool description without a learner construct."
+        },
+        {
+          "case": "Dropout prediction model in a MOOC.",
+          "decision": "Assign student_engagement ('dropout' + 'course completion' or 'persistence'); the design facet shows a prediction study."
+        },
+        {
+          "case": "UTAUT study of intention to use ChatGPT.",
+          "decision": "Intention to use is acceptance, not engagement: not assigned unless an engagement construct is measured."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Cognitive engagement and time on task increased during the adaptive sessions.",
+          "expected": [
+            "student_engagement",
+            "personalized_learning"
+          ],
+          "matcher_expected": {
+            "student_engagement": "medium"
+          },
+          "why": "two strong engagement terms; 'adaptive' is one weak personalization term, so annotators decide personalized_learning from the rest of the abstract",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "The transformer uses self-attention to encode essays.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "neural attention (negative term)",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Participation in online forums and course completion were higher for students who received AI nudges.",
+          "expected": [
+            "student_engagement"
+          ],
+          "matcher_expected": {
+            "student_engagement": "low"
+          },
+          "why": "two weak terms with learner context",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "motivation",
+        "learning_achievement",
+        "personalized_learning",
+        "ai_tutoring"
+      ]
+    },
+    {
+      "id": "motivation",
+      "label": "Motivation",
+      "definition": "Records that study or explicitly discuss learners' motivation and related affective-motivational constructs: intrinsic and extrinsic motivation, self-efficacy, interest, achievement goals, enjoyment, anxiety, attitudes towards learning, in connection with AI.",
+      "include_rules": [
+        "One strong term (e.g. 'motivation', 'self-efficacy', 'intrinsic motivation').",
+        "Or two distinct weak terms (e.g. 'interest', 'enjoyment', 'anxiety', 'attitude', 'satisfaction')."
+      ],
+      "exclude_rules": [
+        "Teacher motivation or teacher self-efficacy: use teacher_productivity or teacher_workload as appropriate.",
+        "'This study was motivated by' (authors' rationale).",
+        "Technology-acceptance constructs (perceived usefulness, perceived ease of use, behavioural intention, performance expectancy) unless a motivational construct is also measured.",
+        "'Confidence interval', 'confidence score', 'conflict of interest'."
+      ],
+      "seed_terms": [
+        {
+          "term": "motivation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learning motivation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "intrinsic motivation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "extrinsic motivation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "academic motivation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "amotivation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "self-efficacy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "achievement goal",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "goal orientation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "self-determination theory",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "expectancy-value",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learning interest",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "situational interest",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "foreign language anxiety",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "mathematics anxiety",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "math anxiety",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "motivated",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "motivating",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "interest",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "enjoyment",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "satisfaction",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "attitude",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "anxiety",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "confidence",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "autonomy",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "boredom",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "curiosity",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "willingness to communicate",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "enthusiasm",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "teacher motivation",
+        "teacher self-efficacy",
+        "teaching self-efficacy",
+        "motivated by",
+        "conflict of interest",
+        "interest rate",
+        "confidence interval",
+        "confidence score",
+        "confidence level",
+        "performance expectancy",
+        "perceived usefulness",
+        "perceived ease of use",
+        "behavioral intention",
+        "behavioural intention",
+        "attitude toward using",
+        "attitude towards using",
+        "user satisfaction"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "TAM study: 'attitude toward using ChatGPT' predicted 'behavioural intention'.",
+          "decision": "Negative terms suppress both; not assigned unless another motivational construct is present."
+        },
+        {
+          "case": "Pre-service teachers' self-efficacy for teaching with AI.",
+          "decision": "'teacher self-efficacy' is a negative term; annotators assign teacher_productivity if professional practice is the focus. Pre-service teachers studied as learners of a course may receive motivation; record the reasoning."
+        },
+        {
+          "case": "'Students reported higher satisfaction with the chatbot'.",
+          "decision": "One weak term: not assigned alone. Satisfaction with a tool is usability; assign motivation only with a motivational construct."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Learners in the chatbot condition reported higher intrinsic motivation and self-efficacy.",
+          "expected": [
+            "motivation",
+            "ai_tutoring"
+          ],
+          "matcher_expected": {
+            "motivation": "medium"
+          },
+          "why": "two strong motivation terms; 'chatbot' alone is one weak tutoring term, so annotators decide ai_tutoring from the rest of the abstract",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "This study was motivated by the rapid spread of generative AI.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "'motivated by' is a negative term",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Speaking anxiety fell and enjoyment rose after practice with the voice assistant.",
+          "expected": [
+            "motivation"
+          ],
+          "matcher_expected": {
+            "motivation": "low"
+          },
+          "why": "two weak terms",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "student_engagement",
+        "learning_achievement",
+        "personalized_learning"
+      ]
+    },
+    {
+      "id": "personalized_learning",
+      "label": "Personalized learning",
+      "definition": "Records that study or explicitly discuss AI that adapts content, sequence, pace, difficulty or feedback to the individual learner: adaptive learning systems, learner or student modelling, knowledge tracing used for adaptation, learning-path recommendation and individualised or differentiated instruction.",
+      "include_rules": [
+        "One strong term (e.g. 'personalized learning', 'adaptive learning', 'individualized instruction', 'learner modelling').",
+        "Or two distinct weak terms (e.g. 'personalization', 'adaptive', 'knowledge tracing', 'recommender system').",
+        "British and American spellings are listed separately because lemmatisers do not merge them."
+      ],
+      "exclude_rules": [
+        "Interactive tutoring dialogue alone: use ai_tutoring (add personalized_learning only when adaptation is named).",
+        "Computerised adaptive testing: use automated_assessment.",
+        "Optimiser or ML names ('adaptive moment estimation', 'adaptive boosting', ANFIS) and 'adaptive behaviour' (a special-education construct)."
+      ],
+      "seed_terms": [
+        {
+          "term": "personalized learning",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "personalised learning",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "adaptive learning",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "adaptive learning system",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "adaptive learning platform",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "individualized instruction",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "individualised instruction",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "individualized learning",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "individualised learning",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "differentiated instruction",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learning path recommendation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "personalized learning path",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "adaptive instruction",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "adaptive e-learning",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "adaptive hypermedia",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learner modeling",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learner modelling",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "student modeling",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "student modelling",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "personalization",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "personalisation",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "personalized",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "personalised",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "adaptive",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "adaptivity",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "learner model",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "student model",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "knowledge tracing",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "recommender system",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "learning path",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "learning style",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "self-paced",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "mastery learning",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "tailored",
+          "strength": "weak",
+          "match": "surface"
+        }
+      ],
+      "negative_terms": [
+        "adaptive moment estimation",
+        "adaptive boosting",
+        "adaptive neuro fuzzy",
+        "adaptive neuro-fuzzy",
+        "adaptive testing",
+        "adaptive behavior",
+        "adaptive behaviour",
+        "adaptive expertise",
+        "adaptive capacity",
+        "personalized medicine"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "An intelligent tutoring system that selects problems from a student model.",
+          "decision": "Assign ai_tutoring (strong) and personalized_learning if 'student model' plus another adaptation term is present; annotators assign both when adaptation is described."
+        },
+        {
+          "case": "Generic list 'personalization, efficiency and accessibility' in an opening sentence.",
+          "decision": "If the sentence lists terms from 4 or more categories, the enumeration cap demotes the hits; one weak term does not assign. Annotators treat it as a passing mention."
+        },
+        {
+          "case": "Learning-style matching (e.g. VARK) with AI.",
+          "decision": "Assign (it is a personalization claim) and leave appraisal of learning-styles evidence to the evidence layer; do not endorse the construct."
+        }
+      ],
+      "examples": [
+        {
+          "text": "An adaptive learning platform adjusted task difficulty using knowledge tracing.",
+          "expected": [
+            "personalized_learning"
+          ],
+          "matcher_expected": {
+            "personalized_learning": "medium"
+          },
+          "why": "strong 'adaptive learning platform' plus weak 'knowledge tracing'",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "The network was trained with adaptive moment estimation.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "optimiser name (negative term)",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Personalised learning paths were generated from each student model.",
+          "expected": [
+            "personalized_learning"
+          ],
+          "matcher_expected": {
+            "personalized_learning": "medium"
+          },
+          "why": "weak 'personalised' plus 'learning path' plus 'student model'",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "ai_tutoring",
+        "automated_assessment",
+        "learning_achievement",
+        "student_engagement",
+        "educational_equity"
+      ]
+    },
+    {
+      "id": "ai_tutoring",
+      "label": "AI tutoring",
+      "definition": "Records that study or explicitly discuss AI that tutors learners interactively: intelligent tutoring systems, AI or LLM tutors, conversational and pedagogical agents used for instruction, hinting and step-based help, including comparisons with human tutoring or conventional instruction.",
+      "include_rules": [
+        "One strong term (e.g. 'intelligent tutoring system', 'AI tutor', 'tutoring'); the acronym 'ITS'/'ITSs' matches case-sensitively only.",
+        "Or two distinct weak terms (e.g. 'chatbot', 'pedagogical agent', 'hints', 'scaffolding', 'human tutor').",
+        "Record the comparison condition separately when stated (human tutor, large-group instruction, no tutoring); this matters for interpretation (docs/research-methodology.md §2.12)."
+      ],
+      "exclude_rules": [
+        "Peer tutoring without an AI tutor.",
+        "General-purpose chatbot use for writing or information seeking without tutoring interaction: one weak term only, not assigned unless a second tutoring cue appears.",
+        "Lower-case 'its' (possessive)."
+      ],
+      "seed_terms": [
+        {
+          "term": "intelligent tutoring system",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "intelligent tutoring",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "tutoring system",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai tutor",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai tutoring",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "virtual tutor",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "conversational tutor",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "cognitive tutor",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "automated tutor",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "computer tutor",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "chatbot tutor",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "llm tutor",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "socratic tutor",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "dialogue-based tutoring",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "step-based tutoring",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "tutoring",
+          "strength": "strong",
+          "match": "surface"
+        },
+        {
+          "term": "ITS",
+          "strength": "strong",
+          "match": "case_sensitive"
+        },
+        {
+          "term": "ITSs",
+          "strength": "strong",
+          "match": "case_sensitive"
+        },
+        {
+          "term": "tutor",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "pedagogical agent",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "conversational agent",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "chatbot",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "virtual assistant",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "teaching assistant",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "hint",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "socratic",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "scaffolding",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "human tutor",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "one-on-one",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "homework help",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "peer tutoring",
+        "peer tutor",
+        "tutorial"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "ChatGPT used as a homework helper with no comparison group.",
+          "decision": "Assign ai_tutoring if a second tutoring cue appears ('homework help' + 'chatbot'); the comparison facet is 'none stated'."
+        },
+        {
+          "case": "An ITS that also adapts problem selection.",
+          "decision": "Assign ai_tutoring; add personalized_learning only when adaptation terms appear (see personalized_learning)."
+        },
+        {
+          "case": "Comparison of human tutors with an LLM grader.",
+          "decision": "Grading is automated_assessment; assign ai_tutoring only if tutoring interaction is studied."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Students who worked with the intelligent tutoring system outperformed those in large-group instruction.",
+          "expected": [
+            "ai_tutoring"
+          ],
+          "matcher_expected": {
+            "ai_tutoring": "low"
+          },
+          "why": "strong term; whether 'outperformed' is a reported finding is decided by the claim layer",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "The pedagogical agent offered hints when learners made errors.",
+          "expected": [
+            "ai_tutoring"
+          ],
+          "matcher_expected": {
+            "ai_tutoring": "low"
+          },
+          "why": "two weak terms",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "A peer tutoring programme ran alongside the course.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "'peer tutoring' is a negative term",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "personalized_learning",
+        "learning_achievement",
+        "automated_assessment",
+        "student_engagement"
+      ]
+    },
+    {
+      "id": "teacher_productivity",
+      "label": "Teacher productivity",
+      "definition": "Records that study or explicitly discuss how AI relates to the efficiency, output or quality of teachers' professional work: lesson and materials planning, instructional design, instructional or teaching quality, time saved on teaching tasks, teachers' use of AI as a work assistant, and professional development aimed at that use.",
+      "include_rules": [
+        "One strong term (e.g. 'lesson planning', 'instructional quality', 'teacher productivity').",
+        "Or two distinct weak terms; most weak terms ('efficiency', 'productivity', 'time saving') count only when a teacher context word (teacher, instructor, educator, faculty, lecturer, professor, teaching staff) appears in the same sentence or the title."
+      ],
+      "exclude_rules": [
+        "Teachers mentioned only as raters of student work or as annotators.",
+        "Teachers' general attitudes towards AI without reference to their work practice: no category among the 18 covers this; the population facet (teachers) still records it.",
+        "Computational, energy or algorithmic efficiency.",
+        "Burden, burnout or workload framing: use teacher_workload (both may apply)."
+      ],
+      "seed_terms": [
+        {
+          "term": "teacher productivity",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "teaching efficiency",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "teacher efficiency",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "lesson planning",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "lesson plan",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "lesson preparation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "instructional quality",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "teaching quality",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "quality of teaching",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "instructional planning",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "teaching material",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "teacher professional development",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "productivity",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "efficiency",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "time saving",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "time savings",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "save time",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "saving time",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "instructional design",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "course design",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "material development",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "materials development",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "teaching practice",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "professional development",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "content creation",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "teacher support",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "computational efficiency",
+        "energy efficiency",
+        "efficiency of the algorithm",
+        "model efficiency",
+        "learning efficiency",
+        "research productivity",
+        "sample efficiency"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "Pre-service teachers' attitudes to ChatGPT.",
+          "decision": "Not assigned unless professional work (planning, instruction) is studied; they appear under the teachers population facet."
+        },
+        {
+          "case": "'Automated grading could save teachers time'.",
+          "decision": "Assign automated_assessment; 'save time' with teacher context is one weak productivity term, so teacher_productivity needs a second cue. Annotators assign it if time saving is studied, not just asserted."
+        },
+        {
+          "case": "Teachers using ChatGPT to generate quizzes.",
+          "decision": "Assign teacher_productivity ('content creation'/'materials' with teacher context) and automated_assessment if item generation is evaluated."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Teachers used the assistant for lesson planning and reported better instructional quality.",
+          "expected": [
+            "teacher_productivity"
+          ],
+          "matcher_expected": {
+            "teacher_productivity": "medium"
+          },
+          "why": "two strong terms",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "The pruned model doubled computational efficiency.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "negative term",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Instructors saw time savings in course design when drafting with an LLM.",
+          "expected": [
+            "teacher_productivity"
+          ],
+          "matcher_expected": {
+            "teacher_productivity": "low"
+          },
+          "why": "two weak terms with teacher context",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "teacher_workload",
+        "automated_assessment",
+        "institutional_governance"
+      ]
+    },
+    {
+      "id": "teacher_workload",
+      "label": "Teacher workload",
+      "definition": "Records that study or explicitly discuss the amount, intensity or burden of teachers' work in relation to AI: workload, time demands, administrative and grading burden, stress, burnout and well-being, whether AI is presented as reducing or adding to them.",
+      "include_rules": [
+        "One strong term (e.g. 'teacher workload', 'teacher burnout', 'grading burden').",
+        "Or two distinct weak terms; all weak terms ('workload', 'burnout', 'stress', 'burden') count only with a teacher context word in the same sentence or the title."
+      ],
+      "exclude_rules": [
+        "Student workload, academic stress of students, cognitive load.",
+        "Computational or server load; cloud 'workload prediction'.",
+        "Efficiency or quality of teaching without a burden framing: use teacher_productivity."
+      ],
+      "seed_terms": [
+        {
+          "term": "teacher workload",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "workload of teachers",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "instructor workload",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "faculty workload",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "educator workload",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "teacher burnout",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "teacher stress",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "teacher well-being",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "teacher wellbeing",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "grading burden",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "grading workload",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "marking workload",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "marking load",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "work intensification",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "administrative burden",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "workload",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "burnout",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "stress",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "well-being",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "wellbeing",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "burden",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "administrative task",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "time-consuming",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "time pressure",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "overtime",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "working hours",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "exhaustion",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "job satisfaction",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "work-life balance",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "cognitive load",
+        "student workload",
+        "computational load",
+        "server load",
+        "workload prediction",
+        "stress test",
+        "academic stress",
+        "student stress",
+        "student well-being",
+        "student wellbeing"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "'AI can reduce teachers' workload' as a claim in the introduction.",
+          "decision": "Strong term ('teacher workload' after possessive stripping) gives low confidence if it is the only cue; annotators mark absent if it is only background framing."
+        },
+        {
+          "case": "A sentence mentions both teachers' and students' stress.",
+          "decision": "The gate passes (teacher context present). Annotators assign teacher_workload only if teacher stress is studied."
+        },
+        {
+          "case": "Automated feedback reduced instructors' grading time.",
+          "decision": "Assign automated_assessment. 'Grading time' is not a workload seed, so the matcher assigns teacher_workload only if a burden term ('workload', 'time-consuming', 'burden') also appears with teacher context. Annotators assign teacher_workload when the burden of grading is the framing."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Teachers reported lower workload and less burnout after adopting the grading assistant.",
+          "expected": [
+            "teacher_workload",
+            "automated_assessment"
+          ],
+          "matcher_expected": {
+            "teacher_workload": "low"
+          },
+          "why": "two gated weak terms; 'grading' is one weak assessment term, so annotators confirm automated_assessment from the rest of the abstract",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Cognitive load was lower in the worked-example condition.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "negative term",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Faculty workload rose because AI-detection checks added administrative tasks.",
+          "expected": [
+            "teacher_workload",
+            "academic_integrity"
+          ],
+          "matcher_expected": {
+            "academic_integrity": "low",
+            "teacher_workload": "medium"
+          },
+          "why": "strong 'faculty workload'; 'ai detection' is a strong integrity term",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "teacher_productivity",
+        "automated_assessment",
+        "institutional_governance",
+        "academic_integrity"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "label": "Accessibility",
+      "definition": "Records that study or explicitly discuss making AI-supported education usable by learners with disabilities or specific access needs (sensory, physical, cognitive or learning disabilities, neurodivergence), including assistive technology, accessible design and universal design for learning.",
+      "include_rules": [
+        "One strong term (e.g. 'students with disabilities', 'assistive technology', 'dyslexia', 'universal design for learning').",
+        "Or two distinct weak terms (e.g. 'accessibility', 'text-to-speech', 'inclusive design')."
+      ],
+      "exclude_rules": [
+        "'Accessible' meaning available or easy to obtain ('easily accessible', 'freely accessible').",
+        "Blinding in research design ('double-blind', 'blind review').",
+        "Socioeconomic or geographic access without a disability focus: use educational_equity."
+      ],
+      "seed_terms": [
+        {
+          "term": "disability",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learners with disabilities",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "students with disabilities",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "special educational needs",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "special education",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "special needs",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "assistive technology",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "universal design for learning",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "visually impaired",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "visual impairment",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "blind students",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "blind learners",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "deaf",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "hard of hearing",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "hearing impairment",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "dyslexia",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "autism",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "autistic",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "adhd",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "neurodivergent",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "neurodiverse",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "intellectual disability",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "learning disability",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "screen reader",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "sign language",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "web accessibility",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "accessibility",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "accessible",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "inclusive education",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "inclusive design",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "text-to-speech",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "speech-to-text",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "captioning",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "caption",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "alternative text",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "impairment",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "assistive",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "easily accessible",
+        "readily accessible",
+        "freely accessible",
+        "publicly accessible",
+        "openly accessible",
+        "accessible anytime",
+        "double blind",
+        "single blind",
+        "blind review",
+        "blind peer review",
+        "blinded",
+        "data accessibility",
+        "accessibility of data"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "'ChatGPT makes feedback more accessible to all students' (one-line benefit claim).",
+          "decision": "One weak term: not assigned. If access across social groups is studied, consider educational_equity instead."
+        },
+        {
+          "case": "Speech recognition for language learners without disabilities.",
+          "decision": "'speech-to-text' alone is one weak term; not assigned. Assign only with a disability or access-need focus."
+        },
+        {
+          "case": "Inclusive education policy that covers both disability and poverty.",
+          "decision": "Assign accessibility (disability) and educational_equity (poverty); both may apply."
+        }
+      ],
+      "examples": [
+        {
+          "text": "A text-to-speech tutor was co-designed with students with dyslexia.",
+          "expected": [
+            "accessibility"
+          ],
+          "matcher_expected": {
+            "accessibility": "medium"
+          },
+          "why": "strong 'dyslexia' plus weak 'text-to-speech'; 'tutor' is one weak tutoring term only",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "The materials are freely accessible online.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "negative term",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "We evaluated screen reader compatibility of three AI chat interfaces.",
+          "expected": [
+            "accessibility"
+          ],
+          "matcher_expected": {
+            "accessibility": "low"
+          },
+          "why": "strong 'screen reader'",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "educational_equity",
+        "personalized_learning",
+        "algorithmic_bias"
+      ]
+    },
+    {
+      "id": "educational_equity",
+      "label": "Educational equity",
+      "definition": "Records that study or explicitly discuss the fair distribution of AI-related educational access, opportunities and outcomes across social groups: digital divide, socioeconomic, rural or urban, gender, racial or ethnic, linguistic or regional disparities, under-served or marginalised learners, and differential effects across such groups.",
+      "include_rules": [
+        "One strong term (e.g. 'equity', 'digital divide', 'achievement gap', 'underserved').",
+        "Or two distinct weak terms (e.g. 'socioeconomic', 'rural', 'gender differences', 'english language learners')."
+      ],
+      "exclude_rules": [
+        "'Inclusion criteria' and 'exclusion criteria' (study method).",
+        "Fairness of an algorithm's outputs: use algorithmic_bias (both may apply when group disparities in AI outputs affect learners).",
+        "Disability access: use accessibility (both may apply).",
+        "Financial 'equity' (brand, private or home equity)."
+      ],
+      "seed_terms": [
+        {
+          "term": "educational equity",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "equity",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "inequity",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "inequality",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "digital divide",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "achievement gap",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "educational disparities",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "socioeconomic disparities",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "underserved",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "under-served",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "marginalized",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "marginalised",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "low-income",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "disadvantaged students",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "equitable access",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "digital inequality",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "social justice",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "socioeconomic",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "socio-economic",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "rural",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "gender differences",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "gender gap",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "minority",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "ethnic",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "racial",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "english language learners",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "language minority",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "first-generation",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "global south",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "developing countries",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "low-resource",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "affordability",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "inclusion",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "inclusive",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "diversity",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "equitable",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "widening participation",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "inclusion criteria",
+        "exclusion criteria",
+        "inclusion and exclusion",
+        "brand equity",
+        "private equity",
+        "home equity",
+        "lexical diversity",
+        "data diversity",
+        "diversity of topics",
+        "racial bias",
+        "ethnic bias"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "'Low-resource languages' in an NLP paper on educational chatbots.",
+          "decision": "Weak term: assign educational_equity only if access for speakers of those languages is discussed, not just model training data."
+        },
+        {
+          "case": "Gender as a control variable in a regression.",
+          "decision": "'gender differences' may match; annotators assign only if differential outcomes are a studied question, not a covariate."
+        },
+        {
+          "case": "Algorithmic grading that scores non-native writers lower.",
+          "decision": "Assign algorithmic_bias and educational_equity (group disparity affecting learners)."
+        }
+      ],
+      "examples": [
+        {
+          "text": "The digital divide shaped which rural schools could use the AI platform.",
+          "expected": [
+            "educational_equity"
+          ],
+          "matcher_expected": {
+            "educational_equity": "medium"
+          },
+          "why": "strong 'digital divide' plus weak 'rural'",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Inclusion criteria required an English abstract.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "method term (negative)",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Gains were larger for students from low-income families than for their peers.",
+          "expected": [
+            "educational_equity"
+          ],
+          "matcher_expected": {
+            "educational_equity": "low"
+          },
+          "why": "strong 'low-income'; a differential-outcome question",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "accessibility",
+        "algorithmic_bias",
+        "personalized_learning",
+        "institutional_governance"
+      ]
+    },
+    {
+      "id": "privacy",
+      "label": "Privacy",
+      "definition": "Records that study or explicitly discuss the collection, use and protection of learners' or teachers' data in AI-supported education: privacy, data protection law, consent for data use, data security, monitoring, proctoring and surveillance.",
+      "include_rules": [
+        "One strong term (e.g. 'privacy', 'data protection', 'GDPR', 'surveillance').",
+        "Or two distinct weak terms (e.g. 'student data', 'consent', 'proctoring', 'monitoring')."
+      ],
+      "exclude_rules": [
+        "Research-ethics statements about the authors' own study ('informed consent was obtained').",
+        "'Data' used only as research data.",
+        "Eye tracking, object tracking, self-monitoring and progress monitoring as learning-science measures."
+      ],
+      "seed_terms": [
+        {
+          "term": "privacy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "data privacy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "student privacy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "data protection",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "gdpr",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ferpa",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "coppa",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "surveillance",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "dataveillance",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "personal data",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "privacy-preserving",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "data breach",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "privacy concern",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "consent",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "informed consent",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "confidentiality",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "anonymization",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "anonymisation",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "anonymity",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "data security",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "student data",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "learner data",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "data governance",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "monitoring",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "tracking",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "proctoring",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "facial recognition",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "biometric",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "federated learning",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "data ownership",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "sensitive data",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "data sharing",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "informed consent was obtained",
+        "consent was obtained",
+        "written informed consent",
+        "participants provided consent",
+        "provided informed consent",
+        "eye tracking",
+        "object tracking",
+        "self monitoring",
+        "progress monitoring"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "AI-based online exam proctoring to detect cheating.",
+          "decision": "Assign privacy (if monitoring or surveillance concerns are discussed or 'proctoring' plus another privacy cue) and academic_integrity."
+        },
+        {
+          "case": "'All data were anonymised' in a methods sentence.",
+          "decision": "Research-ethics statement: one weak term, not assigned. Annotators mark absent."
+        },
+        {
+          "case": "Learning analytics dashboard tracking student clicks.",
+          "decision": "'tracking' alone is weak: assign privacy only when data protection, consent or surveillance is discussed."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Students voiced privacy concerns about the proctoring software.",
+          "expected": [
+            "privacy",
+            "academic_integrity"
+          ],
+          "matcher_expected": {
+            "privacy": "medium"
+          },
+          "why": "strong privacy terms; 'proctoring' is one weak integrity term, so annotators confirm integrity from the rest of the abstract",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Written informed consent was obtained from all participants.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "research-ethics statement (negative term)",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Under the GDPR, schools must justify storing learner data in chatbot logs.",
+          "expected": [
+            "privacy",
+            "institutional_governance"
+          ],
+          "matcher_expected": {
+            "privacy": "medium"
+          },
+          "why": "strong 'gdpr'; governance only if policy/regulation is a second cue",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "algorithmic_bias",
+        "academic_integrity",
+        "institutional_governance"
+      ]
+    },
+    {
+      "id": "algorithmic_bias",
+      "label": "Algorithmic bias",
+      "definition": "Records that study or explicitly discuss bias, unfairness or discrimination in AI models, data or outputs used in education, and the related transparency, explainability and accountability of those systems.",
+      "include_rules": [
+        "One strong term (e.g. 'algorithmic bias', 'algorithmic fairness', 'disparate impact', 'debiasing').",
+        "Or two distinct weak terms (e.g. 'bias', 'fairness', 'stereotype', 'explainability', 'transparency')."
+      ],
+      "exclude_rules": [
+        "Research-method biases (response, selection, publication, sampling, self-report, recall, common method, social desirability; 'risk of bias').",
+        "Psychometric 'item discrimination' and the 'bias' term of a neural network.",
+        "Human over-trust in AI ('automation bias'): use long_term_consequences."
+      ],
+      "seed_terms": [
+        {
+          "term": "algorithmic bias",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "algorithmic fairness",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "algorithmic discrimination",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "model bias",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai bias",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "data bias",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "dataset bias",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "training data bias",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "biased algorithm",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "fairness-aware",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "disparate impact",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "demographic parity",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "equalized odds",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "equalised odds",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "protected attribute",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "debiasing",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "algorithmic accountability",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "llm bias",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "bias",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "biased",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "fairness",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "discrimination",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "discriminatory",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "stereotype",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "stereotyping",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "explainability",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "explainable ai",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "XAI",
+          "strength": "weak",
+          "match": "case_sensitive"
+        },
+        {
+          "term": "transparency",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "interpretability",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "accountability",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "black box",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "gender bias",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "racial bias",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "cultural bias",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "linguistic bias",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "response bias",
+        "self-report bias",
+        "selection bias",
+        "publication bias",
+        "risk of bias",
+        "sampling bias",
+        "recall bias",
+        "social desirability bias",
+        "common method bias",
+        "automation bias",
+        "confirmation bias",
+        "item discrimination",
+        "discrimination index",
+        "discrimination parameter",
+        "bias term",
+        "bias-variance",
+        "bias correction",
+        "attentional bias"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "'Self-report bias is a limitation of this study'.",
+          "decision": "Research-method bias (negative term): not assigned."
+        },
+        {
+          "case": "Automated essay scores differ by students' first language.",
+          "decision": "Assign algorithmic_bias (group disparity in AI output) and educational_equity."
+        },
+        {
+          "case": "Explainable dropout-prediction dashboard with no fairness analysis.",
+          "decision": "'explainability' plus 'transparency' are two weak terms and assign low; annotators assign only when transparency or accountability of the AI is a studied concern, not a feature list."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Scores from the grading model showed disparate impact on students from low-income families.",
+          "expected": [
+            "algorithmic_bias",
+            "educational_equity"
+          ],
+          "matcher_expected": {
+            "algorithmic_bias": "low",
+            "educational_equity": "low"
+          },
+          "why": "strong 'disparate impact' and strong 'low-income'; 'grading' is one weak assessment term, so annotators decide automated_assessment from the rest of the abstract",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Publication bias cannot be ruled out.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "method bias (negative term)",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Gender stereotypes appeared in the chatbot's career advice, raising fairness concerns.",
+          "expected": [
+            "algorithmic_bias"
+          ],
+          "matcher_expected": {
+            "algorithmic_bias": "low"
+          },
+          "why": "two weak terms",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "educational_equity",
+        "privacy",
+        "automated_assessment",
+        "institutional_governance",
+        "accessibility"
+      ]
+    },
+    {
+      "id": "academic_integrity",
+      "label": "Academic integrity",
+      "definition": "Records that study or explicitly discuss honesty in learners' academic work in the presence of AI: plagiarism, cheating, contract cheating, unauthorised AI use, authorship of submitted work, AI-text detection and assessment security.",
+      "include_rules": [
+        "One strong term (e.g. 'academic integrity', 'plagiarism', 'cheating', 'AI detector').",
+        "Or two distinct weak terms (e.g. 'authorship', 'originality', 'proctoring', 'misuse')."
+      ],
+      "exclude_rules": [
+        "Research integrity or misconduct of the authors or of science in general.",
+        "Data integrity, system integrity, structural integrity.",
+        "'Cheat sheet' (study aid)."
+      ],
+      "seed_terms": [
+        {
+          "term": "academic integrity",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "academic dishonesty",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "academic misconduct",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "plagiarism",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "plagiarize",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "plagiarise",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "cheating",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "contract cheating",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ghostwriting",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "essay mill",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai detection",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai detector",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai-generated text detection",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai text detection",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "gptzero",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "turnitin",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "assessment security",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "academic honesty",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "integrity",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "authorship",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "originality",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "honesty",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "misconduct",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "proctoring",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "detector",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "detection tool",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "ai-generated text",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "ai-generated content",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "watermark",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "watermarking",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "honor code",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "honour code",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "misuse",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "unauthorized",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "unauthorised",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "research integrity",
+        "data integrity",
+        "integrity of the data",
+        "structural integrity",
+        "system integrity",
+        "scientific misconduct",
+        "research misconduct",
+        "cheat sheet"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "Evaluation of GPTZero accuracy on student essays.",
+          "decision": "Assign academic_integrity; the design facet shows a system evaluation."
+        },
+        {
+          "case": "University ChatGPT policies on cheating.",
+          "decision": "Assign academic_integrity and institutional_governance."
+        },
+        {
+          "case": "'Students may misuse ChatGPT' as one line among other risks.",
+          "decision": "One weak term: not assigned; enumeration cap applies if the sentence lists 4 or more categories."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Instructors doubted the reliability of AI detectors for identifying plagiarism.",
+          "expected": [
+            "academic_integrity"
+          ],
+          "matcher_expected": {
+            "academic_integrity": "medium"
+          },
+          "why": "two strong terms",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Data integrity checks removed incomplete records.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "negative term",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Questions of authorship and originality arise when students co-write with LLMs.",
+          "expected": [
+            "academic_integrity"
+          ],
+          "matcher_expected": {
+            "academic_integrity": "low"
+          },
+          "why": "two weak terms",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "automated_assessment",
+        "institutional_governance",
+        "privacy",
+        "critical_thinking"
+      ]
+    },
+    {
+      "id": "automated_assessment",
+      "label": "Automated assessment",
+      "definition": "Records that study or explicitly discuss AI that assesses learners or their work: automated scoring and grading (essays, short answers, code), AI-generated feedback, automated writing evaluation, item and question generation, and computerised adaptive testing.",
+      "include_rules": [
+        "One strong term (e.g. 'automated essay scoring', 'automated feedback', 'question generation'); acronyms 'AES' and 'AWE' match case-sensitively and are weak.",
+        "Or two distinct weak terms (e.g. 'grading', 'rubric', 'feedback', 'formative assessment')."
+      ],
+      "exclude_rules": [
+        "'Assessment' meaning the authors' evaluation of a system, risk assessment, needs assessment or quality assessment of studies.",
+        "Participant feedback about a tool (usability comments), 'feedback loop'.",
+        "Credit scoring, propensity scores."
+      ],
+      "seed_terms": [
+        {
+          "term": "automated essay scoring",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "automatic essay scoring",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "automated scoring",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "automatic scoring",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "automated grading",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "automatic grading",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "auto-grading",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "autograding",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "automated assessment",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "automatic assessment",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "automated feedback",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "automatic feedback",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai-generated feedback",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai feedback",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "feedback generation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "automated writing evaluation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "short answer grading",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "automatic question generation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "question generation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "item generation",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "computerized adaptive testing",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "computer adaptive testing",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "machine scoring",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "AES",
+          "strength": "weak",
+          "match": "case_sensitive"
+        },
+        {
+          "term": "AWE",
+          "strength": "weak",
+          "match": "case_sensitive"
+        },
+        {
+          "term": "assessment",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "grading",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "scoring",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "feedback",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "rubric",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "formative assessment",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "summative assessment",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "formative feedback",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "corrective feedback",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "marking",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "grader",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "e-assessment",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "peer assessment",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "learning analytics dashboard",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "risk assessment",
+        "needs assessment",
+        "quality assessment",
+        "assessment of the model",
+        "feedback loop",
+        "participant feedback",
+        "feedback from participants",
+        "user feedback",
+        "credit scoring",
+        "propensity score",
+        "scoring function"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "'We assess the accuracy of an LLM' with no student assessment task.",
+          "decision": "'assess' is not a seed and 'assessment of the model' is negative: not assigned."
+        },
+        {
+          "case": "ChatGPT feedback on student essays compared with teacher feedback.",
+          "decision": "Assign automated_assessment ('ai feedback'/'feedback' + 'essay' context; annotators confirm)."
+        },
+        {
+          "case": "Computerised adaptive testing.",
+          "decision": "Assign automated_assessment, not personalized_learning (adaptive testing is a negative term there)."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Automated essay scoring agreed with human raters on most rubric criteria.",
+          "expected": [
+            "automated_assessment"
+          ],
+          "matcher_expected": {
+            "automated_assessment": "medium"
+          },
+          "why": "strong term plus weak 'rubric'",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Participant feedback on the app's usability was positive.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "negative term",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "Formative feedback generated by an LLM was compared with teacher marking.",
+          "expected": [
+            "automated_assessment"
+          ],
+          "matcher_expected": {
+            "automated_assessment": "low"
+          },
+          "why": "two weak terms; 'feedback generation' would be strong in that word order",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "academic_integrity",
+        "teacher_workload",
+        "teacher_productivity",
+        "learning_achievement",
+        "algorithmic_bias"
+      ]
+    },
+    {
+      "id": "institutional_governance",
+      "label": "Institutional governance",
+      "definition": "Records that study or explicitly discuss how schools, universities, education systems and governments govern AI in education: institutional and national policies and guidelines, regulation and legal frameworks, governance structures, adoption strategies, leadership and procurement decisions.",
+      "include_rules": [
+        "One strong term (e.g. 'governance', 'institutional policy', 'AI Act', 'institutional adoption').",
+        "Or two distinct weak terms (e.g. 'policy', 'guidelines', 'regulation', 'leadership', 'policymakers')."
+      ],
+      "exclude_rules": [
+        "Reinforcement-learning 'policy' (policy network, policy gradient, optimal policy).",
+        "Self-regulation, self-regulated learning, emotion regulation, co-regulation (learning-science constructs).",
+        "Individual technology adoption intentions (TAM/UTAUT) without an institutional actor."
+      ],
+      "seed_terms": [
+        {
+          "term": "governance",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai governance",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "institutional policy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "university policy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai policy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "education policy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "educational policy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "policy framework",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "regulatory framework",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "eu ai act",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai act",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "institutional adoption",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "institutional strategy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "national strategy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ministry of education",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "school leadership",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "policy",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "guideline",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "guidance",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "regulation",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "regulatory",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "legislation",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "leadership",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "administrator",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "decision-maker",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "policymaker",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "policy maker",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "unesco",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "oecd",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "procurement",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "accreditation",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "code of conduct",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "responsible ai",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "ethical guidelines",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "implementation strategy",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "policy network",
+        "policy gradient",
+        "policy optimization",
+        "policy optimisation",
+        "optimal policy",
+        "reinforcement learning policy",
+        "self-regulation",
+        "self-regulated",
+        "self-regulatory",
+        "emotion regulation",
+        "emotional regulation",
+        "regulation of learning",
+        "co-regulation",
+        "socially shared regulation",
+        "privacy policy"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "Analysis of university ChatGPT policies on cheating.",
+          "decision": "Assign institutional_governance and academic_integrity."
+        },
+        {
+          "case": "Self-regulated learning supported by an AI tutor.",
+          "decision": "Negative terms remove 'regulation'; not assigned."
+        },
+        {
+          "case": "'Policymakers should consider these findings' as a closing recommendation only.",
+          "decision": "One weak term: not assigned. Recommendation sentences are tagged by the claim layer."
+        }
+      ],
+      "examples": [
+        {
+          "text": "We analysed institutional policies on generative AI at 40 universities.",
+          "expected": [
+            "institutional_governance"
+          ],
+          "matcher_expected": {
+            "institutional_governance": "low"
+          },
+          "why": "strong 'institutional policy'",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "The agent learned an optimal policy with a policy gradient method.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "negative terms",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "School leadership and procurement decisions shaped how the platform was adopted.",
+          "expected": [
+            "institutional_governance"
+          ],
+          "matcher_expected": {
+            "institutional_governance": "medium"
+          },
+          "why": "strong 'school leadership' plus weak 'procurement'",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "academic_integrity",
+        "privacy",
+        "teacher_productivity",
+        "educational_equity",
+        "algorithmic_bias"
+      ]
+    },
+    {
+      "id": "long_term_consequences",
+      "label": "Long-term consequences",
+      "definition": "Records that study or explicitly discuss consequences of AI use for learning or cognition that unfold over time: over-reliance and dependency, cognitive offloading, deskilling, skill development or atrophy, and effects followed over semesters or years (longitudinal designs).",
+      "include_rules": [
+        "One strong term (e.g. 'over-reliance', 'cognitive offloading', 'deskilling', 'long-term effects', 'longitudinal study').",
+        "Or two distinct weak terms (e.g. 'dependence', 'long-term', 'over time', 'automation bias', 'follow-up')."
+      ],
+      "exclude_rules": [
+        "A 'future longitudinal studies are needed' sentence alone: it is a gap cue (collected for future_work), not a studied focus.",
+        "LSTM ('long short-term memory') networks; 'long-term memory' as a memory construct (use knowledge_retention).",
+        "Dependency parsing, dependent variables and follow-up interviews within a single study session."
+      ],
+      "seed_terms": [
+        {
+          "term": "over-reliance",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "overreliance",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "excessive reliance",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "dependence on ai",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "dependency on ai",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai dependence",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "ai dependency",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "cognitive offloading",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "deskilling",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "de-skilling",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "skill atrophy",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "cognitive debt",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "metacognitive laziness",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "long-term effect",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "long-term impact",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "long-term consequence",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "unintended consequence",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "longitudinal study",
+          "strength": "strong",
+          "match": "either"
+        },
+        {
+          "term": "long-term",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "longitudinal",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "dependence",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "dependency",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "reliance",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "over time",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "sustained",
+          "strength": "weak",
+          "match": "surface"
+        },
+        {
+          "term": "follow-up",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "automation bias",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "complacency",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "future skills",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "skill development",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "learned helplessness",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "laziness",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "erosion",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "atrophy",
+          "strength": "weak",
+          "match": "either"
+        },
+        {
+          "term": "multi-year",
+          "strength": "weak",
+          "match": "either"
+        }
+      ],
+      "negative_terms": [
+        "long short-term memory",
+        "long-term memory",
+        "long-term care",
+        "dependency parsing",
+        "dependency parse",
+        "dependency relation",
+        "dependency tree",
+        "dependent variable",
+        "follow-up interviews",
+        "follow-up questions"
+      ],
+      "ambiguous_cases": [
+        {
+          "case": "'Future longitudinal studies are needed'.",
+          "decision": "Future-work sentence: contributes 0 to the score and is stored as a gap cue."
+        },
+        {
+          "case": "A two-semester study of ChatGPT use and grades.",
+          "decision": "Assign learning_achievement; assign long_term_consequences only if the duration is named with a seed ('longitudinal', 'over time', 'long-term'). Annotators assign it when change over time is a studied question."
+        },
+        {
+          "case": "'Students may become dependent on AI' in a list of risks.",
+          "decision": "Enumeration cap and single weak term: not assigned unless dependency is discussed elsewhere."
+        }
+      ],
+      "examples": [
+        {
+          "text": "Over-reliance on the chatbot was linked to cognitive offloading in later assignments.",
+          "expected": [
+            "long_term_consequences"
+          ],
+          "matcher_expected": {
+            "long_term_consequences": "medium"
+          },
+          "why": "two strong terms; 'linked to' is associational wording, decided by the claim layer",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "An LSTM (long short-term memory) model predicted dropout.",
+          "expected": [],
+          "matcher_expected": {},
+          "why": "negative term; 'dropout' is one weak engagement term only",
+          "status": "illustrative, not from the corpus"
+        },
+        {
+          "text": "A longitudinal study followed writing skill development over time across three years.",
+          "expected": [
+            "long_term_consequences"
+          ],
+          "matcher_expected": {
+            "long_term_consequences": "medium"
+          },
+          "why": "strong 'longitudinal study' plus weak terms",
+          "status": "illustrative, not from the corpus"
+        }
+      ],
+      "related_categories": [
+        "critical_thinking",
+        "knowledge_retention",
+        "creativity",
+        "learning_achievement"
+      ]
+    }
+  ],
+  "decision_rules": {
+    "summary": "Rule-based, multi-label, abstaining matcher. Each category is scored independently from distinct seed-term hits in the title and abstract after removing hits that overlap a negative term, fall in a future-work or scope-negation sentence, or fail a context gate. Assign a category with at least 1 strong or at least 2 distinct weak terms; confidence comes from the score, zone and sentence spread. A record with no category is 'unclassified' and is counted and shown.",
+    "multi_label": true,
+    "max_categories_per_record": null,
+    "abstain_label": "unclassified",
+    "text_zones": {
+      "counted": [
+        "title",
+        "abstract"
+      ],
+      "not_counted": [
+        "author keywords",
+        "OpenAlex topics/concepts/keywords",
+        "ERIC subject descriptors",
+        "references",
+        "venue name"
+      ],
+      "note": "Metadata fields are not used to assign categories so that the classifier can be evaluated on text alone; they may be compared with it in error analysis."
+    },
+    "matching": {
+      "case": "Lower-case everything except seed terms with match = 'case_sensitive', which match the exact surface token (e.g. 'ITS', 'AES', 'AWE', 'XAI').",
+      "tokenisation": "Use the spaCy tokens of the record (spaCy owns sentence boundaries, ADR-0002). For matching, drop tokens that consist only of hyphens, en/em dashes or slashes, and drop possessive tokens (\"'s\", \"'\", \"’s\", \"’\"). Seed and negative terms are normalised the same way, so 'post-test' matches 'post test' and 'post-test', and \"teachers' workload\" matches 'teacher workload' via lemmas.",
+      "match_modes": {
+        "either": "Default. A term matches a contiguous token span if its lower-cased surface token sequence OR its lemma sequence equals the span's surface or lemma sequence. Term lemmas are computed once with the same spaCy pipeline (e.g. PhraseMatcher with attr LOWER and attr LEMMA). Lemma matching is expected: plural and inflected forms ('learning gains', 'plagiarized', 'tutors') are therefore not listed separately.",
+        "surface": "Lower-cased surface sequence only (used where the lemma would over-match, e.g. 'engaged' vs the verb 'engage', 'final grade').",
+        "case_sensitive": "Exact surface token sequence including case."
+      },
+      "spelling_variants": "British and American spellings and closed compounds ('posttest', 'overreliance') are listed as separate terms because lemmatisers do not merge them.",
+      "overlap": "Within a category, hits whose token spans overlap are merged into one hit that keeps the strongest strength, then the longest term (e.g. 'personalised learning paths' yields one hit, not 'personalised learning' plus 'learning path'). The same text span may count for several different categories.",
+      "lemma_overmatch": "Terms whose lemma collides with a common unrelated word are marked match = 'surface' (e.g. 'grading' vs 'grade 7', 'scoring' vs 'scores', 'tutoring' vs 'tutor', 'reasoning' vs 'the reason', 'marking' vs 'marked', 'tracking' vs 'on track'). Pipeline should flag any further collisions found on the dev split to Scholar rather than editing terms silently.",
+      "distinctness": "Scores count distinct terms, not repeated mentions. After the overlap merge, two hits are distinct terms if their matched seed terms differ AND they cover different text spans; several seed terms matching the same span count once."
+    },
+    "suppression": {
+      "negative_terms": "Match negative terms with the same rules. Discard any seed hit of category C whose span overlaps a negative-term span of C.",
+      "future_work_sentences": {
+        "rule": "Discard hits in an abstract sentence that contains a future-work cue; store them as gap cues (input to future_work.json, owned by Evidence/Pipeline).",
+        "cues": [
+          "future research",
+          "future studies",
+          "future study",
+          "future work",
+          "further research",
+          "further studies",
+          "further investigation",
+          "should be explored",
+          "should be investigated",
+          "needs to be investigated",
+          "need to be investigated",
+          "warrant further",
+          "remains to be"
+        ]
+      },
+      "scope_negation": {
+        "rule": "Discard hits in a sentence that says the topic was not studied. Outcome negation ('did not improve achievement', 'no difference in motivation') does NOT remove a hit: a null finding is still about the category.",
+        "cues": [
+          "not the focus",
+          "beyond the scope",
+          "outside the scope",
+          "was not measured",
+          "were not measured",
+          "did not examine",
+          "did not address",
+          "was not addressed",
+          "were not addressed",
+          "not investigated",
+          "not considered"
+        ]
+      },
+      "enumeration_cap": "If one abstract sentence produces valid hits for 4 or more distinct categories AND contains at least 2 list separators (commas or semicolons), every hit from that sentence is treated as weak (strong hits are demoted). This stops a list of risks or benefits ('privacy, bias, plagiarism and equity') from assigning each category on its own, while a single claim that happens to touch several categories keeps its strengths. Title hits are never demoted. The thresholds (4 categories, 2 separators) are starting values to be checked on the dev split."
+    },
+    "context_lists": {
+      "teacher": [
+        "teacher",
+        "instructor",
+        "educator",
+        "faculty",
+        "lecturer",
+        "professor",
+        "teaching staff",
+        "academic staff"
+      ],
+      "learner": [
+        "student",
+        "learner",
+        "pupil",
+        "undergraduate",
+        "child",
+        "children",
+        "class",
+        "classroom",
+        "course"
+      ],
+      "memory": [
+        "knowledge",
+        "memory",
+        "vocabulary",
+        "concept",
+        "delayed",
+        "test",
+        "post-test",
+        "posttest",
+        "learning",
+        "learned",
+        "remember",
+        "week",
+        "month"
+      ]
+    },
+    "context_gates": {
+      "rule": "A gated weak term counts only if a term from the named context list appears in the same abstract sentence or in the title. Strong terms are never gated.",
+      "gates": {
+        "learning_achievement": {
+          "terms": [
+            "performance",
+            "score",
+            "proficiency"
+          ],
+          "context": "learner"
+        },
+        "knowledge_retention": {
+          "terms": [
+            "retention",
+            "retained",
+            "recall",
+            "consolidation"
+          ],
+          "context": "memory"
+        },
+        "student_engagement": {
+          "terms": [
+            "participation",
+            "attention",
+            "attendance",
+            "involvement"
+          ],
+          "context": "learner"
+        },
+        "teacher_productivity": {
+          "terms": [
+            "productivity",
+            "efficiency",
+            "time saving",
+            "time savings",
+            "save time",
+            "saving time",
+            "content creation",
+            "professional development",
+            "teaching practice",
+            "course design",
+            "instructional design"
+          ],
+          "context": "teacher"
+        },
+        "teacher_workload": {
+          "terms": [
+            "workload",
+            "burnout",
+            "stress",
+            "well-being",
+            "wellbeing",
+            "burden",
+            "administrative task",
+            "time-consuming",
+            "time pressure",
+            "overtime",
+            "working hours",
+            "exhaustion",
+            "job satisfaction",
+            "work-life balance"
+          ],
+          "context": "teacher"
+        }
+      }
+    },
+    "scoring": {
+      "weights": {
+        "strong_in_title": 4,
+        "strong_in_abstract": 2,
+        "weak_in_title": 2,
+        "weak_in_abstract": 1
+      },
+      "term_weight": "Each distinct valid term contributes the highest weight among its valid occurrences (title beats abstract). Repeats add nothing.",
+      "score": "score(C) = sum of term weights for category C.",
+      "n_sentences": "Number of distinct abstract sentences with at least one valid hit for C (the title counts as one extra unit)."
+    },
+    "assignment_threshold": "Assign C if n_strong(C) >= 1 OR n_weak_distinct(C) >= 2. Otherwise abstain on C (optionally store the sub-threshold cues as 'near_miss' for dev-set error analysis only; never shown as a label).",
+    "confidence": {
+      "high": "At least one strong term in the title, OR (score >= 4 AND n_strong >= 1 AND n_sentences >= 2).",
+      "medium": "Assigned, not high, and score >= 3 (e.g. strong + weak in the abstract; 3 distinct weak terms; two strong terms in one sentence).",
+      "low": "Assigned with score 2 (a single strong term in one abstract sentence, or exactly two distinct weak terms in the abstract).",
+      "order": "Evaluate high, then medium, then low; the first rule that holds wins.",
+      "meaning": "Confidence describes how much textual evidence the matcher found that the record is ABOUT the category. It says nothing about the strength of the record's evidence or findings."
+    },
+    "record_status": {
+      "classified": "At least one category assigned.",
+      "unclassified": "No category assigned. Counted, visible in every view and filterable; never hidden or forced into a catch-all."
+    },
+    "cue_output": {
+      "per_cue_fields": [
+        "text",
+        "zone (title|abstract)",
+        "sent (abstract sentence index; null for title)",
+        "start",
+        "end",
+        "term",
+        "strength",
+        "rule"
+      ],
+      "rule_id_format": "TAX_<CATEGORY_ID_UPPER>_<STRONG|WEAK> (e.g. TAX_ACADEMIC_INTEGRITY_STRONG)",
+      "per_category_fields": [
+        "id",
+        "confidence",
+        "score",
+        "cues"
+      ],
+      "record_fields": [
+        "categories",
+        "categories_status (classified|unclassified)",
+        "taxonomy_version"
+      ],
+      "note": "Field names are a recommendation; the binding shape is the Architect's schema in schemas/ (ADR-0001). The skill example uses 'dimensions'/'dimensions_status'; Architect decides the final key."
+    },
+    "versioning": "Stamp 'taxonomy v1.0' in outputs and build_info.json. Any change to terms or rules after benchmark labels exist bumps the version and requires re-scoring; changes are logged in docs/research-taxonomy.md (changelog).",
+    "wording_rules": "Category counts are reported as 'N records in this corpus are tagged X (rule-based classifier)', never as evidence that X matters, works or is harmful.",
+    "examples_contract": "Each example has 'expected' (what a careful human annotator should assign when the sentence is the whole abstract) and 'matcher_expected' (category -> confidence that decision_rules yield for the sentence as a one-sentence abstract with no title). Where they differ, 'why' explains the gap; differences are deliberate and show where the rule-based matcher abstains. Pipeline should turn matcher_expected into unit tests. These sentences were written by Scholar and are not corpus or benchmark text."
+  },
+  "app_sections": {
+    "executive_research_dashboard": {
+      "order": 1,
+      "title": "Executive Research Dashboard",
+      "primary_categories": [
+        "learning_achievement",
+        "knowledge_retention",
+        "critical_thinking",
+        "creativity",
+        "student_engagement",
+        "motivation",
+        "personalized_learning",
+        "ai_tutoring",
+        "teacher_productivity",
+        "teacher_workload",
+        "accessibility",
+        "educational_equity",
+        "privacy",
+        "algorithmic_bias",
+        "academic_integrity",
+        "automated_assessment",
+        "institutional_governance",
+        "long_term_consequences"
+      ],
+      "secondary_categories": [],
+      "role": "facet_all",
+      "use": "Headline counts per category with confidence mix and the unclassified count; no effectiveness verdicts."
+    },
+    "research_explorer": {
+      "order": 2,
+      "title": "Research Explorer",
+      "primary_categories": [
+        "learning_achievement",
+        "knowledge_retention",
+        "critical_thinking",
+        "creativity",
+        "student_engagement",
+        "motivation",
+        "personalized_learning",
+        "ai_tutoring",
+        "teacher_productivity",
+        "teacher_workload",
+        "accessibility",
+        "educational_equity",
+        "privacy",
+        "algorithmic_bias",
+        "academic_integrity",
+        "automated_assessment",
+        "institutional_governance",
+        "long_term_consequences"
+      ],
+      "secondary_categories": [],
+      "role": "facet_all",
+      "use": "Category filter facet (multi-select, with a confidence filter) and per-record category badges with cue spans."
+    },
+    "evidence_landscape": {
+      "order": 3,
+      "title": "Evidence Landscape",
+      "primary_categories": [
+        "learning_achievement",
+        "knowledge_retention",
+        "critical_thinking",
+        "creativity",
+        "student_engagement",
+        "motivation",
+        "personalized_learning",
+        "ai_tutoring",
+        "teacher_productivity",
+        "teacher_workload",
+        "accessibility",
+        "educational_equity",
+        "privacy",
+        "algorithmic_bias",
+        "academic_integrity",
+        "automated_assessment",
+        "institutional_governance",
+        "long_term_consequences"
+      ],
+      "secondary_categories": [],
+      "role": "facet_all",
+      "use": "Category x study design x population counts and per-category evidence profiles (descriptive, not quality ratings)."
+    },
+    "learning_outcomes_observatory": {
+      "order": 4,
+      "title": "Learning Outcomes Observatory",
+      "primary_categories": [
+        "learning_achievement",
+        "knowledge_retention",
+        "student_engagement",
+        "motivation",
+        "creativity"
+      ],
+      "secondary_categories": [
+        "critical_thinking"
+      ],
+      "role": "topic_section",
+      "use": "Learner outcome categories: what is studied, how, and which directions authors report (finding sentences only)."
+    },
+    "ai_tutoring_personalized_learning": {
+      "order": 5,
+      "title": "AI Tutoring & Personalized Learning",
+      "primary_categories": [
+        "ai_tutoring",
+        "personalized_learning"
+      ],
+      "secondary_categories": [
+        "learning_achievement",
+        "automated_assessment",
+        "student_engagement"
+      ],
+      "role": "topic_section",
+      "use": "Tutoring and adaptation records, with comparison condition where stated."
+    },
+    "critical_thinking_cognitive_outcomes": {
+      "order": 6,
+      "title": "Critical Thinking & Cognitive Outcomes",
+      "primary_categories": [
+        "critical_thinking",
+        "creativity",
+        "long_term_consequences"
+      ],
+      "secondary_categories": [
+        "knowledge_retention"
+      ],
+      "role": "topic_section",
+      "use": "Higher-order thinking, creativity and over-reliance or offloading concerns."
+    },
+    "teachers_institutional_impact": {
+      "order": 7,
+      "title": "Teachers & Institutional Impact",
+      "primary_categories": [
+        "teacher_productivity",
+        "teacher_workload",
+        "institutional_governance"
+      ],
+      "secondary_categories": [
+        "automated_assessment"
+      ],
+      "role": "topic_section",
+      "use": "Teachers' work and institutional decisions about AI."
+    },
+    "educational_equity_accessibility": {
+      "order": 8,
+      "title": "Educational Equity & Accessibility",
+      "primary_categories": [
+        "educational_equity",
+        "accessibility"
+      ],
+      "secondary_categories": [
+        "algorithmic_bias",
+        "personalized_learning"
+      ],
+      "role": "topic_section",
+      "use": "Access and disparities across groups, and disability access."
+    },
+    "ethics_privacy_algorithmic_bias": {
+      "order": 9,
+      "title": "Ethics, Privacy & Algorithmic Bias",
+      "primary_categories": [
+        "privacy",
+        "algorithmic_bias"
+      ],
+      "secondary_categories": [
+        "institutional_governance",
+        "educational_equity",
+        "academic_integrity"
+      ],
+      "role": "topic_section",
+      "use": "Data protection, surveillance, bias and transparency of educational AI."
+    },
+    "academic_integrity": {
+      "order": 10,
+      "title": "Academic Integrity",
+      "primary_categories": [
+        "academic_integrity"
+      ],
+      "secondary_categories": [
+        "automated_assessment",
+        "privacy",
+        "institutional_governance"
+      ],
+      "role": "topic_section",
+      "use": "Plagiarism, AI detection, assessment security and integrity policies."
+    },
+    "research_methodology_explorer": {
+      "order": 11,
+      "title": "Research Methodology Explorer",
+      "primary_categories": [
+        "learning_achievement",
+        "knowledge_retention",
+        "critical_thinking",
+        "creativity",
+        "student_engagement",
+        "motivation",
+        "personalized_learning",
+        "ai_tutoring",
+        "teacher_productivity",
+        "teacher_workload",
+        "accessibility",
+        "educational_equity",
+        "privacy",
+        "algorithmic_bias",
+        "academic_integrity",
+        "automated_assessment",
+        "institutional_governance",
+        "long_term_consequences"
+      ],
+      "secondary_categories": [],
+      "role": "facet_all",
+      "use": "Study-design and population facets (Method's classifier) cross-tabulated with categories."
+    },
+    "temporal_research_trends": {
+      "order": 12,
+      "title": "Temporal Research Trends",
+      "primary_categories": [
+        "learning_achievement",
+        "knowledge_retention",
+        "critical_thinking",
+        "creativity",
+        "student_engagement",
+        "motivation",
+        "personalized_learning",
+        "ai_tutoring",
+        "teacher_productivity",
+        "teacher_workload",
+        "accessibility",
+        "educational_equity",
+        "privacy",
+        "algorithmic_bias",
+        "academic_integrity",
+        "automated_assessment",
+        "institutional_governance",
+        "long_term_consequences"
+      ],
+      "secondary_categories": [],
+      "role": "facet_all",
+      "use": "Counts and shares of each category by year (2026 partial; vocabulary drift caveat)."
+    },
+    "researcher_institution_explorer": {
+      "order": 13,
+      "title": "Researcher & Institution Explorer",
+      "primary_categories": [
+        "learning_achievement",
+        "knowledge_retention",
+        "critical_thinking",
+        "creativity",
+        "student_engagement",
+        "motivation",
+        "personalized_learning",
+        "ai_tutoring",
+        "teacher_productivity",
+        "teacher_workload",
+        "accessibility",
+        "educational_equity",
+        "privacy",
+        "algorithmic_bias",
+        "academic_integrity",
+        "automated_assessment",
+        "institutional_governance",
+        "long_term_consequences"
+      ],
+      "secondary_categories": [],
+      "role": "facet_all",
+      "use": "Category filter on institution/country aggregates only (ADR-0005); no per-person counts."
+    },
+    "entity_relationship_knowledge_graph": {
+      "order": 14,
+      "title": "Entity & Relationship Knowledge Graph",
+      "primary_categories": [
+        "learning_achievement",
+        "knowledge_retention",
+        "critical_thinking",
+        "creativity",
+        "student_engagement",
+        "motivation",
+        "personalized_learning",
+        "ai_tutoring",
+        "teacher_productivity",
+        "teacher_workload",
+        "accessibility",
+        "educational_equity",
+        "privacy",
+        "algorithmic_bias",
+        "academic_integrity",
+        "automated_assessment",
+        "institutional_governance",
+        "long_term_consequences"
+      ],
+      "secondary_categories": [],
+      "role": "facet_all",
+      "use": "Category as a node attribute or filter for co-occurrence tables; co-occurrence is not causation."
+    },
+    "research_gap_observatory": {
+      "order": 15,
+      "title": "Research Gap Observatory",
+      "primary_categories": [
+        "learning_achievement",
+        "knowledge_retention",
+        "critical_thinking",
+        "creativity",
+        "student_engagement",
+        "motivation",
+        "personalized_learning",
+        "ai_tutoring",
+        "teacher_productivity",
+        "teacher_workload",
+        "accessibility",
+        "educational_equity",
+        "privacy",
+        "algorithmic_bias",
+        "academic_integrity",
+        "automated_assessment",
+        "institutional_governance",
+        "long_term_consequences"
+      ],
+      "secondary_categories": [],
+      "role": "facet_all",
+      "use": "Category x population x design cube; potential gaps requiring human verification; future-work cues."
+    },
+    "analyze_your_own_research": {
+      "order": 16,
+      "title": "Analyze Your Own Research",
+      "primary_categories": [
+        "learning_achievement",
+        "knowledge_retention",
+        "critical_thinking",
+        "creativity",
+        "student_engagement",
+        "motivation",
+        "personalized_learning",
+        "ai_tutoring",
+        "teacher_productivity",
+        "teacher_workload",
+        "accessibility",
+        "educational_equity",
+        "privacy",
+        "algorithmic_bias",
+        "academic_integrity",
+        "automated_assessment",
+        "institutional_governance",
+        "long_term_consequences"
+      ],
+      "secondary_categories": [],
+      "role": "facet_all",
+      "use": "Optional: surface-form seed-term matching in the browser, labelled 'computed in your browser'; no spaCy lemmas there, so results differ from the corpus classifier (decision for Pyodide/Architect)."
+    },
+    "nlp_methodology_validation": {
+      "order": 17,
+      "title": "NLP Methodology & Validation",
+      "primary_categories": [
+        "learning_achievement",
+        "knowledge_retention",
+        "critical_thinking",
+        "creativity",
+        "student_engagement",
+        "motivation",
+        "personalized_learning",
+        "ai_tutoring",
+        "teacher_productivity",
+        "teacher_workload",
+        "accessibility",
+        "educational_equity",
+        "privacy",
+        "algorithmic_bias",
+        "academic_integrity",
+        "automated_assessment",
+        "institutional_governance",
+        "long_term_consequences"
+      ],
+      "secondary_categories": [],
+      "role": "facet_all",
+      "use": "Category definitions and rules, per-category P/R/F1 from evaluation.json, unclassified rate."
+    },
+    "research_sources_resources": {
+      "order": 18,
+      "title": "Research Sources & Resources",
+      "primary_categories": [
+        "learning_achievement",
+        "knowledge_retention",
+        "critical_thinking",
+        "creativity",
+        "student_engagement",
+        "motivation",
+        "personalized_learning",
+        "ai_tutoring",
+        "teacher_productivity",
+        "teacher_workload",
+        "accessibility",
+        "educational_equity",
+        "privacy",
+        "algorithmic_bias",
+        "academic_integrity",
+        "automated_assessment",
+        "institutional_governance",
+        "long_term_consequences"
+      ],
+      "secondary_categories": [],
+      "role": "facet_all",
+      "use": "Anchor syntheses mapped to the categories they relate to (docs/research-methodology.md §2.12)."
+    }
+  }
+}

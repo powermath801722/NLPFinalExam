@@ -1,0 +1,186 @@
+{
+  "spec": "eduintel/evidence_profile_spec",
+  "version": "evidence_profile_spec v1.0.0",
+  "schema_version": "1.0.0",
+  "status": "specification, not yet implemented or evaluated",
+  "created": "2026-12-04",
+  "owner": "evidence-expert",
+  "implementer": "pipeline-engineer",
+  "implements_in": "nlp/advanced/ (aggregation step) and pipeline/export/ writing site/data/evidence_profiles.json",
+  "consumers": ["frontend-engineer", "visualization-expert", "qa-engineer"],
+  "basis": [
+    "docs/research-methodology.md §2.10 (sample size, Cheung & Slavin 2016), §2.11 (no GRADE-like labels, evidence profile as the permitted substitute, no vote counting), §4.2-4.3",
+    "knowledge/evidence-expert/grade-evidence-certainty.md (why no certainty labels)",
+    "knowledge/evidence-expert/publication-bias-small-study-effects.md (N band x direction with reporting-pattern caption)",
+    "knowledge/evidence-expert/education-evidence-standards-wwc.md (design facet note)",
+    "knowledge/evidence-expert/research-limitations.md (limitation sentence as a reporting cue by design)",
+    "docs/adr/0001-static-data-layout.md (envelope), docs/adr/0003-corpus-scope-and-screening.md (2015-2026 window, retractions removed before screening)",
+    "data/metadata/claim_cues.json (record_direction, flags, sample sizes)"
+  ],
+  "purpose": "For each taxonomy category, show how the records in this corpus were studied and what direction their authors report, as separate descriptive counts. The profile answers 'what has been studied, how, with what samples, and what do authors report', never 'does it work' or 'how good is the evidence'.",
+  "non_goals": [
+    "No single score, index, rating, rank, grade, star, badge or traffic-light colour.",
+    "No GRADE-like or WWC-like label ('strong', 'moderate', 'promising', 'high certainty', 'low quality').",
+    "No vote counting: no percentage positive, no net direction, no ratio of favourable to unfavourable, no 'X of Y studies show'.",
+    "No effect sizes, no pooled or averaged sample sizes, no sum of participants.",
+    "No VADER tone in any panel of the profile.",
+    "No citation-weighted counts."
+  ],
+  "unit_and_inclusion": {
+    "unit": "record (an included bibliographic record of this corpus), never study, participant or effect",
+    "included_records": "status 'included' after screening. Retracted records (is_retracted true) are removed before screening per ADR-0003 and never counted; the profile links to the Retracted records panel.",
+    "category_membership": "A record belongs to a category profile if taxonomy.json assigns that category at any confidence. Multi-label records appear in several profiles. The profile shows the confidence mix (high, medium, low) of its records as its first panel.",
+    "categories": "All category ids from data/metadata/taxonomy.json (taxonomy_version stamped in output). At spec time the brief lists 18 ids: learning_achievement, knowledge_retention, critical_thinking, creativity, student_engagement, motivation, personalized_learning, ai_tutoring, teacher_productivity, teacher_workload, accessibility, educational_equity, privacy, algorithmic_bias, academic_integrity, automated_assessment, institutional_governance, long_term_consequences. The taxonomy file is authoritative if ids differ.",
+    "unclassified_profile": "A profile for records with no category ('unclassified') is also produced, so the reader can see what the taxonomy misses."
+  },
+  "facets": {
+    "label_confidence": {
+      "values": ["high", "medium", "low"],
+      "source": "taxonomy.json category confidence for this record",
+      "caption_key": "confidence"
+    },
+    "by_design": {
+      "values": "Every design id from design_rules.json plus 'unclassified', all shown even when the count is 0, in design_rules precedence order with 'unclassified' last.",
+      "source": "design_primary (the highest-precedence label). A secondary table lists counts over all design_labels (multi-label) with the note 'a record can have several design labels'.",
+      "also": "by_design_confidence: counts of design_confidence high, medium, low, unclassified.",
+      "caption_key": "design"
+    },
+    "by_design_group": {
+      "values": ["experimental", "non_experimental", "qualitative_or_mixed", "review", "non_empirical", "technical", "unclassified"],
+      "mapping": "As in gap_matrix_spec.json design_groups (single source of truth for the mapping).",
+      "caption_key": "design"
+    },
+    "by_paradigm": {
+      "values": ["quantitative", "qualitative", "mixed", "secondary", "technical", "non_empirical", "varies", "unclassified"],
+      "source": "design_rules.json paradigm_map applied to design_primary",
+      "caption_key": "paradigm"
+    },
+    "by_n_band": {
+      "values": ["lt30", "30_99", "100_499", "ge500", "not_reported", "not_applicable"],
+      "display": {"lt30": "fewer than 30", "30_99": "30 to 99", "100_499": "100 to 499", "ge500": "500 or more", "not_reported": "not reported", "not_applicable": "not applicable (review or non-empirical)"},
+      "rule": [
+        "Take the record's largest stated participant count from claim_cues per_record.sample_sizes (participant units only; method or finding sentences only).",
+        "n < 30 -> lt30; 30 <= n <= 99 -> 30_99; 100 <= n <= 499 -> 100_499; n >= 500 -> ge500.",
+        "No participant count and design group in {review, non_empirical} -> not_applicable.",
+        "No participant count otherwise -> not_reported.",
+        "Never sum, average or pool N within or across records. Non-participant units (essays, schools, studies) are not banded."
+      ],
+      "note_on_reviews": "A review's 'number of included studies' is not a sample size and is never banded.",
+      "caption_key": "n_band"
+    },
+    "by_direction": {
+      "values": ["positive", "null", "negative", "mixed", "unclear", "not_stated"],
+      "display": "claim_cues.json finding_direction.display strings (attributed to the authors). Fixed order as listed; never sorted by count.",
+      "source": "record_direction from claim_cues.json (finding sentences only; interpretation sentences never count).",
+      "rules": [
+        "Show counts only, no percentages, no stacked-to-100% bars, no net or difference values.",
+        "Always show 'unclear' and 'not_stated', including when they are the largest values.",
+        "Use one neutral colour for all direction bars (no green for favourable, no red for unfavourable)."
+      ],
+      "caption_key": "direction"
+    },
+    "by_year": {
+      "values": "Every publication year 2015-2026 (ADR-0003), including years with 0 records.",
+      "rule": "2026 is marked 'partial year' in the data and on the axis.",
+      "caption_key": "year"
+    },
+    "n_band_by_direction": {
+      "values": "Cross-table by_n_band x by_direction (counts only).",
+      "caption_key": "n_band_by_direction"
+    },
+    "design_group_by_direction": {
+      "values": "Cross-table by_design_group x by_direction (counts only).",
+      "caption_key": "design_by_direction"
+    },
+    "reporting_cues": {
+      "values": {
+        "causal_language_nonexperimental": "records with this flag (claim_cues.json flags)",
+        "causal_language_design_uncertain": "records with this flag",
+        "no_comparison_group_cue": "records with a before-after comparison cue and no comparison-group cue",
+        "self_report_only_measures": "records whose only detected measure type is self_report",
+        "limitation_sentence_present_by_design_group": "for each design group: records with at least one limitation sentence / records in the group, shown as two counts, not as a rate",
+        "longitudinal_cue": "records with a longitudinal design cue",
+        "structured_abstract": "records with a structured abstract"
+      },
+      "caption_key": "reporting_cues"
+    },
+    "anchor_syntheses": {
+      "rule": "Static, hand-curated list per category (owner: academic-research), drawn only from verified anchor works in docs/research-methodology.md §2.12. Position papers labelled as such. Retracted works never listed.",
+      "caption_key": "anchor"
+    }
+  },
+  "traceability": {
+    "rule": "Every count must be reproducible and clickable: each count stores or can derive its record ids. Pipeline and software-architect choose between inline 'records' arrays and a filter query over the record index; either way the UI link opens exactly the counted records.",
+    "numbers_source": "All numbers in the profile come from the generated JSON; none are typed into HTML or copy."
+  },
+  "minimum_n": {
+    "profile_threshold": 5,
+    "rule": [
+      "n_records < 5: show the record list and the facet tables as numbers only (no charts), with caption 'too_few'.",
+      "n_records >= 5: charts allowed.",
+      "Cross-tables (n_band_by_direction, design_group_by_direction) are shown only when n_records >= 20; otherwise caption 'cross_table_too_few'.",
+      "These thresholds exist to avoid patterns being read into tiny numbers; they are not privacy suppression (records are bibliographic, not personal)."
+    ]
+  },
+  "captions": {
+    "title": "Evidence profile: {category_name}",
+    "main": "Descriptive counts from abstracts. Not a quality or certainty rating.",
+    "sub": "{n_records} records in this corpus (EDUINTEL snapshot {snapshot_date}) carry this category label. Each panel counts the same records in a different way. Counts are records, not studies, participants or effects.",
+    "confidence": "How confidently EDUINTEL's rule-based taxonomy classifier ({taxonomy_version}) assigned this category. Low-confidence labels are more often wrong.",
+    "design": "Study design as detected from abstract wording by a rule-based classifier ({design_rules_version}). 'Unclassified' means no design cue was found. Design describes how a study was done; it is not a ranking. For questions about experiences, implementation or ethics, qualitative and conceptual work is appropriate evidence. Education evidence bodies such as the What Works Clearinghouse treat randomised and regression-discontinuity designs as able to meet their standards without reservations and quasi-experiments at most with reservations; EDUINTEL has not assessed any record against those standards.",
+    "paradigm": "Research paradigm derived from the detected design. 'Varies' means the design (for example a case study) can be quantitative or qualitative.",
+    "n_band": "Largest number of participants stated in the abstract, grouped. 'Not reported' means no participant count was found in the abstract. Sample sizes are never added up across records. In education research, small and published studies tend to report larger effects than large studies and unpublished reports (Cheung & Slavin, 2016, doi:10.3102/0013189X16656615).",
+    "direction": "Direction of the results as the authors report them in the abstract's result sentences, detected by rule-based NLP ({claim_rules_version}). This is not a vote count and does not show whether anything works: records differ in comparison, outcome, design and size, and favourable results are more likely to be published. 'More than one direction' means the record reports different directions (often for different outcomes). 'No result sentence found' means the abstract has no detectable result sentence.",
+    "year": "Records per publication year. {last_year} is a partial year (snapshot {snapshot_date}). The corpus is a seeded sample of the indexed literature, not a census, so yearly counts show this sample, not total publication volume.",
+    "n_band_by_direction": "Reporting pattern only. Smaller and published studies tend to report larger effects (Cheung & Slavin, 2016). This table shows reporting patterns, not a bias estimate; EDUINTEL cannot test for publication bias because abstracts do not give effect sizes and standard errors.",
+    "design_by_direction": "Reported direction by design group. Different designs answer different questions; this table does not say which designs are right.",
+    "reporting_cues": "Design and reporting cues detected in the abstract. They describe the wording of abstracts, not the quality of studies. The absence of a limitation sentence is not a sign of a sound study: abstracts often omit limitations.",
+    "causal_flag": "{k} records use cause-and-effect wording (for example 'improves', 'leads to') in result or conclusion sentences although their abstract was classified as non-experimental. This is a reading cue about wording, not a judgement of those studies.",
+    "anchor": "Established syntheses to read first. These are published reviews or guidance documents selected by the EDUINTEL team; they are not computed from this corpus.",
+    "cannot_tell": "What this profile cannot tell you: whether {category_name} interventions work, how large any effect is, how well the studies were conducted (risk of bias), or how certain the evidence is. Those questions need full texts, effect sizes and expert appraisal, which EDUINTEL does not do. The corpus is published, indexed, English-language and abstract-available, so it likely over-represents favourable results.",
+    "too_few": "Too few records in this corpus to chart this category (n = {n_records}). The records are listed below.",
+    "cross_table_too_few": "Cross-tables are shown only for categories with at least 20 records in this corpus.",
+    "accuracy": "Classifier accuracy: {evaluation_summary_or 'Accuracy not yet evaluated'} (from site/data/evaluation.json)."
+  },
+  "output_shape": {
+    "file": "site/data/evidence_profiles.json",
+    "envelope": "ADR-0001: {\"schema\": \"eduintel/evidence_profiles\", \"schema_version\": \"1.0.0\", \"provenance\": {...}, \"data\": {...}}",
+    "data_example_illustrative_not_measured": {
+      "spec_versions": {"evidence_profile_spec": "evidence_profile_spec v1.0.0", "claim_cues": "claim_cues v1.0.0", "taxonomy": "<from taxonomy.json>", "design_rules": "<from design_rules.json>"},
+      "profiles": [
+        {
+          "category": "ai_tutoring",
+          "n_records": 0,
+          "label_confidence": {"high": 0, "medium": 0, "low": 0},
+          "by_design": {"rct": 0, "quasi_experimental": 0, "unclassified": 0},
+          "by_design_confidence": {"high": 0, "medium": 0, "low": 0, "unclassified": 0},
+          "by_design_group": {"experimental": 0, "non_experimental": 0, "qualitative_or_mixed": 0, "review": 0, "non_empirical": 0, "technical": 0, "unclassified": 0},
+          "by_paradigm": {"quantitative": 0, "qualitative": 0, "mixed": 0, "secondary": 0, "technical": 0, "non_empirical": 0, "varies": 0, "unclassified": 0},
+          "by_n_band": {"lt30": 0, "30_99": 0, "100_499": 0, "ge500": 0, "not_reported": 0, "not_applicable": 0},
+          "by_direction": {"positive": 0, "null": 0, "negative": 0, "mixed": 0, "unclear": 0, "not_stated": 0},
+          "by_year": {"2015": 0, "2026": 0},
+          "partial_years": [2026],
+          "n_band_by_direction": {"lt30": {"positive": 0, "null": 0, "negative": 0, "mixed": 0, "unclear": 0, "not_stated": 0}},
+          "design_group_by_direction": {"experimental": {"positive": 0, "null": 0, "negative": 0, "mixed": 0, "unclear": 0, "not_stated": 0}},
+          "reporting_cues": {"causal_language_nonexperimental": 0, "causal_language_design_uncertain": 0, "no_comparison_group_cue": 0, "self_report_only_measures": 0, "longitudinal_cue": 0, "structured_abstract": 0, "limitation_sentence_present_by_design_group": {"experimental": {"with_limitation": 0, "records": 0}}},
+          "conflicts_ref": "site/data/conflicts.json#ai_tutoring",
+          "chartable": false,
+          "cross_tables_shown": false
+        }
+      ],
+      "note": "All zeros are placeholders showing the shape. Facet keys are always complete in real output (every value present, including 0)."
+    },
+    "forbidden_fields": ["score", "evidence_score", "evidence_strength", "quality", "quality_score", "certainty", "grade", "rating", "rank", "share_positive", "percent_positive", "net_direction", "effect_size", "pooled_n", "total_participants", "tone", "sentiment"]
+  },
+  "tests_required": [
+    "Schema test: every facet contains all its values (including zeros) in the fixed order.",
+    "Forbidden-field test: no key in forbidden_fields appears anywhere in site/data/evidence_profiles.json.",
+    "Retraction test: no record with is_retracted true contributes to any count.",
+    "Consistency test: for each profile, sum(by_direction) == sum(by_n_band) == sum(by_design) == sum(by_design_group) == sum(label_confidence) == n_records.",
+    "No-pooling test: no numeric field equals a sum of extracted sample sizes.",
+    "Caption test: the 'main' caption string is present verbatim in the rendered profile (browser test, owner qa-engineer)."
+  ],
+  "changelog": [
+    {"version": "evidence_profile_spec v1.0.0", "date": "2026-12-04", "author": "evidence-expert", "change": "Initial specification."}
+  ]
+}

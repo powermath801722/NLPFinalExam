@@ -1,0 +1,65 @@
+{
+ "data": {
+  "caption": "Search returns the records whose citation lists the name. No author statistics are shown.",
+  "entries": [
+   {
+    "display": "A. Fixture",
+    "key": "a fixture",
+    "record_ids": [
+     "W9000001",
+     "W9000002",
+     "W9000003",
+     "W9000004",
+     "W9000005",
+     "W9000006",
+     "ERIC:EJ9000007",
+     "ERIC:ED9000008"
+    ]
+   },
+   {
+    "display": "B. Placeholder",
+    "key": "b placeholder",
+    "record_ids": [
+     "W9000001",
+     "W9000002",
+     "W9000003",
+     "W9000004",
+     "W9000005",
+     "W9000006",
+     "ERIC:EJ9000007",
+     "ERIC:ED9000008"
+    ]
+   },
+   {
+    "display": "C. Example",
+    "key": "c example",
+    "record_ids": [
+     "W9000001",
+     "W9000002",
+     "W9000003",
+     "W9000004",
+     "W9000005",
+     "W9000006",
+     "ERIC:EJ9000007",
+     "ERIC:ED9000008"
+    ]
+   }
+  ],
+  "normalisation": "NFKD, accents removed, casefolded, punctuation collapsed to single spaces"
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "source metadata"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/author_index",
+ "schema_version": "1.0.0"
+}

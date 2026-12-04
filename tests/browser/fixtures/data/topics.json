@@ -1,0 +1,41 @@
+{
+ "data": {
+  "caption": "Exploratory themes (NMF): word groups that tend to co-occur, not validated categories.",
+  "exploratory": true,
+  "k": 12,
+  "method": "NMF",
+  "n_docs": 12,
+  "random_state": 0,
+  "stability": null,
+  "topics": [
+   {
+    "n_records_dominant": 1,
+    "representative_records": [
+     "W1"
+    ],
+    "top_terms": [
+     {
+      "score": 0.5,
+      "term": "example"
+     }
+    ],
+    "topic_id": 0
+   }
+  ]
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "scikit-learn"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/topics",
+ "schema_version": "1.0.0"
+}

@@ -23,6 +23,8 @@ It is **not** a systematic review, a meta-analysis or a verdict on whether any A
 
 ### Guiding research questions (the twelve dimensions)
 
+> **Updated 2026-12-04:** the project lead's Step 6 brief sets **18 taxonomy categories** (taxonomy v1.0, `data/metadata/taxonomy.json`, documented in `docs/research-taxonomy.md`, including a 12→18 crosswalk in §2.2). The twelve dimensions below are the original framing and remain as guiding questions.
+
 1. Generative AI and student learning outcomes
 2. AI tutoring compared with traditional tutoring
 3. Critical thinking, creativity and independent reasoning

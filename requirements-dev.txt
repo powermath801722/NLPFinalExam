@@ -1,0 +1,3 @@
+# Developer and CI only; not needed by the Netlify build.
+-r requirements.txt
+pytest==9.2.0

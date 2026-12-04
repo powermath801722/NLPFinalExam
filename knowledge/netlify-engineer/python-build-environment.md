@@ -1,6 +1,8 @@
 # Python on the Netlify build image (Noble)
 
-**Owner:** Netlify (`netlify-engineer`) · **Verified:** 2026-12-03 against docs.netlify.com and pypi.org
+**Owner:** Netlify (`netlify-engineer`) · **Verified:** 2026-12-03 against docs.netlify.com and pypi.org · **Re-checked:** 2026-12-04 (Manage build dependencies, last updated 2026-10-03; Available software; Build configuration overview)
+
+**Re-check 2026-12-04.** Confirmed: the Python pins are `PYTHON_VERSION`, `runtime.txt` and `Pipfile`; `.python-version` is not listed. The intro of Manage build dependencies says Netlify installs declared dependencies "before running your build command", and `requirements.txt` is installed with `pip install`. The Noble default remains `3.x`. Build timeout and build memory are still not stated on any page checked, and the sitemap has no build-limits page. EDUINTEL's measured figures are in `docs/deploy.md` §2.1 (194.8 s in-process; 1,690 MiB peak, n = 1).
 
 ## The build image
 
@@ -63,7 +65,7 @@ After the first build Netlify caches installed dependencies to speed up later bu
 ## Build limits we could not verify
 
 - **Build timeout:** no current docs page states it. A Netlify staff forum post (April 2024) mentions a 15-minute default raisable by support. UNVERIFIED for 2026.
-- **Build memory/CPU:** not stated. spaCy `en_core_web_sm` needs well under 1 GB in our local tests (`docs/netlify-architecture.md` §2.6).
+- **Build memory/CPU:** not stated in Netlify's docs (UNVERIFIED). The spaCy model alone needs well under 1 GB, but the **full `python -m pipeline.build` peaked at 1,690 MiB process-tree RSS with `n_process=2`** (one run, 4 vCPU, measured 2026-12-04, `reports/review-architecture-deploy.md` finding 3; that report's summary rounds this to "1.69 GiB", which is a unit slip, 1,690 MiB ≈ 1.65 GiB). `EDUINTEL_N_PROCESS=1` lowers the peak (`pipeline/build.py`); its peak has not been measured. Updated 2026-12-04 by Meta (audit MA-009).
 
 ## How this applies to EDUINTEL
 

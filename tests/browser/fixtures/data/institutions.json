@@ -1,0 +1,57 @@
+{
+ "data": {
+  "caption": "Institutions and countries as reported in affiliations. Indexing coverage is uneven.",
+  "countries": [
+   {
+    "country_code": "XX",
+    "n_records": 2,
+    "name": "Exampleland"
+   },
+   {
+    "country_code": "YY",
+    "n_records": 3,
+    "name": "Placeholdia"
+   }
+  ],
+  "coverage_note": "ERIC records carry no ROR affiliations. Fixture institutions are placeholders.",
+  "institutions": [
+   {
+    "country_code": "XX",
+    "n_records": 2,
+    "name": "Alpha Fixture University",
+    "record_ids": [
+     "W9000001",
+     "W9000002"
+    ],
+    "ror": "https://ror.org/000000001"
+   },
+   {
+    "country_code": "YY",
+    "n_records": 3,
+    "name": "Zeta Placeholder Institute",
+    "record_ids": [
+     "W9000003",
+     "W9000004",
+     "W9000005"
+    ],
+    "ror": "https://ror.org/000000002"
+   }
+  ],
+  "ordering": "alphabetical"
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "source metadata"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/institutions",
+ "schema_version": "1.0.0"
+}

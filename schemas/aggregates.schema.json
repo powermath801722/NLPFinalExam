@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/aggregates.schema.json",
+  "title": "Corpus aggregates (dashboard and topic views)",
+  "description": "Counts of included records. Multi-label breakdowns (category, design labels, population) count a record once per label, so they do not sum to n_records.",
+  "x-eduintel": {
+    "file": "site/data/aggregates.json",
+    "budget_bytes": 200000,
+    "content_owner": "pipeline-engineer",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/dashboard.js, views/category.js (the 7 category views), views/methods.js",
+    "load": "on entering those views",
+    "schema_version": "1.0.0"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/aggregates"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "n_records": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "n_unclassified_category": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "n_unclassified_design": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "by_year": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/keyed_count"
+          }
+        },
+        "by_source": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/keyed_count"
+          }
+        },
+        "by_type": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/keyed_count"
+          }
+        },
+        "by_category": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/keyed_count"
+          }
+        },
+        "by_design": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/keyed_count"
+          }
+        },
+        "by_population": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/keyed_count"
+          }
+        },
+        "by_direction": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/keyed_count"
+          }
+        },
+        "by_entity": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/keyed_count"
+          },
+          "maxItems": 50,
+          "description": "Top 50 canonical EntityRuler ids by number of records (key = entity id), for the dashboard; display names in taxonomy.entities."
+        },
+        "category_by_year": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/cross_count"
+          },
+          "description": "row = category id, col = year."
+        },
+        "category_by_design": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/cross_count"
+          },
+          "description": "row = category id, col = primary design label."
+        },
+        "category_by_population": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/cross_count"
+          },
+          "description": "row = category id, col = population id."
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "by_category",
+        "by_design",
+        "by_direction",
+        "by_entity",
+        "by_population",
+        "by_source",
+        "by_type",
+        "by_year",
+        "caption",
+        "category_by_design",
+        "category_by_population",
+        "category_by_year",
+        "n_records",
+        "n_unclassified_category",
+        "n_unclassified_design"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/aggregates",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "source metadata",
+          "rule-based classifier"
+        ]
+      },
+      "data": {
+        "n_records": 1,
+        "n_unclassified_category": 0,
+        "n_unclassified_design": 1,
+        "by_year": [
+          {
+            "key": 2024,
+            "n": 1
+          }
+        ],
+        "by_source": [
+          {
+            "key": "openalex",
+            "n": 1
+          }
+        ],
+        "by_type": [
+          {
+            "key": "article",
+            "n": 1
+          }
+        ],
+        "by_category": [
+          {
+            "key": "example_category",
+            "n": 1
+          }
+        ],
+        "by_design": [
+          {
+            "key": "unclassified",
+            "n": 1
+          }
+        ],
+        "by_population": [],
+        "by_direction": [
+          {
+            "key": "positive",
+            "n": 1
+          }
+        ],
+        "by_entity": [
+          {
+            "key": "chatgpt",
+            "n": 1
+          }
+        ],
+        "category_by_year": [
+          {
+            "row": "example_category",
+            "col": 2024,
+            "n": 1
+          }
+        ],
+        "category_by_design": [
+          {
+            "row": "example_category",
+            "col": "unclassified",
+            "n": 1
+          }
+        ],
+        "category_by_population": [],
+        "caption": "Counts of records in this corpus (a seeded sample). Records can carry several labels."
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

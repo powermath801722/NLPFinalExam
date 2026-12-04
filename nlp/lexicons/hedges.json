@@ -1,0 +1,291 @@
+{
+  "entries": [
+    {
+      "category": "modal",
+      "cue": "may",
+      "exclude_next_numeric": true,
+      "exclude_titlecase_non_initial": true,
+      "forms": [
+        "may"
+      ],
+      "notes": "Month 'May' excluded heuristically. Methods sentences ('participants may withdraw') are not epistemic and still match.",
+      "pos_required": [
+        "AUX"
+      ]
+    },
+    {
+      "category": "modal",
+      "cue": "might",
+      "forms": [
+        "might"
+      ],
+      "notes": "",
+      "pos_required": [
+        "AUX"
+      ]
+    },
+    {
+      "category": "modal",
+      "cue": "could",
+      "forms": [
+        "could"
+      ],
+      "notes": "Past ability ('students could log in') is not epistemic and still matches.",
+      "pos_required": [
+        "AUX"
+      ]
+    },
+    {
+      "category": "epistemic_verb",
+      "cue": "suggest",
+      "exclude_prev": [
+        "as"
+      ],
+      "forms": [
+        "suggest",
+        "suggests",
+        "suggested",
+        "suggesting"
+      ],
+      "notes": "'as suggested by' (citation reporting) excluded.",
+      "pos_required": [
+        "VERB"
+      ]
+    },
+    {
+      "category": "epistemic_verb",
+      "cue": "indicate",
+      "forms": [
+        "indicate",
+        "indicates",
+        "indicated",
+        "indicating"
+      ],
+      "notes": "Borderline between hedge and neutral reporting.",
+      "pos_required": [
+        "VERB"
+      ]
+    },
+    {
+      "category": "epistemic_verb",
+      "cue": "appear",
+      "forms": [
+        "appear",
+        "appears",
+        "appeared"
+      ],
+      "notes": "",
+      "pos_required": [
+        "VERB"
+      ]
+    },
+    {
+      "category": "epistemic_verb",
+      "cue": "seem",
+      "forms": [
+        "seem",
+        "seems",
+        "seemed",
+        "seemingly"
+      ],
+      "notes": "",
+      "pos_required": [
+        "VERB",
+        "ADV"
+      ]
+    },
+    {
+      "category": "epistemic_verb",
+      "cue": "tend",
+      "forms": [
+        "tend",
+        "tends",
+        "tended"
+      ],
+      "notes": "",
+      "pos_required": [
+        "VERB"
+      ]
+    },
+    {
+      "category": "epistemic_adverb",
+      "cue": "possibly",
+      "forms": [
+        "possibly"
+      ],
+      "notes": "",
+      "pos_required": [
+        "ADV"
+      ]
+    },
+    {
+      "category": "epistemic_adverb",
+      "cue": "perhaps",
+      "forms": [
+        "perhaps"
+      ],
+      "notes": "",
+      "pos_required": [
+        "ADV"
+      ]
+    },
+    {
+      "category": "epistemic_adverb_adjective",
+      "cue": "likely",
+      "forms": [
+        "likely",
+        "unlikely"
+      ],
+      "notes": "",
+      "pos_required": [
+        "ADV",
+        "ADJ"
+      ]
+    },
+    {
+      "category": "epistemic_adverb",
+      "cue": "probably",
+      "forms": [
+        "probably"
+      ],
+      "notes": "",
+      "pos_required": [
+        "ADV"
+      ]
+    },
+    {
+      "category": "epistemic_adverb",
+      "cue": "potentially",
+      "forms": [
+        "potentially"
+      ],
+      "notes": "",
+      "pos_required": [
+        "ADV"
+      ]
+    },
+    {
+      "category": "epistemic_adjective",
+      "cue": "potential",
+      "exclude_next": [
+        "!",
+        ",",
+        ".",
+        ":",
+        ";",
+        "?",
+        "and",
+        "as",
+        "for",
+        "in",
+        "of",
+        "to",
+        "with"
+      ],
+      "exclude_prev": [
+        "enormous",
+        "full",
+        "great",
+        "huge",
+        "immense",
+        "significant",
+        "transformative",
+        "untapped",
+        "vast"
+      ],
+      "forms": [
+        "potential"
+      ],
+      "notes": "Most frequent hedge candidate in the 300-abstract sample (62) but mostly the NOUN 'the potential of AI'. Noun contexts excluded heuristically by the following token (of/for/to/punctuation...) or a preceding noun-taking adjective ('great potential'); 'a potential benefit' still matches.",
+      "pos_required": [
+        "ADJ"
+      ]
+    },
+    {
+      "category": "epistemic_adjective",
+      "cue": "possible",
+      "exclude_prev": [
+        "as",
+        "if",
+        "where",
+        "whenever"
+      ],
+      "forms": [
+        "possible"
+      ],
+      "notes": "'as soon as possible', 'where possible' excluded.",
+      "pos_required": [
+        "ADJ"
+      ]
+    },
+    {
+      "category": "approximator",
+      "cue": "somewhat",
+      "forms": [
+        "somewhat"
+      ],
+      "notes": "EDUINTEL addition (approximator of degree).",
+      "pos_required": [
+        "ADV"
+      ]
+    },
+    {
+      "category": "approximator",
+      "cue": "partially",
+      "forms": [
+        "partially",
+        "partly"
+      ],
+      "notes": "EDUINTEL addition (approximator of degree).",
+      "pos_required": [
+        "ADV"
+      ]
+    },
+    {
+      "category": "approximator",
+      "cue": "to some extent",
+      "notes": "Multiword.",
+      "phrase": [
+        "to",
+        "some",
+        "extent"
+      ],
+      "pos_required": []
+    },
+    {
+      "category": "approximator",
+      "cue": "to a certain extent",
+      "notes": "Multiword.",
+      "phrase": [
+        "to",
+        "a",
+        "certain",
+        "extent"
+      ],
+      "pos_required": []
+    },
+    {
+      "category": "epistemic_phrase",
+      "cue": "it is possible that",
+      "notes": "Multiword.",
+      "phrase": [
+        "it",
+        "is",
+        "possible",
+        "that"
+      ],
+      "pos_required": []
+    }
+  ],
+  "excluded_candidates": [
+    {
+      "cue": "would",
+      "reason": "Low precision expected (seed note); not matched in v1."
+    }
+  ],
+  "matching": "Lower-cased surface tokens from word_tokenize; multiword 'phrase' entries are matched first and their tokens are not re-used. Context rules: exclude_prev / exclude_next (lower-case neighbour tokens that block a match), exclude_next_numeric (block when the next token starts with a digit), exclude_titlecase_non_initial (block a Title-case token that is not sentence-initial). pos_required documents the intended spaCy POS gate; it is NOT applied by nltk_core (no POS tagger in the browser).",
+  "name": "eduintel-hedges",
+  "source_note": "Hyland-informed EDUINTEL seed. Organised by the categories in Hyland (1996), Applied Linguistics 17(4):433-454, https://doi.org/10.1093/applin/17.4.433, and Hyland (1998), Hedging in Scientific Research Articles, https://doi.org/10.1075/pbns.54, and Hyland (1998), Text 18(3), https://doi.org/10.1515/text.1.1998.18.3.349. It is NOT Hyland's published inventory, which was not reproduced. Seeded from .claude/skills/hedging-negation-analysis/lexicon-seed.json (v0.1.0). Precision per cue has not yet been measured; nlp-evaluator measures it on the dev split.",
+  "status": "seed; not yet evaluated (per-cue precision pending, nlp-evaluator)",
+  "version": "1.0.0"
+}

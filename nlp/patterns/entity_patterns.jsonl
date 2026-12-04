@@ -1,0 +1,818 @@
+{"label": "AI_SYSTEM", "pattern": "chatgpt", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "chat gpt", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "chat-gpt", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "chatgpt-3.5", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "chatgpt-4", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "chatgpt-4o", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "chatgpt plus", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "chatgpt 3.5", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "chatgpt 4", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "chatgpt-3", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "gpt-4", "id": "gpt_4"}
+{"label": "AI_SYSTEM", "pattern": "gpt4", "id": "gpt_4"}
+{"label": "AI_SYSTEM", "pattern": "gpt 4", "id": "gpt_4"}
+{"label": "AI_SYSTEM", "pattern": "gpt-4 turbo", "id": "gpt_4"}
+{"label": "AI_SYSTEM", "pattern": "gpt-4-turbo", "id": "gpt_4"}
+{"label": "AI_SYSTEM", "pattern": "gpt-4v", "id": "gpt_4"}
+{"label": "AI_SYSTEM", "pattern": "gpt-4 vision", "id": "gpt_4"}
+{"label": "AI_SYSTEM", "pattern": "gpt-4o", "id": "gpt_4o"}
+{"label": "AI_SYSTEM", "pattern": "gpt4o", "id": "gpt_4o"}
+{"label": "AI_SYSTEM", "pattern": "gpt-4o-mini", "id": "gpt_4o"}
+{"label": "AI_SYSTEM", "pattern": "gpt-4o mini", "id": "gpt_4o"}
+{"label": "AI_SYSTEM", "pattern": "gpt-3.5", "id": "gpt_3_5"}
+{"label": "AI_SYSTEM", "pattern": "gpt3.5", "id": "gpt_3_5"}
+{"label": "AI_SYSTEM", "pattern": "gpt 3.5", "id": "gpt_3_5"}
+{"label": "AI_SYSTEM", "pattern": "gpt-3.5-turbo", "id": "gpt_3_5"}
+{"label": "AI_SYSTEM", "pattern": "gpt-3.5 turbo", "id": "gpt_3_5"}
+{"label": "AI_SYSTEM", "pattern": "gpt-3", "id": "gpt_3"}
+{"label": "AI_SYSTEM", "pattern": "gpt3", "id": "gpt_3"}
+{"label": "AI_SYSTEM", "pattern": "gpt 3", "id": "gpt_3"}
+{"label": "AI_SYSTEM", "pattern": "gpt-5", "id": "gpt_5"}
+{"label": "AI_SYSTEM", "pattern": "gpt5", "id": "gpt_5"}
+{"label": "AI_SYSTEM", "pattern": "gpt", "id": "gpt"}
+{"label": "AI_SYSTEM", "pattern": "gpt models", "id": "gpt"}
+{"label": "AI_SYSTEM", "pattern": "gpt model", "id": "gpt"}
+{"label": "AI_SYSTEM", "pattern": "generative pre-trained transformer", "id": "gpt"}
+{"label": "AI_SYSTEM", "pattern": "generative pretrained transformer", "id": "gpt"}
+{"label": "AI_SYSTEM", "pattern": "generative pre-trained transformers", "id": "gpt"}
+{"label": "AI_SYSTEM", "pattern": "claude", "id": "claude"}
+{"label": "AI_SYSTEM", "pattern": "claude 2", "id": "claude"}
+{"label": "AI_SYSTEM", "pattern": "claude 3", "id": "claude"}
+{"label": "AI_SYSTEM", "pattern": "claude 3.5", "id": "claude"}
+{"label": "AI_SYSTEM", "pattern": "claude 3.5 sonnet", "id": "claude"}
+{"label": "AI_SYSTEM", "pattern": "claude 3 opus", "id": "claude"}
+{"label": "AI_SYSTEM", "pattern": "claude ai", "id": "claude"}
+{"label": "AI_SYSTEM", "pattern": "anthropic's claude", "id": "claude"}
+{"label": "AI_SYSTEM", "pattern": "gemini", "id": "gemini"}
+{"label": "AI_SYSTEM", "pattern": "google gemini", "id": "gemini"}
+{"label": "AI_SYSTEM", "pattern": "gemini pro", "id": "gemini"}
+{"label": "AI_SYSTEM", "pattern": "gemini-pro", "id": "gemini"}
+{"label": "AI_SYSTEM", "pattern": "gemini 1.5", "id": "gemini"}
+{"label": "AI_SYSTEM", "pattern": "gemini advanced", "id": "gemini"}
+{"label": "AI_SYSTEM", "pattern": "bard", "id": "bard"}
+{"label": "AI_SYSTEM", "pattern": "google bard", "id": "bard"}
+{"label": "AI_SYSTEM", "pattern": "google's bard", "id": "bard"}
+{"label": "AI_SYSTEM", "pattern": "copilot", "id": "copilot"}
+{"label": "AI_SYSTEM", "pattern": "microsoft copilot", "id": "copilot"}
+{"label": "AI_SYSTEM", "pattern": "bing chat", "id": "copilot"}
+{"label": "AI_SYSTEM", "pattern": "bing copilot", "id": "copilot"}
+{"label": "AI_SYSTEM", "pattern": "copilot chat", "id": "copilot"}
+{"label": "AI_SYSTEM", "pattern": "github copilot", "id": "github_copilot"}
+{"label": "AI_SYSTEM", "pattern": "llama", "id": "llama"}
+{"label": "AI_SYSTEM", "pattern": "llama 2", "id": "llama"}
+{"label": "AI_SYSTEM", "pattern": "llama-2", "id": "llama"}
+{"label": "AI_SYSTEM", "pattern": "llama2", "id": "llama"}
+{"label": "AI_SYSTEM", "pattern": "llama 3", "id": "llama"}
+{"label": "AI_SYSTEM", "pattern": "llama-3", "id": "llama"}
+{"label": "AI_SYSTEM", "pattern": "llama3", "id": "llama"}
+{"label": "AI_SYSTEM", "pattern": "meta llama", "id": "llama"}
+{"label": "AI_SYSTEM", "pattern": "llama 3.1", "id": "llama"}
+{"label": "AI_SYSTEM", "pattern": "mistral", "id": "mistral"}
+{"label": "AI_SYSTEM", "pattern": "mistral 7b", "id": "mistral"}
+{"label": "AI_SYSTEM", "pattern": "mixtral", "id": "mistral"}
+{"label": "AI_SYSTEM", "pattern": "deepseek", "id": "deepseek"}
+{"label": "AI_SYSTEM", "pattern": "deepseek-r1", "id": "deepseek"}
+{"label": "AI_SYSTEM", "pattern": "deepseek r1", "id": "deepseek"}
+{"label": "AI_SYSTEM", "pattern": "deepseek-v3", "id": "deepseek"}
+{"label": "AI_SYSTEM", "pattern": "qwen", "id": "qwen"}
+{"label": "AI_SYSTEM", "pattern": "qwen2", "id": "qwen"}
+{"label": "AI_SYSTEM", "pattern": "ernie bot", "id": "ernie_bot"}
+{"label": "AI_SYSTEM", "pattern": "ernie 4.0", "id": "ernie_bot"}
+{"label": "AI_SYSTEM", "pattern": "grok", "id": "grok"}
+{"label": "AI_SYSTEM", "pattern": "palm 2", "id": "palm"}
+{"label": "AI_SYSTEM", "pattern": "palm-2", "id": "palm"}
+{"label": "AI_SYSTEM", "pattern": "perplexity ai", "id": "perplexity_ai"}
+{"label": "AI_SYSTEM", "pattern": "dall-e", "id": "dall_e"}
+{"label": "AI_SYSTEM", "pattern": "dall-e 2", "id": "dall_e"}
+{"label": "AI_SYSTEM", "pattern": "dall-e 3", "id": "dall_e"}
+{"label": "AI_SYSTEM", "pattern": "dalle", "id": "dall_e"}
+{"label": "AI_SYSTEM", "pattern": "dall·e", "id": "dall_e"}
+{"label": "AI_SYSTEM", "pattern": "midjourney", "id": "midjourney"}
+{"label": "AI_SYSTEM", "pattern": "stable diffusion", "id": "stable_diffusion"}
+{"label": "AI_SYSTEM", "pattern": "large language model", "id": "large_language_model"}
+{"label": "AI_SYSTEM", "pattern": "large language models", "id": "large_language_model"}
+{"label": "AI_SYSTEM", "pattern": "llm", "id": "large_language_model"}
+{"label": "AI_SYSTEM", "pattern": "llms", "id": "large_language_model"}
+{"label": "AI_SYSTEM", "pattern": "large-language model", "id": "large_language_model"}
+{"label": "AI_SYSTEM", "pattern": "large-language models", "id": "large_language_model"}
+{"label": "AI_SYSTEM", "pattern": "llm-based chatbot", "id": "large_language_model"}
+{"label": "AI_SYSTEM", "pattern": "llm-based chatbots", "id": "large_language_model"}
+{"label": "AI_SYSTEM", "pattern": "generative ai", "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": "generative artificial intelligence", "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": "genai", "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": "gen ai", "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": "generative ai tools", "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": "generative ai tool", "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": "gen-ai", "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": "generative ai technologies", "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": "generative ai chatbots", "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": "ai-generated content", "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": "aigc", "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "GAI"}], "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "GenAI"}], "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": "artificial intelligence", "id": "artificial_intelligence"}
+{"label": "AI_SYSTEM", "pattern": "ai", "id": "artificial_intelligence"}
+{"label": "AI_SYSTEM", "pattern": "ai technologies", "id": "artificial_intelligence"}
+{"label": "AI_SYSTEM", "pattern": "ai technology", "id": "artificial_intelligence"}
+{"label": "AI_SYSTEM", "pattern": "ai tools", "id": "artificial_intelligence"}
+{"label": "AI_SYSTEM", "pattern": "ai tool", "id": "artificial_intelligence"}
+{"label": "AI_SYSTEM", "pattern": "ai-based tools", "id": "artificial_intelligence"}
+{"label": "AI_SYSTEM", "pattern": "ai-powered tools", "id": "artificial_intelligence"}
+{"label": "AI_SYSTEM", "pattern": "ai applications", "id": "artificial_intelligence"}
+{"label": "AI_SYSTEM", "pattern": "aied", "id": "ai_in_education"}
+{"label": "AI_SYSTEM", "pattern": "ai in education", "id": "ai_in_education"}
+{"label": "AI_SYSTEM", "pattern": "artificial intelligence in education", "id": "ai_in_education"}
+{"label": "AI_SYSTEM", "pattern": "ai-ed", "id": "ai_in_education"}
+{"label": "AI_SYSTEM", "pattern": "chatbot", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "chatbots", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "chat bot", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "chat bots", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "ai chatbot", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "ai chatbots", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "ai-powered chatbot", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "ai-powered chatbots", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "conversational agent", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "conversational agents", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "conversational ai", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "ai-based chatbot", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "ai-based chatbots", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "educational chatbot", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "educational chatbots", "id": "ai_chatbot"}
+{"label": "AI_SYSTEM", "pattern": "intelligent tutoring system", "id": "intelligent_tutoring_system"}
+{"label": "AI_SYSTEM", "pattern": "intelligent tutoring systems", "id": "intelligent_tutoring_system"}
+{"label": "AI_SYSTEM", "pattern": "intelligent tutor", "id": "intelligent_tutoring_system"}
+{"label": "AI_SYSTEM", "pattern": "intelligent tutors", "id": "intelligent_tutoring_system"}
+{"label": "AI_SYSTEM", "pattern": "intelligent tutoring", "id": "intelligent_tutoring_system"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "ITS"}], "id": "intelligent_tutoring_system"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "ITSs"}], "id": "intelligent_tutoring_system"}
+{"label": "AI_SYSTEM", "pattern": "ai tutor", "id": "ai_tutor"}
+{"label": "AI_SYSTEM", "pattern": "ai tutors", "id": "ai_tutor"}
+{"label": "AI_SYSTEM", "pattern": "ai tutoring", "id": "ai_tutor"}
+{"label": "AI_SYSTEM", "pattern": "ai-powered tutor", "id": "ai_tutor"}
+{"label": "AI_SYSTEM", "pattern": "ai-powered tutoring", "id": "ai_tutor"}
+{"label": "AI_SYSTEM", "pattern": "virtual tutor", "id": "ai_tutor"}
+{"label": "AI_SYSTEM", "pattern": "virtual tutors", "id": "ai_tutor"}
+{"label": "AI_SYSTEM", "pattern": "khanmigo", "id": "khanmigo"}
+{"label": "AI_SYSTEM", "pattern": "cognitive tutor", "id": "cognitive_tutor"}
+{"label": "AI_SYSTEM", "pattern": "mathia", "id": "cognitive_tutor"}
+{"label": "AI_SYSTEM", "pattern": "assistments", "id": "assistments"}
+{"label": "AI_SYSTEM", "pattern": "autotutor", "id": "autotutor"}
+{"label": "AI_SYSTEM", "pattern": "aleks", "id": "aleks"}
+{"label": "AI_SYSTEM", "pattern": "automated essay scoring", "id": "automated_essay_scoring"}
+{"label": "AI_SYSTEM", "pattern": "automatic essay scoring", "id": "automated_essay_scoring"}
+{"label": "AI_SYSTEM", "pattern": "automated essay evaluation", "id": "automated_essay_scoring"}
+{"label": "AI_SYSTEM", "pattern": "automated scoring", "id": "automated_essay_scoring"}
+{"label": "AI_SYSTEM", "pattern": "automated essay grading", "id": "automated_essay_scoring"}
+{"label": "AI_SYSTEM", "pattern": "automatic essay grading", "id": "automated_essay_scoring"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "AES"}], "id": "automated_essay_scoring"}
+{"label": "AI_SYSTEM", "pattern": "automated writing evaluation", "id": "automated_writing_evaluation"}
+{"label": "AI_SYSTEM", "pattern": "automated writing feedback", "id": "automated_writing_evaluation"}
+{"label": "AI_SYSTEM", "pattern": "automated feedback", "id": "automated_writing_evaluation"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "AWE"}], "id": "automated_writing_evaluation"}
+{"label": "AI_SYSTEM", "pattern": "grammarly", "id": "grammarly"}
+{"label": "AI_SYSTEM", "pattern": "quillbot", "id": "quillbot"}
+{"label": "AI_SYSTEM", "pattern": "gptzero", "id": "ai_text_detector"}
+{"label": "AI_SYSTEM", "pattern": "ai detector", "id": "ai_text_detector"}
+{"label": "AI_SYSTEM", "pattern": "ai detectors", "id": "ai_text_detector"}
+{"label": "AI_SYSTEM", "pattern": "ai detection tools", "id": "ai_text_detector"}
+{"label": "AI_SYSTEM", "pattern": "ai detection tool", "id": "ai_text_detector"}
+{"label": "AI_SYSTEM", "pattern": "ai-generated text detection", "id": "ai_text_detector"}
+{"label": "AI_SYSTEM", "pattern": "ai content detectors", "id": "ai_text_detector"}
+{"label": "AI_SYSTEM", "pattern": "originality.ai", "id": "ai_text_detector"}
+{"label": "AI_SYSTEM", "pattern": "bert", "id": "bert"}
+{"label": "AI_SYSTEM", "pattern": "roberta", "id": "bert"}
+{"label": "AI_SYSTEM", "pattern": "distilbert", "id": "bert"}
+{"label": "AI_SYSTEM", "pattern": "scibert", "id": "bert"}
+{"label": "AI_SYSTEM", "pattern": "machine learning", "id": "machine_learning"}
+{"label": "AI_SYSTEM", "pattern": "machine-learning", "id": "machine_learning"}
+{"label": "AI_SYSTEM", "pattern": "machine learning models", "id": "machine_learning"}
+{"label": "AI_SYSTEM", "pattern": "machine learning algorithms", "id": "machine_learning"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "ML"}], "id": "machine_learning"}
+{"label": "AI_SYSTEM", "pattern": "deep learning", "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": "neural network", "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": "neural networks", "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": "artificial neural network", "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": "artificial neural networks", "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": "multilayer perceptron", "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": "convolutional neural network", "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": "convolutional neural networks", "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "ANN"}], "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "ANNs"}], "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "CNN"}], "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "CNNs"}], "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": "natural language processing", "id": "natural_language_processing"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "NLP"}], "id": "natural_language_processing"}
+{"label": "AI_SYSTEM", "pattern": "machine translation", "id": "machine_translation"}
+{"label": "AI_SYSTEM", "pattern": "google translate", "id": "machine_translation"}
+{"label": "AI_SYSTEM", "pattern": "deepl", "id": "machine_translation"}
+{"label": "AI_SYSTEM", "pattern": "neural machine translation", "id": "machine_translation"}
+{"label": "AI_SYSTEM", "pattern": "recommender system", "id": "recommender_system"}
+{"label": "AI_SYSTEM", "pattern": "recommender systems", "id": "recommender_system"}
+{"label": "AI_SYSTEM", "pattern": "recommendation system", "id": "recommender_system"}
+{"label": "AI_SYSTEM", "pattern": "recommendation systems", "id": "recommender_system"}
+{"label": "AI_SYSTEM", "pattern": "pedagogical agent", "id": "pedagogical_agent"}
+{"label": "AI_SYSTEM", "pattern": "pedagogical agents", "id": "pedagogical_agent"}
+{"label": "AI_SYSTEM", "pattern": "animated pedagogical agents", "id": "pedagogical_agent"}
+{"label": "AI_SYSTEM", "pattern": "virtual assistant", "id": "virtual_assistant"}
+{"label": "AI_SYSTEM", "pattern": "virtual assistants", "id": "virtual_assistant"}
+{"label": "AI_SYSTEM", "pattern": "voice assistant", "id": "virtual_assistant"}
+{"label": "AI_SYSTEM", "pattern": "voice assistants", "id": "virtual_assistant"}
+{"label": "AI_SYSTEM", "pattern": "siri", "id": "virtual_assistant"}
+{"label": "AI_SYSTEM", "pattern": "alexa", "id": "virtual_assistant"}
+{"label": "AI_SYSTEM", "pattern": "google assistant", "id": "virtual_assistant"}
+{"label": "AI_SYSTEM", "pattern": "ibm watson", "id": "virtual_assistant"}
+{"label": "AI_SYSTEM", "pattern": "educational robot", "id": "educational_robot"}
+{"label": "AI_SYSTEM", "pattern": "educational robots", "id": "educational_robot"}
+{"label": "AI_SYSTEM", "pattern": "social robot", "id": "educational_robot"}
+{"label": "AI_SYSTEM", "pattern": "social robots", "id": "educational_robot"}
+{"label": "AI_SYSTEM", "pattern": "educational robotics", "id": "educational_robot"}
+{"label": "EDU_TECH", "pattern": "duolingo", "id": "duolingo"}
+{"label": "EDU_TECH", "pattern": "khan academy", "id": "khan_academy"}
+{"label": "EDU_TECH", "pattern": "mooc", "id": "mooc"}
+{"label": "EDU_TECH", "pattern": "moocs", "id": "mooc"}
+{"label": "EDU_TECH", "pattern": "massive open online course", "id": "mooc"}
+{"label": "EDU_TECH", "pattern": "massive open online courses", "id": "mooc"}
+{"label": "EDU_TECH", "pattern": "coursera", "id": "coursera"}
+{"label": "EDU_TECH", "pattern": "edx", "id": "edx"}
+{"label": "EDU_TECH", "pattern": "udemy", "id": "udemy"}
+{"label": "EDU_TECH", "pattern": "futurelearn", "id": "futurelearn"}
+{"label": "EDU_TECH", "pattern": "learning management system", "id": "learning_management_system"}
+{"label": "EDU_TECH", "pattern": "learning management systems", "id": "learning_management_system"}
+{"label": "EDU_TECH", "pattern": "lms", "id": "learning_management_system"}
+{"label": "EDU_TECH", "pattern": "lmss", "id": "learning_management_system"}
+{"label": "EDU_TECH", "pattern": "virtual learning environment", "id": "learning_management_system"}
+{"label": "EDU_TECH", "pattern": "virtual learning environments", "id": "learning_management_system"}
+{"label": "EDU_TECH", "pattern": "vle", "id": "learning_management_system"}
+{"label": "EDU_TECH", "pattern": "moodle", "id": "moodle"}
+{"label": "EDU_TECH", "pattern": "canvas", "id": "canvas_lms"}
+{"label": "EDU_TECH", "pattern": "canvas lms", "id": "canvas_lms"}
+{"label": "EDU_TECH", "pattern": "instructure canvas", "id": "canvas_lms"}
+{"label": "EDU_TECH", "pattern": "blackboard", "id": "blackboard_lms"}
+{"label": "EDU_TECH", "pattern": "blackboard learn", "id": "blackboard_lms"}
+{"label": "EDU_TECH", "pattern": "google classroom", "id": "google_classroom"}
+{"label": "EDU_TECH", "pattern": "brightspace", "id": "brightspace"}
+{"label": "EDU_TECH", "pattern": "d2l brightspace", "id": "brightspace"}
+{"label": "EDU_TECH", "pattern": "desire2learn", "id": "brightspace"}
+{"label": "EDU_TECH", "pattern": "learning analytics", "id": "learning_analytics"}
+{"label": "EDU_TECH", "pattern": "learning analytics dashboard", "id": "learning_analytics"}
+{"label": "EDU_TECH", "pattern": "learning analytics dashboards", "id": "learning_analytics"}
+{"label": "EDU_TECH", "pattern": "learning analytic", "id": "learning_analytics"}
+{"label": "EDU_TECH", "pattern": "turnitin", "id": "turnitin"}
+{"label": "EDU_TECH", "pattern": "turnitin's ai detector", "id": "turnitin"}
+{"label": "EDU_TECH", "pattern": "plagiarism detection software", "id": "plagiarism_detection"}
+{"label": "EDU_TECH", "pattern": "plagiarism detection tools", "id": "plagiarism_detection"}
+{"label": "EDU_TECH", "pattern": "plagiarism checker", "id": "plagiarism_detection"}
+{"label": "EDU_TECH", "pattern": "plagiarism checkers", "id": "plagiarism_detection"}
+{"label": "EDU_TECH", "pattern": "adaptive learning", "id": "adaptive_learning"}
+{"label": "EDU_TECH", "pattern": "adaptive learning system", "id": "adaptive_learning"}
+{"label": "EDU_TECH", "pattern": "adaptive learning systems", "id": "adaptive_learning"}
+{"label": "EDU_TECH", "pattern": "adaptive learning platform", "id": "adaptive_learning"}
+{"label": "EDU_TECH", "pattern": "adaptive learning platforms", "id": "adaptive_learning"}
+{"label": "EDU_TECH", "pattern": "personalized learning platform", "id": "adaptive_learning"}
+{"label": "EDU_TECH", "pattern": "personalized learning platforms", "id": "adaptive_learning"}
+{"label": "EDU_TECH", "pattern": "kahoot", "id": "kahoot"}
+{"label": "EDU_TECH", "pattern": "kahoot!", "id": "kahoot"}
+{"label": "EDU_TECH", "pattern": "quizlet", "id": "quizlet"}
+{"label": "EDU_TECH", "pattern": "geogebra", "id": "geogebra"}
+{"label": "EDU_TECH", "pattern": "desmos", "id": "desmos"}
+{"label": "EDU_TECH", "pattern": "padlet", "id": "padlet"}
+{"label": "EDU_TECH", "pattern": "virtual reality", "id": "virtual_reality"}
+{"label": "EDU_TECH", "pattern": "immersive virtual reality", "id": "virtual_reality"}
+{"label": "EDU_TECH", "pattern": [{"ORTH": "VR"}], "id": "virtual_reality"}
+{"label": "EDU_TECH", "pattern": "augmented reality", "id": "augmented_reality"}
+{"label": "EDU_TECH", "pattern": "mixed reality", "id": "augmented_reality"}
+{"label": "EDU_TECH", "pattern": "extended reality", "id": "augmented_reality"}
+{"label": "EDU_TECH", "pattern": [{"ORTH": "AR"}], "id": "augmented_reality"}
+{"label": "EDU_TECH", "pattern": [{"ORTH": "XR"}], "id": "augmented_reality"}
+{"label": "EDU_TECH", "pattern": "metaverse", "id": "metaverse"}
+{"label": "EDU_TECH", "pattern": "e-learning", "id": "elearning"}
+{"label": "EDU_TECH", "pattern": "elearning", "id": "elearning"}
+{"label": "EDU_TECH", "pattern": "online learning platform", "id": "elearning"}
+{"label": "EDU_TECH", "pattern": "online learning platforms", "id": "elearning"}
+{"label": "EDU_TECH", "pattern": "e-learning platform", "id": "elearning"}
+{"label": "EDU_TECH", "pattern": "e-learning platforms", "id": "elearning"}
+{"label": "EDU_TECH", "pattern": "mobile learning", "id": "mobile_learning"}
+{"label": "EDU_TECH", "pattern": "m-learning", "id": "mobile_learning"}
+{"label": "EDU_TECH", "pattern": "mobile-assisted language learning", "id": "mobile_learning"}
+{"label": "EDU_TECH", "pattern": [{"ORTH": "MALL"}], "id": "mobile_learning"}
+{"label": "EDU_TECH", "pattern": "game-based learning", "id": "game_based_learning"}
+{"label": "EDU_TECH", "pattern": "gamification", "id": "game_based_learning"}
+{"label": "EDU_TECH", "pattern": "serious games", "id": "game_based_learning"}
+{"label": "EDU_TECH", "pattern": "serious game", "id": "game_based_learning"}
+{"label": "EDU_TECH", "pattern": "educational games", "id": "game_based_learning"}
+{"label": "EDU_TECH", "pattern": "digital game-based learning", "id": "game_based_learning"}
+{"label": "EDU_TECH", "pattern": "educational technology", "id": "educational_technology"}
+{"label": "EDU_TECH", "pattern": "educational technologies", "id": "educational_technology"}
+{"label": "EDU_TECH", "pattern": "edtech", "id": "educational_technology"}
+{"label": "EDU_TECH", "pattern": "ed-tech", "id": "educational_technology"}
+{"label": "EDU_TECH", "pattern": "computer-assisted language learning", "id": "computer_assisted_language_learning"}
+{"label": "EDU_TECH", "pattern": "computer assisted language learning", "id": "computer_assisted_language_learning"}
+{"label": "EDU_TECH", "pattern": [{"ORTH": "CALL"}], "id": "computer_assisted_language_learning"}
+{"label": "RESEARCH_METHOD", "pattern": "randomized controlled trial", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "randomized controlled trials", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "randomised controlled trial", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "randomised controlled trials", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "randomized control trial", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "randomised control trial", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "rct", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "rcts", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "randomized experiment", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "randomized trial", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "cluster randomized trial", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "cluster-randomized trial", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "randomized controlled experiment", "id": "randomized_controlled_trial"}
+{"label": "RESEARCH_METHOD", "pattern": "quasi-experimental", "id": "quasi_experimental"}
+{"label": "RESEARCH_METHOD", "pattern": "quasi experimental", "id": "quasi_experimental"}
+{"label": "RESEARCH_METHOD", "pattern": "quasi-experiment", "id": "quasi_experimental"}
+{"label": "RESEARCH_METHOD", "pattern": "quasi-experimental design", "id": "quasi_experimental"}
+{"label": "RESEARCH_METHOD", "pattern": "quasi-experimental study", "id": "quasi_experimental"}
+{"label": "RESEARCH_METHOD", "pattern": "quasi-experimental research", "id": "quasi_experimental"}
+{"label": "RESEARCH_METHOD", "pattern": "experimental design", "id": "experimental_design"}
+{"label": "RESEARCH_METHOD", "pattern": "experimental study", "id": "experimental_design"}
+{"label": "RESEARCH_METHOD", "pattern": "controlled experiment", "id": "experimental_design"}
+{"label": "RESEARCH_METHOD", "pattern": "true experimental design", "id": "experimental_design"}
+{"label": "RESEARCH_METHOD", "pattern": "experimental group", "id": "experimental_design"}
+{"label": "RESEARCH_METHOD", "pattern": "control group", "id": "experimental_design"}
+{"label": "RESEARCH_METHOD", "pattern": "pretest-posttest", "id": "pretest_posttest"}
+{"label": "RESEARCH_METHOD", "pattern": "pre-test/post-test", "id": "pretest_posttest"}
+{"label": "RESEARCH_METHOD", "pattern": "pre-test and post-test", "id": "pretest_posttest"}
+{"label": "RESEARCH_METHOD", "pattern": "pretest and posttest", "id": "pretest_posttest"}
+{"label": "RESEARCH_METHOD", "pattern": "pre-post design", "id": "pretest_posttest"}
+{"label": "RESEARCH_METHOD", "pattern": "pre- and post-test", "id": "pretest_posttest"}
+{"label": "RESEARCH_METHOD", "pattern": "survey", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "surveys", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "questionnaire", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "questionnaires", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "online survey", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "online questionnaire", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "cross-sectional survey", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "survey study", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "likert", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "likert scale", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "likert-scale", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "likert-type scale", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "cross-sectional study", "id": "cross_sectional"}
+{"label": "RESEARCH_METHOD", "pattern": "cross-sectional design", "id": "cross_sectional"}
+{"label": "RESEARCH_METHOD", "pattern": "longitudinal study", "id": "longitudinal_study"}
+{"label": "RESEARCH_METHOD", "pattern": "longitudinal design", "id": "longitudinal_study"}
+{"label": "RESEARCH_METHOD", "pattern": "longitudinal data", "id": "longitudinal_study"}
+{"label": "RESEARCH_METHOD", "pattern": "interview", "id": "interview"}
+{"label": "RESEARCH_METHOD", "pattern": "interviews", "id": "interview"}
+{"label": "RESEARCH_METHOD", "pattern": "semi-structured interview", "id": "interview"}
+{"label": "RESEARCH_METHOD", "pattern": "semi-structured interviews", "id": "interview"}
+{"label": "RESEARCH_METHOD", "pattern": "in-depth interviews", "id": "interview"}
+{"label": "RESEARCH_METHOD", "pattern": "semistructured interviews", "id": "interview"}
+{"label": "RESEARCH_METHOD", "pattern": "focus group", "id": "focus_group"}
+{"label": "RESEARCH_METHOD", "pattern": "focus groups", "id": "focus_group"}
+{"label": "RESEARCH_METHOD", "pattern": "focus group interviews", "id": "focus_group"}
+{"label": "RESEARCH_METHOD", "pattern": "thematic analysis", "id": "thematic_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "reflexive thematic analysis", "id": "thematic_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "thematic content analysis", "id": "thematic_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "content analysis", "id": "content_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "qualitative content analysis", "id": "content_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "grounded theory", "id": "grounded_theory"}
+{"label": "RESEARCH_METHOD", "pattern": "discourse analysis", "id": "discourse_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "critical discourse analysis", "id": "discourse_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "case study", "id": "case_study"}
+{"label": "RESEARCH_METHOD", "pattern": "case studies", "id": "case_study"}
+{"label": "RESEARCH_METHOD", "pattern": "multiple case study", "id": "case_study"}
+{"label": "RESEARCH_METHOD", "pattern": "meta-analysis", "id": "meta_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "meta-analyses", "id": "meta_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "meta analysis", "id": "meta_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "meta-analytic", "id": "meta_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "meta-analytic review", "id": "meta_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "systematic review", "id": "systematic_review"}
+{"label": "RESEARCH_METHOD", "pattern": "systematic reviews", "id": "systematic_review"}
+{"label": "RESEARCH_METHOD", "pattern": "systematic literature review", "id": "systematic_review"}
+{"label": "RESEARCH_METHOD", "pattern": "systematic literature reviews", "id": "systematic_review"}
+{"label": "RESEARCH_METHOD", "pattern": "systematic mapping study", "id": "systematic_review"}
+{"label": "RESEARCH_METHOD", "pattern": "systematic map", "id": "systematic_review"}
+{"label": "RESEARCH_METHOD", "pattern": [{"ORTH": "SLR"}], "id": "systematic_review"}
+{"label": "RESEARCH_METHOD", "pattern": "scoping review", "id": "scoping_review"}
+{"label": "RESEARCH_METHOD", "pattern": "scoping reviews", "id": "scoping_review"}
+{"label": "RESEARCH_METHOD", "pattern": "literature review", "id": "literature_review"}
+{"label": "RESEARCH_METHOD", "pattern": "narrative review", "id": "literature_review"}
+{"label": "RESEARCH_METHOD", "pattern": "integrative review", "id": "literature_review"}
+{"label": "RESEARCH_METHOD", "pattern": "critical review", "id": "literature_review"}
+{"label": "RESEARCH_METHOD", "pattern": "bibliometric analysis", "id": "bibliometric_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "bibliometric study", "id": "bibliometric_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "bibliometric review", "id": "bibliometric_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "science mapping", "id": "bibliometric_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "citation analysis", "id": "bibliometric_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "vosviewer", "id": "bibliometric_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "citespace", "id": "bibliometric_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "bibliometrix", "id": "bibliometric_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "prisma", "id": "prisma"}
+{"label": "RESEARCH_METHOD", "pattern": "prisma 2020", "id": "prisma"}
+{"label": "RESEARCH_METHOD", "pattern": "mixed methods", "id": "mixed_methods"}
+{"label": "RESEARCH_METHOD", "pattern": "mixed-methods", "id": "mixed_methods"}
+{"label": "RESEARCH_METHOD", "pattern": "mixed method", "id": "mixed_methods"}
+{"label": "RESEARCH_METHOD", "pattern": "mixed-method", "id": "mixed_methods"}
+{"label": "RESEARCH_METHOD", "pattern": "mixed methods design", "id": "mixed_methods"}
+{"label": "RESEARCH_METHOD", "pattern": "qualitative study", "id": "qualitative_research"}
+{"label": "RESEARCH_METHOD", "pattern": "qualitative research", "id": "qualitative_research"}
+{"label": "RESEARCH_METHOD", "pattern": "qualitative approach", "id": "qualitative_research"}
+{"label": "RESEARCH_METHOD", "pattern": "qualitative design", "id": "qualitative_research"}
+{"label": "RESEARCH_METHOD", "pattern": "qualitative methods", "id": "qualitative_research"}
+{"label": "RESEARCH_METHOD", "pattern": "quantitative study", "id": "quantitative_research"}
+{"label": "RESEARCH_METHOD", "pattern": "quantitative research", "id": "quantitative_research"}
+{"label": "RESEARCH_METHOD", "pattern": "quantitative approach", "id": "quantitative_research"}
+{"label": "RESEARCH_METHOD", "pattern": "quantitative design", "id": "quantitative_research"}
+{"label": "RESEARCH_METHOD", "pattern": "design-based research", "id": "design_based_research"}
+{"label": "RESEARCH_METHOD", "pattern": "design based research", "id": "design_based_research"}
+{"label": "RESEARCH_METHOD", "pattern": "educational design research", "id": "design_based_research"}
+{"label": "RESEARCH_METHOD", "pattern": [{"ORTH": "DBR"}], "id": "design_based_research"}
+{"label": "RESEARCH_METHOD", "pattern": "action research", "id": "action_research"}
+{"label": "RESEARCH_METHOD", "pattern": "participatory action research", "id": "action_research"}
+{"label": "RESEARCH_METHOD", "pattern": "delphi study", "id": "delphi"}
+{"label": "RESEARCH_METHOD", "pattern": "delphi method", "id": "delphi"}
+{"label": "RESEARCH_METHOD", "pattern": "delphi technique", "id": "delphi"}
+{"label": "RESEARCH_METHOD", "pattern": "ethnography", "id": "ethnography"}
+{"label": "RESEARCH_METHOD", "pattern": "ethnographic study", "id": "ethnography"}
+{"label": "RESEARCH_METHOD", "pattern": "netnography", "id": "ethnography"}
+{"label": "RESEARCH_METHOD", "pattern": "phenomenological study", "id": "phenomenology"}
+{"label": "RESEARCH_METHOD", "pattern": "phenomenological approach", "id": "phenomenology"}
+{"label": "RESEARCH_METHOD", "pattern": "phenomenology", "id": "phenomenology"}
+{"label": "RESEARCH_METHOD", "pattern": "interpretative phenomenological analysis", "id": "phenomenology"}
+{"label": "RESEARCH_METHOD", "pattern": "structural equation modeling", "id": "structural_equation_modeling"}
+{"label": "RESEARCH_METHOD", "pattern": "structural equation modelling", "id": "structural_equation_modeling"}
+{"label": "RESEARCH_METHOD", "pattern": "pls-sem", "id": "structural_equation_modeling"}
+{"label": "RESEARCH_METHOD", "pattern": "partial least squares", "id": "structural_equation_modeling"}
+{"label": "RESEARCH_METHOD", "pattern": [{"ORTH": "SEM"}], "id": "structural_equation_modeling"}
+{"label": "RESEARCH_METHOD", "pattern": "regression analysis", "id": "regression_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "multiple regression", "id": "regression_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "logistic regression", "id": "regression_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "hierarchical regression", "id": "regression_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "multilevel modeling", "id": "regression_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "hierarchical linear modeling", "id": "regression_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "factor analysis", "id": "factor_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "confirmatory factor analysis", "id": "factor_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "exploratory factor analysis", "id": "factor_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": [{"ORTH": "CFA"}], "id": "factor_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": [{"ORTH": "EFA"}], "id": "factor_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "anova", "id": "anova"}
+{"label": "RESEARCH_METHOD", "pattern": "ancova", "id": "anova"}
+{"label": "RESEARCH_METHOD", "pattern": "manova", "id": "anova"}
+{"label": "RESEARCH_METHOD", "pattern": "analysis of variance", "id": "anova"}
+{"label": "RESEARCH_METHOD", "pattern": "technology acceptance model", "id": "technology_acceptance_model"}
+{"label": "RESEARCH_METHOD", "pattern": "utaut", "id": "technology_acceptance_model"}
+{"label": "RESEARCH_METHOD", "pattern": "utaut2", "id": "technology_acceptance_model"}
+{"label": "RESEARCH_METHOD", "pattern": "unified theory of acceptance and use of technology", "id": "technology_acceptance_model"}
+{"label": "RESEARCH_METHOD", "pattern": [{"ORTH": "TAM"}], "id": "technology_acceptance_model"}
+{"label": "RESEARCH_METHOD", "pattern": "tpack", "id": "tpack"}
+{"label": "RESEARCH_METHOD", "pattern": "technological pedagogical content knowledge", "id": "tpack"}
+{"label": "RESEARCH_METHOD", "pattern": "technological pedagogical and content knowledge", "id": "tpack"}
+{"label": "RESEARCH_METHOD", "pattern": "cronbach's alpha", "id": "reliability_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "cronbach alpha", "id": "reliability_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "cronbach's α", "id": "reliability_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "inter-rater reliability", "id": "reliability_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "interrater reliability", "id": "reliability_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "cohen's kappa", "id": "reliability_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "effect size", "id": "effect_size"}
+{"label": "RESEARCH_METHOD", "pattern": "effect sizes", "id": "effect_size"}
+{"label": "RESEARCH_METHOD", "pattern": "cohen's d", "id": "effect_size"}
+{"label": "RESEARCH_METHOD", "pattern": "hedges' g", "id": "effect_size"}
+{"label": "RESEARCH_METHOD", "pattern": "hedges's g", "id": "effect_size"}
+{"label": "RESEARCH_METHOD", "pattern": "educational data mining", "id": "educational_data_mining"}
+{"label": "RESEARCH_METHOD", "pattern": [{"ORTH": "EDM"}], "id": "educational_data_mining"}
+{"label": "RESEARCH_METHOD", "pattern": "think-aloud", "id": "think_aloud"}
+{"label": "RESEARCH_METHOD", "pattern": "think aloud", "id": "think_aloud"}
+{"label": "RESEARCH_METHOD", "pattern": "think-aloud protocol", "id": "think_aloud"}
+{"label": "RESEARCH_METHOD", "pattern": "classroom observation", "id": "classroom_observation"}
+{"label": "RESEARCH_METHOD", "pattern": "classroom observations", "id": "classroom_observation"}
+{"label": "RESEARCH_METHOD", "pattern": "participant observation", "id": "classroom_observation"}
+{"label": "RESEARCH_METHOD", "pattern": "eye tracking", "id": "eye_tracking"}
+{"label": "RESEARCH_METHOD", "pattern": "eye-tracking", "id": "eye_tracking"}
+{"label": "LEARNING_OUTCOME", "pattern": "academic achievement", "id": "academic_achievement"}
+{"label": "LEARNING_OUTCOME", "pattern": "student achievement", "id": "academic_achievement"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning achievement", "id": "academic_achievement"}
+{"label": "LEARNING_OUTCOME", "pattern": "academic performance", "id": "academic_achievement"}
+{"label": "LEARNING_OUTCOME", "pattern": "student performance", "id": "academic_achievement"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning performance", "id": "academic_achievement"}
+{"label": "LEARNING_OUTCOME", "pattern": "achievement", "id": "academic_achievement"}
+{"label": "LEARNING_OUTCOME", "pattern": "academic outcomes", "id": "academic_achievement"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning outcomes", "id": "learning_outcomes"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning outcome", "id": "learning_outcomes"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning gains", "id": "learning_outcomes"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning gain", "id": "learning_outcomes"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning effectiveness", "id": "learning_outcomes"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning effects", "id": "learning_outcomes"}
+{"label": "LEARNING_OUTCOME", "pattern": "retention", "id": "retention"}
+{"label": "LEARNING_OUTCOME", "pattern": "knowledge retention", "id": "retention"}
+{"label": "LEARNING_OUTCOME", "pattern": "student retention", "id": "retention"}
+{"label": "LEARNING_OUTCOME", "pattern": "retention rates", "id": "retention"}
+{"label": "LEARNING_OUTCOME", "pattern": "long-term retention", "id": "retention"}
+{"label": "LEARNING_OUTCOME", "pattern": "critical thinking", "id": "critical_thinking"}
+{"label": "LEARNING_OUTCOME", "pattern": "critical-thinking", "id": "critical_thinking"}
+{"label": "LEARNING_OUTCOME", "pattern": "critical thinking skills", "id": "critical_thinking"}
+{"label": "LEARNING_OUTCOME", "pattern": "critical thinking skill", "id": "critical_thinking"}
+{"label": "LEARNING_OUTCOME", "pattern": "creativity", "id": "creativity"}
+{"label": "LEARNING_OUTCOME", "pattern": "creative thinking", "id": "creativity"}
+{"label": "LEARNING_OUTCOME", "pattern": "creative writing skills", "id": "creativity"}
+{"label": "LEARNING_OUTCOME", "pattern": "engagement", "id": "engagement"}
+{"label": "LEARNING_OUTCOME", "pattern": "student engagement", "id": "engagement"}
+{"label": "LEARNING_OUTCOME", "pattern": "learner engagement", "id": "engagement"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning engagement", "id": "engagement"}
+{"label": "LEARNING_OUTCOME", "pattern": "behavioral engagement", "id": "engagement"}
+{"label": "LEARNING_OUTCOME", "pattern": "cognitive engagement", "id": "engagement"}
+{"label": "LEARNING_OUTCOME", "pattern": "emotional engagement", "id": "engagement"}
+{"label": "LEARNING_OUTCOME", "pattern": "behavioural engagement", "id": "engagement"}
+{"label": "LEARNING_OUTCOME", "pattern": "motivation", "id": "motivation"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning motivation", "id": "motivation"}
+{"label": "LEARNING_OUTCOME", "pattern": "student motivation", "id": "motivation"}
+{"label": "LEARNING_OUTCOME", "pattern": "intrinsic motivation", "id": "motivation"}
+{"label": "LEARNING_OUTCOME", "pattern": "extrinsic motivation", "id": "motivation"}
+{"label": "LEARNING_OUTCOME", "pattern": "academic motivation", "id": "motivation"}
+{"label": "LEARNING_OUTCOME", "pattern": "learner motivation", "id": "motivation"}
+{"label": "LEARNING_OUTCOME", "pattern": "self-efficacy", "id": "self_efficacy"}
+{"label": "LEARNING_OUTCOME", "pattern": "self efficacy", "id": "self_efficacy"}
+{"label": "LEARNING_OUTCOME", "pattern": "academic self-efficacy", "id": "self_efficacy"}
+{"label": "LEARNING_OUTCOME", "pattern": "computer self-efficacy", "id": "self_efficacy"}
+{"label": "LEARNING_OUTCOME", "pattern": "writing self-efficacy", "id": "self_efficacy"}
+{"label": "LEARNING_OUTCOME", "pattern": "self-efficacy beliefs", "id": "self_efficacy"}
+{"label": "LEARNING_OUTCOME", "pattern": "writing performance", "id": "writing_performance"}
+{"label": "LEARNING_OUTCOME", "pattern": "writing quality", "id": "writing_performance"}
+{"label": "LEARNING_OUTCOME", "pattern": "writing skills", "id": "writing_performance"}
+{"label": "LEARNING_OUTCOME", "pattern": "writing proficiency", "id": "writing_performance"}
+{"label": "LEARNING_OUTCOME", "pattern": "essay quality", "id": "writing_performance"}
+{"label": "LEARNING_OUTCOME", "pattern": "essay scores", "id": "writing_performance"}
+{"label": "LEARNING_OUTCOME", "pattern": "writing ability", "id": "writing_performance"}
+{"label": "LEARNING_OUTCOME", "pattern": "writing outcomes", "id": "writing_performance"}
+{"label": "LEARNING_OUTCOME", "pattern": "reading comprehension", "id": "reading_comprehension"}
+{"label": "LEARNING_OUTCOME", "pattern": "reading skills", "id": "reading_comprehension"}
+{"label": "LEARNING_OUTCOME", "pattern": "problem solving", "id": "problem_solving"}
+{"label": "LEARNING_OUTCOME", "pattern": "problem-solving", "id": "problem_solving"}
+{"label": "LEARNING_OUTCOME", "pattern": "problem-solving skills", "id": "problem_solving"}
+{"label": "LEARNING_OUTCOME", "pattern": "problem solving skills", "id": "problem_solving"}
+{"label": "LEARNING_OUTCOME", "pattern": "computational thinking", "id": "computational_thinking"}
+{"label": "LEARNING_OUTCOME", "pattern": "self-regulated learning", "id": "self_regulated_learning"}
+{"label": "LEARNING_OUTCOME", "pattern": "self-regulation", "id": "self_regulated_learning"}
+{"label": "LEARNING_OUTCOME", "pattern": "self regulated learning", "id": "self_regulated_learning"}
+{"label": "LEARNING_OUTCOME", "pattern": [{"ORTH": "SRL"}], "id": "self_regulated_learning"}
+{"label": "LEARNING_OUTCOME", "pattern": "student satisfaction", "id": "satisfaction"}
+{"label": "LEARNING_OUTCOME", "pattern": "learner satisfaction", "id": "satisfaction"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning satisfaction", "id": "satisfaction"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning anxiety", "id": "anxiety"}
+{"label": "LEARNING_OUTCOME", "pattern": "math anxiety", "id": "anxiety"}
+{"label": "LEARNING_OUTCOME", "pattern": "mathematics anxiety", "id": "anxiety"}
+{"label": "LEARNING_OUTCOME", "pattern": "foreign language anxiety", "id": "anxiety"}
+{"label": "LEARNING_OUTCOME", "pattern": "test anxiety", "id": "anxiety"}
+{"label": "LEARNING_OUTCOME", "pattern": "writing anxiety", "id": "anxiety"}
+{"label": "LEARNING_OUTCOME", "pattern": "speaking anxiety", "id": "anxiety"}
+{"label": "LEARNING_OUTCOME", "pattern": "metacognition", "id": "metacognition"}
+{"label": "LEARNING_OUTCOME", "pattern": "metacognitive skills", "id": "metacognition"}
+{"label": "LEARNING_OUTCOME", "pattern": "metacognitive awareness", "id": "metacognition"}
+{"label": "LEARNING_OUTCOME", "pattern": "ai literacy", "id": "ai_literacy"}
+{"label": "LEARNING_OUTCOME", "pattern": "artificial intelligence literacy", "id": "ai_literacy"}
+{"label": "LEARNING_OUTCOME", "pattern": "digital literacy", "id": "digital_literacy"}
+{"label": "LEARNING_OUTCOME", "pattern": "digital competence", "id": "digital_literacy"}
+{"label": "LEARNING_OUTCOME", "pattern": "digital competences", "id": "digital_literacy"}
+{"label": "LEARNING_OUTCOME", "pattern": "test scores", "id": "test_scores"}
+{"label": "LEARNING_OUTCOME", "pattern": "test score", "id": "test_scores"}
+{"label": "LEARNING_OUTCOME", "pattern": "exam scores", "id": "test_scores"}
+{"label": "LEARNING_OUTCOME", "pattern": "exam performance", "id": "test_scores"}
+{"label": "LEARNING_OUTCOME", "pattern": "final exam scores", "id": "test_scores"}
+{"label": "LEARNING_OUTCOME", "pattern": "course grades", "id": "test_scores"}
+{"label": "LEARNING_OUTCOME", "pattern": "final grades", "id": "test_scores"}
+{"label": "LEARNING_OUTCOME", "pattern": "posttest scores", "id": "test_scores"}
+{"label": "LEARNING_OUTCOME", "pattern": "post-test scores", "id": "test_scores"}
+{"label": "LEARNING_OUTCOME", "pattern": [{"ORTH": "GPA"}], "id": "test_scores"}
+{"label": "LEARNING_OUTCOME", "pattern": "language proficiency", "id": "language_proficiency"}
+{"label": "LEARNING_OUTCOME", "pattern": "english proficiency", "id": "language_proficiency"}
+{"label": "LEARNING_OUTCOME", "pattern": "speaking skills", "id": "language_proficiency"}
+{"label": "LEARNING_OUTCOME", "pattern": "oral proficiency", "id": "language_proficiency"}
+{"label": "LEARNING_OUTCOME", "pattern": "speaking performance", "id": "language_proficiency"}
+{"label": "LEARNING_OUTCOME", "pattern": "language learning outcomes", "id": "language_proficiency"}
+{"label": "LEARNING_OUTCOME", "pattern": "vocabulary learning", "id": "vocabulary_learning"}
+{"label": "LEARNING_OUTCOME", "pattern": "vocabulary acquisition", "id": "vocabulary_learning"}
+{"label": "LEARNING_OUTCOME", "pattern": "vocabulary knowledge", "id": "vocabulary_learning"}
+{"label": "LEARNING_OUTCOME", "pattern": "cognitive load", "id": "cognitive_load"}
+{"label": "LEARNING_OUTCOME", "pattern": "learner autonomy", "id": "learner_autonomy"}
+{"label": "LEARNING_OUTCOME", "pattern": "learning autonomy", "id": "learner_autonomy"}
+{"label": "LEARNING_OUTCOME", "pattern": "dropout", "id": "dropout"}
+{"label": "LEARNING_OUTCOME", "pattern": "dropout rates", "id": "dropout"}
+{"label": "LEARNING_OUTCOME", "pattern": "dropout rate", "id": "dropout"}
+{"label": "LEARNING_OUTCOME", "pattern": "course completion", "id": "dropout"}
+{"label": "LEARNING_OUTCOME", "pattern": "completion rates", "id": "dropout"}
+{"label": "LEARNING_OUTCOME", "pattern": "conceptual understanding", "id": "conceptual_understanding"}
+{"label": "LEARNING_OUTCOME", "pattern": "conceptual knowledge", "id": "conceptual_understanding"}
+{"label": "LEARNING_OUTCOME", "pattern": "programming skills", "id": "programming_skills"}
+{"label": "LEARNING_OUTCOME", "pattern": "programming performance", "id": "programming_skills"}
+{"label": "LEARNING_OUTCOME", "pattern": "coding skills", "id": "programming_skills"}
+{"label": "POPULATION", "pattern": "k-12", "id": "k12"}
+{"label": "POPULATION", "pattern": "k12", "id": "k12"}
+{"label": "POPULATION", "pattern": "k–12", "id": "k12"}
+{"label": "POPULATION", "pattern": "k-12 education", "id": "k12"}
+{"label": "POPULATION", "pattern": "k-12 students", "id": "k12"}
+{"label": "POPULATION", "pattern": "k-12 schools", "id": "k12"}
+{"label": "POPULATION", "pattern": "k-12 teachers", "id": "k12"}
+{"label": "POPULATION", "pattern": "k-12 classrooms", "id": "k12"}
+{"label": "POPULATION", "pattern": "k12 students", "id": "k12"}
+{"label": "POPULATION", "pattern": "k12 education", "id": "k12"}
+{"label": "POPULATION", "pattern": "k-12 learners", "id": "k12"}
+{"label": "POPULATION", "pattern": "early childhood", "id": "early_childhood"}
+{"label": "POPULATION", "pattern": "preschool children", "id": "early_childhood"}
+{"label": "POPULATION", "pattern": "preschoolers", "id": "early_childhood"}
+{"label": "POPULATION", "pattern": "kindergarten children", "id": "early_childhood"}
+{"label": "POPULATION", "pattern": "young children", "id": "early_childhood"}
+{"label": "POPULATION", "pattern": "early childhood education", "id": "early_childhood"}
+{"label": "POPULATION", "pattern": "primary school", "id": "primary_school"}
+{"label": "POPULATION", "pattern": "primary school students", "id": "primary_school"}
+{"label": "POPULATION", "pattern": "primary schools", "id": "primary_school"}
+{"label": "POPULATION", "pattern": "primary education", "id": "primary_school"}
+{"label": "POPULATION", "pattern": "primary students", "id": "primary_school"}
+{"label": "POPULATION", "pattern": "primary school pupils", "id": "primary_school"}
+{"label": "POPULATION", "pattern": "elementary school", "id": "primary_school"}
+{"label": "POPULATION", "pattern": "elementary schools", "id": "primary_school"}
+{"label": "POPULATION", "pattern": "elementary students", "id": "primary_school"}
+{"label": "POPULATION", "pattern": "elementary school students", "id": "primary_school"}
+{"label": "POPULATION", "pattern": "elementary education", "id": "primary_school"}
+{"label": "POPULATION", "pattern": "primary pupils", "id": "primary_school"}
+{"label": "POPULATION", "pattern": "middle school", "id": "middle_school"}
+{"label": "POPULATION", "pattern": "middle school students", "id": "middle_school"}
+{"label": "POPULATION", "pattern": "middle schools", "id": "middle_school"}
+{"label": "POPULATION", "pattern": "junior high school", "id": "middle_school"}
+{"label": "POPULATION", "pattern": "junior high school students", "id": "middle_school"}
+{"label": "POPULATION", "pattern": "secondary school", "id": "secondary_school"}
+{"label": "POPULATION", "pattern": "secondary school students", "id": "secondary_school"}
+{"label": "POPULATION", "pattern": "secondary schools", "id": "secondary_school"}
+{"label": "POPULATION", "pattern": "secondary education", "id": "secondary_school"}
+{"label": "POPULATION", "pattern": "secondary students", "id": "secondary_school"}
+{"label": "POPULATION", "pattern": "high school", "id": "secondary_school"}
+{"label": "POPULATION", "pattern": "high school students", "id": "secondary_school"}
+{"label": "POPULATION", "pattern": "high schools", "id": "secondary_school"}
+{"label": "POPULATION", "pattern": "high schoolers", "id": "secondary_school"}
+{"label": "POPULATION", "pattern": "upper secondary", "id": "secondary_school"}
+{"label": "POPULATION", "pattern": "senior high school", "id": "secondary_school"}
+{"label": "POPULATION", "pattern": "senior high school students", "id": "secondary_school"}
+{"label": "POPULATION", "pattern": "higher education", "id": "higher_education"}
+{"label": "POPULATION", "pattern": "tertiary education", "id": "higher_education"}
+{"label": "POPULATION", "pattern": "post-secondary education", "id": "higher_education"}
+{"label": "POPULATION", "pattern": "postsecondary education", "id": "higher_education"}
+{"label": "POPULATION", "pattern": "undergraduate", "id": "undergraduate_students"}
+{"label": "POPULATION", "pattern": "undergraduates", "id": "undergraduate_students"}
+{"label": "POPULATION", "pattern": "undergraduate students", "id": "undergraduate_students"}
+{"label": "POPULATION", "pattern": "undergraduate student", "id": "undergraduate_students"}
+{"label": "POPULATION", "pattern": "college students", "id": "undergraduate_students"}
+{"label": "POPULATION", "pattern": "university students", "id": "undergraduate_students"}
+{"label": "POPULATION", "pattern": "university student", "id": "undergraduate_students"}
+{"label": "POPULATION", "pattern": "college student", "id": "undergraduate_students"}
+{"label": "POPULATION", "pattern": "first-year students", "id": "undergraduate_students"}
+{"label": "POPULATION", "pattern": "freshmen", "id": "undergraduate_students"}
+{"label": "POPULATION", "pattern": "graduate students", "id": "graduate_students"}
+{"label": "POPULATION", "pattern": "postgraduate students", "id": "graduate_students"}
+{"label": "POPULATION", "pattern": "doctoral students", "id": "graduate_students"}
+{"label": "POPULATION", "pattern": "phd students", "id": "graduate_students"}
+{"label": "POPULATION", "pattern": "master's students", "id": "graduate_students"}
+{"label": "POPULATION", "pattern": "postgraduates", "id": "graduate_students"}
+{"label": "POPULATION", "pattern": "pre-service teachers", "id": "preservice_teachers"}
+{"label": "POPULATION", "pattern": "preservice teachers", "id": "preservice_teachers"}
+{"label": "POPULATION", "pattern": "pre service teachers", "id": "preservice_teachers"}
+{"label": "POPULATION", "pattern": "pre-service teacher", "id": "preservice_teachers"}
+{"label": "POPULATION", "pattern": "preservice teacher", "id": "preservice_teachers"}
+{"label": "POPULATION", "pattern": "teacher candidates", "id": "preservice_teachers"}
+{"label": "POPULATION", "pattern": "student teachers", "id": "preservice_teachers"}
+{"label": "POPULATION", "pattern": "prospective teachers", "id": "preservice_teachers"}
+{"label": "POPULATION", "pattern": "pre-service teacher education", "id": "preservice_teachers"}
+{"label": "POPULATION", "pattern": "in-service teachers", "id": "inservice_teachers"}
+{"label": "POPULATION", "pattern": "inservice teachers", "id": "inservice_teachers"}
+{"label": "POPULATION", "pattern": "in service teachers", "id": "inservice_teachers"}
+{"label": "POPULATION", "pattern": "in-service teacher", "id": "inservice_teachers"}
+{"label": "POPULATION", "pattern": "practicing teachers", "id": "inservice_teachers"}
+{"label": "POPULATION", "pattern": "practising teachers", "id": "inservice_teachers"}
+{"label": "POPULATION", "pattern": "school teachers", "id": "inservice_teachers"}
+{"label": "POPULATION", "pattern": "classroom teachers", "id": "inservice_teachers"}
+{"label": "POPULATION", "pattern": "efl learners", "id": "efl_learners"}
+{"label": "POPULATION", "pattern": "efl students", "id": "efl_learners"}
+{"label": "POPULATION", "pattern": "efl learner", "id": "efl_learners"}
+{"label": "POPULATION", "pattern": "efl", "id": "efl_learners"}
+{"label": "POPULATION", "pattern": "english as a foreign language", "id": "efl_learners"}
+{"label": "POPULATION", "pattern": "efl writers", "id": "efl_learners"}
+{"label": "POPULATION", "pattern": "efl classrooms", "id": "efl_learners"}
+{"label": "POPULATION", "pattern": "esl learners", "id": "esl_learners"}
+{"label": "POPULATION", "pattern": "esl students", "id": "esl_learners"}
+{"label": "POPULATION", "pattern": "esl", "id": "esl_learners"}
+{"label": "POPULATION", "pattern": "english as a second language", "id": "esl_learners"}
+{"label": "POPULATION", "pattern": "l2 learners", "id": "esl_learners"}
+{"label": "POPULATION", "pattern": "l2 writers", "id": "esl_learners"}
+{"label": "POPULATION", "pattern": "second language learners", "id": "esl_learners"}
+{"label": "POPULATION", "pattern": "english language learners", "id": "esl_learners"}
+{"label": "POPULATION", "pattern": [{"ORTH": "ELLs"}], "id": "esl_learners"}
+{"label": "POPULATION", "pattern": "students with disabilities", "id": "students_with_disabilities"}
+{"label": "POPULATION", "pattern": "learners with disabilities", "id": "students_with_disabilities"}
+{"label": "POPULATION", "pattern": "students with special educational needs", "id": "students_with_disabilities"}
+{"label": "POPULATION", "pattern": "special educational needs", "id": "students_with_disabilities"}
+{"label": "POPULATION", "pattern": "special education", "id": "students_with_disabilities"}
+{"label": "POPULATION", "pattern": "students with learning disabilities", "id": "students_with_disabilities"}
+{"label": "POPULATION", "pattern": "students with autism", "id": "students_with_disabilities"}
+{"label": "POPULATION", "pattern": "autistic students", "id": "students_with_disabilities"}
+{"label": "POPULATION", "pattern": "students with special needs", "id": "students_with_disabilities"}
+{"label": "POPULATION", "pattern": "medical students", "id": "medical_students"}
+{"label": "POPULATION", "pattern": "medical student", "id": "medical_students"}
+{"label": "POPULATION", "pattern": "medical education", "id": "medical_students"}
+{"label": "POPULATION", "pattern": "nursing students", "id": "nursing_students"}
+{"label": "POPULATION", "pattern": "nursing education", "id": "nursing_students"}
+{"label": "POPULATION", "pattern": "engineering students", "id": "engineering_students"}
+{"label": "POPULATION", "pattern": "engineering education", "id": "engineering_students"}
+{"label": "POPULATION", "pattern": "computer science students", "id": "computer_science_students"}
+{"label": "POPULATION", "pattern": "programming students", "id": "computer_science_students"}
+{"label": "POPULATION", "pattern": "novice programmers", "id": "computer_science_students"}
+{"label": "POPULATION", "pattern": "computer science education", "id": "computer_science_students"}
+{"label": "POPULATION", "pattern": "stem students", "id": "stem_education"}
+{"label": "POPULATION", "pattern": "stem education", "id": "stem_education"}
+{"label": "POPULATION", "pattern": "stem learners", "id": "stem_education"}
+{"label": "POPULATION", "pattern": "stem classrooms", "id": "stem_education"}
+{"label": "POPULATION", "pattern": "adult learners", "id": "adult_learners"}
+{"label": "POPULATION", "pattern": "adult education", "id": "adult_learners"}
+{"label": "POPULATION", "pattern": "lifelong learners", "id": "adult_learners"}
+{"label": "POLICY_FRAMEWORK", "pattern": "eu ai act", "id": "eu_ai_act"}
+{"label": "POLICY_FRAMEWORK", "pattern": "european ai act", "id": "eu_ai_act"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ai act", "id": "eu_ai_act"}
+{"label": "POLICY_FRAMEWORK", "pattern": "artificial intelligence act", "id": "eu_ai_act"}
+{"label": "POLICY_FRAMEWORK", "pattern": "eu artificial intelligence act", "id": "eu_ai_act"}
+{"label": "POLICY_FRAMEWORK", "pattern": "gdpr", "id": "gdpr"}
+{"label": "POLICY_FRAMEWORK", "pattern": "general data protection regulation", "id": "gdpr"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ferpa", "id": "ferpa"}
+{"label": "POLICY_FRAMEWORK", "pattern": "family educational rights and privacy act", "id": "ferpa"}
+{"label": "POLICY_FRAMEWORK", "pattern": "coppa", "id": "coppa"}
+{"label": "POLICY_FRAMEWORK", "pattern": "children's online privacy protection act", "id": "coppa"}
+{"label": "POLICY_FRAMEWORK", "pattern": "unesco guidance", "id": "unesco_genai_guidance"}
+{"label": "POLICY_FRAMEWORK", "pattern": "unesco's guidance", "id": "unesco_genai_guidance"}
+{"label": "POLICY_FRAMEWORK", "pattern": "guidance for generative ai in education and research", "id": "unesco_genai_guidance"}
+{"label": "POLICY_FRAMEWORK", "pattern": "unesco guidelines", "id": "unesco_genai_guidance"}
+{"label": "POLICY_FRAMEWORK", "pattern": "unesco's guidelines", "id": "unesco_genai_guidance"}
+{"label": "POLICY_FRAMEWORK", "pattern": "recommendation on the ethics of artificial intelligence", "id": "unesco_ai_ethics_recommendation"}
+{"label": "POLICY_FRAMEWORK", "pattern": "unesco recommendation on the ethics of ai", "id": "unesco_ai_ethics_recommendation"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ai competency framework", "id": "unesco_ai_competency_framework"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ai competency frameworks", "id": "unesco_ai_competency_framework"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ai competency framework for teachers", "id": "unesco_ai_competency_framework"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ai competency framework for students", "id": "unesco_ai_competency_framework"}
+{"label": "POLICY_FRAMEWORK", "pattern": "beijing consensus", "id": "beijing_consensus"}
+{"label": "POLICY_FRAMEWORK", "pattern": "oecd ai principles", "id": "oecd_ai_principles"}
+{"label": "POLICY_FRAMEWORK", "pattern": "blueprint for an ai bill of rights", "id": "ai_bill_of_rights"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ai bill of rights", "id": "ai_bill_of_rights"}
+{"label": "POLICY_FRAMEWORK", "pattern": "academic integrity policy", "id": "academic_integrity_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "academic integrity policies", "id": "academic_integrity_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "honor code", "id": "academic_integrity_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "honour code", "id": "academic_integrity_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "honor codes", "id": "academic_integrity_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "academic honesty policy", "id": "academic_integrity_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "academic honesty policies", "id": "academic_integrity_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "academic misconduct policy", "id": "academic_integrity_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ai policy", "id": "institutional_ai_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ai policies", "id": "institutional_ai_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ai guidelines", "id": "institutional_ai_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ai usage policy", "id": "institutional_ai_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ai use policy", "id": "institutional_ai_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "generative ai policy", "id": "institutional_ai_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "generative ai policies", "id": "institutional_ai_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "generative ai guidelines", "id": "institutional_ai_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "ai governance", "id": "institutional_ai_policy"}
+{"label": "POLICY_FRAMEWORK", "pattern": "digcomp", "id": "digcomp"}
+{"label": "POLICY_FRAMEWORK", "pattern": "digcompedu", "id": "digcomp"}
+{"label": "POLICY_FRAMEWORK", "pattern": "iste standards", "id": "iste_standards"}
+{"label": "POLICY_FRAMEWORK", "pattern": "common core", "id": "common_core"}
+{"label": "POLICY_FRAMEWORK", "pattern": "common core state standards", "id": "common_core"}
+{"label": "POLICY_FRAMEWORK", "pattern": "every student succeeds act", "id": "essa"}
+{"label": "POLICY_FRAMEWORK", "pattern": [{"ORTH": "ESSA"}], "id": "essa"}
+{"label": "POLICY_FRAMEWORK", "pattern": "national education policy 2020", "id": "india_nep_2020"}
+{"label": "POLICY_FRAMEWORK", "pattern": "nep 2020", "id": "india_nep_2020"}
+{"label": "DATASET", "pattern": "pisa", "id": "pisa"}
+{"label": "DATASET", "pattern": "programme for international student assessment", "id": "pisa"}
+{"label": "DATASET", "pattern": "program for international student assessment", "id": "pisa"}
+{"label": "DATASET", "pattern": "naep", "id": "naep"}
+{"label": "DATASET", "pattern": "national assessment of educational progress", "id": "naep"}
+{"label": "DATASET", "pattern": "timss", "id": "timss"}
+{"label": "DATASET", "pattern": "trends in international mathematics and science study", "id": "timss"}
+{"label": "DATASET", "pattern": "pirls", "id": "pirls"}
+{"label": "DATASET", "pattern": "progress in international reading literacy study", "id": "pirls"}
+{"label": "DATASET", "pattern": "piaac", "id": "piaac"}
+{"label": "DATASET", "pattern": "talis", "id": "talis"}
+{"label": "DATASET", "pattern": "teaching and learning international survey", "id": "talis"}
+{"label": "DATASET", "pattern": "ecls-k", "id": "ecls_k"}
+{"label": "DATASET", "pattern": "early childhood longitudinal study", "id": "ecls_k"}
+{"label": "DATASET", "pattern": "asap dataset", "id": "asap_aes"}
+{"label": "DATASET", "pattern": "asap-aes", "id": "asap_aes"}
+{"label": "DATASET", "pattern": "automated student assessment prize", "id": "asap_aes"}
+{"label": "DATASET", "pattern": "persuade corpus", "id": "persuade_corpus"}
+{"label": "DATASET", "pattern": "persuade 2.0", "id": "persuade_corpus"}
+{"label": "DATASET", "pattern": "ednet", "id": "ednet"}
+{"label": "DATASET", "pattern": "oulad", "id": "oulad"}
+{"label": "DATASET", "pattern": "open university learning analytics dataset", "id": "oulad"}
+{"label": "DATASET", "pattern": "kdd cup 2010", "id": "kdd_cup_2010"}
+{"label": "DATASET", "pattern": "mmlu", "id": "mmlu"}
+{"label": "DATASET", "pattern": "gsm8k", "id": "gsm8k"}
+{"label": "DATASET", "pattern": "usmle", "id": "usmle"}
+{"label": "DATASET", "pattern": "gaokao", "id": "gaokao"}
+{"label": "DATASET", "pattern": "toefl", "id": "toefl"}
+{"label": "DATASET", "pattern": "toefl11", "id": "toefl"}
+{"label": "DATASET", "pattern": "ielts", "id": "ielts"}
+{"label": "DATASET", "pattern": "scopus", "id": "scopus"}
+{"label": "DATASET", "pattern": "web of science", "id": "web_of_science"}
+{"label": "DATASET", "pattern": "eric database", "id": "eric_database"}
+{"label": "DATASET", "pattern": [{"ORTH": "ERIC"}], "id": "eric_database"}
+{"label": "DATASET", "pattern": "pubmed", "id": "pubmed"}
+{"label": "DATASET", "pattern": "google scholar", "id": "google_scholar"}
+{"label": "DATASET", "pattern": "sciencedirect", "id": "sciencedirect"}
+{"label": "DATASET", "pattern": "science direct", "id": "sciencedirect"}
+{"label": "DATASET", "pattern": "ieee xplore", "id": "ieee_xplore"}

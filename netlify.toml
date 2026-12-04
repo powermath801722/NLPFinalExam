@@ -1,0 +1,53 @@
+# EDUINTEL Netlify configuration. Owner: netlify-engineer. Prepared 2026-12-04; NOT deployed.
+# No production deploy without the project lead's explicit go-ahead.
+#
+# - Python runs only in the [build] command, at build time (Ubuntu 24.04 Noble image).
+#   Netlify Functions are TypeScript/JavaScript/Go only, so this site has no runtime code.
+# - requirements.txt in the base directory (repo root) is pip-installed before the command.
+# - Publish directory = site/. Only that folder is deployed.
+# - Details and sources: docs/deploy.md. Decisions: docs/adr/0001-static-data-layout.md.
+
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "python -m pipeline.build"
+  publish = "site"
+
+[build.environment]
+  # Documented pin: "Set a PYTHON_VERSION environment variable" (Manage dependencies, Python).
+  # Netlify does NOT read .python-version (checked against the official page on 2026-12-04).
+  PYTHON_VERSION = "3.13"
+
+# Security headers on every response, including /js/pyodide-worker.mjs.
+# CSP is ENFORCED, not Report-Only: this exact string was run in headless Chromium with zero
+# console errors or CSP violations (reports/pyodide-performance.md, CSP table). Without
+# 'wasm-unsafe-eval' the analyser times out after 60 s. A page <meta> CSP does not govern the
+# module worker, so this header is the one that matters for the worker.
+# Trade-off: style-src 'self' blocks inline style attributes; site code must not rely on them.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'self'; frame-ancestors 'none'"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+
+# Module worker: must be served with a JavaScript MIME type, because nosniff is set and
+# module scripts are checked against the JavaScript MIME types. Always revalidated, because it
+# pins the Pyodide version. Netlify's MIME mapping for .mjs is not documented: confirm with curl -sI.
+[[headers]]
+  for = "/js/*.mjs"
+  [headers.values]
+    Content-Type = "text/javascript; charset=utf-8"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Caching: no rule for /data/*, /nltk_data/*, /py/* or /js/*, so Netlify's default applies
+# (Cache-Control: public, max-age=0, must-revalidate; CDN copy purged on each deploy).
+# Never add "immutable" to these un-hashed paths: a redeploy would leave browsers stale
+# (docs/adr/0001-static-data-layout.md, decision 2).
+#
+# Redirects: none. Assumption (UNVERIFIED until site/index.html exists): the app uses hash routing
+# (#/...), which the server never sees, so no SPA rewrite is needed. A "/* /index.html 200"
+# fallback would turn a missing JSON file into an HTML 200. Interface must confirm.
+# Functions and Edge Functions: none. Python cannot run at request time on Netlify.

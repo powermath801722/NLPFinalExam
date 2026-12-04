@@ -1,6 +1,8 @@
 # Deployment diagnostics: reading the deploy log and fixing Python build failures
 
-**Owner:** Netlify (`netlify-engineer`) · **Verified:** 2026-12-03 against docs.netlify.com and the Netlify Support Forums
+**Owner:** Netlify (`netlify-engineer`) · **Verified:** 2026-12-03 against docs.netlify.com and the Netlify Support Forums · **Re-checked:** 2026-12-04 (Build configuration overview)
+
+**Re-check 2026-12-04: deploy logs are public by default for a public repository.** The "Deploy log visibility" setting defaults to "Public logs", which "makes deploy logs available to anyone with a deploy detail URL". Private logs are a per-site choice. So `pipeline.build` must never print abstract text, excerpts or any user-supplied string. Deleting a deploy also removes its logs (`static-publishing-and-deploys.md`, "Deleting and superseded deploys").
 
 ## Where the evidence is
 

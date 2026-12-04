@@ -1,0 +1,843 @@
+{
+ "data": {
+  "caption": "Shares of this corpus per year; 2026 is a partial year. Not a forecast.",
+  "min_n_year": 2,
+  "partial_years": [
+   2026
+  ],
+  "series": [
+   {
+    "dimension": "category",
+    "key": "academic_integrity",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "accessibility",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 1,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "ai_tutoring",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 2,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "algorithmic_bias",
+    "points": [
+     {
+      "n": 1,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 1,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "automated_assessment",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 1,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "creativity",
+    "points": [
+     {
+      "n": 1,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "critical_thinking",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "educational_equity",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 1,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "institutional_governance",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "knowledge_retention",
+    "points": [
+     {
+      "n": 1,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "learning_achievement",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 2,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "motivation",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "privacy",
+    "points": [
+     {
+      "n": 1,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "student_engagement",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "category",
+    "key": "teacher_workload",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "design",
+    "key": "qualitative_interview",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 1,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "design",
+    "key": "quasi_experimental",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 1,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "design",
+    "key": "rct",
+    "points": [
+     {
+      "n": 1,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "design",
+    "key": "survey",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "design",
+    "key": "systematic_review",
+    "points": [
+     {
+      "n": 1,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.5,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 0,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   },
+   {
+    "dimension": "design",
+    "key": "unclassified",
+    "points": [
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": false,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2023
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2024
+     },
+     {
+      "n": 1,
+      "n_year_total": 4,
+      "partial_year": false,
+      "share": 0.25,
+      "suppressed": false,
+      "year": 2025
+     },
+     {
+      "n": 0,
+      "n_year_total": 2,
+      "partial_year": true,
+      "share": 0.0,
+      "suppressed": false,
+      "year": 2026
+     }
+    ]
+   }
+  ],
+  "year_totals": [
+   {
+    "key": 2023,
+    "n": 2
+   },
+   {
+    "key": 2024,
+    "n": 4
+   },
+   {
+    "key": 2025,
+    "n": 4
+   },
+   {
+    "key": 2026,
+    "n": 2
+   }
+  ]
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "source metadata",
+   "rule-based classifier"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/trends",
+ "schema_version": "1.0.0"
+}

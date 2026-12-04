@@ -1,0 +1,88 @@
+{
+ "data": {
+  "caption": "co-occurrence in abstracts, not causation",
+  "causal": false,
+  "edges": [
+   {
+    "n_records": 8,
+    "npmi": 0.4,
+    "records": [
+     "ERIC:ED9000008",
+     "ERIC:EJ9000007",
+     "W9000001",
+     "W9000003",
+     "W9000005",
+     "W9000006",
+     "W9000010",
+     "W9000011"
+    ],
+    "source": "chatgpt",
+    "target": "higher_education",
+    "type": "co_occurs_in_abstract",
+    "weight": 8
+   }
+  ],
+  "ego_networks": [
+   {
+    "center": "chatgpt",
+    "edges": [
+     [
+      "chatgpt",
+      "higher_education"
+     ]
+    ],
+    "node_ids": [
+     "chatgpt",
+     "higher_education"
+    ],
+    "rank_basis": "n_records"
+   },
+   {
+    "center": "higher_education",
+    "edges": [
+     [
+      "chatgpt",
+      "higher_education"
+     ]
+    ],
+    "node_ids": [
+     "chatgpt",
+     "higher_education"
+    ],
+    "rank_basis": "n_records"
+   }
+  ],
+  "min_support": 5,
+  "n_docs": 12,
+  "nodes": [
+   {
+    "display": "ChatGPT",
+    "id": "chatgpt",
+    "label": "AI_SYSTEM",
+    "n_records": 10
+   },
+   {
+    "display": "higher education",
+    "id": "higher_education",
+    "label": "POPULATION",
+    "n_records": 8
+   }
+  ],
+  "unit": "abstract"
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "spaCy"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/graph",
+ "schema_version": "1.0.0"
+}

@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/trends.schema.json",
+  "title": "Temporal research trends (counts and shares per year)",
+  "description": "Normalised shares per publication year with partial-year flags and minimum-N suppression. Never extrapolated.",
+  "x-eduintel": {
+    "file": "site/data/trends.json",
+    "budget_bytes": 300000,
+    "content_owner": "pipeline-engineer (statistics: nltk-expert)",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/trends.js, sparklines in views/dashboard.js and category views",
+    "load": "on entering those views",
+    "schema_version": "1.0.0"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/trends"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_n_year": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Shares are suppressed for years with fewer included records."
+        },
+        "partial_years": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/year"
+          },
+          "uniqueItems": true
+        },
+        "year_totals": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/keyed_count"
+          }
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "dimension": {
+                "enum": [
+                  "category",
+                  "design",
+                  "population",
+                  "entity",
+                  "term"
+                ]
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "year": {
+                      "$ref": "_envelope.schema.json#/$defs/year"
+                    },
+                    "n": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "n_year_total": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "share": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/share"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "suppressed": {
+                      "type": "boolean"
+                    },
+                    "partial_year": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "n",
+                    "n_year_total",
+                    "partial_year",
+                    "share",
+                    "suppressed",
+                    "year"
+                  ],
+                  "description": "share = n / n_year_total; null when suppressed (n_year_total < min_n_year)."
+                }
+              }
+            },
+            "required": [
+              "dimension",
+              "key",
+              "points"
+            ]
+          },
+          "description": "Sorted by dimension, key."
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "caption",
+        "min_n_year",
+        "partial_years",
+        "series",
+        "year_totals"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/trends",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "source metadata",
+          "rule-based classifier"
+        ]
+      },
+      "data": {
+        "min_n_year": 20,
+        "partial_years": [
+          2026
+        ],
+        "year_totals": [
+          {
+            "key": 2026,
+            "n": 5
+          }
+        ],
+        "series": [
+          {
+            "dimension": "category",
+            "key": "example_category",
+            "points": [
+              {
+                "year": 2026,
+                "n": 1,
+                "n_year_total": 5,
+                "share": null,
+                "suppressed": true,
+                "partial_year": true
+              }
+            ]
+          }
+        ],
+        "caption": "Shares of this corpus per year; 2026 is a partial year. Not a forecast."
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

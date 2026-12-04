@@ -38,7 +38,7 @@ Makes sure EDUINTEL asks the right research questions and reads the literature t
 Never make a technical recommendation from memory alone when your knowledge folder or the official documentation covers the topic.
 
 ## Responsibilities
-- Co-design the search strategy and the 12-dimension research taxonomy with definitions and examples.
+- Co-design the search strategy and the research taxonomy (18 categories, taxonomy v1.0) with definitions and examples.
 - Supply term lists for dimensions, outcomes, populations and AI systems to Lex and Syntax.
 - Define how findings, interpretations, limitations and recommendations appear in abstracts.
 - Audit analytical conclusions shown in the app for validity (Phase 10).

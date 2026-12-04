@@ -1,0 +1,870 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/records_shard.schema.json",
+  "title": "Record detail shard",
+  "description": "Detail fields for up to records_per_shard records (sorted by record_id; shard n holds the index rows with shard = n). Each field lives in exactly one file: list fields (title, year, venue, categories, primary design, populations, citations) are only in records_index.json, and the record view joins the index row with the shard record. sentences, cues and entities are row tables whose column names are in data.columns. Abstract text appears only as abstract_display (full for the open tier, an excerpt of at most 100 words for the restricted tier; docs/data-licensing.md). Loaded only when a record card or an evidence passage is opened.",
+  "x-eduintel": {
+    "file": "site/data/records/shard-NNN.json",
+    "budget_bytes": 500000,
+    "content_owner": "pipeline-engineer (content: nltk-expert, spacy-expert, evidence-expert, methodology-expert)",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/record.js, evidence passages in conflicts/gaps views",
+    "load": "lazy, on opening a record",
+    "schema_version": "1.1.0"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/records_shard"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shard": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "captions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tone": {
+              "type": "string",
+              "minLength": 1
+            },
+            "claims": {
+              "type": "string",
+              "minLength": 1
+            },
+            "design": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "claims",
+            "design",
+            "tone"
+          ],
+          "description": "Fixed caveats rendered with the corresponding panels."
+        },
+        "columns": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sentences": {
+              "const": [
+                "sent",
+                "start",
+                "end",
+                "role",
+                "direction",
+                "verb_class",
+                "hedged",
+                "boosted",
+                "negated",
+                "tone"
+              ],
+              "description": "Column names of the tuple rows, in order (ADR-0006 row-table layout)."
+            },
+            "cues": {
+              "const": [
+                "kind",
+                "label",
+                "sent",
+                "start",
+                "end",
+                "rule"
+              ],
+              "description": "Column names of the tuple rows, in order (ADR-0006 row-table layout)."
+            },
+            "entities": {
+              "const": [
+                "start",
+                "end",
+                "label",
+                "id",
+                "source"
+              ],
+              "description": "Column names of the tuple rows, in order (ADR-0006 row-table layout)."
+            }
+          },
+          "required": [
+            "cues",
+            "entities",
+            "sentences"
+          ],
+          "description": "Tuple-row column names for the high-volume per-record arrays (ADR-0006 row-table layout)."
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "record_id": {
+                "$ref": "_envelope.schema.json#/$defs/record_id"
+              },
+              "doi": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/doi"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Normalised DOI (kept out of the index to meet its budget on the real corpus, ADR-0006)."
+              },
+              "authors": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "maxItems": 20,
+                "description": "Author display names, in byline order, for the citation only (ADR-0005). Truncated after 20 with authors_truncated = true."
+              },
+              "authors_truncated": {
+                "type": "boolean"
+              },
+              "source_records": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "source": {
+                      "$ref": "_envelope.schema.json#/$defs/source"
+                    },
+                    "source_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "url": {
+                      "$ref": "_envelope.schema.json#/$defs/url"
+                    },
+                    "query_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "retrieved_at": {
+                      "$ref": "_envelope.schema.json#/$defs/datetime"
+                    }
+                  },
+                  "required": [
+                    "query_id",
+                    "retrieved_at",
+                    "source",
+                    "source_id",
+                    "url"
+                  ]
+                },
+                "description": "Link-back and provenance per contributing source (CLAUDE.md section 7).",
+                "minItems": 1
+              },
+              "n_in_corpus_citations": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Number of other included records whose referenced_works cite this record (OpenAlex only; null for ERIC-only)."
+              },
+              "abstract_display": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Exactly the text shown: the full abstract (open tier) or an excerpt (restricted tier). All offsets in this record index this text."
+                      },
+                      "is_excerpt": {
+                        "type": "boolean"
+                      },
+                      "rights_tier": {
+                        "enum": [
+                          "open",
+                          "restricted"
+                        ],
+                        "description": "abstract_rights_tier from the snapshot (data/metadata/licences.json rules)."
+                      },
+                      "attribution": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Rendered from licences.json attribution.abstract_block_open / abstract_block_restricted (without the quoted text)."
+                      },
+                      "source_url": {
+                        "$ref": "_envelope.schema.json#/$defs/url",
+                        "description": "Link-back, first available of: https://doi.org/<doi>; the source landing_url if it starts with http(s); the source record page (https://openalex.org/<W id> or https://eric.ed.gov/?id=<ED/EJ id>)."
+                      }
+                    },
+                    "required": [
+                      "attribution",
+                      "is_excerpt",
+                      "rights_tier",
+                      "source_url",
+                      "text"
+                    ],
+                    "description": "What may be displayed of the abstract (docs/data-licensing.md). Restricted: an excerpt of at most 100 words, cut at sentence boundaries. Never a bulk dump. null when removed (takedown); then sentences, cues and entities are empty.",
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "rights_tier": {
+                              "const": "restricted"
+                            }
+                          },
+                          "required": [
+                            "rights_tier"
+                          ]
+                        },
+                        "then": {
+                          "properties": {
+                            "is_excerpt": {
+                              "const": true
+                            },
+                            "text": {
+                              "pattern": "^\\s*\\S+(\\s+\\S+){0,99}\\s*$"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "n_sentences_total": {
+                "$ref": "_envelope.schema.json#/$defs/count",
+                "description": "spaCy sentences in the full abstract (the analysis always uses the full abstract; only the display is limited)."
+              },
+              "sentences": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/count",
+                      "description": "Global spaCy sentence index in the full abstract (stable; used in <record_id>#s<sent> refs)."
+                    },
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/snake_id",
+                      "description": "Sentence role id from data/metadata/claim_cues.json (e.g. finding, interpretation, limitation, future_work, background, method)."
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/direction"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Set only for finding sentences; null otherwise."
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/snake_id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "e.g. causal, associational; null when no cue."
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": -1,
+                          "maximum": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "VADER compound (exploratory evaluative tone; not finding direction)."
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 10
+                },
+                "description": "Displayed spaCy sentences (ADR-0002), tuple rows in data.columns.sentences order. start/end index abstract_display.text; for an excerpt only the sentences inside it are listed. Sorted by sent."
+              },
+              "cues": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "enum": [
+                        "role",
+                        "hedge",
+                        "booster",
+                        "negation",
+                        "verb_class",
+                        "design",
+                        "category",
+                        "population",
+                        "sample_size",
+                        "limitation"
+                      ]
+                    },
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/snake_id",
+                      "description": "What the cue supports: role id, design label, category id, population id, 'causal', 'hedge', ..."
+                    },
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]+$",
+                      "description": "Rule or lexicon entry id that matched."
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 6
+                },
+                "description": "Matched cue spans inside the displayed text, tuple rows in data.columns.cues order: one mechanism for all 'why this label?' highlights (design evidence passage = kind design). start/end index abstract_display.text; sent is the global sentence index. Sorted by start, end, kind, label."
+              },
+              "entities": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/entity_label"
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/snake_id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Canonical EntityRuler id (ADR-0002); null for NER-only entities."
+                    },
+                    {
+                      "enum": [
+                        "ruler",
+                        "ner"
+                      ]
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 5
+                },
+                "description": "spaCy doc.ents (EntityRuler before ner) inside the displayed text, tuple rows in data.columns.entities order; start/end index abstract_display.text; sorted by start."
+              },
+              "concepts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "maxItems": 15,
+                "description": "Cleaned noun-chunk concept keys (head-lemmatised), most frequent first, max 15."
+              },
+              "claims": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "sent": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "subj": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "subj_ent": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/snake_id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "verb": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "obj": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "obj_ent": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/snake_id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "pattern": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]*$"
+                    },
+                    "verb_class": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/snake_id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "negated": {
+                      "type": "boolean"
+                    },
+                    "hedged": {
+                      "type": "boolean"
+                    },
+                    "attributed": {
+                      "type": "boolean"
+                    },
+                    "confidence": {
+                      "$ref": "_envelope.schema.json#/$defs/confidence"
+                    }
+                  },
+                  "required": [
+                    "attributed",
+                    "confidence",
+                    "hedged",
+                    "negated",
+                    "obj",
+                    "obj_ent",
+                    "pattern",
+                    "sent",
+                    "subj",
+                    "subj_ent",
+                    "verb",
+                    "verb_class"
+                  ]
+                },
+                "description": "Dependency-matched claim phrasing (spaCy). Surface phrasing, not causal evidence (see captions.claims). For restricted records the subj/obj text counts toward the 100-word display budget."
+              },
+              "design_labels": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/snake_id"
+                },
+                "uniqueItems": true,
+                "description": "All design labels detected (the primary label and its confidence are in the index row; precedence applies only for display). Evidence passages are the cues with kind = design."
+              },
+              "design_paradigm": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/snake_id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sample_size": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "n": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "unit": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "start": {
+                        "$ref": "_envelope.schema.json#/$defs/count"
+                      },
+                      "end": {
+                        "$ref": "_envelope.schema.json#/$defs/count"
+                      }
+                    },
+                    "required": [
+                      "end",
+                      "n",
+                      "start",
+                      "unit"
+                    ],
+                    "description": "Stated sample size with its unit and source span. Never aggregated across records."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "nltk": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "n_tokens": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "n_types": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "ttr": {
+                    "anyOf": [
+                      {
+                        "$ref": "_envelope.schema.json#/$defs/share"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "mattr": {
+                    "anyOf": [
+                      {
+                        "$ref": "_envelope.schema.json#/$defs/share"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "mtld": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "hedge_rate_per_sent": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tone": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "n_sents": {
+                        "$ref": "_envelope.schema.json#/$defs/count"
+                      },
+                      "mean": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": -1,
+                            "maximum": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "share_pos": {
+                        "anyOf": [
+                          {
+                            "$ref": "_envelope.schema.json#/$defs/share"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "share_neg": {
+                        "anyOf": [
+                          {
+                            "$ref": "_envelope.schema.json#/$defs/share"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "mean",
+                      "n_sents",
+                      "share_neg",
+                      "share_pos"
+                    ],
+                    "description": "Summary of sentence-level VADER compounds (thresholds +/-0.05)."
+                  }
+                },
+                "required": [
+                  "hedge_rate_per_sent",
+                  "mattr",
+                  "mtld",
+                  "n_tokens",
+                  "n_types",
+                  "tone",
+                  "ttr"
+                ],
+                "description": "NLTK per-record statistics (tokens over spaCy sentences)."
+              },
+              "similar": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "record_id": {
+                      "$ref": "_envelope.schema.json#/$defs/record_id"
+                    },
+                    "score": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "record_id",
+                    "score"
+                  ]
+                },
+                "maxItems": 5,
+                "description": "Top-k TF-IDF cosine neighbours (k <= 5, score >= floor), descending score, ties by record_id. Merged from the planned similarity.json (ADR-0006)."
+              }
+            },
+            "required": [
+              "abstract_display",
+              "authors",
+              "authors_truncated",
+              "claims",
+              "concepts",
+              "cues",
+              "design_labels",
+              "design_paradigm",
+              "doi",
+              "entities",
+              "n_in_corpus_citations",
+              "n_sentences_total",
+              "nltk",
+              "record_id",
+              "sample_size",
+              "sentences",
+              "similar",
+              "source_records"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "captions",
+        "columns",
+        "records",
+        "shard"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/records_shard",
+      "schema_version": "1.1.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "NLTK",
+          "spaCy",
+          "rule-based classifier",
+          "scikit-learn",
+          "source metadata"
+        ]
+      },
+      "data": {
+        "shard": 0,
+        "captions": {
+          "tone": "Evaluative tone (VADER, exploratory): lexicon tone per sentence, not finding direction or effectiveness.",
+          "claims": "Extracted claim phrasing: surface wording, not causal evidence.",
+          "design": "Rule-based design label from cues in the abstract; not a quality rating."
+        },
+        "columns": {
+          "sentences": [
+            "sent",
+            "start",
+            "end",
+            "role",
+            "direction",
+            "verb_class",
+            "hedged",
+            "boosted",
+            "negated",
+            "tone"
+          ],
+          "cues": [
+            "kind",
+            "label",
+            "sent",
+            "start",
+            "end",
+            "rule"
+          ],
+          "entities": [
+            "start",
+            "end",
+            "label",
+            "id",
+            "source"
+          ]
+        },
+        "records": [
+          {
+            "record_id": "W1",
+            "doi": "10.1234/example.1",
+            "authors": [
+              "A. Example"
+            ],
+            "authors_truncated": false,
+            "source_records": [
+              {
+                "source": "openalex",
+                "source_id": "W1",
+                "url": "https://openalex.org/W1",
+                "query_id": "oa-core-v1",
+                "retrieved_at": "2026-12-05T09:00:00Z"
+              }
+            ],
+            "n_in_corpus_citations": 0,
+            "abstract_display": {
+              "text": "Example sentence one. Example sentence two.",
+              "is_excerpt": true,
+              "rights_tier": "restricted",
+              "attribution": "Excerpt from the abstract (not the full text). (c) the authors or publisher. Shown for scholarly analysis. See the source for terms.",
+              "source_url": "https://doi.org/10.1234/example.1"
+            },
+            "n_sentences_total": 5,
+            "sentences": [
+              [
+                0,
+                0,
+                21,
+                "background",
+                null,
+                null,
+                false,
+                false,
+                false,
+                0.0
+              ],
+              [
+                1,
+                22,
+                43,
+                "finding",
+                "positive",
+                null,
+                false,
+                false,
+                false,
+                0.0
+              ]
+            ],
+            "cues": [
+              [
+                "role",
+                "finding",
+                1,
+                22,
+                29,
+                "ROLE_FINDING_1"
+              ]
+            ],
+            "entities": [],
+            "concepts": [
+              "example sentence"
+            ],
+            "claims": [],
+            "design_labels": [],
+            "design_paradigm": null,
+            "sample_size": null,
+            "nltk": {
+              "n_tokens": 8,
+              "n_types": 5,
+              "ttr": 0.625,
+              "mattr": null,
+              "mtld": null,
+              "hedge_rate_per_sent": 0.0,
+              "tone": {
+                "n_sents": 2,
+                "mean": 0.0,
+                "share_pos": 0.0,
+                "share_neg": 0.0
+              }
+            },
+            "similar": []
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

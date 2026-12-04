@@ -1,0 +1,114 @@
+{
+ "data": {
+  "bigrams": {
+   "items": [],
+   "measure": "likelihood_ratio",
+   "min_docs": 3,
+   "min_freq": 5
+  },
+  "cue_rates": [],
+  "domain_terms": [],
+  "lexical_diversity": {
+   "mattr": {
+    "histogram": [],
+    "max": null,
+    "mean": null,
+    "median": null,
+    "min": null,
+    "n": 0,
+    "q1": null,
+    "q3": null
+   },
+   "mattr_window": 50,
+   "mtld": {
+    "histogram": [],
+    "max": null,
+    "mean": null,
+    "median": null,
+    "min": null,
+    "n": 0,
+    "q1": null,
+    "q3": null
+   },
+   "ttr": {
+    "histogram": [],
+    "max": null,
+    "mean": null,
+    "median": null,
+    "min": null,
+    "n": 0,
+    "q1": null,
+    "q3": null
+   }
+  },
+  "lexicon_version": "eduintel-hedge-v1",
+  "n_docs": 12,
+  "n_tokens": 8,
+  "stoplists_version": "stoplists-v1",
+  "terms_by_year": [
+   {
+    "n_docs": 1,
+    "n_tokens": 8,
+    "top": [],
+    "year": 2024
+   }
+  ],
+  "top_terms": [
+   {
+    "count": 12,
+    "n_docs": 6,
+    "per_1k": 20.0,
+    "term": "placeholder"
+   },
+   {
+    "count": 10,
+    "n_docs": 6,
+    "per_1k": 16.7,
+    "term": "fixture"
+   }
+  ],
+  "trigrams": {
+   "items": [],
+   "measure": "likelihood_ratio",
+   "min_docs": 3,
+   "min_freq": 5
+  },
+  "vader": {
+   "caveat": "Evaluative tone (VADER) is exploratory and sentence-level; it does not measure whether an intervention works.",
+   "compound": {
+    "histogram": [],
+    "max": null,
+    "mean": null,
+    "median": null,
+    "min": null,
+    "n": 0,
+    "q1": null,
+    "q3": null
+   },
+   "n_sents": 0,
+   "share_neg": null,
+   "share_neutral": null,
+   "share_pos": null,
+   "thresholds": [
+    -0.05,
+    0.05
+   ],
+   "unit": "sentence"
+  }
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "NLTK"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/nltk_stats",
+ "schema_version": "1.1.0"
+}

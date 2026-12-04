@@ -1,5 +1,7 @@
 # Colour: colour-blind-safe palettes (Okabe–Ito), sequential maps and contrast
 
+> **Superseded in part (Meta audit MA-010, 2026-12-04).** The implemented palette is not the raw Okabe–Ito set below. It lives in CSS custom properties in `site/css/charts.css` (there is no `site/js/palette.js`) and is documented in `docs/visualization-guide.md` §4: `--c0` #0072B2, `--c1` #D55E00, `--c2` #009E73, `--c3` #B6709F (darkened from #CC79A7), `--c4` #B07A00 (darkened from #E69F00), `--c5` #4890C8 (darkened from sky blue #56B4E9), `--c6` #767676 (darkened from #999999); yellow #F0E442 is dropped. Sequential ramp: #FFFFFF #E3EDF7 #B7D0E8 #86AED6 #4F86BE #1F5F9E. Contrast against #FFFFFF, recomputed with the WCAG relative-luminance formula on 2026-12-04: 5.19, 3.87, 3.42, 3.62, 3.73, 3.44, 4.54 (ramp step 5: 6.59), so every series colour passes 3:1. The entity-label colour table and the `palette.js` design note below are not what was built.
+
 **Owner:** Visual (`visualization-expert`) · **Verified:** 2026-12-03
 
 ## Why colour needs rules

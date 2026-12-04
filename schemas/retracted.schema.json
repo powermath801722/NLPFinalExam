@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/retracted.schema.json",
+  "title": "Retracted records (excluded and listed)",
+  "description": "Records flagged is_retracted by OpenAlex, removed before screening (ADR-0003) and listed here. Citation counts are as of the snapshot date and measure attention, not validity.",
+  "x-eduintel": {
+    "file": "site/data/retracted.json",
+    "budget_bytes": 200000,
+    "content_owner": "dataset-expert",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/methods.js (Retracted Records panel), views/methodology.js",
+    "load": "on entering those views",
+    "schema_version": "1.0.0"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/retracted"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n_retracted": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "record_id": {
+                "$ref": "_envelope.schema.json#/$defs/record_id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/year"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "venue": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "doi": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/doi"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "url": {
+                "$ref": "_envelope.schema.json#/$defs/url"
+              },
+              "cited_by_count": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "cited_by_count",
+              "doi",
+              "record_id",
+              "title",
+              "url",
+              "venue",
+              "year"
+            ]
+          },
+          "description": "Sorted by record_id."
+        }
+      },
+      "required": [
+        "caption",
+        "n_retracted",
+        "records"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/retracted",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "source metadata"
+        ]
+      },
+      "data": {
+        "caption": "Retracted works excluded from every analysis. Citation counts as of the snapshot date.",
+        "n_retracted": 0,
+        "records": []
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

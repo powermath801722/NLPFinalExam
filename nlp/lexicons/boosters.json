@@ -1,0 +1,131 @@
+{
+  "entries": [
+    {
+      "category": "booster_adverb",
+      "cue": "clearly",
+      "forms": [
+        "clearly"
+      ],
+      "notes": "",
+      "pos_required": [
+        "ADV"
+      ]
+    },
+    {
+      "category": "booster_verb",
+      "cue": "demonstrate",
+      "forms": [
+        "demonstrate",
+        "demonstrates",
+        "demonstrated"
+      ],
+      "notes": "",
+      "pos_required": [
+        "VERB"
+      ]
+    },
+    {
+      "category": "booster_verb",
+      "cue": "show",
+      "forms": [
+        "show",
+        "shows",
+        "showed",
+        "shown"
+      ],
+      "notes": "Often neutral reporting ('we show how'); counted only with a finding complement ('show that') or a findings subject ('results show').",
+      "pos_required": [
+        "VERB"
+      ],
+      "require_context": {
+        "next": [
+          "that"
+        ],
+        "prev": [
+          "analyses",
+          "analysis",
+          "data",
+          "evidence",
+          "findings",
+          "results"
+        ]
+      }
+    },
+    {
+      "category": "booster_verb",
+      "cue": "confirm",
+      "forms": [
+        "confirm",
+        "confirms",
+        "confirmed"
+      ],
+      "notes": "",
+      "pos_required": [
+        "VERB"
+      ]
+    },
+    {
+      "category": "booster_verb",
+      "cue": "prove",
+      "forms": [
+        "prove",
+        "proves",
+        "proved",
+        "proven"
+      ],
+      "notes": "",
+      "pos_required": [
+        "VERB"
+      ]
+    },
+    {
+      "category": "booster_adverb",
+      "cue": "significantly",
+      "forms": [
+        "significantly"
+      ],
+      "notes": "Ambiguous between statistical significance and emphasis; tagged, not interpreted.",
+      "pos_required": [
+        "ADV"
+      ]
+    },
+    {
+      "category": "booster_adverb",
+      "cue": "substantially",
+      "forms": [
+        "substantially"
+      ],
+      "notes": "",
+      "pos_required": [
+        "ADV"
+      ]
+    },
+    {
+      "category": "booster_adverb",
+      "cue": "undoubtedly",
+      "forms": [
+        "undoubtedly"
+      ],
+      "notes": "",
+      "pos_required": [
+        "ADV"
+      ]
+    },
+    {
+      "category": "booster_adverb",
+      "cue": "certainly",
+      "forms": [
+        "certainly"
+      ],
+      "notes": "",
+      "pos_required": [
+        "ADV"
+      ]
+    }
+  ],
+  "matching": "Same rules as eduintel-hedges; require_context means the match counts only if the previous token is in require_context.prev or the next token is in require_context.next.",
+  "name": "eduintel-boosters",
+  "source_note": "Hyland-informed EDUINTEL seed. Organised by the categories in Hyland (1996), Applied Linguistics 17(4):433-454, https://doi.org/10.1093/applin/17.4.433, and Hyland (1998), Hedging in Scientific Research Articles, https://doi.org/10.1075/pbns.54, and Hyland (1998), Text 18(3), https://doi.org/10.1515/text.1.1998.18.3.349. It is NOT Hyland's published inventory, which was not reproduced. Seeded from .claude/skills/hedging-negation-analysis/lexicon-seed.json (v0.1.0). Precision per cue has not yet been measured; nlp-evaluator measures it on the dev split.",
+  "status": "seed; not yet evaluated (per-cue precision pending, nlp-evaluator)",
+  "version": "1.0.0"
+}

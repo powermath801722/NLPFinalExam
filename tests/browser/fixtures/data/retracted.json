@@ -1,0 +1,32 @@
+{
+ "data": {
+  "caption": "Retracted works excluded from every analysis. Citation counts as of the snapshot date.",
+  "n_retracted": 1,
+  "records": [
+   {
+    "cited_by_count": 0,
+    "doi": null,
+    "record_id": "W9999999",
+    "title": "Retracted placeholder fixture",
+    "url": "https://openalex.org/W9999999",
+    "venue": null,
+    "year": 2023
+   }
+  ]
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "source metadata"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/retracted",
+ "schema_version": "1.0.0"
+}

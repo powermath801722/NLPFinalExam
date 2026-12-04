@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/records_index.schema.json",
+  "title": "Records index (Explorer list, search and filters)",
+  "description": "One compact row per included record, sorted by record_id, as a row table: data.columns names the tuple positions of data.records (ADR-0006). Everything the Explorer filters on is here, so filtering never loads shards. No abstracts, no authors.",
+  "x-eduintel": {
+    "file": "site/data/records_index.json",
+    "budget_bytes": 1500000,
+    "content_owner": "pipeline-engineer",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/explorer.js, views/dashboard.js (record links), views/record.js (shard lookup), every view that lists records",
+    "load": "first visit to any view that lists records; cached in memory",
+    "schema_version": "1.1.0"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/records_index"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "n_records": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "records_per_shard": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "venues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Venue display names, sorted by casefolded name; rows refer to them by venue_index."
+        },
+        "columns": {
+          "const": [
+            "record_id",
+            "title",
+            "year",
+            "sources",
+            "type",
+            "venue_index",
+            "categories",
+            "design",
+            "design_confidence",
+            "populations",
+            "entities",
+            "directions",
+            "has_abstract",
+            "is_open_access",
+            "cited_by_count",
+            "shard"
+          ],
+          "description": "Column names of the tuple rows, in order (ADR-0006 row-table layout)."
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "$ref": "_envelope.schema.json#/$defs/record_id"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "$ref": "_envelope.schema.json#/$defs/year"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/source"
+                },
+                "uniqueItems": true,
+                "description": "Sources that contributed this record (sorted; both when merged by dedup).",
+                "minItems": 1
+              },
+              {
+                "$ref": "_envelope.schema.json#/$defs/snake_id",
+                "description": "Normalised document type, e.g. article, review."
+              },
+              {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Position in data.venues (the venue lookup table and Explorer facet list); null when unknown."
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/snake_id"
+                    },
+                    {
+                      "$ref": "_envelope.schema.json#/$defs/confidence"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2
+                },
+                "uniqueItems": true,
+                "description": "Taxonomy category assignments as [category_id, confidence] tuples, sorted by id. Empty = unclassified."
+              },
+              {
+                "$ref": "_envelope.schema.json#/$defs/snake_id",
+                "description": "Primary study-design label (design_rules), or 'unclassified'."
+              },
+              {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/confidence"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Confidence of the primary design label; null when unclassified."
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/snake_id"
+                },
+                "uniqueItems": true,
+                "description": "Population ids, sorted."
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/snake_id"
+                },
+                "maxItems": 3,
+                "uniqueItems": true,
+                "description": "Up to 3 canonical EntityRuler ids, most frequent in the record first (ties by id). Full entity lists are in the shard; full co-occurrence support is in graph.json."
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/direction"
+                },
+                "uniqueItems": true,
+                "description": "Distinct directions of the record's finding sentences, sorted. Empty = no finding sentence. Includes 'unclear' since 1.1.0."
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "OpenAlex cited_by_count as of the snapshot date; null for ERIC-only records."
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Shard number n; details live in data/records/shard-NNN.json (3-digit zero-padded)."
+              }
+            ],
+            "items": false,
+            "minItems": 16
+          },
+          "description": "Tuple rows in data.columns order, sorted by record_id."
+        }
+      },
+      "required": [
+        "columns",
+        "n_records",
+        "records",
+        "records_per_shard",
+        "venues"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/records_index",
+      "schema_version": "1.1.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "source metadata",
+          "spaCy",
+          "rule-based classifier"
+        ]
+      },
+      "data": {
+        "n_records": 1,
+        "records_per_shard": 50,
+        "venues": [
+          "Example Venue"
+        ],
+        "columns": [
+          "record_id",
+          "title",
+          "year",
+          "sources",
+          "type",
+          "venue_index",
+          "categories",
+          "design",
+          "design_confidence",
+          "populations",
+          "entities",
+          "directions",
+          "has_abstract",
+          "is_open_access",
+          "cited_by_count",
+          "shard"
+        ],
+        "records": [
+          [
+            "W1",
+            "Example record title (schema fixture)",
+            2024,
+            [
+              "openalex"
+            ],
+            "article",
+            0,
+            [
+              [
+                "example_category",
+                "high"
+              ]
+            ],
+            "quasi_experimental",
+            "medium",
+            [
+              "higher_education"
+            ],
+            [
+              "chatgpt"
+            ],
+            [
+              "positive"
+            ],
+            true,
+            null,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

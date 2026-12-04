@@ -1,0 +1,282 @@
+{
+  "categories": [
+    {
+      "category": "ai_systems",
+      "label": "AI systems and techniques",
+      "terms": [
+        {
+          "id": "chatgpt",
+          "label": "ChatGPT",
+          "patterns": [
+            "chatgpt",
+            "chat gpt"
+          ]
+        },
+        {
+          "id": "generative_ai",
+          "label": "Generative AI",
+          "patterns": [
+            "generative ai",
+            "generative artificial intelligence",
+            "genai"
+          ]
+        },
+        {
+          "id": "large_language_models",
+          "label": "Large language models",
+          "patterns": [
+            "large language model",
+            "large language models",
+            "llm",
+            "llms"
+          ]
+        },
+        {
+          "id": "chatbots",
+          "label": "Chatbots / conversational agents",
+          "patterns": [
+            "chatbot",
+            "chatbots",
+            "conversational agent",
+            "conversational agents"
+          ]
+        },
+        {
+          "id": "intelligent_tutoring_systems",
+          "label": "Intelligent tutoring systems",
+          "patterns": [
+            "intelligent tutoring system",
+            "intelligent tutoring systems",
+            "intelligent tutor",
+            "intelligent tutors"
+          ]
+        },
+        {
+          "id": "machine_learning",
+          "label": "Machine learning",
+          "patterns": [
+            "machine learning",
+            "deep learning"
+          ]
+        },
+        {
+          "id": "learning_analytics",
+          "label": "Learning analytics",
+          "patterns": [
+            "learning analytics"
+          ]
+        },
+        {
+          "id": "adaptive_learning",
+          "label": "Adaptive / personalised learning",
+          "patterns": [
+            "adaptive learning",
+            "personalized learning",
+            "personalised learning"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "pedagogy",
+      "label": "Pedagogy and learning processes",
+      "terms": [
+        {
+          "id": "critical_thinking",
+          "label": "Critical thinking",
+          "patterns": [
+            "critical thinking"
+          ]
+        },
+        {
+          "id": "feedback",
+          "label": "Feedback",
+          "patterns": [
+            "feedback"
+          ]
+        },
+        {
+          "id": "self_regulated_learning",
+          "label": "Self-regulated learning",
+          "patterns": [
+            "self regulated learning",
+            "self regulation"
+          ]
+        },
+        {
+          "id": "collaborative_learning",
+          "label": "Collaborative learning",
+          "patterns": [
+            "collaborative learning"
+          ]
+        },
+        {
+          "id": "teacher_professional_development",
+          "label": "Teacher training / professional development",
+          "patterns": [
+            "professional development",
+            "teacher training",
+            "teacher education"
+          ]
+        },
+        {
+          "id": "academic_writing",
+          "label": "Academic writing",
+          "patterns": [
+            "academic writing",
+            "writing skills"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "assessment",
+      "label": "Assessment",
+      "terms": [
+        {
+          "id": "assessment",
+          "label": "Assessment",
+          "patterns": [
+            "assessment",
+            "assessments"
+          ]
+        },
+        {
+          "id": "formative_assessment",
+          "label": "Formative assessment",
+          "patterns": [
+            "formative assessment"
+          ]
+        },
+        {
+          "id": "automated_scoring",
+          "label": "Automated scoring / grading",
+          "patterns": [
+            "automated scoring",
+            "automated essay scoring",
+            "automated grading",
+            "automatic grading"
+          ]
+        },
+        {
+          "id": "exams",
+          "label": "Exams",
+          "patterns": [
+            "exam",
+            "exams",
+            "examination",
+            "examinations"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "outcomes",
+      "label": "Learning outcomes and experience",
+      "terms": [
+        {
+          "id": "academic_performance",
+          "label": "Academic performance / achievement",
+          "patterns": [
+            "academic performance",
+            "academic achievement",
+            "learning outcomes",
+            "learning gains"
+          ]
+        },
+        {
+          "id": "engagement",
+          "label": "Engagement",
+          "patterns": [
+            "engagement"
+          ]
+        },
+        {
+          "id": "motivation",
+          "label": "Motivation",
+          "patterns": [
+            "motivation"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "ethics_integrity",
+      "label": "Ethics and integrity",
+      "terms": [
+        {
+          "id": "academic_integrity",
+          "label": "Academic integrity",
+          "patterns": [
+            "academic integrity",
+            "academic dishonesty"
+          ]
+        },
+        {
+          "id": "plagiarism",
+          "label": "Plagiarism / cheating",
+          "patterns": [
+            "plagiarism",
+            "cheating"
+          ]
+        },
+        {
+          "id": "privacy",
+          "label": "Privacy",
+          "patterns": [
+            "privacy",
+            "data protection"
+          ]
+        },
+        {
+          "id": "bias",
+          "label": "Bias / fairness",
+          "patterns": [
+            "bias",
+            "biases",
+            "algorithmic bias",
+            "fairness"
+          ]
+        },
+        {
+          "id": "ethics",
+          "label": "Ethics",
+          "patterns": [
+            "ethics",
+            "ethical"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "settings",
+      "label": "Education settings",
+      "terms": [
+        {
+          "id": "higher_education",
+          "label": "Higher education",
+          "patterns": [
+            "higher education",
+            "university",
+            "universities"
+          ]
+        },
+        {
+          "id": "k12",
+          "label": "K-12 / school",
+          "patterns": [
+            "k 12",
+            "k12",
+            "primary school",
+            "secondary school",
+            "elementary school",
+            "high school"
+          ]
+        }
+      ]
+    }
+  ],
+  "name": "eduintel-domain-terms",
+  "source_note": "Tracking list for NLTK frequency, by-year and KWIC views. Patterns are matched on lower-cased word tokens with hyphenated tokens split ('self-regulated' -> 'self', 'regulated'). This is a descriptive vocabulary list chosen by nltk-expert, not the research taxonomy (owned by academic-research) and not the spaCy EntityRuler patterns (owned by spacy-expert).",
+  "version": "1.0.0"
+}

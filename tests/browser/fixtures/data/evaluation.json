@@ -1,0 +1,125 @@
+{
+ "data": {
+  "benchmark": {
+   "dev_benchmark_disjoint": true,
+   "frozen_sha256": null,
+   "n_benchmark_runs": 1,
+   "n_docs": 10,
+   "split": "benchmark"
+  },
+  "components": [
+   {
+    "agreement": null,
+    "benchmark_used_for_tuning": false,
+    "ci95": null,
+    "component": "study_design",
+    "confusion": null,
+    "error_examples": [],
+    "label_provenance": {
+     "human_spot_check_n": null,
+     "kind": "ai_assisted",
+     "text": "AI-assisted reference labels, not human gold"
+    },
+    "macro_f1": null,
+    "match": null,
+    "n_docs": null,
+    "n_items": null,
+    "overall": null,
+    "per_label": [],
+    "status": "not_yet_evaluated",
+    "system": "rule-based design classifier",
+    "unit": "document"
+   },
+   {
+    "agreement": null,
+    "benchmark_used_for_tuning": false,
+    "ci95": {
+     "hi": 0.7,
+     "lo": 0.3,
+     "method": "bootstrap",
+     "metric": "macro_f1",
+     "n_boot": 1000,
+     "seed": 0
+    },
+    "component": "finding_direction",
+    "confusion": null,
+    "error_examples": [],
+    "label_provenance": {
+     "human_spot_check_n": null,
+     "kind": "ai_assisted",
+     "text": "AI-assisted reference labels, not human gold"
+    },
+    "macro_f1": 0.5,
+    "match": null,
+    "n_docs": 10,
+    "n_items": 40,
+    "overall": {
+     "f1": 0.5,
+     "fn": 20,
+     "fp": 20,
+     "p": 0.5,
+     "r": 0.5,
+     "support": 40,
+     "tp": 20
+    },
+    "per_label": [
+     {
+      "f1": 0.5,
+      "fn": 20,
+      "fp": 20,
+      "label": "positive",
+      "p": 0.5,
+      "r": 0.5,
+      "support": 40,
+      "tp": 20
+     }
+    ],
+    "status": "evaluated",
+    "system": "rule-based direction classifier",
+    "unit": "sentence"
+   }
+  ],
+  "dataset_quality": {
+   "by_source": [
+    {
+     "key": "openalex",
+     "n": 1
+    }
+   ],
+   "completeness": {
+    "abstract": 1.0,
+    "doi": 1.0
+   },
+   "duplicate_rate": 0.0,
+   "missing_metadata": {
+    "venue": 0.0
+   },
+   "n_duplicates_removed": 0,
+   "n_records": 1,
+   "n_retracted": 0
+  },
+  "definitions": {
+   "f1": "2PR / (P + R)",
+   "macro_f1": "unweighted mean of per-label F1",
+   "p": "TP / (TP + FP)",
+   "r": "TP / (TP + FN)",
+   "support": "number of gold items for the label"
+  }
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "benchmark scoring",
+   "source metadata"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/evaluation",
+ "schema_version": "1.1.0"
+}

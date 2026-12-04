@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/topics.schema.json",
+  "title": "Exploratory themes (NMF)",
+  "description": "NMF topics with one fixed k and seed. Labelled exploratory everywhere; topic labels are term lists, not findings.",
+  "x-eduintel": {
+    "file": "site/data/topics.json",
+    "budget_bytes": 150000,
+    "content_owner": "pipeline-engineer (statistics review: nltk-expert)",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/dashboard.js (themes panel), views/methodology.js",
+    "load": "on entering those views",
+    "schema_version": "1.0.0"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/topics"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "exploratory": {
+          "const": true
+        },
+        "method": {
+          "const": "NMF"
+        },
+        "k": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "random_state": {
+          "type": "integer"
+        },
+        "n_docs": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "stability": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "n_seeds": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "mean_best_match_jaccard": {
+                  "$ref": "_envelope.schema.json#/$defs/share"
+                }
+              },
+              "required": [
+                "mean_best_match_jaccard",
+                "n_seeds"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "topic_id": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "top_terms": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/term_score"
+                },
+                "maxItems": 20
+              },
+              "n_records_dominant": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "representative_records": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/record_id"
+                },
+                "maxItems": 10,
+                "description": "Highest-weight records, max 10."
+              }
+            },
+            "required": [
+              "n_records_dominant",
+              "representative_records",
+              "top_terms",
+              "topic_id"
+            ]
+          }
+        },
+        "caption": {
+          "type": "string",
+          "pattern": "[Ee]xploratory"
+        }
+      },
+      "required": [
+        "caption",
+        "exploratory",
+        "k",
+        "method",
+        "n_docs",
+        "random_state",
+        "stability",
+        "topics"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/topics",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "scikit-learn"
+        ]
+      },
+      "data": {
+        "exploratory": true,
+        "method": "NMF",
+        "k": 12,
+        "random_state": 0,
+        "n_docs": 1,
+        "stability": null,
+        "topics": [
+          {
+            "topic_id": 0,
+            "top_terms": [
+              {
+                "term": "example",
+                "score": 0.5
+              }
+            ],
+            "n_records_dominant": 1,
+            "representative_records": [
+              "W1"
+            ]
+          }
+        ],
+        "caption": "Exploratory themes (NMF): word groups that tend to co-occur, not validated categories."
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

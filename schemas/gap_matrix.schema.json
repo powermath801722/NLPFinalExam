@@ -1,0 +1,422 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/gap_matrix.schema.json",
+  "title": "Gap matrix: two grids, category x population and category x design group",
+  "description": "Two 2-D grids from data/metadata/gap_matrix_spec.json: category x population and category x design group (not a 3-D cube). Each cell carries 'grid'; the axis a grid does not use holds the sentinel 'all'. Every cell, including zero cells, with expected counts, confidence mix, artefact reasons and verification status. An empty or low cell is a potential gap in this corpus requiring human verification, never a proven gap.",
+  "x-eduintel": {
+    "file": "site/data/gap_matrix.json",
+    "budget_bytes": 500000,
+    "content_owner": "evidence-expert",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/gaps.js (Research Gap Observatory)",
+    "load": "on entering the view",
+    "schema_version": "1.2.0"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/gap_matrix"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "const": "Potential gap in this corpus, requiring human verification"
+        },
+        "flag_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/snake_id"
+          }
+        },
+        "populations": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/snake_id"
+          }
+        },
+        "design_groups": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/snake_id"
+          }
+        },
+        "row_unclassified": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "_envelope.schema.json#/$defs/keyed_count"
+              },
+              {
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "pattern": "^(population|design):[a-z0-9]+(_[a-z0-9]+)*$"
+                  }
+                }
+              }
+            ]
+          },
+          "description": "The 'unclassified' category row of both grids (records with no taxonomy category, so they are in no cell). One entry per column: key 'population:<id>' (an id from data.populations; 'population:unspecified' also counts records with no population) or 'design:<id>' (an id from data.design_groups); n = records with no category that fall in that column. The name is historical: it is a row per grid, not a per-category count. Shown, never flagged (gap_matrix_spec grids.rows). Key form documented and enforced since 1.1.0."
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "grid": {
+                "enum": [
+                  "category_by_population",
+                  "category_by_design_group"
+                ],
+                "description": "Which grid the cell belongs to (since 1.1.0; the build always writes it)."
+              },
+              "category": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "population": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id",
+                "description": "A population id from data.populations, or 'all' in the category_by_design_group grid."
+              },
+              "design_group": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id",
+                "description": "A design group id from data.design_groups, or 'all' in the category_by_population grid."
+              },
+              "n": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "expected": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "low_conf_share": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/share"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "signal": {
+                "anyOf": [
+                  {
+                    "$ref": "_envelope.schema.json#/$defs/snake_id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "possible_artefacts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "future_work_refs": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/sentence_ref"
+                },
+                "maxItems": 20
+              },
+              "record_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/record_id"
+                },
+                "uniqueItems": true,
+                "description": "Records in the cell for click-through, listed only when n <= 12 (MAX_IDS_PER_CELL in nlp/advanced/gaps.py); otherwise empty, and the view filters records_index by category and the cell's column."
+              },
+              "verification": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "not_checked",
+                      "confirmed_in_corpus_and_search",
+                      "retrieval_artefact",
+                      "classifier_artefact"
+                    ]
+                  },
+                  "by": {
+                    "anyOf": [
+                      {
+                        "$ref": "_envelope.schema.json#/$defs/snake_id"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Agent id or role, never a personal name."
+                  },
+                  "date": {
+                    "anyOf": [
+                      {
+                        "$ref": "_envelope.schema.json#/$defs/date"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "by",
+                  "date",
+                  "note",
+                  "status"
+                ]
+              }
+            },
+            "required": [
+              "category",
+              "design_group",
+              "expected",
+              "future_work_refs",
+              "low_conf_share",
+              "n",
+              "population",
+              "possible_artefacts",
+              "record_ids",
+              "signal",
+              "verification"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "grid"
+                  ],
+                  "properties": {
+                    "grid": {
+                      "const": "category_by_population"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "design_group": {
+                      "const": "all"
+                    },
+                    "population": {
+                      "not": {
+                        "const": "all"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "grid"
+                  ],
+                  "properties": {
+                    "grid": {
+                      "const": "category_by_design_group"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "population": {
+                      "const": "all"
+                    },
+                    "design_group": {
+                      "not": {
+                        "const": "all"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "description": "All cells of both grids, sorted by category, population, design_group (so 'all' sorts with the ids)."
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Since 1.2.0. Computed counts that explain the number of marked cells (audit P10-09). Counts of cells over both grids; never a gap score.",
+          "properties": {
+            "cells_eligible": {
+              "$ref": "_envelope.schema.json#/$defs/count",
+              "description": "Cells that can be marked: not in an excluded column (unspecified, unclassified) and not in a sparse row."
+            },
+            "cells_meeting_count_rule": {
+              "$ref": "_envelope.schema.json#/$defs/count",
+              "description": "Eligible cells whose n is below the flag rule's threshold given expected (before the low-confidence check)."
+            },
+            "cells_hatched_low_confidence": {
+              "$ref": "_envelope.schema.json#/$defs/count",
+              "description": "Eligible cells with low_conf_share >= the hatch threshold (shown hatched, never marked)."
+            },
+            "cells_flagged": {
+              "$ref": "_envelope.schema.json#/$defs/count",
+              "description": "Cells whose signal is low_count_vs_expected or zero_count_vs_expected (must equal that count in cells)."
+            },
+            "rows_reliable": {
+              "type": "array",
+              "items": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "uniqueItems": true,
+              "description": "Category ids of rows that pass the row reliability rule, sorted."
+            }
+          },
+          "required": [
+            "cells_eligible",
+            "cells_flagged",
+            "cells_hatched_low_confidence",
+            "cells_meeting_count_rule",
+            "rows_reliable"
+          ]
+        }
+      },
+      "required": [
+        "cells",
+        "design_groups",
+        "flag_rule",
+        "label",
+        "populations",
+        "row_unclassified",
+        "rows"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/gap_matrix",
+      "schema_version": "1.2.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "rule-based classifier"
+        ]
+      },
+      "data": {
+        "label": "Potential gap in this corpus, requiring human verification",
+        "flag_rule": "Flag when n is well below expected and the row is not dominated by low-confidence labels.",
+        "rows": [
+          "example_category"
+        ],
+        "populations": [
+          "k12"
+        ],
+        "design_groups": [
+          "experimental"
+        ],
+        "row_unclassified": [
+          {
+            "key": "population:k12",
+            "n": 0
+          },
+          {
+            "key": "design:experimental",
+            "n": 0
+          }
+        ],
+        "cells": [
+          {
+            "category": "example_category",
+            "population": "all",
+            "design_group": "experimental",
+            "n": 0,
+            "expected": 0.5,
+            "low_conf_share": null,
+            "signal": null,
+            "possible_artefacts": [
+              "English-only inclusion"
+            ],
+            "future_work_refs": [],
+            "record_ids": [],
+            "verification": {
+              "status": "not_checked",
+              "by": null,
+              "date": null,
+              "note": null
+            },
+            "grid": "category_by_design_group"
+          },
+          {
+            "category": "example_category",
+            "population": "k12",
+            "design_group": "all",
+            "n": 0,
+            "expected": 0.5,
+            "low_conf_share": null,
+            "signal": null,
+            "possible_artefacts": [
+              "English-only inclusion"
+            ],
+            "future_work_refs": [],
+            "record_ids": [],
+            "verification": {
+              "status": "not_checked",
+              "by": null,
+              "date": null,
+              "note": null
+            },
+            "grid": "category_by_population"
+          }
+        ],
+        "summary": {
+          "cells_eligible": 1,
+          "cells_meeting_count_rule": 0,
+          "cells_hatched_low_confidence": 0,
+          "cells_flagged": 0,
+          "rows_reliable": [
+            "example_category"
+          ]
+        }
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

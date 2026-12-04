@@ -1,0 +1,884 @@
+{
+ "data": {
+  "cells": [
+   {
+    "category": "academic_integrity",
+    "design_group": "experimental",
+    "expected": 1.5,
+    "future_work_refs": [
+     "W9000003#s3"
+    ],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "academic_integrity",
+    "design_group": "observational",
+    "expected": 1.5,
+    "future_work_refs": [
+     "W9000003#s3"
+    ],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000003"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "academic_integrity",
+    "design_group": "review",
+    "expected": 1.5,
+    "future_work_refs": [
+     "W9000003#s3"
+    ],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": "zero_count_vs_expected",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "academic_integrity",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [
+     "W9000003#s3"
+    ],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "higher_education",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000003"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "academic_integrity",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "k12",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": "zero_count_vs_expected",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "academic_integrity",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "teachers",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "accessibility",
+    "design_group": "experimental",
+    "expected": 1.5,
+    "future_work_refs": [
+     "W9000006#s3"
+    ],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "accessibility",
+    "design_group": "observational",
+    "expected": 1.5,
+    "future_work_refs": [
+     "W9000006#s3"
+    ],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000006"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "accessibility",
+    "design_group": "review",
+    "expected": 1.5,
+    "future_work_refs": [
+     "W9000006#s3"
+    ],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": "zero_count_vs_expected",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "accessibility",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [
+     "W9000006#s3"
+    ],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "higher_education",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000006"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "accessibility",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "k12",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": "zero_count_vs_expected",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "accessibility",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "teachers",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "ai_tutoring",
+    "design_group": "experimental",
+    "expected": 1.5,
+    "future_work_refs": [
+     "W9000009#s3"
+    ],
+    "low_conf_share": 0.0,
+    "n": 2,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000001",
+     "W9000002"
+    ],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "ai_tutoring",
+    "design_group": "observational",
+    "expected": 1.5,
+    "future_work_refs": [
+     "W9000009#s3"
+    ],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000009"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "ai_tutoring",
+    "design_group": "review",
+    "expected": 1.5,
+    "future_work_refs": [
+     "W9000009#s3"
+    ],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": "zero_count_vs_expected",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "ai_tutoring",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "higher_education",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000001"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "ai_tutoring",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [
+     "W9000009#s3"
+    ],
+    "low_conf_share": 0.0,
+    "n": 2,
+    "population": "k12",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000002",
+     "W9000009"
+    ],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "ai_tutoring",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "teachers",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "algorithmic_bias",
+    "design_group": "experimental",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000011"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "algorithmic_bias",
+    "design_group": "observational",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "algorithmic_bias",
+    "design_group": "review",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000004"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "algorithmic_bias",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": 0.0,
+    "n": 2,
+    "population": "higher_education",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000004",
+     "W9000011"
+    ],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "algorithmic_bias",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "k12",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000004"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "algorithmic_bias",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "teachers",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "automated_assessment",
+    "design_group": "experimental",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000011"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "automated_assessment",
+    "design_group": "observational",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "automated_assessment",
+    "design_group": "review",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": "zero_count_vs_expected",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "automated_assessment",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "higher_education",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000011"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "automated_assessment",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "k12",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": "zero_count_vs_expected",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "automated_assessment",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "teachers",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000005"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "creativity",
+    "design_group": "experimental",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000012"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "creativity",
+    "design_group": "observational",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "creativity",
+    "design_group": "review",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "all",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": "zero_count_vs_expected",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "creativity",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "higher_education",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "creativity",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": 0.5,
+    "n": 1,
+    "population": "k12",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [
+     "W9000012"
+    ],
+    "signal": "unreliable_cell",
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   },
+   {
+    "category": "creativity",
+    "design_group": "all",
+    "expected": 1.5,
+    "future_work_refs": [],
+    "low_conf_share": null,
+    "n": 0,
+    "population": "teachers",
+    "possible_artefacts": [
+     "English-only inclusion",
+     "abstract-only matching"
+    ],
+    "record_ids": [],
+    "signal": null,
+    "verification": {
+     "by": null,
+     "date": null,
+     "note": null,
+     "status": "not_checked"
+    }
+   }
+  ],
+  "design_groups": [
+   "experimental",
+   "observational",
+   "review"
+  ],
+  "flag_rule": "Flag when n is well below expected and the row is not dominated by low-confidence labels.",
+  "label": "Potential gap in this corpus, requiring human verification",
+  "populations": [
+   "k12",
+   "higher_education",
+   "teachers"
+  ],
+  "row_unclassified": [
+   {
+    "key": "population:k12",
+    "n": 0
+   },
+   {
+    "key": "population:higher_education",
+    "n": 0
+   },
+   {
+    "key": "population:teachers",
+    "n": 0
+   },
+   {
+    "key": "design:experimental",
+    "n": 0
+   },
+   {
+    "key": "design:observational",
+    "n": 0
+   },
+   {
+    "key": "design:review",
+    "n": 0
+   }
+  ],
+  "rows": [
+   "academic_integrity",
+   "accessibility",
+   "ai_tutoring",
+   "algorithmic_bias",
+   "automated_assessment",
+   "creativity"
+  ]
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "rule-based classifier"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/gap_matrix",
+ "schema_version": "1.1.0"
+}

@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/future_work.schema.json",
+  "title": "Authors' future-work sentences",
+  "description": "Verbatim 'future research should...' sentences with citation link, grouped by category and population for the Gap Observatory. An author's suggestion is not evidence that nothing exists.",
+  "x-eduintel": {
+    "file": "site/data/future_work.json",
+    "budget_bytes": 1500000,
+    "content_owner": "evidence-expert",
+    "export_owner": "pipeline-engineer",
+    "consumers": "views/gaps.js",
+    "load": "lazy, when a gap cell or the future-work list is opened",
+    "schema_version": "1.1.0"
+  },
+  "allOf": [
+    {
+      "$ref": "_envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "eduintel/future_work"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.",
+      "description": "Major version must match this schema; see x-eduintel.schema_version for the current version."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ref": {
+                "$ref": "_envelope.schema.json#/$defs/sentence_ref"
+              },
+              "record_id": {
+                "$ref": "_envelope.schema.json#/$defs/record_id"
+              },
+              "sent": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "start": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "end": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "categories": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/snake_id"
+                },
+                "uniqueItems": true
+              },
+              "populations": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/snake_id"
+                },
+                "uniqueItems": true
+              },
+              "named_by_authors": {
+                "type": "boolean",
+                "description": "Since 1.1.0. True when the sentence itself names a population or design (gap_matrix_spec future_work_harvesting.named_cells). The view lists these first in a cell whose column is in named_cues."
+              },
+              "named_cues": {
+                "type": "array",
+                "items": {
+                  "$ref": "_envelope.schema.json#/$defs/snake_id"
+                },
+                "uniqueItems": true,
+                "description": "Since 1.1.0. Population or design-cue ids named in the sentence, sorted; empty when named_by_authors is false."
+              }
+            },
+            "required": [
+              "categories",
+              "end",
+              "populations",
+              "record_id",
+              "ref",
+              "sent",
+              "start",
+              "text"
+            ],
+            "dependentRequired": {
+              "named_by_authors": [
+                "named_cues"
+              ],
+              "named_cues": [
+                "named_by_authors"
+              ]
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "named_by_authors"
+                  ],
+                  "properties": {
+                    "named_by_authors": {
+                      "const": true
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "named_cues": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "named_by_authors"
+                  ],
+                  "properties": {
+                    "named_by_authors": {
+                      "const": false
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "named_cues": {
+                      "maxItems": 0
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Sorted by ref."
+        }
+      },
+      "required": [
+        "caption",
+        "items"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/future_work",
+      "schema_version": "1.1.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "rule-based classifier",
+          "spaCy"
+        ]
+      },
+      "data": {
+        "caption": "Future-work sentences quoted from abstracts (authors' words). Potential directions, not verified gaps.",
+        "items": [
+          {
+            "ref": "W1#s1",
+            "record_id": "W1",
+            "sent": 1,
+            "start": 22,
+            "end": 43,
+            "text": "Example sentence two.",
+            "categories": [
+              "example_category"
+            ],
+            "populations": [],
+            "named_by_authors": false,
+            "named_cues": []
+          }
+        ]
+      }
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}

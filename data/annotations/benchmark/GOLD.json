@@ -1,0 +1,21 @@
+{
+ "adjudication_log_sha256": "5b40b6456b13ed6a8e2a86df4bebcfd0a997d08af7aec1cdd674b3e10d089472",
+ "disclosure": "AI-assisted reference labels, not human gold. The adjudicator (Validation, AI agent session, model id claude-opus-5-5) is also the pass A annotator and the author of the guidelines and the evaluation code; this is a bias toward pass A. No human has checked these decisions (human spot-check n = 0 as of 2026-12-04).",
+ "gold_file": "data/annotations/benchmark/gold.jsonl (git-ignored; third-party abstract text)",
+ "gold_sha256": "b94cb0f6752d0455c5e19d3f86f910a01983c5e942b81227b7c366bf945d84d0",
+ "guidelines": "guidelines-v1.1",
+ "guidelines_sha256": "365dc98284a9c8711cc364a93fa70268fde5f2d3aa07459ac69dec8756a295da",
+ "hashed_before_system_output_was_read": true,
+ "label_provenance": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; adjudicated by Validation, 2026-12-04)",
+ "n_adjudication_items": 670,
+ "n_entity_spans": 1440,
+ "n_records": 80,
+ "n_sentences": 686,
+ "pass_a_sha256": "87cad1f4abe05a268ca97504de47a787261293e2713a8d5d7747dc14254d7319",
+ "pass_b_sha256": "ceab1b8bb3a0e1d70021d526dc644143be7e2b72c5b20788dc708239fa23b721",
+ "rebuild": "python -m nlp.evaluation.adjudicate --bench data/annotations/benchmark",
+ "schema": "eduintel.gold_manifest",
+ "split": "benchmark",
+ "version": "1.0.0",
+ "written_on": "2026-12-04"
+}

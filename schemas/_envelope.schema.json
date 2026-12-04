@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eduintel.invalid/schemas/_envelope.schema.json",
+  "title": "EDUINTEL static data envelope and shared definitions (ADR-0001)",
+  "description": "Every file in site/data/ is an object {schema, schema_version, provenance, data}. File schemas use allOf -> this schema and constrain `schema` and `data`. Shared $defs are referenced as _envelope.schema.json#/$defs/<name>. Volatile values (timestamps, durations) appear only in build_info.json.",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "provenance",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "string",
+      "pattern": "^eduintel/[a-z][a-z0-9_]*$",
+      "description": "eduintel/<name>, where <name> is the schema file stem (records shards use eduintel/records_shard)."
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semver. Minor = additive optional field; major = rename/removal/type or meaning change."
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "data": {
+      "description": "File-specific payload; constrained by the file schema."
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "snapshot": {
+          "type": "string",
+          "pattern": "^data/raw/snapshot-[0-9]{4}-[0-9]{2}-[0-9]{2}\\.json$",
+          "description": "Repo path of the single dated snapshot file."
+        },
+        "snapshot_date": {
+          "$ref": "#/$defs/date"
+        },
+        "corpus_sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "sha256 of the bytes of the snapshot file; equals manifest snapshot_sha256 (ADR-0001)."
+        },
+        "pipeline_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Semver or git sha (COMMIT_REF on Netlify)."
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Source attributions, e.g. 'OpenAlex (CC0 metadata)', 'ERIC'."
+        },
+        "generated_by": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "NLTK",
+              "spaCy",
+              "rule-based classifier",
+              "scikit-learn",
+              "source metadata",
+              "curated specification",
+              "benchmark scoring"
+            ]
+          },
+          "description": "Libraries/methods that produced the data; drives the panel label (CLAUDE.md section 6). 'NLTK' + 'spaCy' together renders as 'NLTK + spaCy'."
+        }
+      },
+      "required": [
+        "corpus_sha256",
+        "generated_by",
+        "pipeline_version",
+        "snapshot",
+        "snapshot_date",
+        "sources"
+      ]
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "format": "date"
+    },
+    "datetime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$",
+      "format": "date-time",
+      "description": "UTC timestamp ending in Z."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^(W[0-9]+|ERIC:E[DJ][0-9]+)$",
+      "description": "Exactly as in the snapshot (source of truth): OpenAlex work id (W...) or 'ERIC:' + native ERIC id (ERIC:ED... / ERIC:EJ...). A record merged across sources keeps its OpenAlex id (ADR-0006)."
+    },
+    "sentence_ref": {
+      "type": "string",
+      "pattern": "^(W[0-9]+|ERIC:E[DJ][0-9]+)#s[0-9]+$",
+      "description": "<record_id>#s<sentence index>, sentence index 0-based in spaCy sentence order (ADR-0002)."
+    },
+    "snake_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$",
+      "description": "Lower-case snake_case identifier (category, design label, population, entity id, role...)."
+    },
+    "source": {
+      "enum": [
+        "openalex",
+        "eric"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "direction": {
+      "enum": [
+        "positive",
+        "mixed",
+        "null",
+        "negative",
+        "unclear",
+        "not_stated"
+      ],
+      "description": "Direction of a reported finding, as worded by the authors (data/metadata/claim_cues.json finding_direction). 'null' = no difference reported (a string, not JSON null). 'unclear' = a finding sentence exists but its direction cannot be resolved. 'not_stated' = no finding sentence (record level only). 'unclear' added 2026-12-04 (files referencing this enum moved to 1.1.0)."
+    },
+    "custom_entity_label": {
+      "enum": [
+        "AI_SYSTEM",
+        "EDU_TECH",
+        "RESEARCH_METHOD",
+        "LEARNING_OUTCOME",
+        "POPULATION",
+        "POLICY_FRAMEWORK",
+        "DATASET"
+      ]
+    },
+    "entity_label": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z_]*$",
+      "not": {
+        "const": "PERSON"
+      },
+      "description": "Custom EntityRuler label or spaCy NER label. PERSON is never exported (privacy, ADR-0005)."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Proportion 0-1, never percent; 4 decimals."
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://",
+      "format": "uri"
+    },
+    "doi": {
+      "type": "string",
+      "pattern": "^10\\.[0-9]{4,9}/\\S+$",
+      "description": "Normalised lower-case DOI without the https://doi.org/ prefix."
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "end": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        }
+      },
+      "required": [
+        "end",
+        "start"
+      ],
+      "description": "[start, end) character offsets into the cleaned abstract text (end exclusive)."
+    },
+    "keyed_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "n": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        }
+      },
+      "required": [
+        "key",
+        "n"
+      ],
+      "description": "One count in a breakdown. key is a year (integer) or an id (string)."
+    },
+    "cross_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "row": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "col": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "n": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        }
+      },
+      "required": [
+        "col",
+        "n",
+        "row"
+      ],
+      "description": "One cell of a cross-tabulation."
+    },
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "$ref": "_envelope.schema.json#/$defs/count"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "q1": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "q3": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "histogram": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "lo": {
+                "type": "number"
+              },
+              "hi": {
+                "type": "number"
+              },
+              "n": {
+                "$ref": "_envelope.schema.json#/$defs/count"
+              }
+            },
+            "required": [
+              "hi",
+              "lo",
+              "n"
+            ]
+          },
+          "description": "Equal-width bins, lo inclusive, hi exclusive (last bin inclusive)."
+        }
+      },
+      "required": [
+        "histogram",
+        "max",
+        "mean",
+        "median",
+        "min",
+        "n",
+        "q1",
+        "q3"
+      ],
+      "description": "Summary of a numeric distribution; statistics are null when n = 0."
+    },
+    "term_score": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "type": "string",
+          "minLength": 1
+        },
+        "score": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "score",
+        "term"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema": "eduintel/example",
+      "schema_version": "1.0.0",
+      "provenance": {
+        "snapshot": "data/raw/snapshot-2026-12-05.json",
+        "snapshot_date": "2026-12-05",
+        "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pipeline_version": "0.1.0",
+        "sources": [
+          "OpenAlex (CC0 metadata)",
+          "ERIC"
+        ],
+        "generated_by": [
+          "source metadata"
+        ]
+      },
+      "data": {}
+    }
+  ],
+  "$comment": "Illustrative example: placeholder values, not measurements and not real research records."
+}
