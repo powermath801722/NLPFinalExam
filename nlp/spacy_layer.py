@@ -1053,8 +1053,10 @@ def render_displacy_samples(nlp: Language,
     bytes, over_budget}``. ``id`` is ``dx-<sha256(text)[:12]>`` and replaces displaCy's random
     uuid, so builds are byte-identical and ids are unique per sentence. With
     ``strip_styles`` (default) inline ``style`` attributes are replaced by classes (CSP).
-    If ``ents_html`` + ``dep_svg`` exceed ``max_bytes_per_sample`` bytes, the SVG is dropped
-    (``dep_svg: None``, ``over_budget: True``). ``arcs`` is a text alternative
+    The budget applies per markup item (the ``spacy_stats`` schema caps each ``markup`` at
+    20,000 characters): an SVG over ``max_bytes_per_sample`` bytes is dropped (``dep_svg: None``,
+    ``over_budget: True``); entity HTML over budget raises ``ValueError``. ``bytes`` is the
+    total UTF-8 size of the kept markup. ``arcs`` is a text alternative
     ``[[child, dep, head], ...]`` (punctuation omitted). The markup shows model output,
     errors included.
     """
@@ -1074,17 +1076,18 @@ def render_displacy_samples(nlp: Language,
         if strip_styles:
             ents_html = _ents_html_without_styles(ents_html)
             dep_svg = _dep_svg_without_styles(dep_svg)
-        size = len(ents_html.encode("utf-8")) + len(dep_svg.encode("utf-8"))
         item: dict[str, Any] = {
             "id": sid, "text": text, "caption": spec.get("caption", ""),
             "synthetic": bool(spec.get("synthetic", spec.get("record_id") is None)),
             "record_id": spec.get("record_id"), "sent": spec.get("sent"),
             "ents_html": ents_html, "over_budget": False,
         }
-        if size > max_bytes_per_sample:
+        if len(dep_svg.encode("utf-8")) > max_bytes_per_sample:
             dep_svg = None
             item["over_budget"] = True
-            size = len(ents_html.encode("utf-8"))
+        if len(ents_html.encode("utf-8")) > max_bytes_per_sample:
+            raise ValueError(f"displaCy entity markup over budget for sample {sid}")
+        size = len(ents_html.encode("utf-8")) + len(dep_svg.encode("utf-8") if dep_svg else b"")
         item["dep_svg"] = dep_svg
         item["arcs"] = [[t.text, t.dep_, t.head.text] for t in doc
                         if not t.is_punct and not t.is_space and t.dep_ != "ROOT"]
@@ -1108,7 +1111,7 @@ DISPLACY_CAPTION_SUFFIX = (" spaCy en_core_web_sm 3.8.0 + EDUINTEL EntityRuler; 
 
 def select_displacy_sentences(records: Iterable[Mapping[str, Any]],
                               outputs: Iterable[Mapping[str, Any]], *,
-                              eligible: Any = None, max_words: int = 30,
+                              eligible: Any = None, max_words: int = 20,
                               open_tier_only: bool = True) -> list[dict[str, Any]]:
     """Deterministically pick up to 4 short corpus sentences for displaCy samples.
 

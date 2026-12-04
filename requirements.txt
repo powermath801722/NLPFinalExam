@@ -1,0 +1,11 @@
+# EDUINTEL build dependencies. Netlify pip-installs this file before `python -m pipeline.build`.
+# Exact pins (docs/technical-recommendations.md section 4.2; installed versions measured 2026-12-04).
+# No hashes: hash-checking mode would apply to every line (knowledge/pipeline-engineer/reproducible-builds-pinning-and-hashes.md).
+nltk==3.9.4
+spacy==3.8.18
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+scikit-learn==1.9.1
+# numpy and scipy are scikit-learn dependencies; pinned because NMF/TF-IDF numbers depend on them
+numpy==2.5.5
+scipy==1.18.1
+jsonschema==4.26.0

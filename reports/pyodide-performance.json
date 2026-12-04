@@ -1,38 +1,38 @@
 {
-  "generated": "2026-12-04T02:37:13.704Z",
+  "generated": "2026-12-04T02:45:37.058Z",
   "runs": {
     "cold_desktop": {
       "viewport": "1280x800",
-      "time_to_ready_ms": 5761,
-      "time_to_ready_wall_ms": 5809,
+      "time_to_ready_ms": 6709,
+      "time_to_ready_wall_ms": 6763,
       "stage_timeline_ms": [
         {
           "stage": "loading-pyodide",
-          "at": 22
+          "at": 17
         },
         {
           "stage": "loading-nltk",
-          "at": 3082
+          "at": 4170
         },
         {
           "stage": "loading-data",
-          "at": 3612
+          "at": 4674
         },
         {
           "stage": "ready",
-          "at": 5761
+          "at": 6709
         }
       ],
-      "first_result_ms": 25,
-      "second_result_ms": 7,
-      "time_to_first_result_ms": 5786,
-      "total_bytes": 8023467,
-      "body_bytes": 8015580,
-      "header_bytes": 7887,
+      "first_result_ms": 18,
+      "second_result_ms": 5,
+      "time_to_first_result_ms": 6727,
+      "total_bytes": 8000963,
+      "body_bytes": 7991265,
+      "header_bytes": 9698,
       "n_responses": 18,
-      "cdn_bytes": 7675830,
+      "cdn_bytes": 7677641,
       "cdn_n": 7,
-      "own_bytes": 347637,
+      "own_bytes": 323322,
       "own_n": 11,
       "js_heap": {
         "main_thread": {
@@ -41,27 +41,27 @@
         },
         "worker": null
       },
-      "rss_after_mib": 557.4,
+      "rss_after_mib": 552.2,
       "entity_matcher_used": true,
       "n_sentences_first": 5
     },
     "warm_reload": {
-      "time_to_ready_ms": 5166,
-      "wall_ms": 5234,
-      "total_bytes": 262529,
-      "body_bytes": 255617,
-      "header_bytes": 6912,
+      "time_to_ready_ms": 5126,
+      "wall_ms": 5168,
+      "total_bytes": 262694,
+      "body_bytes": 253971,
+      "header_bytes": 8723,
       "n_responses": 17,
       "cdn_bytes": 0,
       "cdn_n": 7,
-      "own_bytes": 262529,
+      "own_bytes": 262694,
       "own_n": 10
     },
-    "at_limit_20000_chars_ms": 204,
+    "at_limit_20000_chars_ms": 281,
     "privacy": {
       "requests_total": 18,
       "hosts": [
-        "127.0.0.1:40747",
+        "127.0.0.1:36543",
         "cdn.jsdelivr.net"
       ],
       "methods": [
@@ -107,48 +107,51 @@
     "mobile_iphone13": {
       "descriptor": "iPhone 13 (viewport/UA/touch emulation on Chromium; no CPU or network throttling)",
       "viewport": "390x664",
-      "time_to_ready_ms": 5648,
-      "first_result_ms": 13,
-      "horizontal_overflow_px": 1183,
-      "total_bytes": 8023093,
-      "body_bytes": 8015580,
-      "header_bytes": 7513,
+      "time_to_ready_ms": 5456,
+      "first_result_ms": 15,
+      "horizontal_overflow_px": 0,
+      "total_bytes": 8000233,
+      "body_bytes": 7991265,
+      "header_bytes": 8968,
       "n_responses": 18,
-      "cdn_bytes": 7675456,
+      "cdn_bytes": 7676911,
       "cdn_n": 7,
-      "own_bytes": 347637,
+      "own_bytes": 323322,
       "own_n": 11
     },
     "csp_meta_full": {
       "policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'self'",
       "delivered_as": "<meta http-equiv>",
       "works": true,
-      "time_to_ready_ms": 5653,
-      "first_result_ms": 15,
+      "time_to_ready_ms": 5422,
+      "first_result_ms": 18,
       "console_errors_or_csp_violations": 0
     },
     "csp_header_full": {
       "policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'self'; frame-ancestors 'none'",
       "delivered_as": "HTTP header on every response incl. the worker",
       "works": true,
-      "time_to_ready_ms": 5823,
-      "first_result_ms": 19,
+      "time_to_ready_ms": 5486,
+      "first_result_ms": 10,
       "console_errors_or_csp_violations": 0
     },
     "csp_header_no_wasm_unsafe_eval": {
       "policy": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'self'; frame-ancestors 'none'",
       "delivered_as": "HTTP header on every response incl. the worker",
-      "analysis_ok": true,
-      "error": null,
-      "ms_until_outcome": 5455,
-      "console_csp_messages": []
+      "analysis_ok": false,
+      "error": "Could not start the analyser: Loading the analyser timed out after 60 s",
+      "ms_until_outcome": 60009,
+      "console_csp_messages": [
+        "wasm instantiation failed!",
+        "CompileError: WebAssembly.instantiateStreaming(): Compiling or instantiating WebAssembly module violates the following Content Security policy directive because"
+      ]
     },
     "csp_meta_no_wasm_unsafe_eval": {
       "policy": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'self'",
       "delivered_as": "<meta http-equiv> on the page only",
       "analysis_ok": true,
       "error": null,
-      "ms_until_outcome": 5551,
+      "ms_until_outcome": 6240,
       "console_csp_messages": []
     }
   },
@@ -159,24 +162,24 @@
     "pyodide": "314.0.8",
     "nltk_expected": "3.9.4",
     "host": "datacenter link (not a consumer network)",
-    "rss_before_mib": 199.7,
-    "rss_end_mib": 565
+    "rss_before_mib": 209.9,
+    "rss_end_mib": 559.3
   },
   "checks": [
     {
       "name": "cold-desktop",
       "ok": true,
-      "detail": "ready 5761 ms, first result 25 ms, 7.65 MiB"
+      "detail": "ready 6709 ms, first result 18 ms, 7.63 MiB"
     },
     {
       "name": "warm-repeat-visit",
       "ok": true,
-      "detail": "ready 5166 ms, 0.25 MiB"
+      "detail": "ready 5126 ms, 0.25 MiB"
     },
     {
       "name": "limits-and-errors",
       "ok": true,
-      "detail": "20,000 chars analysed in 204 ms; 20,001 rejected (client and worker)"
+      "detail": "20,000 chars analysed in 281 ms; 20,001 rejected (client and worker)"
     },
     {
       "name": "local-file-helper",
@@ -186,7 +189,7 @@
     {
       "name": "privacy-no-text-on-network",
       "ok": true,
-      "detail": "18 requests, hosts 127.0.0.1:40747, cdn.jsdelivr.net, 0 carry the canary"
+      "detail": "18 requests, hosts 127.0.0.1:36543, cdn.jsdelivr.net, 0 carry the canary"
     },
     {
       "name": "entities-degrade-when-patterns-missing",
@@ -206,27 +209,27 @@
     {
       "name": "mobile-iphone",
       "ok": true,
-      "detail": "ready 5648 ms, first result 13 ms, overflow 1183px"
+      "detail": "ready 5456 ms, first result 15 ms, overflow 0px"
     },
     {
       "name": "csp-meta-full",
       "ok": true,
-      "detail": "works; ready 5653 ms; 0 console errors / CSP violations"
+      "detail": "works; ready 5422 ms; 0 console errors / CSP violations"
     },
     {
       "name": "csp-header-full",
       "ok": true,
-      "detail": "works; ready 5823 ms; 0 console errors / CSP violations"
+      "detail": "works; ready 5486 ms; 0 console errors / CSP violations"
     },
     {
       "name": "csp-header-no-wasm-unsafe-eval",
-      "ok": false,
-      "detail": "analysis should fail without 'wasm-unsafe-eval'"
+      "ok": true,
+      "detail": "error after 60.0 s (no hang): Could not start the analyser: Loading the analyser timed out after 60 s"
     },
     {
       "name": "csp-meta-no-wasm-unsafe-eval",
       "ok": true,
-      "detail": "meta CSP does not govern the module worker: analysis still succeeded in 5551 ms"
+      "detail": "meta CSP does not govern the module worker: analysis still succeeded in 6240 ms"
     }
   ]
 }

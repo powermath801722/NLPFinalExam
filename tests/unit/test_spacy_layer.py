@@ -403,8 +403,11 @@ def test_displacy_samples_stable_and_within_budget(nlp):
     assert 'class="entity entity-AI_SYSTEM"' in a[3]["ents_html"]
     assert '<span class="entity-label">AI_SYSTEM</span>' in a[3]["ents_html"]
     assert "PERSON" not in a[3]["ents_html"]
-    tiny = L.render_displacy_samples(nlp, ["ChatGPT helped."], max_bytes_per_sample=100)
+    tiny = L.render_displacy_samples(nlp, ["ChatGPT helped."], max_bytes_per_sample=1000)
     assert tiny[0]["dep_svg"] is None and tiny[0]["over_budget"] is True
+    assert tiny[0]["bytes"] == len(tiny[0]["ents_html"].encode("utf-8"))
+    with pytest.raises(ValueError):
+        L.render_displacy_samples(nlp, ["ChatGPT helped."], max_bytes_per_sample=10)
 
 
 SELECT_RECORDS = [

@@ -13,7 +13,7 @@ A one-year immutable cache on un-hashed URLs would serve stale data for a year a
 ## Decision
 1. **Layout (A), flat:**
    * build output in `site/data/<name>.json` (large collections may be sharded as `site/data/<name>/<shard>.json`);
-   * NLTK data zips in `site/nltk_data/<package>.zip`;
+   * NLTK data zips in `site/nltk_data/<category>/<package>.zip` (NLTK's own layout: `tokenizers/punkt_tab.zip`, `corpora/stopwords.zip`, `sentiment/vader_lexicon.zip`; amended 2026-12-04, because NLTK resolves resources by this path, as verified in Pyodide 314.0.8);
    * JSON Schemas in the repo-root `schemas/<name>.schema.json`.
    There are no content-hashed directories in V1.
 2. **Caching:** keep Netlify's default revalidating cache for `/data/*`, `/nltk_data/*`, `/js/*`, `/css/*` and `/py/*`. **No `immutable` header on any un-hashed path.** Pyodide itself is loaded from the version-pinned jsDelivr URL (`/pyodide/v314.0.8/full/`), which is immutable by construction.

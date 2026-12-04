@@ -190,3 +190,25 @@ ADR-0006 also records:
 - row tables for the index and shards;
 - `similar` merged into shards, `performance` into `build_info`, and displaCy samples into `spacy_stats`;
 - `author_index.json` split out so it can be audited alone.
+
+## Handoff received: Pyodide (Phase 8 browser worker)
+
+**Files:**
+- `site/js/pyodide-worker.mjs`, `site/js/analyzer-client.js`, `site/py/live_nltk.py`
+- `scripts/dev/stage_browser_assets.py`
+- `tests/browser/test_pyodide_worker.mjs` and its fixtures
+- `reports/pyodide-performance.{json,md}`
+- `docs/browser-analysis.md`
+
+**Check:** Atlas re-ran `node tests/browser/test_pyodide_worker.mjs`: **13/13 checks passed**.
+
+**Measured by Pyodide** (headless Chromium, datacenter link, n = 1 per row, so these are lower bounds):
+- Cold time to ready: about 5.5 s. First analysis after ready: 16 ms.
+- Cold transfer: 7.63 MiB.
+- Parity with native Python: 0 differing fields on 3 abstracts.
+- Privacy canary: no request carried the user's text.
+
+**Decisions (Atlas):**
+- The worker result is accepted as `{type:"result", id, result, computed, env}`. `result` validates against `live_result`, and the provenance (`computed`, `env`) stays outside it.
+- ADR-0001 is amended: the NLTK zips keep NLTK's nested layout (`tokenizers/`, `corpora/`, `sentiment/`), because NLTK resolves resources by that path and it is verified working in Pyodide.
+- **CSP finding for Netlify:** a page `<meta>` CSP does not govern a module worker. The CSP must be sent as an HTTP header on `/js/pyodide-worker.mjs` as well as on the pages.
