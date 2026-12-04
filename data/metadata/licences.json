@@ -1,0 +1,120 @@
+{
+  "abstract_policy": {
+    "bulk_export_allowed": false,
+    "decision_status": "recommendation_pending_project_lead_confirmation",
+    "display_budget_words_per_restricted_record": 100,
+    "display_budget_note": "Ethics' own conservative threshold, not a legal safe harbour. Covers all restricted abstract text across every file in site/.",
+    "doc": "docs/data-licensing.md",
+    "export_test_window_words": 25,
+    "open_tier_licences": ["cc0", "cc-by", "public-domain"],
+    "open_tier_note": "Licence strings are those reported by the source for the work. The exact string values are UNVERIFIED: Curator must list the values observed in the snapshot and map them. CC BY-SA, CC BY-NC and ND variants are treated as restricted.",
+    "restricted_tier_rule": "Everything not in open_tier_licences, every ERIC abstract with abstractor 'As Provided', and every record with no licence value. When unsure, restricted.",
+    "storage": {
+      "abstracts_file": "data/raw/abstracts-<snapshot-id>.json",
+      "metadata_snapshot": "data/raw/snapshot-YYYY-MM-DD.json",
+      "notice_file": "data/raw/NOTICE-third-party-abstracts.md"
+    },
+    "tiers": {
+      "open": "Full abstract may appear in site/ with attribution and the source-reported licence.",
+      "restricted": "Only an excerpt within the display budget may appear in site/, with attribution and a link to the source."
+    }
+  },
+  "attribution": {
+    "abstract_block_open": "Abstract: \"{abstract}\"\n© the authors or publisher; licence reported by the source: {licence_label}. Source: {doi_url_or_landing_url}",
+    "abstract_block_restricted": "Excerpt from the abstract (not the full text): \"{excerpt}\"\n© the authors or publisher. Shown for scholarly analysis. See the source for terms.\nRead the full abstract at the source: {doi_url_or_landing_url}",
+    "citation_line": "{first_three_authors_as_in_source}{ et al. if more}. ({year}). {title}. {venue}. {doi_url_or_landing_url}",
+    "eric_acknowledgement": "Includes records from ERIC (Education Resources Information Center), Institute of Education Sciences, U.S. Department of Education, https://eric.ed.gov/. Abstracts are the property of their authors or publishers.",
+    "footer_short": "Data from OpenAlex (openalex.org), CC0, and ERIC (eric.ed.gov). Abstracts belong to their authors or publishers; see each record's source link. Labels are EDUINTEL's own.",
+    "openalex_acknowledgement": "Data from OpenAlex (openalex.org), CC0. Abstracts are reconstructed from OpenAlex's inverted index and remain the property of their authors or publishers.",
+    "report_problem_link_template": "https://github.com/powermath801722/NLPFinalExam/issues/new?labels=correction&title=Record+{record_id}",
+    "software_acknowledgement": "Built with NLTK 3.9.4 and spaCy 3.8.x (pins from CLAUDE.md §2), VADER (Hutto & Gilbert 2014) and scikit-learn. Versions shown in site/data/build_info.json.",
+    "source_line": "Source: {source_names}, record {source_ids}. Retrieved {retrieved_at_date}. Metadata CC0 (OpenAlex) / freely available (ERIC). Labels are EDUINTEL's own (NLTK, spaCy, rule-based), not the authors'."
+  },
+  "downloads": {
+    "allowed_fields": [
+      "abstract_rights_tier",
+      "bag_of_terms_counts_unordered",
+      "derived_labels",
+      "doi",
+      "licence_string",
+      "query_id",
+      "retrieved_at",
+      "source",
+      "source_id",
+      "title",
+      "venue",
+      "year"
+    ],
+    "forbidden_content": [
+      "abstract_text",
+      "author_ids",
+      "author_names",
+      "consecutive_sentences_of_abstracts",
+      "orcid",
+      "ordered_token_or_lemma_sequences",
+      "per_author_aggregates"
+    ]
+  },
+  "licence_of_project": {
+    "choice_owner": "project lead",
+    "code": {"recommended": "MIT", "status": "recommendation_not_yet_chosen"},
+    "derived_data_and_docs": {"recommended": "CC BY 4.0", "status": "recommendation_not_yet_chosen"},
+    "third_party_text": "Abstract text is not covered by any EDUINTEL licence; rights stay with authors and publishers."
+  },
+  "not_legal_advice": true,
+  "schema": "eduintel/licences",
+  "schema_version": "1.0.0",
+  "sources": [
+    {
+      "abstracts": {
+        "rights_tier": "abstract_text",
+        "statement": "OpenAlex does not ship plaintext abstracts for legal reasons; abstracts are served as an inverted index. CC0 does not clear other people's rights (CC0 1.0 section 4(c)).",
+        "verification_note": "Verified 2026-12-03 via docs/academic-datasets.md section 2.3. Re-fetch on 2026-12-04 failed (help.openalex.org and openalex.org not resolvable in the session); web search 2026-12-04 corroborated with excerpts only.",
+        "verification_status": "VERIFIED_2026-12-03_REFETCH_BLOCKED_2026-12-04",
+        "verified_on": "2026-12-03"
+      },
+      "id": "openalex",
+      "metadata": {
+        "licence": "CC0-1.0",
+        "licence_url": "https://help.openalex.org/data/licenses/",
+        "rights_tier": "metadata",
+        "verification_note": "Verified 2026-12-03 via docs/academic-datasets.md section 2.3. Re-fetch on 2026-12-04 failed (host not resolvable).",
+        "verification_status": "VERIFIED_2026-12-03_REFETCH_BLOCKED_2026-12-04",
+        "verified_on": "2026-12-03"
+      },
+      "name": "OpenAlex",
+      "terms_url": "https://help.openalex.org/data/works/attributes/",
+      "work_level_licence_field": "primary_location.license"
+    },
+    {
+      "abstracts": {
+        "rights_tier": "abstract_text",
+        "statement": "Authors or publishers retain copyright; ERIC cannot grant permission to use indexed works under copyright protection; use beyond fair use needs the copyright owner's permission. U.S.-government-authored works may be public domain; contractor works are not automatically. abstractor 'As Provided' marks publisher or author text (98.5% of 200 sampled, measured 2026-12-03).",
+        "verification_note": "ERIC copyright page fetched 2026-12-04.",
+        "verification_status": "VERIFIED",
+        "verified_on": "2026-12-04"
+      },
+      "id": "eric",
+      "metadata": {
+        "licence": "none_found_described_as_freely_available",
+        "licence_url": "https://eric.ed.gov/?faq",
+        "rights_tier": "metadata",
+        "verification_note": "ERIC FAQ fetched 2026-12-04: metadata is 'freely available' and made available to the public and third parties. No formal open licence was found; absence of a licence is not proven.",
+        "verification_status": "VERIFIED_DESCRIPTION_LICENCE_UNVERIFIED",
+        "verified_on": "2026-12-04"
+      },
+      "name": "ERIC (Education Resources Information Center)",
+      "terms_url": "https://eric.ed.gov/?copyright"
+    }
+  ],
+  "takedown": {
+    "acknowledge_within_working_days": 5,
+    "decide_within_working_days": 15,
+    "issue_labels": ["takedown", "privacy", "correction"],
+    "issue_tracker_url": "https://github.com/powermath801722/NLPFinalExam/issues",
+    "issues_enabled": "UNVERIFIED",
+    "list_file": "data/metadata/takedowns.json",
+    "note": "Team targets to be agreed. Hide text first, investigate second. Git history is not erased by removal; history rewrite is the project lead's decision."
+  },
+  "verification_date": "2026-12-04"
+}

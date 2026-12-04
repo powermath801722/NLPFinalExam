@@ -50,3 +50,17 @@ flowchart LR
 - Generative AI models are AI_SYSTEM entities flagged by `entity_kinds.json`.
 - Universities and institutions are ORG with a rule-based subtype.
 - PERSON is counted only, never listed, because of ADR-0005 and CLAUDE.md §7.
+
+## Handoff received: Ethics (Phase 1 licensing)
+
+Files: `docs/data-licensing.md`, `data/metadata/licences.json`, `docs/privacy.md`, `reports/ethics-review.md`. JSON parse check: ok.
+
+**Decision (Atlas), provisional and reversible:** adopt Ethics' rights-tiered policy as the working default.
+- Abstracts are split into `data/raw/abstracts-*.json`. The snapshot keeps metadata only.
+- `open` abstracts (CC0, CC BY or public domain) may be shown in full. `restricted` abstracts appear on the site only as excerpts of 100 words or fewer, with attribution and a link.
+- No download contains abstract text.
+- The abstracts file stays **git-ignored**. Committing it to the public repo is a bulk redistribution, so only the project lead can make that call.
+
+This decision is listed in `reports/lead-decisions.md`. Curator has been told about the schema changes (`license`, `abstract_rights_tier`, `abstract_word_count`, no author ids).
+
+Network note from Ethics: `help.openalex.org` and some legal sites did not resolve for it on 2026-12-04. The OpenAlex CC0 facts rest on the 2026-12-03 verification in `docs/academic-datasets.md`.
