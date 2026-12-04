@@ -371,3 +371,18 @@ ADR-0006 also records:
   - a LICENSE choice (item 2);
   - the jsDelivr privacy URL is UNVERIFIED (host not allowed this session).
 - Routed for Phase 11: privacy-page wording and host-policy links (Interface); manifest `dirty_worktree` disclosure and stale `licences.json` (Curator, Phase 11).
+
+### Handoff: Interface (real-data fixes), received 2026-12-04
+- Of the 12 `--real` failures, 10 were fixture-specific assertions. These now read their expected values from the data, with nothing typed in and no checks weakened (Atlas reviewed the changes).
+- 2 were genuine bugs in the gaps view, now fixed:
+  - the view assumed three-axis cells, but the build exports two grids with an "all" sentinel;
+  - `row_unclassified` keys were decoded wrongly.
+- The Tab-order failure was a test artefact: focus continues inside main after the skip link. The test now also asserts that the nav comes before main.
+- Attribution strings now come from `resources.json`, and the hard-coded strings were removed. autoResize is wired, and explicit chart titles are passed.
+- Atlas re-run:
+  - `test_site_smoke.mjs` gives **119/119**, and `--real` gives **119/119**;
+  - charts give 543/543 (reported).
+  - Interface's scratch check with the CSP header injected: 0 CSP violations or console errors on 19 routes at both widths.
+- Explorer time to first render on real data is 140 ms median (local), or 519 ms at 4x CPU throttle.
+- Routed to Architect: the `gap_matrix` schema description.
+- Open: the Pyodide worker test against the app, axe-core, and a screen-reader pass. Quality is running Phase 9.

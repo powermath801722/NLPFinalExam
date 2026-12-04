@@ -13,7 +13,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Collection, Mapping, Sequence
 
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
@@ -132,18 +132,60 @@ def full_display(text: str, n_sentences: int) -> Display:
     return Display(text, False, [Segment(0, len(text), 0)], frozenset(range(n_sentences)))
 
 
+WINDOW_WORDS = 25
+
+
+def norm_words(text: str) -> list[str]:
+    """Lower-cased, whitespace-collapsed words (the normalisation of ``tests/integration/test_licensing.py``)."""
+    return re.sub(r"\s+", " ", text.lower()).strip().split(" ")
+
+
+def shingles(text: str, n: int = WINDOW_WORDS) -> set[str]:
+    """All runs of ``n`` consecutive normalised words of ``text``."""
+    w = norm_words(text)
+    return {" ".join(w[i:i + n]) for i in range(max(len(w) - n + 1, 0))}
+
+
+def has_shared_run(text: str, shared: Collection[str], n: int = WINDOW_WORDS) -> bool:
+    if not shared:
+        return False
+    w = norm_words(text)
+    return any(" ".join(w[i:i + n]) in shared for i in range(max(len(w) - n + 1, 0)))
+
+
+def shared_runs(abstracts: Mapping[str, str], n: int = WINDOW_WORDS) -> frozenset[str]:
+    """``n``-word runs that occur in at least two different abstracts (order-independent)."""
+    seen: dict[str, str] = {}
+    shared: set[str] = set()
+    for rid in sorted(abstracts):
+        for sh in shingles(abstracts[rid], n):
+            other = seen.setdefault(sh, rid)
+            if other != rid:
+                shared.add(sh)
+    return frozenset(shared)
+
+
 def build_excerpt(text: str, sentences: Sequence[Sequence[int]], priority: Sequence[int],
-                  budget: int = RESTRICTED_WORD_BUDGET) -> Display:
+                  budget: int = RESTRICTED_WORD_BUDGET, *, shared: Collection[str] = frozenset(),
+                  forced: Collection[int] = ()) -> Display:
     """Whole-sentence excerpt of at most ``budget`` whitespace-delimited words.
 
     ``priority[i]`` is the rank of sentence ``i`` (lower is chosen first; ties by position).
-    Chosen sentences are shown in original order, joined by `` … `` where sentences were
-    skipped and ended by a trailing ``…`` if the abstract continues. The ellipses count as
-    words. If no whole sentence fits, the first-ranked sentence is truncated at a word boundary.
+    ``forced`` sentences are chosen first (their rank is -1) when they fit the budget. Chosen
+    sentences are shown in original order, joined by `` ... `` where sentences were skipped and
+    ended by a trailing ellipsis if the abstract continues; ellipses count as words. If no
+    whole sentence fits, the first-ranked sentence is truncated at a word boundary.
+
+    ``shared`` holds 25-word runs that also occur in another restricted abstract. The excerpt
+    never shows such a run: sentences containing one (alone or across two adjacent chosen
+    sentences) are banned and others are chosen instead. The rule depends only on the text, so
+    it is symmetric between the records that share a run.
     """
     n = len(sentences)
-    order = sorted(range(n), key=lambda i: (priority[i], i))
+    pr = [-1 if i in set(forced) else priority[i] for i in range(n)]
+    order = sorted(range(n), key=lambda i: (pr[i], i))
     words = [len(text[s:e].split()) for s, e in sentences]
+    banned = {i for i, (s, e) in enumerate(sentences) if has_shared_run(text[s:e], shared)}
 
     def cost(chosen: set[int]) -> int:
         idx = sorted(chosen)
@@ -152,12 +194,25 @@ def build_excerpt(text: str, sentences: Sequence[Sequence[int]], priority: Seque
         trailing = 1 if idx and idx[-1] != n - 1 else 0
         return c + gaps + trailing
 
-    chosen: set[int] = set()
-    for i in order:
-        if words[i] == 0:
-            continue
-        if cost(chosen | {i}) <= budget:
-            chosen.add(i)
+    def select() -> set[int]:
+        chosen: set[int] = set()
+        for i in order:
+            if i not in banned and words[i] > 0 and cost(chosen | {i}) <= budget:
+                chosen.add(i)
+        return chosen
+
+    while True:
+        chosen = select()
+        bad = None
+        if shared:
+            idx = sorted(chosen)
+            for a, b in zip(idx, idx[1:]):
+                if b == a + 1 and has_shared_run(text[sentences[a][0]:sentences[b][1]], shared):
+                    bad = max((a, b), key=lambda i: (pr[i], i))
+                    break
+        if bad is None:
+            break
+        banned.add(bad)
     segments: list[Segment] = []
     parts: list[str] = []
     pos = 0
@@ -166,25 +221,27 @@ def build_excerpt(text: str, sentences: Sequence[Sequence[int]], priority: Seque
         idx = sorted(chosen)
         for k, i in enumerate(idx):
             s, e = sentences[i]
-            if k == 0 and i != 0:
-                parts.append("…")
-                pos += len("… ")
-            elif k > 0 and idx[k - 1] != i - 1:
-                parts.append("…")
-                pos += len("… ")
+            if (k == 0 and i != 0) or (k > 0 and idx[k - 1] != i - 1):
+                parts.append("\u2026")
+                pos += 2
             segments.append(Segment(s, e, pos))
             parts.append(text[s:e])
             pos += (e - s) + 1
             kept.add(i)
         if idx[-1] != n - 1:
-            parts.append("…")
+            parts.append("\u2026")
         shown = " ".join(parts)
     else:
-        first = order[0]
-        s, e = sentences[first]
-        toks = list(re.finditer(r"\S+", text[s:e]))[: budget - 1]
-        cut_end = s + toks[-1].end()
+        usable = [i for i in order if words[i] > 0] or order
+        s, e = sentences[usable[0]]
+        limit = budget - 1
+        while True:
+            toks = list(re.finditer(r"\S+", text[s:e]))[:limit]
+            cut_end = s + toks[-1].end()
+            if not has_shared_run(text[s:cut_end], shared) or limit <= 1:
+                break
+            limit = min(limit - 1, WINDOW_WORDS - 1)
         segments.append(Segment(s, cut_end, 0))
-        shown = text[s:cut_end] + " …"
+        shown = text[s:cut_end] + " \u2026"
     assert len(shown.split()) <= budget, "excerpt exceeds the display budget"
     return Display(shown, True, segments, frozenset(kept))

@@ -1,0 +1,17 @@
+{
+  "schema": "eduintel/takedowns",
+  "schema_version": "1.0.0",
+  "documentation": {
+    "purpose": "Records that a rights holder or author has asked EDUINTEL to remove. The build (pipeline.build) reads this file, drops every listed record id from the analysed corpus and from every file in site/data (index, shards, aggregates, graph, gaps and so on), and counts the removals in flow.json (screening.excluded.takedown_requested) and in build_info.json (the takedown_filter duration entry, field n).",
+    "how_to_add": "Append an entry to `entries`, run `python -m pipeline.build`, and deploy through the normal process. Do not edit the snapshot. Entries are never deleted, so a removed record stays removed after a snapshot refresh.",
+    "entry_fields": {
+      "record_id": "required: a snapshot id, W... (OpenAlex) or ERIC:ED.../ERIC:EJ...",
+      "requested_on": "required: ISO date the request was received",
+      "basis": "optional: short category such as copyright, author_request or privacy (no personal details)",
+      "note": "optional: internal note without personal data"
+    },
+    "unknown_ids": "An id that is not in the snapshot is ignored and reported only as a count in the build log.",
+    "policy": "docs/data-licensing.md and docs/privacy.md; decisions on requests are the project lead's."
+  },
+  "entries": []
+}

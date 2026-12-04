@@ -284,6 +284,7 @@ for (const { w, h } of WIDTHS) {
     for (const c of mine) assert.ok(t.includes(c.name), `category ${c.id} listed`);
     assert.ok(t.includes("Evidence profile")); assert.ok(t.includes("Example records"));
     const intro = t.match(/A view over these categories: ([^\n]*)/)?.[1] ?? "";
+    assert.ok(intro.length > 20, "section intro lists its categories");
     for (const c of tx.categories.filter((x) => x.view !== "learning_outcomes_observatory")) assert.ok(!intro.includes(c.name), `category ${c.id} (another section) is not in this section's list`);
   });
 

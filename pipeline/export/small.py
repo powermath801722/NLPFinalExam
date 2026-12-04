@@ -76,13 +76,15 @@ def taxonomy_data() -> dict[str, Any]:
 
 
 def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_ok: int,
-              records_by_source: Mapping[str, Sequence[Mapping[str, Any]]], fc: Mapping[str, Any]) -> dict[str, Any]:
+              records_by_source: Mapping[str, Sequence[Mapping[str, Any]]], fc: Mapping[str, Any],
+              n_takedowns: int = 0) -> dict[str, Any]:
     """flow.json: Curator's counts (flow_counts.json) plus the labelled build-time screening stage."""
     fl = load_spec("flow_labels")
     labels_all = fl["flow_json_labels"]["labels"]
     bt = {KEY_NO_AI: len(screen.excluded[KEY_NO_AI]), KEY_PASSING: len(screen.excluded[KEY_PASSING])}
     excluded = dict(fc["excluded_by_reason"])
     excluded.update(bt)
+    excluded["takedown_requested"] = n_takedowns
     screened = fc["screened"]
     if screened - sum(excluded.values()) != n_in_map:
         raise BuildError(f"flow arithmetic: screened {screened} - excluded {sum(excluded.values())} != in map {n_in_map}")
@@ -97,6 +99,7 @@ def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_o
     removed = {k: rb[k] for k in ("duplicates_doi", "duplicates_title", "duplicates_total", "no_abstract", "retracted")}
     labels = {k: labels_all[k] for k in list(removed) + list(excluded) + ["borderline_flagged"]
               if k in labels_all}
+    labels["takedown_requested"] = "Removed on a takedown request (build-time)"
     labels[KEY_NO_AI] = labels_all.get(KEY_NO_AI, "No AI term in the title or abstract") + " (build-time screening of ERIC records)"
     labels[KEY_PASSING] = labels_all.get(KEY_PASSING, "AI mentioned only in passing") + " (build-time screening of ERIC records)"
     checks = [
@@ -254,12 +257,31 @@ def _fold(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
+_AFFILIATION = re.compile(r"universit|universid|institut|department|\bdept\b|faculty|school of|laborator|hospital|"
+                          r"ministry|\binc\b|\bltd\b|@|https?:|www\.", re.IGNORECASE)
+
+
+def is_person_name_like(display: str) -> bool:
+    """False for source-metadata author strings that are addresses or affiliations, not names.
+
+    Data minimisation (Ethics finding 6): a string with a digit (street numbers, postcodes) or an
+    affiliation keyword or e-mail/URL marker is not indexed. Deterministic; the rejected strings
+    are never logged, only their count.
+    """
+    return not (re.search(r"\d", display) or _AFFILIATION.search(display))
+
+
+def count_non_names(records: Sequence[Mapping[str, Any]]) -> int:
+    """Number of distinct author strings the author index leaves out."""
+    return len({a for r in records for a in (r.get("authors") or [])[:20] if _fold(a) and not is_person_name_like(a)})
+
+
 def author_index_data(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     idx: dict[str, tuple[str, set[str]]] = {}
     for r in records:
         for a in (r.get("authors") or [])[:20]:
             k = _fold(a)
-            if not k:
+            if not k or not is_person_name_like(a):
                 continue
             disp, ids = idx.setdefault(k, (a, set()))
             ids.add(r["record_id"])

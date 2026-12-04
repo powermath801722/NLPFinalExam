@@ -16,6 +16,8 @@ from typing import Any, Callable, Mapping, Sequence
 
 from nlp.advanced.gaps import future_work_named_designs, gap_design_group
 from nlp.classification.common import load_spec
+from typing import Collection
+
 from pipeline.export.common import (Display, RESTRICTED_WORD_BUDGET, build_excerpt, full_display)
 
 LICENCE_LABELS = {"cc-by": "CC BY", "cc0": "CC0", "public-domain": "Public domain"}
@@ -60,8 +62,30 @@ def attribution(rec: Mapping[str, Any], tier: str, lic: Mapping[str, Any]) -> st
             f"see the source for terms. {ack}")
 
 
-def make_display(b: Mapping[str, Any]) -> Display | None:
-    """Display policy for one record: full text (open tier), excerpt (restricted tier) or None."""
+MAX_TITLE_OFFSET_CHARS = 60
+
+
+def title_sentences(rec: Mapping[str, Any], sentences: Sequence[Sequence[int]]) -> list[int]:
+    """Sentences covering the record's own title when the abstract opens with it (else empty).
+
+    The title is shown with every record anyway, so including that opening text in the excerpt
+    adds no exposure; it still counts toward the 100-word budget.
+    """
+    title = (rec.get("title") or "").split()
+    abstract = rec.get("abstract") or ""
+    if not title:
+        return []
+    m = re.search(r"\s+".join(re.escape(w) for w in title), abstract, re.IGNORECASE)
+    if m is None or m.start() > MAX_TITLE_OFFSET_CHARS:
+        return []
+    return [i for i, (s, e) in enumerate(sentences) if s < m.end() and e > m.start()]
+
+
+def make_display(b: Mapping[str, Any], shared: Collection[str] = frozenset(), title_rule: bool = True) -> Display | None:
+    """Display policy for one record: full text (open tier), excerpt (restricted tier) or None.
+
+    ``shared``: 25-word runs that occur in more than one restricted abstract; an excerpt never shows one.
+    """
     rec, out, td = b["rec"], b["out"], b["td"]
     if td is None:
         return None
@@ -75,7 +99,8 @@ def make_display(b: Mapping[str, Any]) -> Display | None:
     for i in range(len(sents)):
         role = claims[i]["role"] if i < len(claims) else "background"
         prio.append(0 if i in design_sents else PRIORITY.get(role, 7))
-    return build_excerpt(rec["abstract"], sents, prio, RESTRICTED_WORD_BUDGET)
+    return build_excerpt(rec["abstract"], sents, prio, RESTRICTED_WORD_BUDGET, shared=shared,
+                         forced=title_sentences(rec, sents) if title_rule else ())
 
 
 def _n_sample(b: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -89,11 +114,12 @@ def _n_sample(b: Mapping[str, Any]) -> dict[str, Any] | None:
 
 
 def build_record_view(b: Mapping[str, Any], lic: Mapping[str, Any], gap_spec: Mapping[str, Any],
-                      pops_named: Callable[[str], list[str]]) -> dict[str, Any]:
+                      pops_named: Callable[[str], list[str]],
+                      shared: Collection[str] = frozenset()) -> dict[str, Any]:
     """Everything exported for one record: index row parts, shard record, analysis row."""
     rec, out, td, tax, des = b["rec"], b["out"], b["td"], b["tax"], b["design"]
     claims, pops, nl = b["claims"], b["pops"], b["nltk"]
-    disp = make_display(b)
+    disp = make_display(b, shared)
     tier = rec.get("abstract_rights_tier") or "restricted"
     rid = rec["record_id"]
 
@@ -195,9 +221,11 @@ def build_record_view(b: Mapping[str, Any], lic: Mapping[str, Any], gap_spec: Ma
     if disp:
         abstract_display = {"text": disp.text, "is_excerpt": disp.is_excerpt, "rights_tier": tier,
                             "attribution": attribution(rec, tier, lic), "source_url": source_url(rec)}
-    n_authors = len(rec.get("authors") or [])
+    from pipeline.export.small import is_person_name_like
+    authors = [a for a in (rec.get("authors") or []) if is_person_name_like(a)]
+    n_authors = len(authors)
     shard_rec = {
-        "record_id": rid, "doi": rec.get("doi"), "authors": list(rec.get("authors") or [])[:20],
+        "record_id": rid, "doi": rec.get("doi"), "authors": authors[:20],
         "authors_truncated": n_authors > 20,
         "source_records": [{"source": rec["source"], "source_id": rec["source_id"], "url": source_url(rec),
                             "query_id": rec["query_id"], "retrieved_at": rec["retrieved_at"]}],

@@ -131,7 +131,15 @@ Not a `site/data` file: `live_result.schema.json` is the worker result (ADR-0002
   * VADER: an exploratory caveat;
   * topics: "exploratory".
 * **Versioning.**
-  * Each schema states its current version in `x-eduintel.schema_version` and fixes the major in `schema_version`. On 2026-12-04 all are 1.0.0 except `nltk_stats`, `evaluation`, `live_result`, `spacy_stats` and `entity_patterns` at 1.1.0 (ADR-0006 §9). In `spacy_stats`, `person` and `institution_subtypes` (including `other_org`) are counts only, and a displaCy sample may have `record_id: null` only when `synthetic: true`. In `entity_patterns`, `gates` (surface form → context key) requires `gate_contexts` (key → regex).
+  * Each schema states its current version in `x-eduintel.schema_version` and fixes the major in `schema_version`. On 2026-12-04, after the Phase 10 amendment, the following are at 1.1.0 (ADR-0006 §9):
+    * `nltk_stats`, `evaluation`, `live_result`, `spacy_stats` and `entity_patterns`;
+    * `build_info` (nested `nltk_data[].path`);
+    * `records_index`, `records_shard`, `evidence_profile`, `conflicts` and `taxonomy` (direction `unclear`);
+    * `gap_matrix` (per-cell `grid`, documented `"all"` sentinel);
+    * `flow` (optional `screening.stages`);
+    * `future_work` (`named_by_authors`, `named_cues`).
+
+    The rest are 1.0.0. In `spacy_stats`, `person` and `institution_subtypes` (including `other_org`) are counts only, and a displaCy sample may have `record_id: null` only when `synthetic: true`. In `entity_patterns`, `gates` (surface form → context key) requires `gate_contexts` (key → regex).
   * An optional field, or a tuple column appended at the end, is a minor bump. A rename, removal, reorder or type change is a major bump; all consumers are updated in the same change and announced in a handoff.
 * **Provenance labels.** `provenance.generated_by` drives the panel label (CLAUDE.md §6): `NLTK`, `spaCy`, both (shown as "NLTK + spaCy"), `rule-based classifier`, `scikit-learn`, `source metadata`, `curated specification`, `benchmark scoring`. Live results are labelled "computed in your browser".
 

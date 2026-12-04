@@ -28,7 +28,7 @@ BUDGET = 100
 def _abstracts() -> dict[str, str]:
     files = sorted((ROOT / "data" / "raw").glob("abstracts-*.json"))
     if not files:
-        return {}
+        pytest.skip("abstracts file absent (git-ignored)")
     d = json.loads(files[-1].read_text(encoding="utf-8"))["abstracts"]
     return {k: v["abstract"] for k, v in d.items() if v.get("abstract")}
 
@@ -46,6 +46,13 @@ def _strings(node: Any) -> Iterator[str]:
     elif isinstance(node, list):
         for v in node:
             yield from _strings(v)
+
+
+def _restricted_excerpts() -> tuple[dict[str, str], set[str]]:
+    excerpt = {rec["record_id"]: rec["abstract_display"]["text"] for rec in _shards()
+               if rec["abstract_display"] and rec["abstract_display"]["rights_tier"] == "restricted"}
+    assert excerpt
+    return excerpt, set(excerpt)
 
 
 def _shards() -> list[dict[str, Any]]:
@@ -88,38 +95,77 @@ def test_no_25_word_run_of_a_restricted_abstract_outside_its_excerpt() -> None:
     abstracts = _abstracts()
     if not abstracts:
         pytest.skip("abstracts file absent")
-    excerpt: dict[str, str] = {}
-    restricted: set[str] = set()
-    open_texts: set[str] = set()
-    for rec in _shards():
-        ad = rec["abstract_display"]
-        if ad and ad["rights_tier"] == "open":
-            open_texts.add(ad["text"])  # a different work with the same wording carries its own open licence
-        if ad and ad["rights_tier"] == "restricted":
-            restricted.add(rec["record_id"])
-            excerpt[rec["record_id"]] = ad["text"]
-    shingles: dict[int, str] = {}
-    for rid in restricted:
+    """Deterministic: sorted iteration, a SET of record ids per run, no hashing of runs.
+
+    A run is flagged when it lies outside the excerpt of EVERY restricted record whose
+    abstract contains it. No exemption for open-tier text, record titles or any string.
+    """
+    abstracts = _abstracts()
+    excerpt, restricted = _restricted_excerpts()
+    shingles: dict[str, set[str]] = {}
+    for rid in sorted(restricted):
         w = _norm(abstracts[rid])
         for i in range(0, max(len(w) - WINDOW + 1, 0)):
-            shingles[hash(" ".join(w[i:i + WINDOW]))] = rid
+            shingles.setdefault(" ".join(w[i:i + WINDOW]), set()).add(rid)
     assert shingles
+    excerpt_norm = {rid: " ".join(_norm(t)) for rid, t in excerpt.items()}
     offenders: list[str] = []
     for path in sorted(DATA.rglob("*.json")):
         doc = json.loads(path.read_text(encoding="utf-8"))
         for s in _strings(doc):
-            if len(s) < 120 or s in open_texts:
-                continue
             w = _norm(s)
             for i in range(0, max(len(w) - WINDOW + 1, 0)):
-                rid = shingles.get(hash(" ".join(w[i:i + WINDOW])))
-                if rid is None:
-                    continue
-                shown = excerpt[rid]
-                if " ".join(w[i:i + WINDOW]) not in " ".join(_norm(shown)):
-                    offenders.append(f"{path.relative_to(DATA)}: {rid}")
+                run = " ".join(w[i:i + WINDOW])
+                rids = shingles.get(run)
+                if rids and not any(run in excerpt_norm[r] for r in sorted(rids)):
+                    offenders.append(f"{path.relative_to(DATA)}: {sorted(rids)}")
                     break
     assert not offenders, offenders[:10]
+
+
+def test_runs_shared_by_several_restricted_abstracts_are_never_shown() -> None:
+    """Order-independent export rule: a 25-word run found in two or more restricted abstracts is shown nowhere."""
+    abstracts = _abstracts()
+    excerpt, restricted = _restricted_excerpts()
+    owners: dict[str, set[str]] = {}
+    for rid in sorted(restricted):
+        w = _norm(abstracts[rid])
+        for i in range(0, max(len(w) - WINDOW + 1, 0)):
+            owners.setdefault(" ".join(w[i:i + WINDOW]), set()).add(rid)
+    shared = {run for run, rids in owners.items() if len(rids) > 1}
+    offenders: list[str] = []
+    for path in sorted(DATA.rglob("*.json")):
+        for s in _strings(json.loads(path.read_text(encoding="utf-8"))):
+            w = _norm(s)
+            if any(" ".join(w[i:i + WINDOW]) in shared for i in range(max(len(w) - WINDOW + 1, 0))):
+                offenders.append(str(path.relative_to(DATA)))
+    assert not offenders, sorted(set(offenders))[:10]
+
+
+def test_cumulative_restricted_text_per_record_stays_within_the_budget() -> None:
+    """Across ALL files and all occurrences, at most 100 distinct words of a restricted abstract appear.
+
+    Words of the abstract covered by any 8-word run that occurs in any string under site/data are
+    counted once each (Ethics finding 4). A restricted abstract run shared with another record's
+    text counts toward both.
+    """
+    abstracts = _abstracts()
+    _, restricted = _restricted_excerpts()
+    window = 8
+    runs: dict[str, list[tuple[str, int]]] = {}
+    for rid in sorted(restricted):
+        w = _norm(abstracts[rid])
+        for i in range(0, max(len(w) - window + 1, 0)):
+            runs.setdefault(" ".join(w[i:i + window]), []).append((rid, i))
+    covered: dict[str, set[int]] = {rid: set() for rid in restricted}
+    for path in sorted(DATA.rglob("*.json")):
+        for s in _strings(json.loads(path.read_text(encoding="utf-8"))):
+            w = _norm(s)
+            for i in range(max(len(w) - window + 1, 0)):
+                for rid, pos in runs.get(" ".join(w[i:i + window]), ()):
+                    covered[rid].update(range(pos, pos + window))
+    over = {rid: len(c) for rid, c in sorted(covered.items()) if len(c) > BUDGET}
+    assert not over, f"{len(over)} restricted records have more than {BUDGET} distinct words shown, e.g. {list(over.items())[:5]}"
 
 
 def test_no_abstract_field_names() -> None:

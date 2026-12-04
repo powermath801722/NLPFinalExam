@@ -50,6 +50,7 @@ class BuildConfig:
     site: Path | None = None
     predictions_dir: Path | None = None
     gold_dir: Path | None = None
+    takedowns: Path | None = None
     check_manifest: bool = True
     check_pins: bool = True
     n_process: int = 2
@@ -60,6 +61,7 @@ class BuildConfig:
         r = self.root
         self.snapshot = self.snapshot or self._latest_snapshot()
         self.flow_counts = self.flow_counts or r / "data" / "metadata" / "flow_counts.json"
+        self.takedowns = self.takedowns or r / "data" / "metadata" / "takedowns.json"
         self.site = self.site or r / "site"
         self.predictions_dir = self.predictions_dir or r / "build" / "predictions"
         self.gold_dir = self.gold_dir or r / "data" / "annotations" / "benchmark"
@@ -162,6 +164,23 @@ def _context() -> str:
     return c if c in ("production", "deploy-preview", "branch-deploy", "dev") else "local"
 
 
+def load_takedown_ids(path: Path) -> set[str]:
+    """Record ids listed in ``data/metadata/takedowns.json`` (fails loudly if the file is malformed)."""
+    if not path.is_file():
+        raise BuildError(f"takedowns file missing: {path}")
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    if doc.get("schema") != "eduintel/takedowns" or not isinstance(doc.get("entries"), list):
+        raise BuildError(f"{path}: expected {{'schema': 'eduintel/takedowns', 'entries': [...]}}")
+    ids: set[str] = set()
+    rx = re.compile(r"^(W[0-9]+|ERIC:E[DJ][0-9]+)$")
+    for i, e in enumerate(doc["entries"]):
+        rid = e.get("record_id") if isinstance(e, dict) else None
+        if not isinstance(rid, str) or not rx.match(rid) or not e.get("requested_on"):
+            raise BuildError(f"{path}: entry {i} needs a valid record_id and requested_on")
+        ids.add(rid)
+    return ids
+
+
 def run(cfg: BuildConfig) -> dict[str, Any]:
     """Run the whole build; returns a summary dict (counts, timings, sizes) for reports and tests."""
     cfg.resolve()
@@ -206,8 +225,12 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
             raise BuildError("a snapshot record has no abstract text (the snapshot guarantees one)")
         recs_all = sorted(recs_all, key=lambda r: r["record_id"])
         screen = screening.screen_records(recs_all)
-        recs = screen.kept
+        td_ids = load_takedown_ids(cfg.takedowns)
+        in_snapshot = {r["record_id"] for r in recs_all}
+        recs = [r for r in screen.kept if r["record_id"] not in td_ids]
+        n_takedowns = len(screen.kept) - len(recs)
         st.n = len(recs)
+        log(f"takedowns: {len(td_ids)} listed, {n_takedowns} applied, {len(td_ids - in_snapshot)} not in this snapshot")
         log(f"{len(recs_all)} snapshot records, {sum(len(v) for v in screen.excluded.values())} excluded by build-time "
             f"screening, {len(recs)} analysed")
     if not recs:
@@ -216,6 +239,7 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
     nlp = spacy_layer.get_nlp()
     with Stage(cfg, "analyze_spacy_nltk_classify", len(recs)):
         bundles, sub = analysis.analyze_corpus(recs, nlp, n_process=cfg.n_process)
+    cfg.timings.append(("takedown_filter", 0.0, n_takedowns))
     cfg.timings.append(("analysis_spacy", round(sub["spacy"], 3), len(recs)))
     cfg.timings.append(("analysis_classify_nltk_record", round(sub["classify_and_nltk"], 3), len(recs)))
 
@@ -225,7 +249,20 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
     detector = PopulationDetector(gap_spec)
 
     with Stage(cfg, "record_views", len(bundles)):
-        views = [build_record_view(b, lic, gap_spec, detector.named_in_sentence) for b in bundles]
+        from pipeline.export.common import shared_runs
+        from pipeline.export.records import make_display
+        restricted_abs = {b["rec"]["record_id"]: b["rec"]["abstract"] for b in bundles
+                          if b["rec"].get("abstract_rights_tier") != "open"}
+        shared = shared_runs(restricted_abs)
+        views = [build_record_view(b, lic, gap_spec, detector.named_in_sentence, shared) for b in bundles]
+        # how many excerpts the cross-record rule and the title rule changed (against the same selector without `shared`)
+        pairs = [(b, v) for b, v in zip(bundles, views)
+                 if b["rec"].get("abstract_rights_tier") != "open" and v["display"] is not None]
+        n_changed = sum(1 for b, v in pairs if make_display(b, frozenset(), False).text != v["display"].text)
+        n_title = sum(1 for b, v in pairs if make_display(b, frozenset(), False).text != make_display(b, frozenset(), True).text)
+        n_shared = sum(1 for b, v in pairs if make_display(b, frozenset(), True).text != v["display"].text)
+        log(f"{len(shared)} 25-word runs occur in more than one restricted abstract; excerpts changed by the rules: "
+            f"{n_changed} in total ({n_shared} by the cross-record rule, {n_title} by the title rule, of {len(pairs)})")
         rows = [{**v["row"], "source": v["meta"]["source"], "type": v["meta"].get("type") or "article"} for v in views]
         displays = {v["meta"]["record_id"]: v["display"] for v in views}
         restricted = {v["row"]["id"]: v["row"]["restricted"] for v in views}
@@ -306,7 +343,7 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
             w("records_shard", s, ["NLTK", "spaCy", "rule-based classifier", "source metadata"],
               data_dir / "records" / f"shard-{n:03d}.json")
         flow = small.flow_data(screen, len(rows), n_classified, n_design, by_source,
-                               json.loads(cfg.flow_counts.read_text(encoding="utf-8")))
+                               json.loads(cfg.flow_counts.read_text(encoding="utf-8")), n_takedowns)
         w("flow", flow, ["source metadata", "curated specification", "rule-based classifier"])
         w("taxonomy", small.taxonomy_data(), ["curated specification"])
         w("aggregates", small.aggregates_data(rows, {}), ["rule-based classifier", "spaCy"])
@@ -317,6 +354,7 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
         w("resources", small.resources_data(), ["curated specification"])
         w("retracted", small.retracted_data(), ["source metadata"])
         w("institutions", small.institutions_data(recs), ["source metadata"])
+        log(f"author index: {small.count_non_names(recs)} author strings left out (address or affiliation, not a name)")
         w("author_index", small.author_index_data(recs), ["source metadata"])
         w("evaluation", evaluation, ["benchmark scoring"])
         w("tfidf", tfidf, ["scikit-learn"])
@@ -368,7 +406,7 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
             "displacy_dropped": disp_dropped, "eval_examples_dropped": eval_dropped, "eval_source": eval_source, "benchmark_missing": missing, "n_frozen": len(ids),
             "n_conflict_groups": len(conflicts["groups"]), "n_flagged": sum(1 for c in gaps["cells"] if c["signal"] in
                                                                              ("low_count_vs_expected", "zero_count_vs_expected")),
-            "topic_k": topics["k"], "n_shards": len(shards)}
+            "topic_k": topics["k"], "excerpts_changed_by_rules": n_changed, "excerpts_changed_shared": n_shared, "excerpts_changed_title": n_title, "shared_runs": len(shared), "n_shards": len(shards)}
 
 
 def main(argv: Sequence[str] | None = None) -> int:

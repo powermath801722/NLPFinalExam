@@ -1,6 +1,6 @@
 # NLTK layer: functions, outputs, limitations and build/browser parity
 
-**Owner:** Lex (`nltk-expert`). **Date:** 2026-12-04. **Code:** `nlp/nltk_core.py` (core 1.0.0), `nlp/nltk_layer.py` (layer 1.0.0), `nlp/lexicons/*.json`, `scripts/nltk_data/provision.py`, `nlp/nltk_data/`.
+**Owner:** Lex (`nltk-expert`). **Date:** 2026-12-04 (updated after the Phase 10 Lex↔Syntax cross-review, `reports/review-nltk-spacy.md`). **Code:** `nlp/nltk_core.py` (core 1.0.0), `nlp/nltk_layer.py` (layer 1.0.0), `nlp/lexicons/*.json`, `scripts/nltk_data/provision.py`, `nlp/nltk_data/`.
 
 ## 1. Question this document answers
 
@@ -22,9 +22,10 @@ Pipeline copies `nlp/nltk_core.py` to `site/py/nltk_core.py` unchanged (ADR-0004
 | Function | Parameters | Output |
 |---|---|---|
 | `configure_nltk_data(data_dir)` | directory in NLTK layout, or `None` | Restricts all lookups to that directory and clears cached resources. Auto-called with `<module dir>/nltk_data` if it exists. |
+| `fold_chars(text)` | any string | One-for-one fold of Unicode dashes/minus to `-` and curly quotes/primes to straight quotes. Length and therefore every offset is unchanged. Applied inside tokenisation, `sentence_tone` and cue alignment, so un-normalised corpus text (spaCy offsets index the raw abstract) is read exactly like the normalised browser text: `didn’t` keeps its `n't` negation cue. Added in Phase 10 (regression test). |
 | `normalize_text(text)` | raw string | NFKC; soft hyphens removed; Unicode dashes and minus to `-`; curly quotes to straight; whitespace collapsed; trailing `©`/`(c)`/`copyright` + year or "the author(s)" removed. No words removed. |
 | `split_sentences(text)` | string | `[(start, end), ...]`. NLTK Punkt (English `punkt_tab`) plus extra abbreviation types `al, approx, cf, e.g, eq, etc, fig, i.e, vs`. Browser and build fallback only: spaCy owns corpus sentences (ADR-0002). |
-| `tokenize(text, sentences=None)` | string, optional offsets | `word_tokenize(sentence, preserve_line=True)` per sentence. Case and punctuation are kept, and `didn't` becomes `did` + `n't`. |
+| `tokenize(text, sentences=None)` | string, optional offsets | `word_tokenize(fold_chars(sentence), preserve_line=True)` per sentence. Case and punctuation are kept, and `didn't` becomes `did` + `n't`. |
 | `word_tokens(tokens)` | tokens | lower-cased tokens containing a letter or digit (the denominator for per-1,000 rates and lexical diversity) |
 | `content_tokens(tokens, exclude_query_terms=False)` | tokens | Lower-cased alphabetic (hyphen allowed) words of length 2 or more, not on the stoplist. The stoplist is NLTK English (198 words) minus `not, no, nor, against` (and other negators), plus `domain_stopwords.words`. Query terms (`ai, artificial, intelligence, education, educational`) are excluded only on request. |
 | `sentence_tone(sentence)` | one sentence | `{compound, pos, neg, neu, label}`, 4 dp. `label`: `evaluative_positive` if compound >= 0.05, `evaluative_negative` if <= -0.05, otherwise `neutral_descriptive`. |
@@ -81,7 +82,7 @@ Constants: `POS_THRESHOLD = 0.05`, `NEG_THRESHOLD = -0.05`, `MATTR_WINDOW = 50`,
 | `nltk_data_checksums(data_dir)` | `{path: sha256}` from `SHA256SUMS` |
 | `record_nlp(record_id, text, sentences)` | `analyze_text` shape without `text`, plus `record_id`; `sentence_source: "provided"`. Invalid offsets raise `ValueError` naming the record. |
 | `corpus_stats(records, *, top_k=50, min_freq=5, min_docs=3, kwic_terms=DEFAULT_KWIC_TERMS, kwic_context=40, kwic_max_lines=10)` | See below |
-| `to_nltk_stats_data(stats)` | The `data` payload of `schemas/nltk_stats.schema.json` v1.0.0. This form is lossy; see 5. |
+| `to_nltk_stats_data(stats, *, kwic=None)` | The complete `data` payload of `schemas/nltk_stats.schema.json` **1.1.0**: all 1.0.0 fields plus `min_records_per_year`, `suppressed` on every `terms_by_year`, `cue_rates` and `tone_by_year` row, `trigrams` (without) and `trigrams_with_query_bigram` (with *artificial intelligence*) as two lists, `tone_by_year`, `domain_term_categories`. `kwic` is copied only when the caller passes the payload that has already been through Pipeline's licensing filter (`pipeline/export/quotes.filter_kwic`); raw KWIC context from `corpus_stats` is never copied. |
 | `export_lexicons(out_dir="nlp/lexicons")` | Writes the five lexicon JSON files |
 
 `corpus_stats` input: dicts with `record_id`, `abstract` (or `text`), `publication_year` (or `year`) and `sentences` (spaCy offsets). If `sentences` is missing, the layer falls back to Punkt and counts the record in `meta.n_records_punkt_fallback`. Records without text are skipped and counted. Duplicate ids raise `ValueError`. Records are sorted by id first, so input order does not matter (tested).
@@ -149,7 +150,8 @@ How to read this:
 1. **Same code.** `site/py/nltk_core.py` is a byte copy of `nlp/nltk_core.py`. `record_nlp` and `analyze_text` share `analyze_sentences`, so the shapes are equal (tested).
 2. **Same library and data.** Both sides run nltk 3.9.4 (build pin; Pyodide 314.0.8 lockfile, `knowledge/nltk-expert/pyodide-compatibility.md`). Both use the same three zips: Pipeline copies `nlp/nltk_data/**.zip` to `site/nltk_data/`.
 3. **Explicit data location.** NLTK's `find` prefers an *unzipped* copy anywhere on `nltk.data.path` (for example `~/nltk_data`) over a zip earlier on the path. We measured this on 2026-12-04: with our directory first, `tokenizers/punkt_tab/english/` still resolved to `/root/nltk_data`. The core therefore looks up resources by explicit zip name, restricted to the configured directory, and falls back to the unzipped name inside that same directory. The worker should call `nltk_core.configure_nltk_data("/nltk_data")` after writing the files. It may keep the zips as zips (`/nltk_data/tokenizers/punkt_tab.zip`, ...) or unpack them into the same layout.
-4. **Expected difference.** The corpus uses spaCy sentence boundaries. The browser uses patched Punkt. The live panel shows `PARITY_NOTE` (ADR-0002 §4).
+4. **Expected difference.** The corpus uses spaCy sentence boundaries. The browser normalises the text and uses patched Punkt. The live result carries `PARITY_NOTE` (ADR-0002 §4 wording, verbatim) and `method_label: "computed in your browser"`; the Analyze page states the same in its own words ("Sentences are split by NLTK Punkt here, while the corpus uses spaCy sentence boundaries, so results can differ slightly from the corpus view.") and labels the sentence count "sentences (NLTK Punkt)".
+6. **Measured parity (Phase 10)** [MEASURED, `scripts/review/check_nltk_spacy_contract.py`, 10 dev-split abstracts, native CPython running `site/py/live_nltk.py`]. With the same spaCy sentences, the browser copy of the core reproduced the shard values exactly (tone mean, token count, hedge cues: 10/10). With Punkt as in the browser, 7/10 abstracts were identical in every compared field; 3 differed: one where spaCy split a trailing bracketed conference note into two sentences (15 vs 14), one where `normalize_text` removed a trailing "© 2019 ... All rights reserved." that the build scored as two extra sentences (5 vs 3; tone mean 0.3691 build vs 0.6151 browser), and one where en dashes changed the token count (314 vs 312) before `fold_chars` existed. Under Pyodide itself, `pyodide-engineer` measured native-vs-worker parity on 3 abstracts with 0 differing fields (`reports/pyodide-performance.md`, 2026-12-04).
 5. **VADER construction.** The analyzer is built from the located lexicon file, mirroring `SentimentIntensityAnalyzer.__init__`. A test checks that the lexicon (7,502 entries) and the scores equal those from the default constructor.
 
 ## 5. Limitations and uncertainties
@@ -164,8 +166,11 @@ How to read this:
 - **MTLD** follows the common description of McCarthy and Jarvis (2010). It has not been validated against a reference tool. MATTR matches a brute-force computation (tested).
 - **Abbreviation patch** uses the private `_params` attribute (pinned to 3.9.4; a regression test shows stock Punkt splits after "et al."). Adding "al" could merge a real sentence that ends in "al.".
 - **Collocation scores** are ranks, not significance tests. Trigrams are dominated by "higher education X" and "artificial intelligence X". Only the latter goes to a separate list.
-- **Schema gaps (v1.0.0).** `to_live_result` drops the five-measure block, negation positions, bigrams and caveats. `to_nltk_stats_data` drops KWIC, tone by year, query-bigram trigrams, domain-term categories and `suppressed` flags. These are reported to `software-architect`.
-- **Not yet run in Pyodide.** The parity test under Pyodide (zip-in-place lookup of `punkt_tab`) is untested by Lex [UNVERIFIED]. Verify it by running `analyze_text` on the fixed abstracts under Pyodide 314.0.8 and diffing the JSON.
+- **Schema gaps.** `to_live_result` still emits the 1.0.0 subset of `live_result` and drops the five-measure block, negation positions, bigrams and caveats (1.1.0 optional fields exist; open item). `to_nltk_stats_data` fills every `nltk_stats` 1.1.0 field since Phase 10.
+- **Year suppression is a display flag.** Year rows below 20 records keep their counts and shares and carry `suppressed: true`; the front end (`site/js/views/trends.js`) shows "suppressed" instead of the share. Anyone reading the JSON directly must honour the flag.
+- **Two hedge/negation views per record.** The shard `sentences` columns `hedged`/`boosted`/`negated` and the `hedge`/`booster`/`negation` cue rows come from the claim classifier (`nlp/classification/claims.py`), which calls `nltk_core.hedge_negation` on each spaCy sentence and then filters: `hedged` only for finding/interpretation/recommendation sentences, statistical "significant(ly)" removed from boosters, some negators ("without", "no control group") dropped. The shard `nltk.hedge_rate_per_sent` is the unfiltered NLTK count. Both index the same spaCy sentences (Phase 10 check: 0 offset mismatches), but they are different measures.
+- **Boilerplate and Unicode in corpus text.** The build analyses the abstract exactly as stored (spaCy offsets index it). 1,392 of 3,638 analysed abstracts differ from `normalize_text` (curly quotes 1,160, Unicode dashes 420, copyright boilerplate 1). `fold_chars` removes the token-level effect of quotes and dashes; boilerplate removal is a cleaning step for `dataset-expert`.
+- **Pyodide parity is a small sample.** Native-vs-worker parity was measured on 3 abstracts (`reports/pyodide-performance.md`); the build-vs-browser comparison in §4 ran the browser module natively, not under Pyodide.
 
 ## 6. Sources
 
@@ -188,6 +193,8 @@ How to read this:
 | Vendored zips: sizes and SHA-256 in §3.2, deterministic re-pack | [MEASURED] |
 | `nltk_stats` adapter output is schema-valid on the real corpus, 36,806 bytes | [MEASURED] |
 | Hedge/booster precision | [UNVERIFIED]: pending `nlp-evaluator` on the dev split |
-| Browser parity under Pyodide | [UNVERIFIED]: pending `pyodide-engineer` |
+| Browser parity under Pyodide | [MEASURED] by `pyodide-engineer`: 3 abstracts, 0 differing fields (`reports/pyodide-performance.md`) |
+| Build/browser parity on 10 dev abstracts with shared spaCy sentences: identical; with Punkt: 7/10 identical | [MEASURED] Phase 10, `scripts/review/check_nltk_spacy_contract.py` |
+| NLTK per-sentence outputs index exactly the spaCy sentences (0 mismatches) | [MEASURED] Phase 10, all 3,638 shard records + 300 recomputed |
 | Export only sentence-level tone, always with the caveat | [RECOMMENDATION] (binding per CLAUDE.md §10) |
 | Collocation floors min_freq 5, min_docs 3, LLR rank | [RECOMMENDATION] (`docs/nltk-research.md` §4.4) |
