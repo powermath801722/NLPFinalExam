@@ -660,3 +660,6 @@ No agents were editing during this run.
 
 ### Phase 13: final project report, 2026-12-04
 - `reports/final-project-report.md` has the 10 required sections, plus "What the application cannot establish", the open lead decisions and sources. The three method DOIs (VADER, PRISMA 2020, Cohen 1960) were verified via the OpenAlex API. README numbers are updated to the final build.
+
+### Scholar: research-analysis.md revision 2 (final build), 2026-12-04
+- Every number was regenerated from `scripts/analysis/research_analysis.py` on the 3,555-record build. The script output is deterministic (two runs identical). A new section §7.2 covers the language heuristic. Atlas cross-checked the final report and README for stale numbers from the 3,638-record build (results below in the commit).
