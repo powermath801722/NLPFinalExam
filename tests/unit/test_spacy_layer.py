@@ -265,6 +265,34 @@ def test_claim_association_is_associational(nlp):
     assert c["pattern"] == "ASSOC_WITH" and c["verb_class"] == "associational"
 
 
+def test_claim_subject_via_of_phrase_keeps_full_text(nlp):
+    c = _one_claim(run(nlp, "The use of ChatGPT improved writing quality among novice writers."))
+    assert (c["subj"], c["subj_ent"], c["obj_ent"]) == ("use of ChatGPT", "chatgpt", "writing_performance")
+
+
+def test_no_claim_in_research_questions(nlp):
+    assert run(nlp, "To what extent do AI chatbots influence student engagement?")["claims"] == []
+
+
+def test_no_claim_with_numeric_object(nlp):
+    out = run(nlp, "Furthermore, AI promotes inclusivity by improving accessibility for learners "
+                   "(Average score = 3.46, STD = 0.633).")
+    assert [(c["subj"], c["verb"], c["obj"]) for c in out["claims"]] == [("AI", "promote", "inclusivity")]
+
+
+def test_et_al_org_is_counted_as_person_not_emitted(nlp):
+    out = run(nlp, "Smith et al. (2023) used ChatGPT, e.g. for feedback (p < .05).")
+    assert "Smith" not in json.dumps(out["ents"])
+    assert out["person_count"] == 1
+
+
+def test_dev_derived_patterns(nlp):
+    out = run(nlp, "Learners used GAI and ML tools; reliability was checked with Cronbach's alpha and "
+                   "TPACK guided the design. Records came from Google Scholar.")
+    ids = {e["id"] for e in out["ents"]}
+    assert {"generative_ai", "machine_learning", "reliability_analysis", "tpack", "google_scholar"} <= ids
+
+
 def test_no_claim_without_ai_subject(nlp):
     assert run(nlp, "Using ChatGPT, students improved their critical thinking.")["claims"] == []
     assert run(nlp, "The intervention improved engagement.")["claims"] == []

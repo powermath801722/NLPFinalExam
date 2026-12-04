@@ -105,12 +105,12 @@
     },
     "record_id": {
       "type": "string",
-      "pattern": "^(W[0-9]+|E[DJ][0-9]+)$",
-      "description": "OpenAlex work id (W...) or native ERIC id (ED.../EJ...), no prefix or URL. A record merged across sources keeps its OpenAlex id (ADR-0006)."
+      "pattern": "^(W[0-9]+|ERIC:E[DJ][0-9]+)$",
+      "description": "Exactly as in the snapshot (source of truth): OpenAlex work id (W...) or 'ERIC:' + native ERIC id (ERIC:ED... / ERIC:EJ...). A record merged across sources keeps its OpenAlex id (ADR-0006)."
     },
     "sentence_ref": {
       "type": "string",
-      "pattern": "^(W[0-9]+|E[DJ][0-9]+)#s[0-9]+$",
+      "pattern": "^(W[0-9]+|ERIC:E[DJ][0-9]+)#s[0-9]+$",
       "description": "<record_id>#s<sentence index>, sentence index 0-based in spaCy sentence order (ADR-0002)."
     },
     "snake_id": {

@@ -170,7 +170,7 @@ def _mutations() -> list[tuple[str, str, Any]]:
         cols[0], cols[1] = cols[1], cols[0]
 
     def bad_record_id(d: dict) -> None:
-        d["data"]["records"][0][0] = "ERIC:EJ123"
+        d["data"]["records"][0][0] = "EJ123"  # snapshot form is ERIC:EJ123
 
     def percent_share(d: dict) -> None:
         d["data"]["series"][0]["points"][0]["share"] = 45
@@ -183,6 +183,18 @@ def _mutations() -> list[tuple[str, str, Any]]:
 
     def person_entity(d: dict) -> None:
         d["data"]["records"][0]["entities"] = [[0, 3, "PERSON", None, "ner"]]
+
+    def restricted_full_abstract(d: dict) -> None:
+        d["data"]["records"][0]["abstract_display"]["text"] = " ".join(["word"] * 101)
+
+    def restricted_not_excerpt(d: dict) -> None:
+        d["data"]["records"][0]["abstract_display"]["is_excerpt"] = False
+
+    def raw_abstract_field(d: dict) -> None:
+        d["data"]["records"][0]["abstract"] = {"text": "full text"}
+
+    def unknown_component(d: dict) -> None:
+        d["data"]["components"][0]["component"] = "hedge_negation"
 
     def object_sentence(d: dict) -> None:
         d["data"]["records"][0]["sentences"] = [{"start": 0, "end": 21}]
@@ -211,12 +223,16 @@ def _mutations() -> list[tuple[str, str, Any]]:
         ("topics", "invalid corpus hash", bad_hash),
         ("records_index", "row longer than columns", extra_index_value),
         ("records_index", "columns reordered", reordered_columns),
-        ("records_index", "prefixed ERIC id", bad_record_id),
+        ("records_index", "ERIC id without the snapshot's ERIC: prefix", bad_record_id),
         ("trends", "percent instead of 0-1 share", percent_share),
         ("graph", "edge below minimum support 5", low_support_edge),
         ("graph", "graph claiming causality", causal_graph),
         ("records_shard", "PERSON entity exported", person_entity),
         ("records_shard", "sentence as object instead of tuple row", object_sentence),
+        ("records_shard", "restricted excerpt over 100 words", restricted_full_abstract),
+        ("records_shard", "restricted abstract not marked as excerpt", restricted_not_excerpt),
+        ("records_shard", "raw abstract field", raw_abstract_field),
+        ("evaluation", "component outside the agreed list", unknown_component),
         ("evaluation", "AI-assisted labels without disclosure", ai_labels_without_disclosure),
         ("institutions", "ranked institutions", ranked_institutions),
         ("evidence_profile", "quality score field", quality_score),
@@ -275,3 +291,76 @@ def test_built_index_and_shards_agree() -> None:
         rid, shard_no = row[col["record_id"]], row[col["shard"]]
         assert rid in shard_ids.get(shard_no, []), f"{rid} missing from shard {shard_no}"
     assert sum(len(v) for v in shard_ids.values()) == index["n_records"] == len(index["records"])
+
+
+RESTRICTED_WORD_BUDGET = 100  # data/metadata/licences.json display_budget_words_per_restricted_record
+
+
+def _words(text: str) -> int:
+    return len(text.split())
+
+
+def test_built_restricted_text_within_display_budget() -> None:
+    """Restricted-tier abstracts: <= 100 words of their text across ALL files in site/data/.
+
+    Text already inside the record's displayed excerpt is not double-counted.
+    """
+    if not DATA_FILES:
+        pytest.skip(NOT_BUILT)
+    excerpt: dict[str, str] = {}
+    extra: dict[str, set[str]] = {}
+    for path in sorted((DATA_DIR / "records").glob("shard-*.json")):
+        for rec in _load(path)["data"]["records"]:
+            shown = rec.get("abstract_display")
+            if shown and shown["rights_tier"] == "restricted":
+                excerpt[rec["record_id"]] = shown["text"]
+                for claim in rec.get("claims", []):
+                    extra.setdefault(rec["record_id"], set()).update({claim["subj"], claim["obj"]})
+
+    def add(record_id: str, text: str | None) -> None:
+        if text:
+            extra.setdefault(record_id, set()).add(text)
+
+    def load_optional(name: str) -> Any:
+        p = DATA_DIR / f"{name}.json"
+        return _load(p)["data"] if p.exists() else None
+
+    if (conflicts := load_optional("conflicts")) is not None:
+        for group in conflicts["groups"]:
+            for item in group["items"]:
+                add(item["record_id"], item["text"])
+    if (future := load_optional("future_work")) is not None:
+        for item in future["items"]:
+            add(item["record_id"], item["text"])
+    if (evaluation := load_optional("evaluation")) is not None:
+        for comp in evaluation["components"]:
+            for err in comp["error_examples"]:
+                add(err["record_id"], err["text"])
+    if (spacy_stats := load_optional("spacy_stats")) is not None:
+        for sample in spacy_stats["displacy_samples"]:
+            add(sample["record_id"], sample["text"])
+
+    over = {}
+    for rid, text in excerpt.items():
+        outside = [t for t in extra.get(rid, set()) if t not in text]
+        total = _words(text) + sum(_words(t) for t in outside)
+        if total > RESTRICTED_WORD_BUDGET:
+            over[rid] = total
+    assert not over, f"{len(over)} restricted records exceed {RESTRICTED_WORD_BUDGET} displayed words, e.g. {sorted(over.items())[:5]}"
+
+
+def test_excerpt_pattern_boundary() -> None:
+    """The schema's excerpt rule accepts exactly 100 words and rejects 101."""
+    instance = _example("records_shard")
+    instance["data"]["records"][0]["abstract_display"]["text"] = " ".join(["word"] * 100)
+    assert errors_for("records_shard", instance) == []
+    instance["data"]["records"][0]["abstract_display"]["text"] += " extra"
+    assert errors_for("records_shard", instance)
+
+
+def test_document_level_error_example_needs_no_offsets() -> None:
+    instance = _example("evaluation")
+    instance["data"]["components"][0]["error_examples"] = [
+        {"record_id": "ERIC:EJ123", "kind": "confusion", "level": "document", "gold": "survey",
+         "predicted": "qualitative", "text": "Example title (schema fixture)"}]
+    assert errors_for("evaluation", instance) == []

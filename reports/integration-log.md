@@ -154,3 +154,18 @@ The benchmark was frozen **before** any rule tuning on the corpus. Validation re
 ## Wave 2 dispatched
 
 Validation (pass A, plus the pilot and the guideline freeze) and Quality (independent pass B) are annotating the 80 frozen benchmark records in parallel. Neither may see the other's file or any classifier output.
+
+## Handoff received: Lex (Phase 3 NLTK)
+
+**Files:** `nlp/nltk_core.py` (shared with the browser; stdlib + nltk only), `nlp/nltk_layer.py`, `nlp/lexicons/*.json`, `nlp/nltk_data/` (English-only zips, about 195 KB, with SHA256SUMS), `scripts/nltk_data/provision.py`, tests and `docs/nlp-nltk.md`.
+
+**Check:** Atlas re-ran `pytest tests/unit/test_nltk_core.py tests/unit/test_nltk_layer.py`: **70 passed**.
+
+**Measured by Lex on the real corpus** (3,802 records, Punkt sentences, which will be replaced by spaCy offsets in the build):
+- Sentence-level VADER compound: median 0.3182 (31,801 sentences).
+- Whole-abstract compound: median 0.9567. This confirms the saturation problem; whole-abstract scores are never exported.
+- `corpus_stats` runs in 29.4 s.
+
+**Routing:**
+- Schema gaps in `live_result` and `nltk_stats` (the five measures, caveats, KWIC, tone by year) were sent to Architect.
+- Pyodide was dispatched (wave 3) to build the worker, the thin wrapper and the client, with Playwright measurements and a parity test.
