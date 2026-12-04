@@ -1,7 +1,7 @@
 // Building blocks reused by several views.
 import { h, fmt, humanize, badge, confBadge, panel, note, table } from "../dom.js";
 import { recordHref, href } from "../router.js";
-import { catName, designName, popName, dirName, entName, N_BAND, EVIDENCE_CAPTION } from "../labels.js";
+import { catName, designName, popName, dirName, entName, taxonomy, N_BAND, EVIDENCE_CAPTION } from "../labels.js";
 import * as chart from "../chartbridge.js";
 import { methodLabel } from "../data.js";
 
@@ -53,7 +53,8 @@ export const profileCaption = () => h("p", { class: "caption" }, EVIDENCE_CAPTIO
 /** Conflicting findings side by side (never netted). groups: conflicts.data.groups */
 export function conflictsBlock(groups, index) {
   if (!groups.length) return note("No category in this selection has findings reported in more than one direction in this corpus.");
-  const dirs = ["positive", "mixed", "null", "negative", "not_stated"];
+  // Order and ids come from taxonomy.json directions; the list below is only a fallback if it is missing.
+  const dirs = taxonomy()?.directions?.map((x) => x.id) ?? ["positive", "mixed", "null", "negative", "unclear", "not_stated"];
   return h("div", {}, groups.map((g) => {
     const present = dirs.filter((d) => g.items.some((i) => i.direction === d));
     return h("details", { class: "conflict", open: groups.length <= 2 ? true : null },

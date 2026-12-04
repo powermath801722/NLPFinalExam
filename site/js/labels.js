@@ -69,7 +69,8 @@ export const catName = (id) => T.cat.get(id) ?? humanize(id);
 export const designName = (id) => T.design.get(id) ?? humanize(id);
 export const popName = (id) => T.pop.get(id) ?? humanize(id);
 export const roleName = (id) => T.role.get(id) ?? humanize(id);
-export const dirName = (id) => T.dir.get(id) ?? humanize(id);
+const DIR_FALLBACK = { unclear: "Direction unclear" };   // used until taxonomy.json exports a display for it
+export const dirName = (id) => T.dir.get(id) ?? DIR_FALLBACK[id] ?? humanize(id);
 export const groupName = (id) => T.group.get(id) ?? humanize(id);
 export const entName = (id) => T.ent.get(id)?.display ?? humanize(id);
 export const entLabelOf = (id) => T.ent.get(id)?.label ?? null;

@@ -61,7 +61,7 @@ POPS = [("k12", "K-12"), ("higher_education", "Higher education"), ("teachers", 
 ROLES = ["background", "objective", "method", "finding", "interpretation", "recommendation",
          "limitation", "future_work"]
 DIRS = [("positive", "Positive reported"), ("mixed", "Mixed reported"), ("null", "No difference reported"),
-        ("negative", "Negative reported"), ("not_stated", "Not stated")]
+        ("negative", "Negative reported"), ("unclear", "Unclear reported"), ("not_stated", "Not stated")]
 ENT = [("chatgpt", "AI_SYSTEM", "ChatGPT"), ("intelligent_tutoring_system", "AI_SYSTEM", "intelligent tutoring system"),
        ("higher_education", "POPULATION", "higher education"), ("k12", "POPULATION", "K-12"),
        ("randomized_controlled_trial", "RESEARCH_METHOD", "randomized controlled trial"),
@@ -94,6 +94,7 @@ S = {  # sentence templates: (text, role, direction, cue word, cue kind)
     "m_s": ("A survey was administered to participants.", "method", None),
     "f_pos": ("Scores were higher in the placeholder group.", "finding", "positive"),
     "f_null": ("No significant difference was found between the groups.", "finding", "null"),
+    "f_unc": ("The effect of the placeholder condition on outcomes was unclear.", "finding", "unclear"),
     "f_neg": ("Reported engagement was lower in the placeholder condition.", "finding", "negative"),
     "i_may": ("These fixture results may suggest a benefit.", "interpretation", None),
     "lim": ("A limitation is the small placeholder sample.", "limitation", None),
@@ -108,7 +109,7 @@ SPEC = [  # id, title, year, source, type, venue, cats, design, dconf, pops, ent
     ("W9000005", "Schema fixture 5: teacher workload and automated feedback", 2024, "openalex", "article", 1, [("teacher_workload", "medium"), ("automated_assessment", "medium")], "unclassified", None, ["teachers"], ["chatgpt", "higher_education"], ["obj", "f_pos", "i_may"], "restricted", "10.9999/fixture.5"),
     ("W9000006", "Schema fixture 6: accessibility of conversational agents", 2026, "openalex", "article", 0, [("accessibility", "high"), ("educational_equity", "low")], "qualitative_interview", "medium", ["higher_education"], ["chatgpt", "higher_education"], ["obj", "m_s", "f_pos", "fw"], "open", "10.9999/fixture.6"),
     ("ERIC:EJ9000007", "Schema fixture 7: critical thinking and AI assistants", 2024, "eric", "article", 2, [("critical_thinking", "medium"), ("learning_achievement", "low")], "quasi_experimental", "low", ["higher_education"], ["chatgpt", "higher_education", "learning_outcomes"], ["bg", "m_q", "f_neg", "lim"], "restricted", None),
-    ("ERIC:ED9000008", "Schema fixture 8: institutional policy on generative AI", 2025, "eric", "report", 2, [("institutional_governance", "medium")], "unclassified", None, ["higher_education"], ["chatgpt", "higher_education"], ["obj", "f_null"], "restricted", None),
+    ("ERIC:ED9000008", "Schema fixture 8: institutional policy on generative AI", 2025, "eric", "report", 2, [("institutional_governance", "medium")], "unclassified", None, ["higher_education"], ["chatgpt", "higher_education"], ["obj", "f_null", "f_unc"], "restricted", None),
     ("W9000009", "Schema fixture 9: equity of access to AI tutors", 2024, "openalex", "article", 1, [("educational_equity", "medium"), ("ai_tutoring", "medium")], "survey", "medium", ["k12"], ["intelligent_tutoring_system", "k12"], ["bg", "f_neg", "i_may", "fw"], "restricted", "10.9999/fixture.9"),
     ("W9000010", "Schema fixture 10: engagement and motivation with chatbots", 2025, "openalex", "article", 0, [("student_engagement", "high"), ("motivation", "medium")], "rct", "medium", ["higher_education"], ["chatgpt", "higher_education", "randomized_controlled_trial"], ["bg", "m_rct", "f_pos", "lim"], "open", "10.9999/fixture.10"),
     ("W9000011", "Schema fixture 11: bias in automated grading", 2026, "openalex", "article", 1, [("algorithmic_bias", "high"), ("automated_assessment", "high")], "quasi_experimental", "medium", ["higher_education"], ["chatgpt", "higher_education"], ["obj", "m_q", "f_neg"], "restricted", "10.9999/fixture.11"),

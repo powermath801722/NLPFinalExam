@@ -241,6 +241,11 @@
    },
    {
     "description": null,
+    "display": "Unclear reported",
+    "id": "unclear"
+   },
+   {
+    "description": null,
     "display": "Not stated",
     "id": "not_stated"
    }

@@ -152,17 +152,18 @@ def test_cumulative_restricted_text_per_record_stays_within_the_budget() -> None
     abstracts = _abstracts()
     _, restricted = _restricted_excerpts()
     window = 8
-    runs: dict[str, list[tuple[str, int]]] = {}
+    runs: dict[str, dict[str, int]] = {}
     for rid in sorted(restricted):
         w = _norm(abstracts[rid])
         for i in range(0, max(len(w) - window + 1, 0)):
-            runs.setdefault(" ".join(w[i:i + window]), []).append((rid, i))
+            # first occurrence only: a phrase repeated inside one abstract is the same words, counted once
+            runs.setdefault(" ".join(w[i:i + window]), {}).setdefault(rid, i)
     covered: dict[str, set[int]] = {rid: set() for rid in restricted}
     for path in sorted(DATA.rglob("*.json")):
         for s in _strings(json.loads(path.read_text(encoding="utf-8"))):
             w = _norm(s)
             for i in range(max(len(w) - window + 1, 0)):
-                for rid, pos in runs.get(" ".join(w[i:i + window]), ()):
+                for rid, pos in sorted(runs.get(" ".join(w[i:i + window]), {}).items()):
                     covered[rid].update(range(pos, pos + window))
     over = {rid: len(c) for rid, c in sorted(covered.items()) if len(c) > BUDGET}
     assert not over, f"{len(over)} restricted records have more than {BUDGET} distinct words shown, e.g. {list(over.items())[:5]}"

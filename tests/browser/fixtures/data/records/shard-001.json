@@ -207,7 +207,7 @@
      "is_excerpt": true,
      "rights_tier": "restricted",
      "source_url": "https://eric.ed.gov/?id=ED9000008",
-     "text": "This schema fixture examines learning outcomes in a placeholder sample. No significant difference was found between the groups."
+     "text": "This schema fixture examines learning outcomes in a placeholder sample. No significant difference was found between the groups. The effect of the placeholder condition on outcomes was unclear."
     },
     "authors": [
      "A. Fixture",
@@ -236,6 +236,14 @@
       102,
       107,
       "ROLE_FINDING_1"
+     ],
+     [
+      "role",
+      "finding",
+      2,
+      128,
+      131,
+      "ROLE_FINDING_1"
      ]
     ],
     "design_labels": [],
@@ -243,16 +251,16 @@
     "doi": null,
     "entities": [],
     "n_in_corpus_citations": 1,
-    "n_sentences_total": 2,
+    "n_sentences_total": 3,
     "nltk": {
      "hedge_rate_per_sent": 0.0,
      "mattr": null,
      "mtld": null,
-     "n_tokens": 18,
-     "n_types": 18,
+     "n_tokens": 28,
+     "n_types": 23,
      "tone": {
       "mean": 0.1,
-      "n_sents": 2,
+      "n_sents": 3,
       "share_neg": 0.0,
       "share_pos": 0.25
      },
@@ -283,6 +291,18 @@
       false,
       false,
       true,
+      0.0
+     ],
+     [
+      2,
+      128,
+      192,
+      "finding",
+      "unclear",
+      null,
+      false,
+      false,
+      false,
       0.0
      ]
     ],
