@@ -103,7 +103,7 @@ Determinism: lists are sorted with explicit tie-breakers, floats are rounded to 
 
 ## 3. Measurements
 
-### 3.1 On the snapshot `data/raw/snapshot-2026-12-04.json` [MEASURED]
+### 3.1 On the snapshot `data/raw/snapshot-2026-12-04.json`, before the build [MEASURED, superseded by 3.2 for published numbers]
 
 Setup:
 - Snapshot sha256 `9a35ead3...ddf08b`; 3,802 records, all with an abstract from `abstracts-2026-12-04.json`.
@@ -133,7 +133,27 @@ How to read this:
 - Whole-abstract VADER saturates on this corpus as it did on the earlier 300-abstract sample (median 0.9524 there, `docs/nltk-research.md` §2.9). That is why only sentence-level tone is exported.
 - Even at sentence level, about 60% of sentences are "positive". This reflects the promotional vocabulary of abstracts (`effective`, `improve`, `support`). It does not show that the interventions work.
 
-### 3.2 Vendored NLTK data [MEASURED]
+### 3.2 Published build output (`site/data/nltk_stats.json`, build of 2026-12-04T06:53:04Z) [MEASURED]
+
+This is what the site shows. It uses spaCy sentence offsets for every record (its sentence total equals spaCy's `build_info.counts.n_sentences`, and the Phase 10 contract check found 0 count or offset mismatches), covers the 3,638 records left after the build's exclusions (3.1 used all 3,802 snapshot records), and includes `fold_chars`. Read from the built file during the Phase 10 cross-review.
+
+| Measure | Value |
+|---|---|
+| Records analysed / word tokens | 3,638 / 714,173 |
+| Sentences (spaCy) | 30,864 (equals `build_info.counts.n_sentences`) |
+| VADER sentence compound: median / IQR / mean | 0.3182 / 0.0 to 0.5994 / 0.2981 (n = 30,864 sentences) |
+| Sentence tone shares | positive 0.6008, neutral 0.3187, negative 0.0806 |
+| Hedged / boosted / negated sentences (NLTK lexicon, unfiltered) | 2,893 / 1,781 / 1,343 of 30,864 |
+| Lexical diversity (3,396 records with 100+ word tokens) | TTR median 0.6296; MATTR median 0.8253; MTLD median 99.0943 |
+| Top LLR bigrams | artificial intelligence (freq 4,618, docs 2,747), higher education (1,449, 843), critical thinking (594, 388), generative ai (1,039, 532), generative artificial (699, 609) |
+| Trigrams | 50 without and 46 with *artificial intelligence* (separate lists) |
+| Years below 20 records (`suppressed: true`) | 2015 (7), 2016 (10), 2017 (8) |
+| KWIC lines kept after the licensing filter | chatgpt 2, generative_ai 7, critical_thinking 2, academic_integrity 2, intelligent_tutoring_systems 4 (of at most 10 each) |
+| `nltk_stats.json` size | 60,344 bytes (budget 500,000) |
+
+The sentence-level tone distribution is essentially unchanged from 3.1 (median 0.3182 in both). About 60% "positive" sentences describes the evaluative vocabulary of abstracts, not whether any intervention works.
+
+### 3.3 Vendored NLTK data [MEASURED]
 
 `scripts/nltk_data/provision.py` was run on 2026-12-04 with nltk 3.9.4. Re-running it produced identical SHA-256 sums.
 
@@ -151,7 +171,7 @@ How to read this:
 2. **Same library and data.** Both sides run nltk 3.9.4 (build pin; Pyodide 314.0.8 lockfile, `knowledge/nltk-expert/pyodide-compatibility.md`). Both use the same three zips: Pipeline copies `nlp/nltk_data/**.zip` to `site/nltk_data/`.
 3. **Explicit data location.** NLTK's `find` prefers an *unzipped* copy anywhere on `nltk.data.path` (for example `~/nltk_data`) over a zip earlier on the path. We measured this on 2026-12-04: with our directory first, `tokenizers/punkt_tab/english/` still resolved to `/root/nltk_data`. The core therefore looks up resources by explicit zip name, restricted to the configured directory, and falls back to the unzipped name inside that same directory. The worker should call `nltk_core.configure_nltk_data("/nltk_data")` after writing the files. It may keep the zips as zips (`/nltk_data/tokenizers/punkt_tab.zip`, ...) or unpack them into the same layout.
 4. **Expected difference.** The corpus uses spaCy sentence boundaries. The browser normalises the text and uses patched Punkt. The live result carries `PARITY_NOTE` (ADR-0002 §4 wording, verbatim) and `method_label: "computed in your browser"`; the Analyze page states the same in its own words ("Sentences are split by NLTK Punkt here, while the corpus uses spaCy sentence boundaries, so results can differ slightly from the corpus view.") and labels the sentence count "sentences (NLTK Punkt)".
-6. **Measured parity (Phase 10)** [MEASURED, `scripts/review/check_nltk_spacy_contract.py`, 10 dev-split abstracts, native CPython running `site/py/live_nltk.py`]. With the same spaCy sentences, the browser copy of the core reproduced the shard values exactly (tone mean, token count, hedge cues: 10/10). With Punkt as in the browser, 7/10 abstracts were identical in every compared field; 3 differed: one where spaCy split a trailing bracketed conference note into two sentences (15 vs 14), one where `normalize_text` removed a trailing "© 2019 ... All rights reserved." that the build scored as two extra sentences (5 vs 3; tone mean 0.3691 build vs 0.6151 browser), and one where en dashes changed the token count (314 vs 312) before `fold_chars` existed. Under Pyodide itself, `pyodide-engineer` measured native-vs-worker parity on 3 abstracts with 0 differing fields (`reports/pyodide-performance.md`, 2026-12-04).
+6. **Measured parity (Phase 10)** [MEASURED, `scripts/review/check_nltk_spacy_contract.py`, 10 dev-split abstracts, native CPython running `site/py/live_nltk.py`]. With the same spaCy sentences, the browser copy of the core reproduced the shard values exactly (tone mean, token count, hedge cues: 10/10). With Punkt as in the browser, 8/10 abstracts were identical in every compared field (sentences, tone mean, share positive, tokens, TTR, MTLD, hedge cues). 2 differed: spaCy split a trailing bracketed conference note into two sentences (15 vs 14 sentences; tone mean 0.2441 build vs 0.2616 browser), and `normalize_text` removed a trailing "© 2019 ... All rights reserved." that the build scored as two extra sentences (5 vs 3; tone mean 0.3691 vs 0.6151). Before `fold_chars`, a third abstract differed by en dashes (314 vs 312 tokens); after it, the build gives 312 too. Under Pyodide itself, `pyodide-engineer` measured native-vs-worker parity on 3 abstracts with 0 differing fields (`reports/pyodide-performance.md`, 2026-12-04).
 5. **VADER construction.** The analyzer is built from the located lexicon file, mirroring `SentimentIntensityAnalyzer.__init__`. A test checks that the lexicon (7,502 entries) and the scores equal those from the default constructor.
 
 ## 5. Limitations and uncertainties
@@ -190,8 +210,9 @@ How to read this:
 | Stock Punkt splits after "et al."; the patched tokenizer does not | [MEASURED] unit test |
 | NLTK `find` prefers an unzipped copy elsewhere on the path over our zip | [MEASURED] 2026-12-04 |
 | Sentence-level VADER median 0.3182 vs whole-abstract 0.9567 on 3,802 abstracts (Punkt sentences) | [MEASURED] |
-| Vendored zips: sizes and SHA-256 in §3.2, deterministic re-pack | [MEASURED] |
-| `nltk_stats` adapter output is schema-valid on the real corpus, 36,806 bytes | [MEASURED] |
+| Vendored zips: sizes and SHA-256 in §3.3, deterministic re-pack | [MEASURED] |
+| `nltk_stats` adapter output is schema-valid on the real corpus: 36,806 bytes in 3.1; 60,344 bytes as built with the 1.1.0 fields (3.2) | [MEASURED] |
+| Published NLTK numbers in 3.2 | [MEASURED] read from `site/data/nltk_stats.json`, build 2026-12-04T06:53:04Z |
 | Hedge/booster precision | [UNVERIFIED]: pending `nlp-evaluator` on the dev split |
 | Browser parity under Pyodide | [MEASURED] by `pyodide-engineer`: 3 abstracts, 0 differing fields (`reports/pyodide-performance.md`) |
 | Build/browser parity on 10 dev abstracts with shared spaCy sentences: identical; with Punkt: 7/10 identical | [MEASURED] Phase 10, `scripts/review/check_nltk_spacy_contract.py` |

@@ -252,6 +252,9 @@ def _mutations() -> list[tuple[str, str, Any]]:
     def stage_at_request_time(d: dict) -> None:
         d["data"]["screening"]["stages"][0]["applied_by"] = "netlify_function"
 
+    def unclassified_key_without_axis(d: dict) -> None:
+        d["data"]["row_unclassified"][0]["key"] = "k12"
+
     def unknown_direction(d: dict) -> None:
         d["data"]["groups"][0]["items"][0]["direction"] = "inconclusive"
 
@@ -289,6 +292,7 @@ def _mutations() -> list[tuple[str, str, Any]]:
         ("build_info", "NLTK zip path with an empty segment", nltk_path_traversal),
         ("flow", "screening stage run outside acquisition or build", stage_at_request_time),
         ("conflicts", "direction outside the shared enum", unknown_direction),
+        ("gap_matrix", "row_unclassified key without its population:/design: axis", unclassified_key_without_axis),
     ]
 
 
@@ -518,6 +522,10 @@ def test_built_gap_cells_name_their_grid() -> None:
     assert {r for r, _ in pop} <= rows and {r for r, _ in des} <= rows
     assert {p for _, p in pop} <= set(data["populations"])
     assert {g for _, g in des} <= set(data["design_groups"])
+    axes = {"population": set(data["populations"]), "design": set(data["design_groups"])}
+    for entry in data["row_unclassified"]:
+        axis, col = entry["key"].split(":", 1)
+        assert col in axes[axis], entry
 
 
 def test_built_flow_stages_sum_to_excluded() -> None:

@@ -386,3 +386,20 @@ ADR-0006 also records:
 - Explorer time to first render on real data is 140 ms median (local), or 519 ms at 4x CPU throttle.
 - Routed to Architect: the `gap_matrix` schema description.
 - Open: the Pyodide worker test against the app, axe-core, and a screen-reader pass. Quality is running Phase 9.
+
+### Handoff: Architect (schema 1.1.0 amendments, deploy review), received 2026-12-04
+- Schema changes, all minor bumps (ADR-0006 §9 Phase 10 amendment):
+  - the build_info nltk path pattern;
+  - `unclear` added to the direction enum (the mapping to not_stated or null is withdrawn as meaning-changing);
+  - a `grid` field on gap_matrix cells, plus the documented `row_unclassified`;
+  - optional `screening.stages` in flow;
+  - optional `named_by_authors` and `named_cues` in future_work.
+- `tests/schema` currently has 2 real failures, because the built data does not yet emit the new fields. No tests were weakened. Routed to Pipeline.
+- Deploy review, `reports/review-architecture-deploy.md`: 1 blocking, 2 major, 6 minor, 2 pass.
+  - Blocking: the abstracts question. Options (a)–(d); Architect recommends (c1), committing the prebuilt site/data with a Netlify validate-only command. **This is the lead's decision.**
+  - Major: build non-determinism in the cue sort (records.py:150). Architect's diff showed 3/95 files differing. Routed to Pipeline with a double-build check.
+  - Major: peak build memory is 1.69 GiB; an EDUINTEL_N_PROCESS switch is routed to Pipeline.
+  - Passes: no runtime Python or spaCy assumption, and only self and jsDelivr origins.
+- Routed:
+  - Interface: `unclear` in shared.js.
+  - Netlify (Step 7): build-time measurement, a stale deploy.md, takedown versus old deploys, the knowledge-note memory figure.

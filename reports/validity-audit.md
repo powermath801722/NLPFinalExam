@@ -124,7 +124,7 @@ Blocking:
 
 ## 6. Results
 
-Not yet run. To be completed in Phase 10.
+Run on 2026-12-04. See "Phase 10 audit of built outputs (2026-12-04)" at the end of this file. The checklist above was not changed.
 
 ## 7. Change log
 

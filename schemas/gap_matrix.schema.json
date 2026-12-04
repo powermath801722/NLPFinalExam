@@ -58,9 +58,21 @@
         "row_unclassified": {
           "type": "array",
           "items": {
-            "$ref": "_envelope.schema.json#/$defs/keyed_count"
+            "allOf": [
+              {
+                "$ref": "_envelope.schema.json#/$defs/keyed_count"
+              },
+              {
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "pattern": "^(population|design):[a-z0-9]+(_[a-z0-9]+)*$"
+                  }
+                }
+              }
+            ]
           },
-          "description": "Per category: records with unclassified population or design."
+          "description": "The 'unclassified' category row of both grids (records with no taxonomy category, so they are in no cell). One entry per column: key 'population:<id>' (an id from data.populations; 'population:unspecified' also counts records with no population) or 'design:<id>' (an id from data.design_groups); n = records with no category that fall in that column. The name is historical: it is a row per grid, not a per-category count. Shown, never flagged (gap_matrix_spec grids.rows). Key form documented and enforced since 1.1.0."
         },
         "cells": {
           "type": "array",
@@ -304,7 +316,11 @@
         ],
         "row_unclassified": [
           {
-            "key": "example_category",
+            "key": "population:k12",
+            "n": 0
+          },
+          {
+            "key": "design:experimental",
             "n": 0
           }
         ],
