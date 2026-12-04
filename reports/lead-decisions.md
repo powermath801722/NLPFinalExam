@@ -81,3 +81,18 @@ CLAUDE.md is yours to edit; the agents have not changed it. Two lines are out of
 - §11 installs `requirements.txt`, which has no pytest. `requirements-dev.txt` does.
 
 **Proposed change:** §6 becomes "ADR-0001 to ADR-0006", and the §11 install line uses `requirements-dev.txt`.
+
+## Status update (2026-12-04): third-party re-adjudication prepared (decisions 6 and 8)
+
+The project lead chose a **third-party re-adjudication of a sample of the 670 adjudication decisions**, to measure adjudicator bias.
+
+Prepared:
+- `data/annotations/readjudication/CHECKLIST.md`: detailed reviewer instructions;
+- `worksheet.csv`: 60 blinded items, with no abstract text;
+- `SAMPLE.json`: seed 20261204 and the blinding key;
+- `scripts/annotation/make_readjudication_sample.py`: the deterministic generator;
+- `nlp/evaluation/readjudication.py`: the scorer, which writes `RESULT.json`.
+
+Tests: `tests/unit/test_readjudication.py`.
+
+**Status:** waiting for a human reviewer. No AI agent may fill in the worksheet.

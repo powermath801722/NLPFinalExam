@@ -712,3 +712,7 @@ No agents were editing during this run.
 ### Push to main, 2026-12-04
 - `main` is at `13b5859`: one squashed commit on top of the Step 5 `main`. Its tree is byte-identical to the verified dev HEAD (`git diff` is empty), and none of the intermediate commits that carried abstract text are in `main`'s history.
 - **No Netlify deploy.** Next: the lead's review and decisions (reports/lead-decisions.md).
+
+### Re-adjudication kit for decisions 6 and 8, 2026-12-04
+- 60 of 670 decisions, stratified by component and by adjudicator outcome, with randomised option order and seed 20261204. The worksheet carries no abstract text and only neutral section numbers (the rule text would leak the decision). The text copy is git-ignored.
+- The scorer reports agreement (Wilson CI), sides taken, and agreement split by A-items and B-items as the bias signal. 4 tests pass. A human reviewer is required.
