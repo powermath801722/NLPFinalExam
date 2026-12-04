@@ -7,6 +7,7 @@
 {"label": "AI_SYSTEM", "pattern": "chatgpt plus", "id": "chatgpt"}
 {"label": "AI_SYSTEM", "pattern": "chatgpt 3.5", "id": "chatgpt"}
 {"label": "AI_SYSTEM", "pattern": "chatgpt 4", "id": "chatgpt"}
+{"label": "AI_SYSTEM", "pattern": "chatgpt-3", "id": "chatgpt"}
 {"label": "AI_SYSTEM", "pattern": "gpt-4", "id": "gpt_4"}
 {"label": "AI_SYSTEM", "pattern": "gpt4", "id": "gpt_4"}
 {"label": "AI_SYSTEM", "pattern": "gpt 4", "id": "gpt_4"}
@@ -107,6 +108,8 @@
 {"label": "AI_SYSTEM", "pattern": "generative ai chatbots", "id": "generative_ai"}
 {"label": "AI_SYSTEM", "pattern": "ai-generated content", "id": "generative_ai"}
 {"label": "AI_SYSTEM", "pattern": "aigc", "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "GAI"}], "id": "generative_ai"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "GenAI"}], "id": "generative_ai"}
 {"label": "AI_SYSTEM", "pattern": "artificial intelligence", "id": "artificial_intelligence"}
 {"label": "AI_SYSTEM", "pattern": "ai", "id": "artificial_intelligence"}
 {"label": "AI_SYSTEM", "pattern": "ai technologies", "id": "artificial_intelligence"}
@@ -184,11 +187,19 @@
 {"label": "AI_SYSTEM", "pattern": "machine-learning", "id": "machine_learning"}
 {"label": "AI_SYSTEM", "pattern": "machine learning models", "id": "machine_learning"}
 {"label": "AI_SYSTEM", "pattern": "machine learning algorithms", "id": "machine_learning"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "ML"}], "id": "machine_learning"}
 {"label": "AI_SYSTEM", "pattern": "deep learning", "id": "deep_learning"}
 {"label": "AI_SYSTEM", "pattern": "neural network", "id": "deep_learning"}
 {"label": "AI_SYSTEM", "pattern": "neural networks", "id": "deep_learning"}
 {"label": "AI_SYSTEM", "pattern": "artificial neural network", "id": "deep_learning"}
 {"label": "AI_SYSTEM", "pattern": "artificial neural networks", "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": "multilayer perceptron", "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": "convolutional neural network", "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": "convolutional neural networks", "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "ANN"}], "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "ANNs"}], "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "CNN"}], "id": "deep_learning"}
+{"label": "AI_SYSTEM", "pattern": [{"ORTH": "CNNs"}], "id": "deep_learning"}
 {"label": "AI_SYSTEM", "pattern": "natural language processing", "id": "natural_language_processing"}
 {"label": "AI_SYSTEM", "pattern": [{"ORTH": "NLP"}], "id": "natural_language_processing"}
 {"label": "AI_SYSTEM", "pattern": "machine translation", "id": "machine_translation"}
@@ -336,6 +347,10 @@
 {"label": "RESEARCH_METHOD", "pattern": "online questionnaire", "id": "survey"}
 {"label": "RESEARCH_METHOD", "pattern": "cross-sectional survey", "id": "survey"}
 {"label": "RESEARCH_METHOD", "pattern": "survey study", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "likert", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "likert scale", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "likert-scale", "id": "survey"}
+{"label": "RESEARCH_METHOD", "pattern": "likert-type scale", "id": "survey"}
 {"label": "RESEARCH_METHOD", "pattern": "cross-sectional study", "id": "cross_sectional"}
 {"label": "RESEARCH_METHOD", "pattern": "cross-sectional design", "id": "cross_sectional"}
 {"label": "RESEARCH_METHOD", "pattern": "longitudinal study", "id": "longitudinal_study"}
@@ -384,6 +399,9 @@
 {"label": "RESEARCH_METHOD", "pattern": "bibliometric review", "id": "bibliometric_analysis"}
 {"label": "RESEARCH_METHOD", "pattern": "science mapping", "id": "bibliometric_analysis"}
 {"label": "RESEARCH_METHOD", "pattern": "citation analysis", "id": "bibliometric_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "vosviewer", "id": "bibliometric_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "citespace", "id": "bibliometric_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "bibliometrix", "id": "bibliometric_analysis"}
 {"label": "RESEARCH_METHOD", "pattern": "prisma", "id": "prisma"}
 {"label": "RESEARCH_METHOD", "pattern": "prisma 2020", "id": "prisma"}
 {"label": "RESEARCH_METHOD", "pattern": "mixed methods", "id": "mixed_methods"}
@@ -441,6 +459,20 @@
 {"label": "RESEARCH_METHOD", "pattern": "utaut2", "id": "technology_acceptance_model"}
 {"label": "RESEARCH_METHOD", "pattern": "unified theory of acceptance and use of technology", "id": "technology_acceptance_model"}
 {"label": "RESEARCH_METHOD", "pattern": [{"ORTH": "TAM"}], "id": "technology_acceptance_model"}
+{"label": "RESEARCH_METHOD", "pattern": "tpack", "id": "tpack"}
+{"label": "RESEARCH_METHOD", "pattern": "technological pedagogical content knowledge", "id": "tpack"}
+{"label": "RESEARCH_METHOD", "pattern": "technological pedagogical and content knowledge", "id": "tpack"}
+{"label": "RESEARCH_METHOD", "pattern": "cronbach's alpha", "id": "reliability_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "cronbach alpha", "id": "reliability_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "cronbach's α", "id": "reliability_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "inter-rater reliability", "id": "reliability_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "interrater reliability", "id": "reliability_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "cohen's kappa", "id": "reliability_analysis"}
+{"label": "RESEARCH_METHOD", "pattern": "effect size", "id": "effect_size"}
+{"label": "RESEARCH_METHOD", "pattern": "effect sizes", "id": "effect_size"}
+{"label": "RESEARCH_METHOD", "pattern": "cohen's d", "id": "effect_size"}
+{"label": "RESEARCH_METHOD", "pattern": "hedges' g", "id": "effect_size"}
+{"label": "RESEARCH_METHOD", "pattern": "hedges's g", "id": "effect_size"}
 {"label": "RESEARCH_METHOD", "pattern": "educational data mining", "id": "educational_data_mining"}
 {"label": "RESEARCH_METHOD", "pattern": [{"ORTH": "EDM"}], "id": "educational_data_mining"}
 {"label": "RESEARCH_METHOD", "pattern": "think-aloud", "id": "think_aloud"}
@@ -686,6 +718,10 @@
 {"label": "POPULATION", "pattern": "programming students", "id": "computer_science_students"}
 {"label": "POPULATION", "pattern": "novice programmers", "id": "computer_science_students"}
 {"label": "POPULATION", "pattern": "computer science education", "id": "computer_science_students"}
+{"label": "POPULATION", "pattern": "stem students", "id": "stem_education"}
+{"label": "POPULATION", "pattern": "stem education", "id": "stem_education"}
+{"label": "POPULATION", "pattern": "stem learners", "id": "stem_education"}
+{"label": "POPULATION", "pattern": "stem classrooms", "id": "stem_education"}
 {"label": "POPULATION", "pattern": "adult learners", "id": "adult_learners"}
 {"label": "POPULATION", "pattern": "adult education", "id": "adult_learners"}
 {"label": "POPULATION", "pattern": "lifelong learners", "id": "adult_learners"}
@@ -776,3 +812,7 @@
 {"label": "DATASET", "pattern": "eric database", "id": "eric_database"}
 {"label": "DATASET", "pattern": [{"ORTH": "ERIC"}], "id": "eric_database"}
 {"label": "DATASET", "pattern": "pubmed", "id": "pubmed"}
+{"label": "DATASET", "pattern": "google scholar", "id": "google_scholar"}
+{"label": "DATASET", "pattern": "sciencedirect", "id": "sciencedirect"}
+{"label": "DATASET", "pattern": "science direct", "id": "sciencedirect"}
+{"label": "DATASET", "pattern": "ieee xplore", "id": "ieee_xplore"}

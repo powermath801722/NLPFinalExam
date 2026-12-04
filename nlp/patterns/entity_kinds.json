@@ -383,6 +383,12 @@
   "kind": "educational_technology",
   "label": "EDU_TECH"
  },
+ "effect_size": {
+  "display": "Effect sizes",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
  "efl_learners": {
   "display": "EFL learners",
   "generic": false,
@@ -527,6 +533,12 @@
   "kind": "educational_technology",
   "label": "EDU_TECH"
  },
+ "google_scholar": {
+  "display": "Google Scholar (bibliographic search engine)",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
+ },
  "gpt": {
   "display": "GPT (model family, unspecified)",
   "generic": false,
@@ -598,6 +610,12 @@
   "generic": false,
   "kind": "student_population",
   "label": "POPULATION"
+ },
+ "ieee_xplore": {
+  "display": "IEEE Xplore (bibliographic database)",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
  },
  "ielts": {
   "display": "IELTS",
@@ -1007,6 +1025,12 @@
   "kind": "research_methodology",
   "label": "RESEARCH_METHOD"
  },
+ "reliability_analysis": {
+  "display": "Reliability analysis (Cronbach's alpha, inter-rater)",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
+ },
  "retention": {
   "display": "Retention (knowledge or student)",
   "generic": false,
@@ -1018,6 +1042,12 @@
   "generic": false,
   "kind": "learning_outcome",
   "label": "LEARNING_OUTCOME"
+ },
+ "sciencedirect": {
+  "display": "ScienceDirect (bibliographic database)",
+  "generic": false,
+  "kind": "research_dataset",
+  "label": "DATASET"
  },
  "scoping_review": {
   "display": "Scoping review",
@@ -1054,6 +1084,12 @@
   "generic": false,
   "kind": "generative_ai_model",
   "label": "AI_SYSTEM"
+ },
+ "stem_education": {
+  "display": "STEM students / education",
+  "generic": false,
+  "kind": "student_population",
+  "label": "POPULATION"
  },
  "structural_equation_modeling": {
   "display": "Structural equation modelling",
@@ -1120,6 +1156,12 @@
   "generic": false,
   "kind": "research_dataset",
   "label": "DATASET"
+ },
+ "tpack": {
+  "display": "TPACK (theoretical framework)",
+  "generic": false,
+  "kind": "research_methodology",
+  "label": "RESEARCH_METHOD"
  },
  "turnitin": {
   "display": "Turnitin",
