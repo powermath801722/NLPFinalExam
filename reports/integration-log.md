@@ -1,0 +1,52 @@
+# EDUINTEL Step 6: Orchestrator integration log
+
+**Owner:** Atlas (`orchestrator`). One entry per dispatch, handoff or integration decision. Times are 2026-12-04 (UTC).
+
+## Execution plan (dependency graph)
+
+Source: `PHASES` in `scripts/team/team_data.py` and ADR-0004. Arrows mean "real handoff needed".
+
+```mermaid
+flowchart LR
+  P1C[Curator: acquisition] --> P3L[Lex tuning]
+  P1C --> P4S[Syntax tuning]
+  P1C --> V2[Validation: freeze benchmark]
+  P1A[Architect: schemas] --> P5[Pipeline: build + classifiers + advanced]
+  P2S[Scholar: taxonomy spec] --> P5
+  P2M[Method: design rules] --> P5
+  P2E[Evidence: claim cues, profile, gaps] --> P5
+  P1E[Ethics: licensing policy] --> P5
+  P3L --> P5
+  P4S --> P5
+  P4S --> P6G[Graph: graph.json]
+  P3L --> P8[Pyodide: worker]
+  P5 --> P7[Interface + Visual: site]
+  P6G --> P7
+  P8 --> P7
+  V2 --> V3[Validation: annotation + evaluation]
+  P5 --> V3
+  P7 --> Q[Quality: tests + browser]
+  V3 --> R[Phase 10 peer reviews + Meta audit]
+  Q --> R
+```
+
+## Wave 1: dispatched in parallel (inputs ready)
+
+| Agent | Task | Inputs | Outputs |
+|---|---|---|---|
+| Curator (`dataset-expert`) | Phase 1 acquisition per ADR-0003 | ADR-0003, skills | `pipeline/acquisition/`, `data/raw/snapshot-*.json`, `data/metadata/{manifest,dedup_log,flow_counts,retracted,coverage_report,queries}.json`, `reports/dataset-report.md` |
+| Scholar (`academic-research`) | Phase 2 taxonomy spec (18 categories) | ADR-0004 | `data/metadata/taxonomy.json`, `docs/research-taxonomy.md`, `data/metadata/research_questions.json` |
+| Method (`methodology-expert`) | Phases 1–2 inclusion criteria + design rules | ADR-0003/0004 | `data/metadata/{inclusion_criteria,design_rules,flow_labels}.json`, `docs/methodology.md` |
+| Evidence (`evidence-expert`) | Phases 2/5 claim cues, evidence profile, gap matrix | ADR-0003/0004/0005 | `data/metadata/{claim_cues,evidence_profile_spec,gap_matrix_spec}.json`, `docs/evidence-framework.md`, `reports/validity-audit.md` |
+| Ethics (`research-ethics`) | Phase 1 licensing and privacy policy | ADR-0001/0005 | `docs/data-licensing.md`, `data/metadata/licences.json`, `docs/privacy.md`, `reports/ethics-review.md` |
+| Architect (`software-architect`) | Phase 1 JSON contracts | ADR-0001..0005 | `schemas/*.schema.json`, `docs/architecture.md`, `tests/schema/test_schemas.py` |
+| Lex (`nltk-expert`) | Phase 3 NLTK module (fixtures first, snapshot tuning later) | ADR-0002/0004 | `nlp/nltk_core.py`, `nlp/nltk_layer.py`, `nlp/lexicons/*.json`, `nlp/nltk_data/`, tests, `docs/nlp-nltk.md` |
+| Syntax (`spacy-expert`) | Phase 4 spaCy module; tunes only on hash buckets 0–5 | ADR-0002/0004/0005 | `nlp/spacy_layer.py`, `nlp/patterns/*`, `site/js/pattern-matcher.js`, tests, `docs/nlp-spacy.md` |
+| Validation (`nlp-evaluator`) | Evaluation criteria before tuning; benchmark from buckets 6–9 | ADR-0004 | `nlp/evaluation/*`, `data/annotations/GUIDELINES.md`, integrity test, `docs/evaluation-plan.md` |
+
+**Decision (Atlas):** the taxonomy, design and evidence specs do not wait on the snapshot. ADR-0003 already fixes the scope, and the specs are corpus-independent. Lex and Syntax build on fixtures and tune on the dev part of the snapshot once it lands, so they run in parallel with acquisition. The dev/benchmark partition is fixed in advance by `sha256(record_id)` bucket, so tuning can never see benchmark records.
+
+**Decision (Atlas):** the project lead's entity list includes researchers, universities and generative AI models. These map onto the 7 ruler labels plus model PERSON/ORG:
+- Generative AI models are AI_SYSTEM entities flagged by `entity_kinds.json`.
+- Universities and institutions are ORG with a rule-based subtype.
+- PERSON is counted only, never listed, because of ADR-0005 and CLAUDE.md §7.
