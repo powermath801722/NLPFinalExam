@@ -251,3 +251,15 @@ ADR-0006 also records:
 - Ego networks keep each entity's top 20 neighbours.
 
 **Open point:** the largest nodes include broad ruler terms (`survey`, `engagement`). Entity precision per label is measured on the benchmark. Syntax reviews those patterns in Phase 10.
+
+### Handoff: Netlify (netlify.toml, deploy runbook), received 2026-12-04
+- Files: `netlify.toml`, `.python-version` (local hint only), `docs/deploy.md`, `tests/deploy/test_netlify_config.py`.
+- Atlas re-run: `.venv/bin/python -m pytest tests/deploy -q` gives **23 passed**. Netlify also ran a mutation check, where 8 seeded breaks were caught.
+- CSP is enforced on `/*` with the string measured in Chromium (covers the module worker). `.mjs` files get an explicit `text/javascript` and a revalidating cache. No Functions, no `immutable`.
+- **Nothing was deployed.** No Netlify site was created.
+- Commit scope: `187b4ee` swept the Netlify files in alongside the Graph commit. Accepted, with no history rewrite. The content was checked and matches the handoff.
+- Open items:
+  1. Abstracts are git-ignored, so a Netlify clone cannot build. This is lead decision 1.
+  2. `pipeline/build.py` is pending (Pipeline is running).
+  3. Stale `.claude/skills/netlify-deployment/netlify.toml.example` and `knowledge/netlify-engineer/annotated-netlify-toml.md`. These are routed to the Phase 10 review.
+  4. Link `docs/deploy.md` from the docs index in Phase 11.
