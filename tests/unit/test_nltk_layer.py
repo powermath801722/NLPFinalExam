@@ -245,3 +245,40 @@ def test_export_lexicons_roundtrip(tmp_path):
     assert len(paths) == 5
     for name, lex in core.LEXICONS.items():
         assert json.loads((tmp_path / f"{name}.json").read_text("utf-8")) == lex
+
+
+# ---------------------------------------------------------------- nltk_stats schema
+
+
+def _validator(schema_name: str):
+    jsonschema = pytest.importorskip("jsonschema")
+    referencing = pytest.importorskip("referencing")
+    resources = []
+    for p in sorted((ROOT / "schemas").glob("*.schema.json")):
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        resources.append((doc["$id"], referencing.Resource.from_contents(doc)))
+    registry = referencing.Registry().with_resources(resources)
+    schema = json.loads((ROOT / "schemas" / schema_name).read_text(encoding="utf-8"))
+    return jsonschema.Draft202012Validator(schema, registry=registry)
+
+
+def test_to_nltk_stats_data_validates_against_architect_schema(stats):
+    data = layer.to_nltk_stats_data(stats)
+    doc = {"schema": "eduintel/nltk_stats", "schema_version": "1.0.0",
+           "provenance": {"snapshot": "data/raw/snapshot-2026-12-04.json",
+                          "snapshot_date": "2026-12-04", "corpus_sha256": "0" * 64,
+                          "pipeline_version": "test", "sources": ["OpenAlex (CC0 metadata)"],
+                          "generated_by": ["NLTK"]},
+           "data": data}
+    errors = sorted(_validator("nltk_stats.schema.json").iter_errors(doc), key=str)
+    assert not errors, [e.message for e in errors[:5]]
+    assert data["bigrams"]["items"][0]["ngram"] == stats["collocations"]["bigrams"][0]["ngram"]
+    assert data["vader"]["n_sents"] == sum(r["n_sentences"]
+                                           for r in stats["tone_by_year"]["rows"])
+    assert "exploratory" in data["vader"]["caveat"]
+
+
+def test_distribution_histogram_counts_sum_to_n(stats):
+    comp = stats["tone_by_year"]["overall_compound"]
+    assert sum(b["n"] for b in comp["histogram"]) == comp["n"]
+    assert comp["histogram"][0]["lo"] == -1.0 and comp["histogram"][-1]["hi"] == 1.0

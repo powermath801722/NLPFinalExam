@@ -113,3 +113,25 @@ All thresholds are untested heuristics. Until Validation publishes scores, views
 - 3 knowledge notes.
 
 No ADR is needed, because this is a content change requested by the lead, not an architectural one.
+
+## Handoff received: Validation (evaluation criteria fixed before tuning)
+
+**Files:**
+- `nlp/evaluation/{metrics,split,leakage,run_eval,make_samples}.py`
+- `data/annotations/GUIDELINES.md`
+- `data/annotations/benchmark/FROZEN.json` (n = 80)
+- `data/annotations/dev/{SAMPLE,PILOT}.json` (n = 40 and 10)
+- tests
+- `docs/evaluation-plan.md`
+
+The benchmark was frozen **before** any rule tuning on the corpus. Validation reported 80 passed and 1 skipped on its own tests. The skip is waiting for gold labels. Atlas re-ran the integrity test and it passes.
+
+**Decisions (Atlas):**
+- **ERIC id form:** the snapshot's `ERIC:E[DJ]…` is canonical. Architect is told to accept it in the schemas. The split already hashes ids in a form-independent way. The one redraw on 2026-12-04 happened before any annotation and is recorded in `docs/evaluation-plan.md` §2.2.
+- **Evaluation schema:** Architect is asked to extend it with overlap view, label confusion, id agreement, exclusions, a dataset-quality block, and nullable offsets for document-level errors.
+- **Annotation passes:**
+  - Pass A: Validation.
+  - Independent pass B: **Quality (`qa-engineer`)**. Quality is not a spec or rule author, as ADR-0004 requires.
+  - Both are AI agents, so the labels are disclosed as "AI-assisted reference labels, not human gold".
+  - A human spot-check is offered to the project lead (`reports/lead-decisions.md`).
+  - Annotation starts after Method delivers `design_rules.json`, because the design labels have to be reconciled first.

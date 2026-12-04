@@ -31,6 +31,12 @@ def test_hash_bucket_is_sha256_mod_10():
     assert S.split_of(rid) == ("benchmark" if S.hash_bucket(rid) >= 6 else "dev")
 
 
+def test_hash_bucket_ignores_eric_prefix():
+    assert S.canonical_id("ERIC:EJ1234567") == "EJ1234567" and S.canonical_id("W12") == "W12"
+    assert S.hash_bucket("ERIC:EJ1234567") == S.hash_bucket("EJ1234567")
+    assert S.hash_bucket("ERIC:ED565460") == int(hashlib.sha256(b"ED565460").hexdigest(), 16) % 10
+
+
 def test_hash_bucket_rejects_empty_id():
     with pytest.raises(ValueError):
         S.hash_bucket("")

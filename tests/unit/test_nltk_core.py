@@ -389,3 +389,37 @@ def test_lexicons_carry_version_and_source_note():
 
 
 HEDGE_NOTE_LOWER = core.HEDGES["source_note"].lower()
+
+
+# ---------------------------------------------------------------- live_result schema
+
+
+def _validator(schema_name: str):
+    jsonschema = pytest.importorskip("jsonschema")
+    referencing = pytest.importorskip("referencing")
+    resources = []
+    for p in sorted((ROOT / "schemas").glob("*.schema.json")):
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        resources.append((doc["$id"], referencing.Resource.from_contents(doc)))
+    registry = referencing.Registry().with_resources(resources)
+    schema = json.loads((ROOT / "schemas" / schema_name).read_text(encoding="utf-8"))
+    return jsonschema.Draft202012Validator(schema, registry=registry)
+
+
+@pytest.mark.parametrize("text", [DOC, "", "Short.", ABBR_TEXT * 8])
+def test_to_live_result_validates_against_architect_schema(text):
+    live = core.to_live_result(core.analyze_text(text))
+    errors = sorted(_validator("live_result.schema.json").iter_errors(live), key=str)
+    assert not errors, [e.message for e in errors[:5]]
+    assert "text" not in live
+    assert live["parity_note"] == core.PARITY_NOTE
+
+
+def test_to_live_result_values_follow_analyze_text():
+    full = core.analyze_text(DOC)
+    live = core.to_live_result(full)
+    assert [s["tone"] for s in live["sentences"]] == \
+        [r["tone"]["compound"] for r in full["sentences"]]
+    assert live["tone"]["share_pos"] == full["measures"]["positive_evaluative"]["share"]
+    assert live["tokens"]["mattr"] is None          # DOC is shorter than the 50-token window
+    assert live["hedge_lexicon_version"] == "eduintel-hedges-1.0.0"

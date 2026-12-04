@@ -1038,8 +1038,14 @@ def export_patterns_for_browser(patterns_path: Path = PATTERNS_PATH,
 # --------------------------------------------------------------------------------------
 
 def is_tuning_partition(record_id: str) -> bool:
-    """True if ``int(sha256(record_id)) % 10`` is in 0..5 (the only records used for tuning)."""
-    return int(hashlib.sha256(record_id.encode("utf-8")).hexdigest(), 16) % 10 <= 5
+    """True if the record is in Validation's development split (sha256 buckets 0-5).
+
+    Delegates to ``nlp.evaluation.split.split_of`` (owner: Validation) so the tuning set is
+    exactly the dev split; benchmark-eligible records (buckets 6-9) are never used for tuning.
+    """
+    from nlp.evaluation.split import split_of  # local import: developer tool only
+
+    return split_of(record_id) == "dev"
 
 
 def measure_throughput(records: Sequence[Mapping[str, Any]], *, nlp: Language | None = None,
@@ -1062,19 +1068,32 @@ def measure_throughput(records: Sequence[Mapping[str, Any]], *, nlp: Language | 
             "batch_size": batch_size, "n_process": n_process}
 
 
-def _load_snapshot_records(path: Path) -> list[dict[str, Any]]:
+def load_snapshot_records(path: Path) -> list[dict[str, Any]]:
+    """Load snapshot records and attach abstracts from the sibling ``abstracts-<date>.json``.
+
+    Curator's snapshot (``data/raw/snapshot-YYYY-MM-DD.json``) holds metadata only; the
+    abstracts live in ``data/raw/abstracts-YYYY-MM-DD.json`` as ``{"abstracts": {record_id:
+    {"abstract", ...}}}``. Records without an abstract keep ``abstract = None``.
+    """
+    path = Path(path)
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
     records = data.get("records", data) if isinstance(data, dict) else data
     if not isinstance(records, list):
         raise ValueError(f"{path}: expected a list of records or an object with 'records'")
+    side = path.with_name(path.name.replace("snapshot-", "abstracts-", 1))
+    if side != path and side.is_file():
+        with open(side, encoding="utf-8") as fh:
+            abstracts = json.load(fh).get("abstracts", {})
+        records = [{**r, "abstract": (abstracts.get(r["record_id"]) or {}).get("abstract", r.get("abstract"))}
+                   for r in records]
     return records
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     """CLI: ``python -m nlp.spacy_layer throughput [snapshot.json] [--repeat N]``.
 
-    With a snapshot, only the tuning partition (:func:`is_tuning_partition`) is processed.
+    With a snapshot, only the development split (:func:`is_tuning_partition`) is processed.
     Without one, the four synthetic displaCy sentences are combined into 200 synthetic
     abstracts (clearly reported as synthetic).
     """
@@ -1089,9 +1108,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     nlp = get_nlp()
     load_s = round(time.perf_counter() - t0, 2)
     if args.snapshot:
-        records = [r for r in _load_snapshot_records(args.snapshot)
+        records = [r for r in load_snapshot_records(args.snapshot)
                    if is_tuning_partition(str(r.get("record_id", "")))]
-        corpus = f"{args.snapshot} (tuning partition only)"
+        corpus = f"{args.snapshot} (dev split only, n={len(records)})"
     else:
         sents = [s for s, _ in DISPLACY_SAMPLES]
         records = [{"record_id": f"SYN{i:04d}",

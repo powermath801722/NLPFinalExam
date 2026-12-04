@@ -575,6 +575,9 @@
 {"label": "POPULATION", "pattern": "k-12 schools", "id": "k12"}
 {"label": "POPULATION", "pattern": "k-12 teachers", "id": "k12"}
 {"label": "POPULATION", "pattern": "k-12 classrooms", "id": "k12"}
+{"label": "POPULATION", "pattern": "k12 students", "id": "k12"}
+{"label": "POPULATION", "pattern": "k12 education", "id": "k12"}
+{"label": "POPULATION", "pattern": "k-12 learners", "id": "k12"}
 {"label": "POPULATION", "pattern": "early childhood", "id": "early_childhood"}
 {"label": "POPULATION", "pattern": "preschool children", "id": "early_childhood"}
 {"label": "POPULATION", "pattern": "preschoolers", "id": "early_childhood"}

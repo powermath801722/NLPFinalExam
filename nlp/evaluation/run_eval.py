@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 from nlp.evaluation import metrics as M
-from nlp.evaluation.split import file_sha256, load_snapshot_records
+from nlp.evaluation.split import canonical_id, file_sha256, load_snapshot_records
 
 COMPONENTS: tuple[str, ...] = ("entities", "taxonomy", "study_design", "sentence_roles",
                                "hedge_negation")
@@ -468,12 +468,16 @@ def dataset_completeness(records: Sequence[Mapping]) -> dict:
 # --------------------------------------------------------------------------- main
 
 
-def evaluate(gold_dir: str | Path, predictions: Mapping[str, Mapping], *, record_run: bool = False,
+def evaluate_full(gold_dir: str | Path, predictions: Mapping[str, Mapping], *, record_run: bool = False,
              runs_path: str | Path | None = None,
              dataset_metrics: Mapping | Callable[[], Mapping] | None = None,
              system: Mapping | None = None, run_label: str | None = None,
              n_boot: int = 1000, seed: int = 13, max_examples: int = 10) -> dict:
-    """Score every component and return the ``data`` payload for evaluation.json.
+    """Score every component and return the DETAILED result (dev or benchmark).
+
+    The detailed result keeps everything ``reports/nlp-evaluation.md`` needs
+    (overlap view, label confusion, canonical-id agreement, dataset metrics,
+    exclusion counts). ``evaluate`` converts it to the schema-valid payload.
 
     Args:
         gold_dir: directory with ``gold.jsonl`` and ``PROVENANCE.json``
@@ -501,8 +505,8 @@ def evaluate(gold_dir: str | Path, predictions: Mapping[str, Mapping], *, record
     frozen_path = gold_dir / "FROZEN.json"
     if split == "benchmark" and gold and frozen_path.exists():
         with open(frozen_path, encoding="utf-8") as f:
-            frozen = set(json.load(f)["ids"])
-        outside = sorted(r["record_id"] for r in gold if r["record_id"] not in frozen)
+            frozen = {canonical_id(i) for i in json.load(f)["ids"]}
+        outside = sorted(r["record_id"] for r in gold if canonical_id(r["record_id"]) not in frozen)
         if outside:
             raise ValueError(f"{len(outside)} gold records are not in FROZEN.json, e.g. {outside[:3]}")
 
@@ -547,6 +551,194 @@ def evaluate(gold_dir: str | Path, predictions: Mapping[str, Mapping], *, record
     }
 
 
+# ------------------------------------------------- schema payload (evaluation.json)
+
+SCHEMA_DEFINITIONS = {
+    "p": "precision = TP / (TP + FP); null when TP + FP = 0",
+    "r": "recall = TP / (TP + FN); null when TP + FN = 0",
+    "f1": "2PR / (P + R), from counts pooled over labels (micro); for entities exact span match "
+          "(same start, end and label); null when P or R is undefined",
+    "macro_f1": "unweighted mean of per-label F1 over the fixed label list",
+    "support": "number of gold items (spans, documents or sentences) for the label",
+}
+SYSTEMS = {
+    "entities": "spaCy en_core_web_sm NER + EntityRuler (before ner)",
+    "taxonomy": "rule-based taxonomy classifier (data/metadata/taxonomy.json)",
+    "study_design": "rule-based design classifier (data/metadata/design_rules.json)",
+    "sentence_roles": "spaCy sentences + rule-based role cues",
+    "hedges": "EDUINTEL hedge lexicon on NLTK tokens",
+    "negation": "EDUINTEL negation scope rules on NLTK tokens",
+    "boosters": "EDUINTEL booster lexicon on NLTK tokens",
+    "causal_language": "rule-based causal-language cues (data/metadata/claim_cues.json)",
+}
+UNITS = {"entities": "span", "taxonomy": "document", "study_design": "document",
+         "sentence_roles": "sentence", "hedges": "sentence", "negation": "sentence",
+         "boosters": "sentence", "causal_language": "sentence"}
+PLANNED_PROVENANCE = ("No reference labels yet. Planned: AI-assisted reference labels, not human gold "
+                      "(Validation pass + independent second pass, adjudicated; human spot-check size to be recorded).")
+
+
+def _num(prf: Mapping, key: str) -> float | None:
+    und = prf.get("undefined") or []
+    if key == "p" and "precision" in und or key == "r" and "recall" in und:
+        return None
+    if key == "f" and und:
+        return None
+    return prf[key]
+
+
+def _overall(prf: Mapping) -> dict:
+    return {"p": _num(prf, "p"), "r": _num(prf, "r"), "f1": _num(prf, "f"),
+            "tp": prf["tp"], "fp": prf["fp"], "fn": prf["fn"], "support": prf["support"]}
+
+
+def _per_label(per: Mapping[str, Mapping]) -> list[dict]:
+    return [{"label": lab, **_overall(v)} for lab, v in sorted(per.items())]
+
+
+def _ci(ci: Mapping, metric: str) -> dict:
+    return {"metric": metric, "lo": ci["lo"], "hi": ci["hi"], "method": ci["method"],
+            "n_boot": ci["n_boot"], "seed": ci["seed"]}
+
+
+def _schema_provenance(prov: Mapping, comp: str, text: str | None) -> dict:
+    c = (prov.get("components") or {}).get(comp) or {}
+    if text is None:
+        return {"kind": "ai_assisted", "text": PLANNED_PROVENANCE, "human_spot_check_n": None}
+    kind = c.get("kind") or ("ai_assisted" if AI_DISCLOSURE in text else "human")
+    return {"kind": kind, "text": text, "human_spot_check_n": c.get("human_spot_check_n")}
+
+
+def _schema_agreement(raw: Mapping | None) -> dict | None:
+    if not raw or not {"metric", "value", "n", "between"} <= set(raw):
+        return None
+    return {k: raw[k] for k in ("between", "metric", "n", "value")}
+
+
+def _schema_errors(errs: Sequence[Mapping], gold_key: str = "gold", pred_key: str = "pred") -> list[dict]:
+    out = []
+    for e in errs:
+        text = e.get("text") or e.get("title")
+        if not text:
+            continue  # the schema needs a text excerpt; examples without one are not published
+        t = e.get("type")
+        kind = "fp" if t == "FP" else "fn" if t == "FN" else "confusion"
+        if kind == "confusion":
+            gold, pred = e.get(gold_key), e.get(pred_key)
+        else:
+            gold = e.get("label") if kind == "fn" else None
+            pred = e.get("label") if kind == "fp" else None
+        out.append({"record_id": canonical_id(e["record_id"]), "kind": kind, "gold": gold, "predicted": pred,
+                    "start": e.get("start", 0), "end": e.get("end", 0), "text": text})
+    return out
+
+
+def _empty_component(comp: str, used_for_tuning: bool) -> dict:
+    return {"component": comp, "status": "not_yet_evaluated", "system": SYSTEMS[comp], "unit": UNITS[comp],
+            "match": "exact" if comp == "entities" else None, "n_docs": None, "n_items": None,
+            "overall": None, "macro_f1": None, "per_label": [], "ci95": None, "confusion": None,
+            "agreement": None, "label_provenance": _schema_provenance({}, comp, None),
+            "benchmark_used_for_tuning": used_for_tuning, "error_examples": []}
+
+
+def to_schema_payload(full: Mapping, prov: Mapping, *, frozen: Mapping | None,
+                      dev_benchmark_disjoint: bool) -> dict:
+    """Convert an ``evaluate_full`` result to the ``data`` object of schemas/evaluation.schema.json."""
+    tuned = bool(full["benchmark_used_for_tuning"])
+    comps = []
+    for name, c in full["components"].items():
+        if name == "hedge_negation":
+            flags = c.get("flags") or {}
+            for flag, comp in (("hedged", "hedges"), ("negated", "negation")):
+                f = flags.get(flag)
+                if c["status"] != "evaluated" or f is None:
+                    comps.append(_empty_component(comp, tuned))
+                    continue
+                m = f["metrics"]
+                tn = f["n_sentences"] - m["tp"] - m["fp"] - m["fn"]
+                comps.append({**_empty_component(comp, tuned), "status": "evaluated",
+                              "n_docs": f["n_docs"], "n_items": f["n_sentences"],
+                              "overall": _overall(m), "per_label": [{"label": flag, **_overall(m)}],
+                              "ci95": _ci(f["ci95"]["f"], "f1"),
+                              "confusion": {"labels": ["false", "true"], "matrix": [[tn, m["fp"]], [m["fn"], m["tp"]]]},
+                              "agreement": _schema_agreement((c.get("agreement") or {}).get(flag)
+                                                             if isinstance(c.get("agreement"), Mapping) else None),
+                              "label_provenance": _schema_provenance(prov, "hedge_negation", c["labels_provenance"]),
+                              "error_examples": _schema_errors(f["errors"])})
+            continue
+        if c["status"] != "evaluated":
+            comps.append(_empty_component(name, tuned))
+            continue
+        base = {**_empty_component(name, tuned), "status": "evaluated", "n_docs": c["n_docs"],
+                "agreement": _schema_agreement(c.get("agreement")),
+                "label_provenance": _schema_provenance(prov, name, c["labels_provenance"])}
+        if name == "entities":
+            ex = c["exact"]
+            base.update(n_items=c["n_gold_spans"], overall=_overall(ex["micro"]), macro_f1=ex["macro"]["f"],
+                        per_label=_per_label(ex["per_label"]), ci95=_ci(c["ci95"]["f_exact"], "f1"),
+                        error_examples=_schema_errors(c["errors"]))
+        elif name == "taxonomy":
+            m = c["metrics"]
+            base.update(n_items=c["n_docs"], overall=_overall(m["micro"]), macro_f1=m["macro"]["f"],
+                        per_label=_per_label(m["per_class"]), ci95=_ci(c["ci95"]["micro_f"], "f1"),
+                        error_examples=_schema_errors(c["errors"]))
+        else:  # study_design, sentence_roles: single-label; micro F1 = accuracy
+            m = c["metrics"]
+            base.update(n_items=c["n_items"], overall=_overall(m["micro"]), macro_f1=m["macro"]["f"],
+                        per_label=_per_label(m["per_class"]), ci95=_ci(c["ci95"]["accuracy"], "accuracy"),
+                        confusion={"labels": c["confusion"]["labels"], "matrix": c["confusion"]["matrix"]},
+                        error_examples=_schema_errors(c["errors"]))
+        comps.append(base)
+    for extra in ("boosters", "causal_language"):
+        comps.append(_empty_component(extra, tuned))
+    comps.sort(key=lambda x: x["component"])
+    return {"benchmark": {"split": "benchmark", "n_docs": int(frozen["n"]) if frozen else 0,
+                          "frozen_sha256": frozen["ids_sha256"] if frozen else None,
+                          "n_benchmark_runs": int(full["benchmark_runs"]),
+                          "dev_benchmark_disjoint": dev_benchmark_disjoint},
+            "definitions": dict(SCHEMA_DEFINITIONS), "components": comps}
+
+
+def _dev_ids(ann_dir: Path) -> set[str]:
+    ids: set[str] = set()
+    for name in ("SAMPLE.json", "PILOT.json"):
+        p = ann_dir / "dev" / name
+        if p.exists():
+            with open(p, encoding="utf-8") as f:
+                ids |= {canonical_id(i) for i in json.load(f)["ids"]}
+    gold = ann_dir / "dev" / "gold.jsonl"
+    if gold.exists():
+        ids |= {canonical_id(r["record_id"]) for r in _read_jsonl(gold)}
+    return ids
+
+
+def evaluate(gold_dir: str | Path, predictions: Mapping[str, Mapping], *, record_run: bool = False,
+             runs_path: str | Path | None = None, run_label: str | None = None,
+             n_boot: int = 1000, seed: int = 13, max_examples: int = 10) -> dict:
+    """Score the BENCHMARK and return the ``data`` payload of ``site/data/evaluation.json``.
+
+    The payload validates against ``schemas/evaluation.schema.json``. Components
+    without reference labels are ``"not_yet_evaluated"`` with null metrics.
+    ``record_run=True`` increments ``RUNS.json`` (once per release, ADR-0004).
+    Dev-split scoring uses :func:`evaluate_full`; this function raises on it.
+    """
+    gold_dir = Path(gold_dir)
+    full = evaluate_full(gold_dir, predictions, record_run=record_run, runs_path=runs_path,
+                         run_label=run_label, n_boot=n_boot, seed=seed, max_examples=max_examples)
+    if full["split"] != "benchmark":
+        raise ValueError(f"evaluation.json reports the benchmark only; got split={full['split']!r} "
+                         "(use evaluate_full for dev)")
+    _, prov = load_gold(gold_dir)
+    frozen_path = gold_dir / "FROZEN.json"
+    frozen = None
+    if frozen_path.exists():
+        with open(frozen_path, encoding="utf-8") as f:
+            frozen = json.load(f)
+    bench_ids = {canonical_id(i) for i in (frozen or {}).get("ids", [])}
+    disjoint = not (_dev_ids(gold_dir.parent) & bench_ids)
+    return to_schema_payload(full, prov, frozen=frozen, dev_benchmark_disjoint=disjoint)
+
+
 def _main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Score predictions against EDUINTEL reference labels.")
     ap.add_argument("--gold", required=True, help="gold directory (data/annotations/benchmark or dev)")
@@ -554,12 +746,18 @@ def _main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--snapshot", help="snapshot file for dataset completeness metrics")
     ap.add_argument("--record-run", action="store_true", help="count this benchmark run (once per release)")
     ap.add_argument("--run-label")
+    ap.add_argument("--full", action="store_true",
+                    help="detailed result for reports/nlp-evaluation.md instead of the schema payload")
     ap.add_argument("--out", help="write the payload here (default: stdout)")
     a = ap.parse_args(argv)
     with open(a.pred, encoding="utf-8") as f:
         preds = json.load(f)
     ds = (lambda: dataset_completeness(load_snapshot_records(a.snapshot))) if a.snapshot else None
-    payload = evaluate(a.gold, preds, record_run=a.record_run, dataset_metrics=ds, run_label=a.run_label)
+    if a.full:
+        payload = evaluate_full(a.gold, preds, record_run=a.record_run, dataset_metrics=ds,
+                                run_label=a.run_label)
+    else:
+        payload = evaluate(a.gold, preds, record_run=a.record_run, run_label=a.run_label)
     text = json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=1) + "\n"
     if a.out:
         Path(a.out).write_text(text, encoding="utf-8")

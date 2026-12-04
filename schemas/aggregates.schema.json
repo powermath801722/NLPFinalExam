@@ -75,6 +75,14 @@
             "$ref": "_envelope.schema.json#/$defs/keyed_count"
           }
         },
+        "by_entity": {
+          "type": "array",
+          "items": {
+            "$ref": "_envelope.schema.json#/$defs/keyed_count"
+          },
+          "maxItems": 50,
+          "description": "Top 50 canonical EntityRuler ids by number of records (key = entity id), for the dashboard; display names in taxonomy.entities."
+        },
         "category_by_year": {
           "type": "array",
           "items": {
@@ -105,6 +113,7 @@
         "by_category",
         "by_design",
         "by_direction",
+        "by_entity",
         "by_population",
         "by_source",
         "by_type",
@@ -175,6 +184,12 @@
         "by_direction": [
           {
             "key": "positive",
+            "n": 1
+          }
+        ],
+        "by_entity": [
+          {
+            "key": "chatgpt",
             "n": 1
           }
         ],

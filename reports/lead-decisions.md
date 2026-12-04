@@ -15,3 +15,7 @@ These are collected during Step 6 and raised before any Netlify deploy, as instr
    - **Default:** GitHub Issues on the repository. GitHub Issues are enabled (checked through the GitHub API on 2026-12-04).
 4. **CLAUDE.md §6 wording.** It was changed during Step 5 to describe the ADR-0001 file format and to point to `docs/adr/`.
 5. **Netlify production deploy.** It needs your explicit go-ahead. It will not be done until you give it.
+6. **Human spot-check of the evaluation labels (optional).**
+   - The benchmark labels come from two independent AI passes: Validation and Quality.
+   - They are disclosed as "AI-assisted reference labels, not human gold".
+   - If you can review a few records against `data/annotations/GUIDELINES.md`, the reports can state that a human checked them.

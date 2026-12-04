@@ -133,36 +133,10 @@
               "pattern"
             ]
           }
-        },
-        "concepts": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "id": {
-                "$ref": "_envelope.schema.json#/$defs/snake_id"
-              },
-              "label": {
-                "$ref": "_envelope.schema.json#/$defs/custom_entity_label"
-              },
-              "display": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "required": [
-              "display",
-              "id",
-              "label"
-            ]
-          },
-          "description": "Display name per canonical id (from nlp/patterns/concepts.json)."
         }
       },
       "required": [
         "case",
-        "concepts",
         "note",
         "patterns_version",
         "phrases",
@@ -218,13 +192,6 @@
                 "LOWER": "analysis"
               }
             ]
-          }
-        ],
-        "concepts": [
-          {
-            "id": "chatgpt",
-            "label": "AI_SYSTEM",
-            "display": "ChatGPT"
           }
         ]
       }

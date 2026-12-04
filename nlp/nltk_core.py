@@ -965,13 +965,56 @@ def analyze_text(text: str, sentences: list | None = None) -> dict[str, Any]:
     return {"text": used, "sentence_source": source, **result}
 
 
+#: ADR-0002 §4 wording, required verbatim by schemas/live_result.schema.json.
+PARITY_NOTE = ("Computed in your browser with NLTK. Sentences split by NLTK Punkt; the corpus "
+               "uses spaCy sentence boundaries, so results can differ slightly.")
+
+
+def to_live_result(result: dict[str, Any]) -> dict[str, Any]:
+    """Map :func:`analyze_text` output to ``schemas/live_result.schema.json`` (v1.0.0).
+
+    The text is not echoed back. Cues whose offsets could not be aligned (``None``) are
+    dropped, because the schema requires integer offsets. ``mattr`` is ``None`` when the
+    text is shorter than the MATTR window (it would only repeat TTR). Lossy by design of
+    the schema: the five-measure block, negation cue positions, bigrams and the caveat
+    list are not representable there (see the handoff to software-architect).
+    """
+    def cues(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [{"cue": c["cue"], "start": c["start"], "end": c["end"]} for c in items
+                if c["start"] is not None and c["end"] is not None]
+
+    rows = result["sentences"]
+    ld = result["lexical_diversity"]
+    n = len(rows)
+    return {
+        "method_label": "computed in your browser",
+        "parity_note": PARITY_NOTE,
+        "nltk_version": nltk.__version__,
+        "hedge_lexicon_version": f"{HEDGES['name']}-{HEDGES['version']}",
+        "n_chars": result["counts"]["n_chars"],
+        "sentences": [{"start": r["start"], "end": r["end"], "tone": r["tone"]["compound"],
+                       "hedges": cues(r["hedges"]), "boosters": cues(r["boosters"]),
+                       "negated": r["negated"]} for r in rows],
+        "tokens": {"n_tokens": ld["n_tokens"], "n_types": ld["n_types"], "ttr": ld["ttr"],
+                   "mattr": None if ld["mattr_is_ttr"] else ld["mattr"], "mtld": ld["mtld"]},
+        "top_terms": [{"term": t["term"], "count": t["count"]}
+                      for t in result["top_terms"][:30]],
+        "tone": {"n_sents": n, "mean": result["tone"]["mean_compound"],
+                 "share_pos": result["measures"]["positive_evaluative"]["share"],
+                 "share_neg": result["measures"]["negative_evaluative"]["share"],
+                 "caveat": "Evaluative tone (VADER) is exploratory and sentence-level; it "
+                           "does not measure whether an intervention works."},
+    }
+
+
 __all__ = [
     "BOOSTERS", "CAVEATS", "CORE_VERSION", "DOMAIN_STOPWORDS", "DOMAIN_TERMS", "HEDGES",
     "LABEL_NEGATIVE", "LABEL_NEUTRAL", "LABEL_POSITIVE", "LEXICONS", "LEXDIV_MIN_TOKENS",
     "MATTR_WINDOW", "MTLD_THRESHOLD", "NEGATORS", "NEG_THRESHOLD", "POS_THRESHOLD",
-    "PUNKT_EXTRA_ABBREVIATIONS", "analyze_sentences", "analyze_text", "configure_nltk_data",
-    "content_stoplist", "content_tokens", "hedge_negation", "is_content_word",
+    "PARITY_NOTE", "PUNKT_EXTRA_ABBREVIATIONS", "analyze_sentences", "analyze_text",
+    "configure_nltk_data", "content_stoplist", "content_tokens", "hedge_negation", "is_content_word",
     "lexical_diversity", "nltk_data_dir", "nltk_stopwords", "normalize_text",
-    "sentence_tone", "split_sentences", "tokenize", "tone_label", "word_tokens",
+    "sentence_tone", "split_sentences", "to_live_result", "tokenize", "tone_label",
+    "word_tokens",
 ]
 

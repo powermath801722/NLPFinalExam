@@ -161,10 +161,30 @@ def _record_fields(rec: dict[str, Any]) -> tuple[str, str, int | None, list | No
     return str(rid), text or "", year, rec.get("sentences")
 
 
-def _summary(values: list[float]) -> dict[str, Any]:
+def _histogram(values: list[float], bins: int, lo: float | None,
+               hi: float | None) -> list[dict[str, Any]]:
+    """Equal-width bins; lo inclusive, hi exclusive, last bin inclusive."""
+    if not values:
+        return []
+    lo = min(values) if lo is None else lo
+    hi = max(values) if hi is None else hi
+    if hi <= lo:
+        return [{"lo": round(lo, 4), "hi": round(hi, 4), "n": len(values)}]
+    width = (hi - lo) / bins
+    counts = [0] * bins
+    for v in values:
+        k = min(int((v - lo) / width), bins - 1)
+        counts[max(k, 0)] += 1
+    return [{"lo": round(lo + i * width, 4), "hi": round(lo + (i + 1) * width, 4),
+             "n": counts[i]} for i in range(bins)]
+
+
+def _summary(values: list[float], bins: int = 10, lo: float | None = None,
+             hi: float | None = None) -> dict[str, Any]:
+    """Distribution summary (schema ``_envelope#/$defs/distribution``); nulls when empty."""
     if not values:
         return {"n": 0, "min": None, "q1": None, "median": None, "q3": None, "max": None,
-                "mean": None}
+                "mean": None, "histogram": []}
     v = sorted(values)
     if len(v) >= 2:
         q1, _, q3 = statistics.quantiles(v, n=4, method="inclusive")
@@ -172,7 +192,8 @@ def _summary(values: list[float]) -> dict[str, Any]:
         q1 = q3 = v[0]
     return {"n": len(v), "min": round(v[0], 4), "q1": round(q1, 4),
             "median": round(statistics.median(v), 4), "q3": round(q3, 4),
-            "max": round(v[-1], 4), "mean": round(statistics.fmean(v), 4)}
+            "max": round(v[-1], 4), "mean": round(statistics.fmean(v), 4),
+            "histogram": _histogram(v, bins, lo, hi)}
 
 
 def _term_index() -> list[dict[str, Any]]:
@@ -444,7 +465,7 @@ def corpus_stats(records: Iterable[dict[str, Any]], *, top_k: int = 50, min_freq
                 "share_positive": core._share(ys[core.LABEL_POSITIVE], n),
                 "share_negative": core._share(ys[core.LABEL_NEGATIVE], n),
                 "share_neutral": core._share(ys[core.LABEL_NEUTRAL], n),
-                "compound": _summary(comps)}
+                "compound": _summary(comps, bins=20, lo=-1.0, hi=1.0)}
 
     kwic_out = []
     for tid in kwic_terms:
@@ -512,7 +533,7 @@ def corpus_stats(records: Iterable[dict[str, Any]], *, top_k: int = 50, min_freq
         },
         "tone_by_year": {
             "rows": [year_row_tone(y) for y in years],
-            "overall_compound": _summary(all_comps),
+            "overall_compound": _summary(all_comps, bins=20, lo=-1.0, hi=1.0),
             "label_thresholds": [core.NEG_THRESHOLD, core.POS_THRESHOLD],
             "unit": "sentence",
             "caveat": TONE_CAVEAT,
@@ -525,5 +546,75 @@ def corpus_stats(records: Iterable[dict[str, Any]], *, top_k: int = 50, min_freq
     }
 
 
+# --------------------------------------------------------------------------------------
+# Adapter to the Architect's schema (schemas/nltk_stats.schema.json, "data" payload)
+# --------------------------------------------------------------------------------------
+
+
+def to_nltk_stats_data(stats: dict[str, Any]) -> dict[str, Any]:
+    """Map :func:`corpus_stats` output to the ``data`` payload of ``nltk_stats.schema.json``.
+
+    Lossy by design of schema v1.0.0: KWIC samples, tone by year, the separate
+    "trigrams with the query bigram" list, domain-term categories and ``suppressed``
+    flags are not representable there (see the handoff to software-architect). Trigram
+    lists are merged and re-sorted by LLR. ``domain_terms`` lists tracked lexicon terms
+    with at least one occurrence.
+    """
+    def items(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [{"ngram": r["ngram"], "score": r["llr"], "freq": r["freq"],
+                 "n_docs": r["docs"], "pmi": r["pmi"], "student_t": r["t_score"]}
+                for r in rows]
+
+    col = stats["collocations"]
+    cm = col["meta"]
+    tri = sorted(col["trigrams"] + col["trigrams_with_query_bigram"],
+                 key=lambda r: (-r["llr"], r["ngram"]))[:cm["top_k"] or None]
+    ld = stats["lexical_diversity"]
+    tone = stats["tone_by_year"]
+    rows = tone["rows"]
+    n_s = sum(r["n_sentences"] for r in rows)
+    lex = core.LEXICONS
+    return {
+        "stoplists_version": f"nltk-english-minus-negators+{lex['domain_stopwords']['name']}-"
+                             f"{lex['domain_stopwords']['version']}",
+        "lexicon_version": f"{lex['hedges']['name']}-{lex['hedges']['version']}",
+        "n_docs": stats["meta"]["n_records_analyzed"],
+        "n_tokens": stats["meta"]["n_word_tokens"],
+        "top_terms": [{"term": t["term"], "count": t["count"], "n_docs": t["docs"],
+                       "per_1k": t["per_1k"] or 0.0} for t in stats["top_terms"]],
+        "terms_by_year": [{
+            "year": y["year"], "n_docs": y["n_records"], "n_tokens": y["n_word_tokens"],
+            "top": [{"term": tid, "count": v["count"], "n_docs": v["docs"],
+                     "per_1k": v["per_1k"] or 0.0}
+                    for tid, v in sorted(y["terms"].items(),
+                                         key=lambda kv: (-kv[1]["count"], kv[0]))
+                    if v["count"] > 0],
+        } for y in stats["terms_by_year"]["years"]],
+        "bigrams": {"measure": "likelihood_ratio", "min_freq": cm["min_freq"],
+                    "min_docs": cm["min_docs"], "items": items(col["bigrams"])},
+        "trigrams": {"measure": "likelihood_ratio", "min_freq": cm["min_freq"],
+                     "min_docs": cm["min_docs"], "items": items(tri)},
+        "lexical_diversity": {"ttr": ld["ttr"], "mattr": ld["mattr"], "mtld": ld["mtld"],
+                              "mattr_window": ld["mattr_window"]},
+        "cue_rates": [{"group": "year", "key": r["year"], "n_records": r["n_records"],
+                       "n_sents": r["n_sentences"], "hedge_rate": r["hedged_share"],
+                       "booster_rate": r["boosted_share"],
+                       "negation_rate": r["negated_share"]}
+                      for r in stats["hedging_negation_by_year"]["rows"]],
+        "vader": {
+            "unit": "sentence", "n_sents": n_s, "thresholds": [core.NEG_THRESHOLD,
+                                                               core.POS_THRESHOLD],
+            "share_pos": core._share(sum(r["n_positive"] for r in rows), n_s),
+            "share_neg": core._share(sum(r["n_negative"] for r in rows), n_s),
+            "share_neutral": core._share(sum(r["n_neutral"] for r in rows), n_s),
+            "compound": tone["overall_compound"], "caveat": tone["caveat"],
+        },
+        "domain_terms": [{"term": t["id"], "n_docs": t["docs"], "count": t["count"],
+                          "source": "lexicon"}
+                         for c in stats["domain_terms"]["categories"] for t in c["terms"]
+                         if t["count"] > 0],
+    }
+
+
 __all__ = ["DEFAULT_KWIC_TERMS", "LAYER_VERSION", "corpus_stats", "export_lexicons",
-           "nltk_data_checksums", "record_nlp", "setup_nltk_data"]
+           "nltk_data_checksums", "record_nlp", "setup_nltk_data", "to_nltk_stats_data"]

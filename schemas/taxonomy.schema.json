@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://eduintel.invalid/schemas/taxonomy.schema.json",
   "title": "Controlled vocabularies for the UI",
-  "description": "Display names and definitions for every id the other files use: taxonomy categories (Scholar), design labels (Method), populations, sentence roles and directions (Evidence), entity labels (Syntax). Exported from data/metadata specs.",
+  "description": "Display names and definitions for every id the other files use: taxonomy categories (Scholar), design labels and groups (Method), populations, sentence roles and directions (Evidence), entity labels and canonical entity names (Syntax). Exported from data/metadata specs and nlp/patterns/concepts.json.",
   "x-eduintel": {
     "file": "site/data/taxonomy.json",
     "budget_bytes": 200000,
@@ -281,6 +281,31 @@
               "id"
             ]
           }
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "label": {
+                "$ref": "_envelope.schema.json#/$defs/custom_entity_label"
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "display",
+              "id",
+              "label"
+            ]
+          },
+          "description": "Display name per canonical EntityRuler id (from nlp/patterns/concepts.json), sorted by id."
         }
       },
       "required": [
@@ -290,6 +315,7 @@
         "design_labels",
         "design_rules_version",
         "directions",
+        "entities",
         "entity_labels",
         "populations",
         "sentence_roles",
@@ -371,6 +397,13 @@
             "id": "AI_SYSTEM",
             "display": "AI system",
             "description": null
+          }
+        ],
+        "entities": [
+          {
+            "id": "chatgpt",
+            "label": "AI_SYSTEM",
+            "display": "ChatGPT"
           }
         ]
       }

@@ -2,7 +2,8 @@
 
 Split rule (fixed before any rule tuning):
 
-* ``bucket = int(sha256(record_id.encode("utf-8")).hexdigest(), 16) % 10``
+* ``bucket = int(sha256(canonical_id(record_id).encode("utf-8")).hexdigest(), 16) % 10``
+  where ``canonical_id`` strips an ``ERIC:`` prefix (so ``ERIC:EJ1`` and ``EJ1`` agree)
 * buckets 6, 7, 8, 9 -> benchmark-eligible (about 40% of records);
   buckets 0-5 -> development split (about 60%).
 
@@ -24,7 +25,8 @@ from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
 BENCHMARK_BUCKETS: frozenset[int] = frozenset({6, 7, 8, 9})
-SPLIT_RULE = "bucket = int(sha256(record_id).hexdigest(), 16) % 10; benchmark if bucket in {6,7,8,9}, else dev"
+SPLIT_RULE = ("bucket = int(sha256(canonical_id(record_id)).hexdigest(), 16) % 10, where canonical_id "
+              "strips an 'ERIC:' prefix; benchmark if bucket in {6,7,8,9}, else dev")
 YEAR_BAND_STRATUM = "publication_year band"
 DEFAULT_STRATA: tuple[str, ...] = (YEAR_BAND_STRATUM, "source")
 
@@ -37,11 +39,24 @@ YEAR_BANDS: tuple[tuple[str, int, int], ...] = (
 )
 
 
-def hash_bucket(record_id: str) -> int:
-    """Return the 0-9 bucket of ``record_id`` (sha256 of its UTF-8 bytes, mod 10)."""
+ERIC_PREFIX = "ERIC:"
+
+
+def canonical_id(record_id: str) -> str:
+    """Record id without the ``ERIC:`` prefix (``ERIC:EJ123`` -> ``EJ123``; ``W1`` unchanged).
+
+    The snapshot of 2026-12-04 uses ``ERIC:ED...`` while ``schemas/_envelope.schema.json``
+    requires the native ``ED.../EJ...`` form. Hashing the canonical form keeps
+    the split identical under either convention.
+    """
     if not isinstance(record_id, str) or not record_id:
         raise ValueError(f"record_id must be a non-empty string, got {record_id!r}")
-    return int(hashlib.sha256(record_id.encode("utf-8")).hexdigest(), 16) % 10
+    return record_id[len(ERIC_PREFIX):] if record_id.startswith(ERIC_PREFIX) else record_id
+
+
+def hash_bucket(record_id: str) -> int:
+    """Return the 0-9 bucket: sha256 of the UTF-8 bytes of ``canonical_id(record_id)``, mod 10."""
+    return int(hashlib.sha256(canonical_id(record_id).encode("utf-8")).hexdigest(), 16) % 10
 
 
 def split_of(record_id: str) -> str:
@@ -178,8 +193,8 @@ def sample_benchmark(records: Iterable[Mapping], n: int, seed: int,
 def describe_sample(records: Iterable[Mapping], ids: Iterable[str],
                     strata: Sequence[str] = DEFAULT_STRATA) -> dict[str, int]:
     """Count sampled ids per stratum, keyed ``"band|source"`` (sorted)."""
-    want = set(ids)
-    c = Counter("|".join(stratum_key(r, strata)) for r in records if r["record_id"] in want)
+    want = {canonical_id(i) for i in ids}
+    c = Counter("|".join(stratum_key(r, strata)) for r in records if canonical_id(r["record_id"]) in want)
     return dict(sorted(c.items()))
 
 
@@ -213,12 +228,12 @@ def freeze(ids: Iterable[str], path: str | Path, *, seed: int, snapshot_path: st
            overwrite: bool = False) -> dict:
     """Write a frozen sample file (e.g. ``data/annotations/benchmark/FROZEN.json``).
 
-    The file holds the sorted ids, n, seed, strata, split rule, snapshot path
+    Ids are stored in canonical form (:func:`canonical_id`). The file holds the sorted ids, n, seed, strata, split rule, snapshot path
     and sha256, and ``ids_sha256`` (see :func:`ids_sha256`). Refuses to
     overwrite an existing file unless ``overwrite=True`` and refuses ids that
     do not belong to ``split``. Returns the written object.
     """
-    ids = sorted(set(ids))
+    ids = sorted({canonical_id(i) for i in ids})
     wrong = [i for i in ids if split_of(i) != split]
     if wrong:
         raise ValueError(f"{len(wrong)} ids are not in the {split} split, e.g. {wrong[:3]}")

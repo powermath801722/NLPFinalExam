@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from nlp.evaluation import leakage as L  # noqa: E402
-from nlp.evaluation.split import file_sha256, hash_bucket, ids_sha256  # noqa: E402
+from nlp.evaluation.split import canonical_id, file_sha256, hash_bucket, ids_sha256  # noqa: E402
 
 ANN = ROOT / "data" / "annotations"
 FROZEN = ANN / "benchmark" / "FROZEN.json"
@@ -44,12 +44,14 @@ def dev_ids() -> set[str]:
             ids |= set(_load(p)["ids"])
     gold = ANN / "dev" / "gold.jsonl"
     if gold.exists():
-        ids |= {json.loads(line)["record_id"] for line in gold.read_text(encoding="utf-8").splitlines() if line.strip()}
+        ids |= {canonical_id(json.loads(line)["record_id"])
+                for line in gold.read_text(encoding="utf-8").splitlines() if line.strip()}
     return ids
 
 
 def test_frozen_hash_matches_ids(frozen):
     assert frozen["ids"] == sorted(set(frozen["ids"])), "ids must be sorted and unique"
+    assert all(i == canonical_id(i) for i in frozen["ids"]), "ids must be stored in canonical form"
     assert frozen["n"] == len(frozen["ids"])
     assert frozen["ids_sha256"] == ids_sha256(frozen["ids"]), "FROZEN.json ids were changed after freezing"
 
@@ -76,7 +78,8 @@ def test_benchmark_gold_only_contains_frozen_ids(frozen):
     gold = ANN / "benchmark" / "gold.jsonl"
     if not gold.exists():
         pytest.skip("benchmark gold.jsonl not annotated yet")
-    ids = {json.loads(line)["record_id"] for line in gold.read_text(encoding="utf-8").splitlines() if line.strip()}
+    ids = {canonical_id(json.loads(line)["record_id"])
+           for line in gold.read_text(encoding="utf-8").splitlines() if line.strip()}
     assert ids <= set(frozen["ids"]), sorted(ids - set(frozen["ids"]))[:5]
 
 
@@ -88,11 +91,13 @@ def _benchmark_texts(frozen: dict) -> dict[str, str]:
     if snap.exists():
         obj = _load(snap)
         for r in obj["records"] if isinstance(obj, dict) else obj:
-            if r["record_id"] in want:
-                texts[r["record_id"]] += [r.get("title") or "", r.get("abstract") or ""]
+            rid = canonical_id(r["record_id"])
+            if rid in want:
+                texts[rid] += [r.get("title") or "", r.get("abstract") or ""]
         ab = snap.with_name(snap.name.replace("snapshot-", "abstracts-"))
         if ab.exists():
-            for rid, v in _load(ab)["abstracts"].items():
+            for raw_id, v in _load(ab)["abstracts"].items():
+                rid = canonical_id(raw_id)
                 if rid in want:
                     texts[rid].append((v or {}).get("abstract") or "")
     gold = ANN / "benchmark" / "gold.jsonl"
@@ -100,7 +105,7 @@ def _benchmark_texts(frozen: dict) -> dict[str, str]:
         for line in gold.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
-                texts.setdefault(r["record_id"], []).append(r.get("text") or "")
+                texts.setdefault(canonical_id(r["record_id"]), []).append(r.get("text") or "")
     return {k: "\n".join(t for t in v if t) for k, v in texts.items()}
 
 

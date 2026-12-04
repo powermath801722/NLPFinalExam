@@ -1,0 +1,278 @@
+{
+  "spec": "eduintel/flow_labels",
+  "version": "flow_labels v1.0",
+  "schema_version": "1.0.0",
+  "created": "2026-12-04",
+  "owner": "methodology-expert (wording)",
+  "reviewer": "research-ethics",
+  "renderers": [
+    "visualization-expert (SVG)",
+    "frontend-engineer (HTML table)"
+  ],
+  "counts_source": "data/metadata/flow_counts.json (owner: dataset-expert), copied to site/data/flow.json by Pipeline. Labels here never contain numbers; numbers are read from the counts file at render time.",
+  "title": "How records were selected for the EDUINTEL research map",
+  "subtitle": "Automated, rule-based selection of titles and abstracts (layout adapted from the PRISMA 2020 flow diagram)",
+  "bands": {
+    "identification": "Identification",
+    "screening": "Screening (automated, rule-based)",
+    "included": "Included in the research map"
+  },
+  "boxes": {
+    "identified_openalex": {
+      "label": "Records identified from OpenAlex",
+      "short_label": "OpenAlex",
+      "band": "identification",
+      "description": "Seeded per-year sample from the OpenAlex precision query (query id shown), retrieved with include_pulled=true. Show next to it: the query id, the snapshot date and the total the API reported at retrieval time, because live totals drift.",
+      "flow_counts_path": "identification.openalex.identified_sampled",
+      "aliases": [
+        "openalex.identified_sampled"
+      ],
+      "show_with": [
+        "identification.openalex.query_id",
+        "identification.openalex.api_reported_total",
+        "snapshot_date"
+      ]
+    },
+    "identified_eric": {
+      "label": "Records identified from ERIC",
+      "short_label": "ERIC",
+      "band": "identification",
+      "description": "Seeded per-year sample from the ERIC peer-reviewed query (query id shown). Show the query id, the snapshot date and the API-reported total.",
+      "flow_counts_path": "identification.eric.identified_sampled",
+      "aliases": [
+        "eric.identified_sampled"
+      ],
+      "show_with": [
+        "identification.eric.query_id",
+        "identification.eric.api_reported_total",
+        "snapshot_date"
+      ]
+    },
+    "identified_total": {
+      "label": "Records identified (both sources)",
+      "short_label": "Identified",
+      "band": "identification",
+      "description": "Sum of the two source boxes, before duplicates are removed.",
+      "flow_counts_path": "identification.identified_total",
+      "aliases": []
+    },
+    "duplicates_removed": {
+      "label": "Duplicates removed",
+      "short_label": "Duplicates",
+      "band": "identification",
+      "description": "Records merged into another record of the same work (same DOI, or near-identical title and year). One record per work is kept, with both source ids.",
+      "flow_counts_path": "removed_before_screening.duplicates_total",
+      "aliases": [
+        "duplicates_total"
+      ],
+      "sub_boxes": {
+        "duplicates_doi": {
+          "label": "same DOI",
+          "flow_counts_path": "removed_before_screening.duplicates_doi"
+        },
+        "duplicates_title": {
+          "label": "same or near-identical title and year (similarity at least 0.95)",
+          "flow_counts_path": "removed_before_screening.duplicates_title"
+        }
+      },
+      "note_if_pending": "If dedup_review_pending > 0, add: 'N close title matches are awaiting manual review and were not merged.' (flow_counts_path: dedup_review_pending)"
+    },
+    "retracted_removed": {
+      "label": "Retracted records removed",
+      "short_label": "Retracted",
+      "band": "identification",
+      "description": "Records marked as retracted in OpenAlex at the snapshot date. They are not analysed and are listed in the Retracted Records panel.",
+      "flow_counts_path": "removed_before_screening.retracted",
+      "aliases": [
+        "retracted"
+      ],
+      "link": "Retracted Records panel"
+    },
+    "no_abstract_removed": {
+      "label": "Records without an abstract removed",
+      "short_label": "No abstract",
+      "band": "identification",
+      "description": "Records with no abstract text cannot be screened or analysed.",
+      "flow_counts_path": "removed_before_screening.no_abstract",
+      "aliases": [
+        "no_abstract"
+      ]
+    },
+    "screened": {
+      "label": "Records screened (automated, rule-based; titles and abstracts)",
+      "short_label": "Screened",
+      "band": "screening",
+      "description": "Every remaining record was checked by fixed rules in a fixed order. No person screened records; no full texts were read.",
+      "flow_counts_path": "screened",
+      "aliases": []
+    },
+    "excluded_total": {
+      "label": "Records excluded by the screening rules",
+      "short_label": "Excluded",
+      "band": "screening",
+      "description": "Each record is counted once, under the first rule it failed.",
+      "flow_counts_path": "excluded_total",
+      "aliases": []
+    },
+    "included": {
+      "label": "Records included in the research map",
+      "short_label": "Included in the map",
+      "band": "included",
+      "description": "Records that passed every rule. These are records (titles and abstracts), not appraised studies.",
+      "flow_counts_path": "included",
+      "aliases": [],
+      "sub_boxes": {
+        "classified_to_at_least_one_dimension": {
+          "label": "of which classified to at least one of the 12 dimensions",
+          "source": "computed at build from record dimensions; not in flow_counts.json"
+        },
+        "design_confidence_medium_or_high": {
+          "label": "of which study design classified with medium or high confidence",
+          "source": "computed at build from design_confidence; not in flow_counts.json"
+        }
+      }
+    },
+    "excluded_by_reason.abstract_under_50_words": {
+      "label": "Abstract shorter than 50 words",
+      "short_label": "Abstract shorter than 50 words",
+      "band": "screening",
+      "description": "Excluded by criterion I1 (data/metadata/inclusion_criteria.json).",
+      "flow_counts_path": "excluded_by_reason.abstract_under_50_words",
+      "aliases": [],
+      "criterion": "I1",
+      "present_in_flow_counts": true,
+      "if_absent": "do not render the row (the rule was not applied); never render a zero for a rule that did not run"
+    },
+    "excluded_by_reason.outside_window_2015_2026": {
+      "label": "Published outside 2015-2026",
+      "short_label": "Published outside 2015-2026",
+      "band": "screening",
+      "description": "Excluded by criterion I2 (data/metadata/inclusion_criteria.json).",
+      "flow_counts_path": "excluded_by_reason.outside_window_2015_2026",
+      "aliases": [],
+      "criterion": "I2",
+      "present_in_flow_counts": true,
+      "if_absent": "do not render the row (the rule was not applied); never render a zero for a rule that did not run"
+    },
+    "excluded_by_reason.non_english": {
+      "label": "Not in English",
+      "short_label": "Not in English",
+      "band": "screening",
+      "description": "Excluded by criterion I3 (data/metadata/inclusion_criteria.json).",
+      "flow_counts_path": "excluded_by_reason.non_english",
+      "aliases": [],
+      "criterion": "I3",
+      "present_in_flow_counts": true,
+      "if_absent": "do not render the row (the rule was not applied); never render a zero for a rule that did not run",
+      "note": "Known bias: English-only screening under-represents research published in other languages."
+    },
+    "excluded_by_reason.document_type_not_article_or_review": {
+      "label": "Not a journal article or review",
+      "short_label": "Not a journal article or review",
+      "band": "screening",
+      "description": "Excluded by criterion I4 (data/metadata/inclusion_criteria.json).",
+      "flow_counts_path": "excluded_by_reason.document_type_not_article_or_review",
+      "aliases": [],
+      "criterion": "I4",
+      "present_in_flow_counts": true,
+      "if_absent": "do not render the row (the rule was not applied); never render a zero for a rule that did not run"
+    },
+    "excluded_by_reason.not_about_education": {
+      "label": "Not about education",
+      "short_label": "Not about education",
+      "band": "screening",
+      "description": "Excluded by criterion I5 (data/metadata/inclusion_criteria.json).",
+      "flow_counts_path": "excluded_by_reason.not_about_education",
+      "aliases": [],
+      "criterion": "I5",
+      "present_in_flow_counts": true,
+      "if_absent": "do not render the row (the rule was not applied); never render a zero for a rule that did not run"
+    },
+    "excluded_by_reason.no_ai_term_in_title_or_abstract": {
+      "label": "No AI term in the title or abstract",
+      "short_label": "No AI term in the title or abstract",
+      "band": "screening",
+      "description": "Excluded by criterion I5 (data/metadata/inclusion_criteria.json).",
+      "flow_counts_path": "excluded_by_reason.no_ai_term_in_title_or_abstract",
+      "aliases": [],
+      "criterion": "I5",
+      "present_in_flow_counts": false,
+      "if_absent": "do not render the row (the rule was not applied); never render a zero for a rule that did not run"
+    },
+    "excluded_by_reason.ai_in_passing_below_threshold": {
+      "label": "AI mentioned only in passing",
+      "short_label": "AI mentioned only in passing",
+      "band": "screening",
+      "description": "Excluded by criterion I6 (data/metadata/inclusion_criteria.json).",
+      "flow_counts_path": "excluded_by_reason.ai_in_passing_below_threshold",
+      "aliases": [],
+      "criterion": "I6",
+      "present_in_flow_counts": false,
+      "if_absent": "do not render the row (the rule was not applied); never render a zero for a rule that did not run",
+      "note": "Rule threshold: an AI term in the title, or at least 2 AI-term mentions in the abstract (untuned default)."
+    }
+  },
+  "box_order": [
+    "identified_openalex",
+    "identified_eric",
+    "identified_total",
+    "duplicates_removed",
+    "retracted_removed",
+    "no_abstract_removed",
+    "screened",
+    "excluded_total",
+    "excluded_by_reason.abstract_under_50_words",
+    "excluded_by_reason.outside_window_2015_2026",
+    "excluded_by_reason.non_english",
+    "excluded_by_reason.document_type_not_article_or_review",
+    "excluded_by_reason.not_about_education",
+    "excluded_by_reason.no_ai_term_in_title_or_abstract",
+    "excluded_by_reason.ai_in_passing_below_threshold",
+    "included"
+  ],
+  "mandatory_caption": {
+    "text": "This diagram follows the layout of the PRISMA 2020 flow diagram so that readers can see how records were selected. EDUINTEL is not a PRISMA-compliant systematic review. It had no pre-registered protocol. Screening was automated, rule-based and applied to titles and abstracts only, with no independent human screeners. No full texts were assessed. No risk-of-bias or certainty-of-evidence assessment was carried out.",
+    "placement": "Directly next to (or immediately below) every rendering of the flow diagram and its table, in body text. Not in a tooltip, collapsed section or footnote. Verbatim; do not shorten.",
+    "also_required_in": [
+      "docs/methodology.md",
+      "reports/dataset-report.md",
+      "reports/research-analysis.md"
+    ]
+  },
+  "sample_note": "The identified records are a seeded random sample per publication year from each source (ADR-0003), not every indexed record. The API-reported totals are shown for context.",
+  "table_alternative": {
+    "caption": "Record selection counts (same numbers as the diagram)",
+    "columns": [
+      "Stage",
+      "Step",
+      "Records"
+    ]
+  },
+  "alt_text_template": "Flow diagram. {identified_total} records identified ({identified_openalex} from OpenAlex, {identified_eric} from ERIC); {duplicates_removed} duplicates, {retracted_removed} retracted and {no_abstract_removed} without abstract removed; {screened} screened by automated rules; {excluded_total} excluded; {included} included in the research map.",
+  "wording_rules": {
+    "use": [
+      "records",
+      "included in the research map",
+      "screened by automated rules",
+      "retracted per OpenAlex at snapshot"
+    ],
+    "never": [
+      "studies (before inclusion)",
+      "included in the review",
+      "systematic review",
+      "PRISMA-compliant",
+      "partially PRISMA-compliant",
+      "screened by reviewers",
+      "eligible studies",
+      "quality-assessed"
+    ],
+    "styling": "Do not use the PRISMA logo or official template styling in a way that implies endorsement. Neutral colours; no red/green."
+  },
+  "arithmetic_checks": [
+    "identified_total == identified_openalex + identified_eric",
+    "screened == identified_total - duplicates_removed - retracted_removed - no_abstract_removed",
+    "excluded_total == sum(excluded_by_reason.*)",
+    "included == screened - excluded_total",
+    "duplicates_removed == duplicates_doi + duplicates_title == merge rows in data/metadata/dedup_log.json"
+  ]
+}

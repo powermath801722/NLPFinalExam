@@ -28,21 +28,22 @@ How will EDUINTEL measure, on text the rules have never seen, how well its entit
 
 ### 2.2 Split and samples [MEASURED 2026-12-04]
 
-- Split rule: `bucket = int(sha256(record_id).hexdigest(), 16) % 10`. Buckets 6–9 are benchmark-eligible, buckets 0–5 are dev. It depends only on the record id, so no record ever changes split.
-- Snapshot: `data/raw/snapshot-2026-12-04.json`, sha256 `9a35ead3…c5ddf08b`, which equals `snapshot_sha256` in `data/metadata/manifest.json`. It holds 3,802 records (OpenAlex 2,945, ERIC 857). Abstracts come from `data/raw/abstracts-2026-12-04.json`. All 3,802 records have a non-empty abstract, so all are eligible.
-- Split sizes: benchmark-eligible 1,463 (38.5%), dev 2,339.
-- Samples were drawn with `python -m nlp.evaluation.make_samples --snapshot data/raw/snapshot-2026-12-04.json --abstracts data/raw/abstracts-2026-12-04.json --frozen-on 2026-12-04`. They are stratified by year band × source with proportional, largest-remainder allocation and seed 20261204 (pilot seed 20261205).
+- **Split rule:** `bucket = int(sha256(canonical_id(record_id)).hexdigest(), 16) % 10`, where `canonical_id` strips an `ERIC:` prefix. Buckets 6–9 are benchmark-eligible; buckets 0–5 are dev. The split depends only on the record id, so no record ever changes split, whichever ERIC id convention is used (the snapshot uses `ERIC:ED…`, and `schemas/_envelope.schema.json` uses `ED…`). Frozen files store canonical ids.
+- **Snapshot:** `data/raw/snapshot-2026-12-04.json`, sha256 `9a35ead3…c5ddf08b`, equal to `snapshot_sha256` in `data/metadata/manifest.json`. It has 3,802 records (OpenAlex 2,945, ERIC 857). Abstracts come from `data/raw/abstracts-2026-12-04.json`. All 3,802 records have a non-empty English abstract and are not retracted, so all are eligible.
+- **Split sizes:** 1,465 benchmark-eligible (38.5%) and 2,337 dev.
+- **Command:** `python -m nlp.evaluation.make_samples --snapshot data/raw/snapshot-2026-12-04.json --abstracts data/raw/abstracts-2026-12-04.json --frozen-on 2026-12-04`. Sampling is stratified by year band × source, with proportional largest-remainder allocation and seed 20261204 (pilot seed 20261205). A re-run reproduces the files byte for byte.
 
 | Sample | File | n | ids_sha256 | Strata (band\|source: n) |
 |---|---|---|---|---|
-| Benchmark (held out) | `data/annotations/benchmark/FROZEN.json` | 80 | `66b647af…9040c7b7` | 2015–2018\|eric 1, 2015–2018\|openalex 1, 2019–2022\|eric 2, 2019–2022\|openalex 4, 2023–2026\|eric 15, 2023–2026\|openalex 57 |
-| Dev | `data/annotations/dev/SAMPLE.json` | 40 | `215aa2d0…6e32e785`* | 2015–2018\|eric 1, 2019–2022\|eric 1, 2019–2022\|openalex 2, 2023–2026\|eric 7, 2023–2026\|openalex 29 |
-| Pilot (subset of dev) | `data/annotations/dev/PILOT.json` | 10 | `629fb0ef…76464262` | 2019–2022\|openalex 1, 2023–2026\|eric 2, 2023–2026\|openalex 7 |
+| Benchmark (held out) | `data/annotations/benchmark/FROZEN.json` | 80 | `9aff3747…3cfaed73` | 2015–2018\|eric 1, 2015–2018\|openalex 1, 2019–2022\|eric 2, 2019–2022\|openalex 4, 2023–2026\|eric 16, 2023–2026\|openalex 56 |
+| Dev | `data/annotations/dev/SAMPLE.json` | 40 | `ac820808…780f8c1e` | 2015–2018\|openalex 1, 2019–2022\|eric 1, 2019–2022\|openalex 2, 2023–2026\|eric 7, 2023–2026\|openalex 29 |
+| Pilot (subset of dev) | `data/annotations/dev/PILOT.json` | 10 | `86689aa6…225d95d9` | 2019–2022\|openalex 1, 2023–2026\|eric 2, 2023–2026\|openalex 7 |
 
-\* The full hashes are in the files. `tests/benchmarks/test_benchmark_integrity.py` recomputes them.
+The full hashes are in the files, and `tests/benchmarks/test_benchmark_integrity.py` recomputes them.
 
-- The benchmark's 80 abstracts total 16,536 words (median 205, range 55–381), according to the snapshot's `abstract_word_count`. The dev sample's 40 abstracts total 8,229 words (median 194). The number of sentences is known only after spaCy runs; it will be reported as `n_items` for `sentence_roles`.
-- [MEASURED] Proportional allocation follows the corpus, which is 90% from 2023–2026. As a result the 2015–2018 band has n = 2 in the benchmark. **Per-band results are not estimable** for 2015–2018 or 2019–2022, and they will not be reported as results. Only the pooled benchmark is reported.
+- **One re-draw before any use (2026-12-04).** The first draw hashed the raw `ERIC:`-prefixed ids. On the same day, before any annotation, rule work or scoring, the split key was changed to the canonical id so that the split survives the ERIC id convention required by the schema. The samples were then drawn again. 62 of the 80 benchmark ids are the same in both draws. Nobody had opened the first draw's abstracts.
+- **Size of the abstracts** (snapshot `abstract_word_count`): the benchmark's 80 abstracts total 16,184 words (median 205, range 55–368); the dev sample's 40 abstracts total 7,730 words (median 186). Sentence counts are known only after spaCy runs and are reported as `n_items`.
+- [MEASURED] Proportional allocation follows the corpus, which is 90% from 2023–2026. As a result the 2015–2018 band has n = 2 in the benchmark. **Per-band results are not estimable** for 2015–2018 or 2019–2022 and will not be reported as results. Only the pooled benchmark is reported.
 
 ### 2.3 Expected uncertainty [MEASURED arithmetic, not results]
 
@@ -71,7 +72,9 @@ Validation is an AI agent. Any label set with an AI pass is therefore published 
 
 ## 3. Technical implications
 
-- `nlp/evaluation/run_eval.py` → `evaluate(gold_dir, predictions, *, record_run=False, …)` returns the `data` payload. Pipeline's export adds the ADR-0001 envelope.
+- `nlp/evaluation/run_eval.py`:
+  - `evaluate(gold_dir, predictions, *, record_run=False, …)` returns the `data` payload, which validates against `schemas/evaluation.schema.json` (tested). Pipeline's export adds the ADR-0001 envelope.
+  - `evaluate_full(...)` returns the detailed result for `reports/nlp-evaluation.md`: overlap view, label confusion, canonical-id agreement, exclusion counts and the dataset-completeness hook. The schema has no place for these fields yet.
 - Predictions must carry character offsets into the same abstract string as the gold (checked by `text_sha256`), and spaCy sentence offsets (ADR-0002). Systems that change the text must provide an offset map.
 - `tests/benchmarks/test_benchmark_integrity.py` makes ADR-0004 executable: the dev and benchmark sets are disjoint, the frozen hash matches, the snapshot is unchanged, gold ids are a subset of the frozen ids, and no 12-word sequence of benchmark title or abstract text appears in `nlp/patterns/*.jsonl`, `nlp/lexicons/*.json`, `data/metadata/*_rules.json`, `claim_cues.json` or `taxonomy.json`.
 
@@ -107,7 +110,7 @@ Validation is an AI agent. Any label set with an AI pass is therefore published 
 
 | Item | Status |
 |---|---|
-| Benchmark n = 80, dev n = 40, pilot n = 10 frozen with hashes on 2026-12-04 | [MEASURED] files in `data/annotations/` |
+| Benchmark n = 80, dev n = 40, pilot n = 10 frozen with hashes on 2026-12-04 (one documented re-draw before use) | [MEASURED] files in `data/annotations/` |
 | Snapshot sha256 equals manifest `snapshot_sha256` | [MEASURED] 2026-12-04 |
 | Plain-Python metrics equal scikit-learn and spaCy `Scorer` on the test cases | [MEASURED] pytest, 2026-12-04 |
 | CI half-widths in §2.3 | [MEASURED] arithmetic / synthetic bootstrap; not results |

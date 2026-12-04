@@ -27,7 +27,7 @@ These labels are the reference standard for measuring five components. They do n
 - **Sentences.** Sentence units are the spaCy sentence offsets produced by the pipeline (ADR-0002). Annotators do not re-split sentences. If a spaCy sentence is clearly wrong (for example a split after "e.g."), label it as given and add a note `"bad_split": true`.
 - **Title.** The taxonomy and study design are judged on the **title + abstract**, because the taxonomy classifier reads both zones (`data/metadata/taxonomy.json`, `decision_rules.text_zones`). Entities and sentences are annotated in the abstract only.
 - **Do not use metadata.** Ignore venue, keywords, OpenAlex topics, ERIC descriptors, ERIC publication types and citation counts. The system is scored on text alone, and venue can bias design labels.
-- **Sample.** Stratified by publication-year band (2015–2018, 2019–2022, 2023–2026) and source (OpenAlex, ERIC), with proportional allocation and seed 20261204. Only records with a non-empty English abstract that are not retracted are eligible. The split rule is `int(sha256(record_id), 16) % 10 ∈ {6,7,8,9}` → benchmark, otherwise dev. The ids, seed, snapshot sha256 and sha256 of the sorted id list are in `FROZEN.json`.
+- **Sample.** Stratified by publication-year band (2015–2018, 2019–2022, 2023–2026) and source (OpenAlex, ERIC), with proportional allocation and seed 20261204. Only records with a non-empty English abstract that are not retracted are eligible. The split rule is `int(sha256(canonical_id(record_id)), 16) % 10 ∈ {6,7,8,9}` → benchmark, otherwise dev. `canonical_id` strips an `ERIC:` prefix. The ids, seed, snapshot sha256 and sha256 of the sorted id list are in `FROZEN.json`.
 
 ## 3. Entities
 
