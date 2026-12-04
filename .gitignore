@@ -6,3 +6,7 @@ node_modules/
 .netlify/
 /dist/
 .DS_Store
+
+# raw API pages and third-party abstracts (hashes kept in data/metadata/manifest.json)
+data/raw/20*/
+data/raw/abstracts-*.json
