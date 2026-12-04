@@ -368,6 +368,14 @@ for (const { w, h } of WIDTHS) {
   const UNCLEAR_LABEL = TX.directions.find((d) => d.id === "unclear")?.display ?? "Result sentence(s) found; direction unclear";
   const CONFLICTS = J("conflicts").data;
 
+  await check("P10-12 / MA-012: profile panels disclose that counts do not link to their records", async () => {
+    for (const route of ["/evidence", "/outcomes"]) {
+      await goto(page, route);
+      const txt = await page.locator("main").innerText();
+      assert.ok(txt.includes("Profile counts do not link to their records in this version."), `disclosure on ${route}`);
+      assert.ok(!txt.includes("to read the records behind these counts"), `no drill-down claim on ${route}`);
+    }
+  });
   await check("P10-02 conflicts: no counts in column headings or aria-labels (as built)", async () => {
     await goto(page, "/evidence");
     const heads = await page.locator(".conflict__col h3").allTextContents();

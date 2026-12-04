@@ -40,7 +40,7 @@ export async function render(route, ctx) {
       h("p", {}, link(href("/explorer", { cat: cats[0] }), "Browse these records in the Research Explorer"))),
     panel({ title: "Trend over time", method: methodLabel(d.env.trends) }, trend),
     panel({ title: "Evidence profile", method: methodLabel(d.env.evidence_profile), caption: d.evidence_profile.caption },
-      profiles.length ? profiles.map((p) => profileCard(p, d.env.evidence_profile, { index, evaluation: d.evaluation, captions: d.evidence_profile.captions })) : note("No evidence profile is available for these categories in this build.")),
+      profiles.length ? [...profiles.map((p) => profileCard(p, d.env.evidence_profile, { index, evaluation: d.evaluation, captions: d.evidence_profile.captions })), note("Profile counts do not link to their records in this version. The Research Explorer filters by category, design, population, source, type and year, but not by reported direction or causal-wording cue, so those counts cannot be reproduced there.")] : note("No evidence profile is available for these categories in this build.")),
     panel({ title: "Findings worded in different directions within a category", method: methodLabel(d.env.conflicts), caption: d.conflicts.caption }, conflictsBlock(groups, index)),
     panel({ title: "Top entities in these records", method: "spaCy (EntityRuler + NER)", caption: "Counted from the up to three entities the records index lists per record, so this is a partial view. N records in this corpus mention each entity." },
       inSection.length ? entityTable(topEntities(inSection), "Entities most often listed for these records") : note("No records carry these categories in this build.")),

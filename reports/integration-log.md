@@ -616,3 +616,13 @@ ADR-0006 also records:
 - Open, for Phase 11 and the final report:
   - a site-wide English-only coverage statement (Method is supplying the text);
   - per-label misclassification reporting goes through the general "Report a problem" link.
+
+### Handoff: Evidence (gate re-check), received 2026-12-04
+- `reports/validity-audit.md` "Gate re-check": all 6 blocking findings are **closed**, each verified in data and in the rendered site. Verdict: **CONDITIONAL PASS**. MA-005 is closed. Evidence co-signs MA-018 (mean sentence tone acceptable as shown), which completes the Lex and Evidence sign-off.
+- **The P10-12 condition is now met (Atlas):** `evidence.js` and the category profile panel now say "Profile counts do not link to their records in this version…". The misleading "read the records behind these counts" line is removed. A new smoke check locks this in: **133/133** with fixtures and **133/133** with real data.
+- **Written acceptances (Atlas), as limitations of version 1:**
+  - **P10-08 residual:** conflicts are grouped by category × population, not by outcome. The page already states that the sentences "are not necessarily about the same effect".
+  - **P10-11 residual:** there is no curated list of "established syntheses to read first" (`anchor_syntheses` deferred). Nothing on the page is mislabelled.
+  - **R-01 (minor):** "n records shown of N" stays on every column, including "1 records". It is neutral and is a tested contract; the plural fix is deferred.
+  - P10-20, 21, 22 and 24 are minor and deferred to the next version.
+- R-02 (the cumulative licensing test) is lead decision 9.

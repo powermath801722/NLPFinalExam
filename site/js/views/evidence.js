@@ -39,7 +39,7 @@ export async function render(route, ctx) {
     panel({ title: "Category by population", method: methodLabel(d.env.aggregates) }, heatPop),
     panel({ title: "Evidence profile by category", method: methodLabel(d.env.evidence_profile), caption: d.evidence_profile.caption },
       h("div", { class: "field field--inline" }, h("label", { for: selId }, "Category"), sel), slot,
-      h("p", {}, link(href("/explorer"), "Open the Research Explorer"), " to read the records behind these counts.")),
+      h("p", {}, "Profile counts do not link to their records in this version. The Research Explorer filters by category, design, population, source, type and year, but not by reported direction or causal-wording cue, so those counts cannot be reproduced there. ", link(href("/explorer"), "Open the Research Explorer"), " to browse records by category, design or population.")),
     panel({ title: "Findings worded in different directions within a category", method: methodLabel(d.env.conflicts), caption: d.conflicts.caption },
       conflictsBlock(d.conflicts.groups, index)),
     panel({ title: "Limitations of this view" },
