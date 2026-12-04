@@ -38,7 +38,7 @@ EDUINTEL is a map, not an effectiveness review, so it deliberately has broad P a
 | I4 | Research document types | Errata, notices, paratext, datasets | Preprints flagged, not excluded |
 | I5 | AI term and education term in title/abstract | Keyword-only match | — |
 | I6 | AI is central (title, or ≥ 2 abstract mentions) | AI mentioned in passing | Threshold τ to be tuned; borderline flagged |
-| I7 | Not retracted | `is_retracted = true` | Requires `include_pulled=true` to count them (OpenAlex) |
+| I7 | Not retracted | `is_retracted = true` | **Removed before screening** and counted (ADR-0003); requires `include_pulled=true` to count them (OpenAlex) |
 | I8 | Not a duplicate | Duplicate | See `duplicate-detection.md` |
 
 **First failing criterion** is stored as `exclusion_reason`, which feeds the flow diagram.

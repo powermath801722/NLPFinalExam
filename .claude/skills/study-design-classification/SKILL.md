@@ -12,7 +12,7 @@ Give every EDUINTEL record a **descriptive** design facet, with the cue spans th
 ## When to use / when not to
 
 Use it when:
-- writing or changing the rules in `nlp/classification/study_design.py` or the lexicon `nlp/lexicons/design_cues.json`;
+- writing or changing the rules in `nlp/classification/study_design.py` or the spec `data/metadata/design_rules.json` (Method writes it; Pipeline implements it, ADR-0004);
 - annotating or adjudicating the design gold set in `data/annotations/`;
 - writing UI copy for design badges or the "Why this label?" explainer;
 - someone asks "is this paper an experiment?".
@@ -23,7 +23,7 @@ Do not use it for:
 
 ## Procedure
 
-1. **Load the lexicon** from [design-cues.json](design-cues.json) (14 labels, explicit and indirect cues, counter-cues, precedence, confidence rules). Copy it to `nlp/lexicons/design_cues.json` with a version string such as `design_rules v1.0`, and bump the version on any change.
+1. **Load the lexicon** from [design-cues.json](design-cues.json) (14 labels, explicit and indirect cues, counter-cues, precedence, confidence rules). Copy it to `data/metadata/design_rules.json` (ADR-0004) with a version string such as `design_rules v1.0`, and bump the version on any change.
 2. **Match on context, not keywords.** Use spaCy `PhraseMatcher(attr="LOWER")` for phrases and `Matcher` on lemmas for variants ("randomly assigned/allocated"). Keep the sentence index and character offsets of each match.
 3. **Cancel cues:**
    - a counter-cue overlaps or co-occurs in the sentence ("random sample", "randomly selected", "qualitative feedback", "theoretical framework guided");
@@ -76,7 +76,7 @@ Per-record output (in the processed record and in `site/data/records/*.json`):
 ## Who holds this skill
 
 - ★ Expert: **Method** (`methodology-expert`), who owns the taxonomy, cues and precedence.
-- ○ Working: **Evidence** (`evidence-expert`), **Syntax** (`spacy-expert`, matcher and dependency negation), **Validation** (`nlp-evaluator`, gold set and metrics).
+- ○ Working: **Evidence** (`evidence-expert`), **Syntax** (`spacy-expert`, matcher and dependency negation), **Validation** (`nlp-evaluator`, gold set and metrics), **Pipeline** (`pipeline-engineer`, implements `nlp/classification/study_design.py`).
 
 ## Additional resources
 

@@ -61,7 +61,8 @@ Publish directory: `site/`. Source research: `docs/README.md` (index), with the 
 ## 6. Development standards
 
 * Python 3.13, typed and documented functions, deterministic output (sorted keys, stable ordering), and no network access inside `pipeline.build`.
-* JSON written to `site/data/` follows the schemas in `schemas/`. Every file carries `pipeline_version` and `snapshot_date` (via `build_info.json`).
+* JSON written to `site/data/` follows the schemas in `schemas/` and uses the envelope `{schema, schema_version, provenance, data}`; `provenance` carries `pipeline_version` and `snapshot_date`. Volatile values (build time, durations) live only in `build_info.json`.
+* Binding design decisions are recorded in `docs/adr/` (ADR-0001 to ADR-0005). ADRs override older notes.
 * Front end: vanilla HTML/CSS/JS with no tracking or third-party analytics. Accessible per WCAG 2.2 AA intent, and it works at 360 px width.
 * Every panel is labelled with the library or method that produced it: **NLTK**, **spaCy**, **NLTK + spaCy**, **rule-based classifier**, or **computed in your browser**.
 

@@ -45,6 +45,33 @@ python scripts/team/validate_team.py -v   # also prints the full table
 
 **Result:** 23 of 23 findings were resolved: 1 blocking, 11 major, 11 minor. Two items are decisions whose evidence comes later: TV-010 (actual counts come from the real snapshot) and TV-012 (the integrity test is written in Step 6). Those are tracked into Step 6 and are not reported as tested.
 
+## Round 2: Meta's re-check and follow-up fixes
+
+Meta re-ran its own re-check commands on the first round of fixes ([`reports/meta-team-recheck.md`](../reports/meta-team-recheck.md)). Result: **8 resolved, 15 partial, 0 unresolved**. Most partial items were binding skills or knowledge notes that still described a superseded design. One was a regression: ADR-0002 said `k_12` while every skill uses `k12`. Meta also raised 4 new minor items (N-1 to N-4). All were fixed on 2026-12-04:
+
+| Item | Follow-up fix |
+|---|---|
+| TV-001 | `entity-ruler-patterns`, `knowledge-graph-modeling` and `statistical-text-analysis` shapes are now marked as the `data` payload inside the ADR-0001 envelope. `CLAUDE.md` §6 now states the envelope (`provenance` carries `pipeline_version` and `snapshot_date`; volatile values only in `build_info.json`). |
+| TV-002 | Handoff template uses `[[0,142]]`; spaCy per-document JSON uses `record_id`; ADR-0002 banners added to `docs/spacy-research.md` §4.3 and `docs/nltk-research.md` §4.1. |
+| TV-003 | Pipeline's hashing note uses `data/metadata/manifest.json` and `corpus_sha256`; the ethics doc uses the ADR-0001 snapshot path. |
+| TV-004 | Design and taxonomy specs point to `data/metadata/{design_rules,taxonomy}.json`; Pipeline is listed as a holder in 4 skills. |
+| TV-005 | Atlas's phase-plan note matches `PHASES`; Architect writes `schemas/*.json` in Phase 1. |
+| TV-006 | ADR-0004: the domain agent owns content, Pipeline owns export. Pipeline solely owns `requirements.txt`, `site/nltk_data/*.zip` and the `site/py/nltk_core.py` copy. Netlify owns `netlify.toml` and `docs/deploy.md`. The duplicate "validity audit" is now one deliverable (`reports/validity-audit.md`, Evidence). |
+| TV-007 | ADR-0002 banners on both web-worker knowledge notes; a module-boundaries note points to `nlp/nltk_core.py`. |
+| TV-010 | The snapshot budget in `docs/technical-recommendations.md` is about 4,000 records (8–10 MB). |
+| TV-011 | ADR-0005: institutions are shown only via search or an alphabetical table, never as a ranked top-N. The GDPR note and the `privacy-by-design` skill are aligned. |
+| TV-012 | ADR-0004: spec and rule authors are never the sole benchmark annotator, and every benchmark label set gets a second independent pass. Error analysis runs on dev only; benchmark runs are counted and reported. The annotation and abstract-interpretation skills are aligned. |
+| TV-013, TV-014 | Method's dedup and inclusion notes follow ADR-0003. |
+| TV-016 | ADR-0002 uses `k12`, which matches all skills. |
+| TV-018 | The graph skill follows ADR-0005 (ego SVGs for the top 15 entities; `min_support` default 5). The edge field is `records` everywhere. |
+| TV-021 | Stale "local nltk 3.9.2" lines removed from 3 skills. The preflight **fails** on a version mismatch. |
+| N-1 | `static-json-data-contracts` uses `gap_matrix.json` and `future_work.json`. |
+| N-2 | Worker header path is `/js/pyodide-worker.mjs` (ADR-0002), also in `privacy-by-design`. |
+| N-3 | The architecture package map includes `nlp/nltk_core.py`, `site/py/`, `schemas/` and `docs/adr/`. |
+| N-4 | `CLAUDE.md` §6 now points to `docs/adr/`. |
+
+After these fixes: generators were re-run, `validate_team.py` gives **65/65**, and the graph skill's code example was executed (output: 1 edge, weight 3, NPMI 0.437).
+
 ## Meta's verdict, in brief
 
 Meta's verdict was **"Not ready for Step 6 as-is"** until the blocking finding and the contract-level major findings were fixed. Those are the ADRs above. In its 14-claim spot-check (`reports/meta-team-audit.md` §5), 13 claims were verified and none was fabricated. One was **misleading as stated**: the 5,478 count in `docs/technical-recommendations.md` holds only with a citation floor. That line now gives both counts (28,696 without the floor).

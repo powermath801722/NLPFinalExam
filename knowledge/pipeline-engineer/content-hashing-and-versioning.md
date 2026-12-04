@@ -39,7 +39,7 @@ Verified: 2026-12-03 (docs.python.org/3/library/hashlib.html read via Firecrawl;
    ```
 
    - `sorted()` on `Path` objects orders the paths deterministically on a given OS. Using `as_posix()` keeps the digest platform-independent, except that case-sensitivity differences between filesystems could reorder the paths. Skip editor and OS junk (`.DS_Store`) explicitly.
-   - The acquisition manifest (`data/raw/manifest.json`) already records per-page hashes. The tree hash is what `build_info.json` cites as `snapshot_sha256`.
+   - The acquisition manifest (`data/metadata/manifest.json`) already records per-page hashes. The tree hash is what `build_info.json` cites as `corpus_sha256`.
 3. **Output (build) hash.**
    - Compute `tree_sha256(site/data)`, excluding the volatile `build_info.json`.
    - If the snapshot hash and the pins are equal but the output hash differs, the build is non-deterministic. Investigate it.
@@ -60,11 +60,11 @@ Verified: 2026-12-03 (docs.python.org/3/library/hashlib.html read via Firecrawl;
 ## How this applies to EDUINTEL
 
 - **`pipeline/build.py`:**
-  - at start, computes `snapshot_sha256 = tree_sha256(Path("data/raw"))` and compares it with `data/raw/manifest.json` if a hash is stored there;
+  - at start, computes `corpus_sha256 = tree_sha256(Path("data/raw"))` and compares it with `data/metadata/manifest.json` if a hash is stored there;
   - at the end, writes `site/data/build_info.json` with:
     - `pipeline_version`;
     - `snapshot_date`;
-    - `snapshot_sha256`;
+    - `corpus_sha256`;
     - `output_sha256`;
     - per-file `{sha256, bytes}`;
     - library versions: Python, nltk, spaCy, `en_core_web_sm`, scikit-learn;

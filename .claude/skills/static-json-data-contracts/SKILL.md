@@ -47,7 +47,7 @@ Envelope (binding, ADR-0001):
 ```
 
 - Volatile values (build timestamp, durations) live only in `site/data/build_info.json`, so other files stay byte-identical across rebuilds of the same snapshot.
-- Known files (planned): `records_index.json`, `records/<shard>.json`, `aggregates.json` (counts with n), `trends.json`, `gaps.json` ("potential gaps requiring human verification"), `graph.json` (nodes, typed edges with `supporting_record_ids` and weights), `entity_patterns.json` (exported EntityRuler patterns with canonical `id`, for the JS matcher), `evaluation.json` (metrics with n and definitions), `build_info.json`.
+- Known files (planned): `records_index.json`, `records/<shard>.json`, `aggregates.json` (counts with n), `trends.json`, `gap_matrix.json` and `future_work.json` ("potential gaps requiring human verification"), `graph.json` (nodes, edges with `records` (supporting record ids), `n_records` and weights), `entity_patterns.json` (exported EntityRuler patterns with canonical `id`, for the JS matcher), `evaluation.json` (metrics with n and definitions), `build_info.json`.
 - Every record that shows an abstract carries `source`, `source_id`, `url` (link-back) and a licence/attribution note.
 - Methodological caveats travel with the data where the UI needs them (for example `"caption": "Co-occurrence is not causation"` in `graph.json`; `"label_provenance": "AI-assisted reference labels, not human gold"` in `evaluation.json` when applicable).
 - Front-end fetch paths are absolute from the site root: `/data/<name>.json`.

@@ -45,7 +45,7 @@ Never make a technical recommendation from memory alone when your knowledge fold
 
 ## Inputs and outputs
 - **Inputs you depend on:** methodology-expert; evidence-expert.
-- **Deliverables you own:** data/metadata/taxonomy.json (taxonomy spec implemented by Pipeline); taxonomy definitions for the methodology page; validity audit notes.
+- **Deliverables you own:** data/metadata/taxonomy.json (taxonomy spec implemented by Pipeline); taxonomy definitions for the methodology page.
 - **Output format:** finish every task with a *handoff report* (see the `structured-handoff` skill) containing:
   1. **Summary:** what you did, in 2–5 sentences.
   2. **Files:** paths created or changed.

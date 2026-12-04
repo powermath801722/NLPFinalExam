@@ -45,7 +45,7 @@ Whether the GDPR applies depends on territorial scope (Art. 3) and on who the co
 | Principle | EDUINTEL measure |
 |---|---|
 | Purpose limitation (5(1)(b)) | Author names are used only inside bibliographic citations, for the stated purpose of mapping the research landscape. |
-| Data minimisation (5(1)(c), 25, 89(1)) | Keep only the author fields needed for a citation (name, ORCID, institution ID). **No author profiles, rankings, leaderboards or person search.** Do not build an index of NER-extracted PERSON entities. |
+| Data minimisation (5(1)(c), 25, 89(1)) | Keep only the author fields needed for a citation (name, ORCID, institution ID). **No author profiles, rankings or leaderboards.** (Updated 2026-12-04, ADR-0005: a bibliographic author-name search that returns matching records only, with no per-person counts, is permitted, as in a library catalogue.) Do not build an index of NER-extracted PERSON entities. |
 | Accuracy (5(1)(d)) | Provide a corrections/takedown contact. Re-pull fixes into the next snapshot. |
 | Storage limitation (5(1)(e)) | Raw API caches stay out of the repo and are deleted when a snapshot is superseded. User-pasted text is never stored. |
 | By design and by default (25) | Browser-only analysis with no network transmission of pasted text; no `localStorage` unless the user opts in; CSP enforcement. |

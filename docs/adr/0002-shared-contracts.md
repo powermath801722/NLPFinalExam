@@ -22,7 +22,7 @@ Defined once here, implemented in `site/js/pyodide-worker.mjs` (owner: Pyodide).
 The page applies a 60 s readiness timeout (a starting value; the CSP failure mode is a silent hang, `knowledge/pyodide-engineer/security-csp.md`). Interface depends on Pyodide for this contract, but Pyodide does not depend on Interface.
 
 ## 3. Entity ids, resolves TV-016
-Canonical EntityRuler ids are lower-case **snake_case** (`gpt_4`, `chatgpt`, `k_12`, `randomized_controlled_trial`).
+Canonical EntityRuler ids are lower-case **snake_case** (`gpt_4`, `chatgpt`, `k12`, `randomized_controlled_trial`).
 
 ## 4. Browser/corpus parity labelling, resolves TV-017
 The browser splits sentences with NLTK Punkt (with the abbreviation patch), while the corpus uses spaCy sentences. The live panel must state: **"Computed in your browser with NLTK. Sentences split by NLTK Punkt; the corpus uses spaCy sentence boundaries, so results can differ slightly."**

@@ -1,5 +1,7 @@
 # Module boundaries for the planned EDUINTEL repository
 
+> **Superseded in part by ADR-0004 (2026-12-04):** browser code shares `nlp/nltk_core.py` (not `nltk_layer.py`); `pipeline/export` (Pipeline) copies it to `site/py/nltk_core.py`, and a parity test compares the two outputs.
+
 **Owner:** Architect (`software-architect`) · **Verified:** 2026-12-03 against the fixed architecture in the Step 5 brief, `docs/technical-recommendations.md` and the ownership lists in `docs/expert-roster.md`
 
 This note is a design document, not a summary of external documentation. Its external facts (what runs where, file limits, worker types) are cited from the other notes in this folder.

@@ -124,7 +124,7 @@ This follows the UNESCO 2021 emphasis on transparency and explainability, and AC
 ### 2.10 Reproducibility
 
 - **Pinned environment:** `requirements.txt` or a lock file with exact versions of NLTK, spaCy, `en_core_web_sm`, scikit-learn and scipy. Record the Python version. Pin the NLTK data packages (punkt_tab, stopwords, vader_lexicon) by version or checksum.
-- **Snapshot data:** raw API responses cached in a dated snapshot (for example `data/raw/2026-12-03/`), with a hash manifest. The build runs from the snapshot, not from live APIs, so the site is reproducible. Snapshot refreshes are deliberate, versioned events.
+- **Snapshot data:** raw API responses cached in a dated snapshot (`data/raw/snapshot-YYYY-MM-DD.json`, ADR-0001), with a hash manifest in `data/metadata/manifest.json`. The build runs from the snapshot, not from live APIs, so the site is reproducible. Snapshot refreshes are deliberate, versioned events.
 - **Pipeline versioning:** semantic version for the pipeline and the rule lexicons (`design_rules v1.2`). Change logs. `pipeline_manifest.json` stored with outputs and shown in the site footer ("Data snapshot 2026-12-03 · pipeline 1.0.0").
 - **Determinism:** fixed seeds, sorted inputs, and a test that rebuilding from the same snapshot produces byte-identical JSON (or identical hashes).
 - **Openness:** code and rule lexicons are public. Evaluation gold sets are published (IDs + labels; abstract text omitted for copyright reasons, see §2.1).

@@ -73,7 +73,7 @@ Gap candidate shape (in `site/data/gap_matrix.json`):
 ## Who holds this skill
 
 - ★ Expert: **Evidence** (`evidence-expert`).
-- ○ Working: **Scholar** (`academic-research`), **Graph** (`knowledge-graph-expert`), **Visual** (`visualization-expert`), **Method** (`methodology-expert`).
+- ○ Working: **Scholar** (`academic-research`), **Graph** (`knowledge-graph-expert`), **Visual** (`visualization-expert`), **Method** (`methodology-expert`), **Pipeline** (`pipeline-engineer`, implements `nlp/advanced/gaps.py`).
 
 ## References
 

@@ -23,7 +23,7 @@ Make spaCy EDUINTEL's build-time structural layer (sentences, entities, lemmas, 
 
 ## EDUINTEL conventions
 - Module `nlp/spacy_layer.py`: `load_pipeline()`, `process_corpus(records, nlp, batch_size=64, n_process=1)`, `doc_to_json(doc, rec_id)`, `extract_concepts(doc)`, `extract_claims(doc, dep_matcher)`, `aggregate_entities(docs_json)`, `render_displacy_samples(docs, n=30)`, `evaluate_ner(gold_path, nlp)`.
-- Per-document JSON: `{"id", "model": "en_core_web_sm-3.8.0", "spacy": "3.8.18", "patterns_version", "sentences": [[start, end], ...] (ADR-0002), "ents": [{"start", "end", "text", "label", "id", "source"}], "concepts": [...], "claims": [...], "tokens": {"lemma", "pos", "dep", "head"}}` (`tokens` optional; ship content-word lemmas only if size matters).
+- Per-document JSON: `{"record_id", "model": "en_core_web_sm-3.8.0", "spacy": "3.8.18", "patterns_version", "sentences": [[start, end], ...] (ADR-0002), "ents": [{"start", "end", "text", "label", "id", "source"}], "concepts": [...], "claims": [...], "tokens": {"lemma", "pos", "dep", "head"}}` (`tokens` optional; ship content-word lemmas only if size matters).
 - Noun-chunk concept key = lowercased modifier **text** + head **lemma** ("higher education", not "high education").
 
 ## Tested code (spaCy 3.8.18, en_core_web_sm 3.8.0)

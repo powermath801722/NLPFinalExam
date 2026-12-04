@@ -75,7 +75,7 @@ Which architecture lets EDUINTEL use NLTK and spaCy for what each does best, run
 
 ### 4.3 Size estimates
 
-* Raw snapshot: about 2,500–3,500 records × about 2 KB ≈ 5–8 MB of JSON (committed).
+* Raw snapshot: about 4,000 records before screening (ADR-0003: about 3,000 OpenAlex + about 1,000 ERIC) × about 2 KB ≈ 8–10 MB of JSON (committed).
 * Processed site data: split per page (index, per-record details, aggregates), about 4–6 MB total. The Explorer index is kept below about 1.5 MB, and details load lazily.
 * Pyodide cold load: about 7.5 MiB (measured), cached by the browser after the first visit.
 

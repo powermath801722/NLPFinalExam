@@ -23,7 +23,7 @@ Give `en_core_web_sm` the domain vocabulary it lacks, with one canonical `id` pe
 
 ## EDUINTEL conventions
 - Source: `nlp/patterns/entity_patterns.jsonl` (+ `concepts.json`); export: `site/data/entity_patterns.json`; UI label: "spaCy patterns applied in-browser by a JS matcher — not the spaCy model".
-- Exported shape: `{"meta": {"patterns_version", "spacy", "case": "lower", "note", "skipped": [...]}, "phrases": [{"label", "id", "text"}], "token_patterns": [{"label", "id", "pattern"}]}`; browser hits carry `"source": "js-pattern-matcher"`.
+- Exported shape (the `data` payload of `site/data/entity_patterns.json`; ADR-0001 envelope added by `pipeline/export`): `{"meta": {"patterns_version", "spacy", "case": "lower", "note", "skipped": [...]}, "phrases": [{"label", "id", "text"}], "token_patterns": [{"label", "id", "pattern"}]}`; browser hits carry `"source": "js-pattern-matcher"`.
 - Supporting files: [patterns-example.jsonl](patterns-example.jsonl), 32 valid example patterns covering all 7 labels (illustrative, not the production list); [js-matcher-reference.mjs](js-matcher-reference.mjs), a dependency-free reference matcher for the exported JSON (`node js-matcher-reference.mjs entity_patterns.json "text"`), for the Pyodide engineer to port into `site/js/`.
 
 ## Tested code (spaCy 3.8.18, en_core_web_sm 3.8.0; run from the repo root)

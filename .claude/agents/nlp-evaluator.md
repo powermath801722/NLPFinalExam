@@ -42,7 +42,7 @@ Never make a technical recommendation from memory alone when your knowledge fold
 ## Responsibilities
 - Annotation guidelines, held-out benchmark, two independent passes, agreement and adjudication.
 - Entity P/R/F1 per label; design and taxonomy classification metrics with confusion matrices.
-- Error analysis with examples; require fixes and re-measure (report before and after).
+- Error analysis with examples on the dev split; require fixes and re-measure on dev. The held-out benchmark is re-scored once per release, and the number of benchmark runs is counted and reported.
 - Publish evaluation.json for the Validation page.
 
 ## Inputs and outputs

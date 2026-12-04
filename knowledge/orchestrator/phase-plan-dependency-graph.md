@@ -12,8 +12,8 @@
 | 2 Research taxonomy | Scholar, Method, Evidence | Phase 1 search strategy | `data/metadata/taxonomy.json`; term lists |
 | 3 NLTK implementation | Lex | development sample (Curator); JSON contract (Architect) | `nlp/nltk_layer.py`; `nlp/lexicons/*.json`; tests |
 | 4 spaCy implementation | Syntax | development sample; Phase 2 term lists | `nlp/spacy_layer.py`; `nlp/patterns/entity_patterns.jsonl`; `site/data/entity_patterns.json`; sentence-offset contract |
-| 5 Evidence and methodology analysis | Scholar, Method, Evidence (+Lex, Syntax) | Phases 2–4 | `nlp/classification/*`; evidence-profile and gap-matrix specs |
-| 6 Advanced research intelligence | Graph, Lex, Evidence | Phases 3–5 outputs | `nlp/advanced/*`; `site/data/graph.json` |
+| 5 Evidence and methodology analysis | Pipeline implements specs from Scholar, Method, Evidence (ADR-0004) | Phases 2–4 | `nlp/classification/*`; evidence-profile and gap-matrix specs |
+| 6 Advanced research intelligence | Pipeline (tfidf, topics, trends, gaps), Graph (graph.json), Evidence (review) | Phases 3–5 outputs | `nlp/advanced/*`; `site/data/graph.json` |
 | 7 Application development | Architect, Interface, Visual, Graph | JSON contracts (can start on fixtures) | `schemas/*.json`; `site/index.html`, `site/js/*`, `site/css/*` |
 | 8 Interactive analysis | Pyodide, Interface | Phase 3 NLTK functions | `site/js/pyodide-worker.mjs`; `site/py/live_nltk.py`; `site/nltk_data/*.zip` |
 | 9 Evaluation and QA | Quality, Validation | benchmark annotations and builds | `tests/**`; `reports/test-report.md`; `site/data/evaluation.json` |

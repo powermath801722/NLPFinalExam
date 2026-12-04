@@ -13,7 +13,7 @@ Every count, trend and gap cell on the site depends on how records are sorted in
 
 Use it when:
 - defining or revising the 12 dimensions, or a facet such as population (K-12 / higher education / teachers / adult & vocational) or reported direction;
-- writing `nlp/classification/taxonomy.py` and `nlp/lexicons/dimensions.json`;
+- writing the spec `data/metadata/taxonomy.json` (Scholar) or its implementation `nlp/classification/taxonomy.py` (Pipeline), ADR-0004;
 - writing the dimension section of the annotation guideline in `data/annotations/`;
 - a reviewer disputes a label.
 
@@ -86,7 +86,7 @@ Per-record output:
 ## Who holds this skill
 
 - ★ Expert: **Scholar** (`academic-research`) and **Method** (`methodology-expert`).
-- ○ Working: **Evidence** (`evidence-expert`), **Validation** (`nlp-evaluator`), **Lex** (`nltk-expert`), **Syntax** (`spacy-expert`).
+- ○ Working: **Evidence** (`evidence-expert`), **Validation** (`nlp-evaluator`), **Lex** (`nltk-expert`), **Syntax** (`spacy-expert`), **Pipeline** (`pipeline-engineer`, implements the classifier).
 
 ## Additional resources
 

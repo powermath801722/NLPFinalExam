@@ -14,7 +14,7 @@ Produce reference labels that are trustworthy enough to evaluate the NLP layer a
 
 ## Procedure
 1. **Write guidelines first** from [guidelines-template.md](guidelines-template.md) into `data/annotations/GUIDELINES.md`: definitions, include/exclude, boundary rules, ambiguous cases, examples, "unsure" option. Pilot on 10 non-benchmark items, revise, then freeze (version, date, commit).
-2. **Sample**: stratified by year band and source with a recorded seed and snapshot hash; 60-100 abstracts for documents/spans, ~300 sentences for sentence tags. Store ids in `data/annotations/benchmark_ids.json`.
+2. **Sample**: stratified by year band and source with a recorded seed and snapshot hash; 60-100 abstracts for documents/spans, ~300 sentences for sentence tags. Store ids and the sha256 hash in `data/annotations/benchmark/FROZEN.json` before any rule tuning (ADR-0004); the dev sample lives in `data/annotations/dev/` and must be disjoint.
 3. **Hold out**: benchmark items are invisible to whoever writes patterns, lexicons and rules until the system is frozen.
 4. **Two independent passes**, blind to each other and to system output.
 5. **Agreement**: Cohen's kappa for categorical labels (with n and observed/expected agreement), pairwise span F1 (exact and overlap) for spans. Use `cohen_kappa` and `span_prf` from `.claude/skills/nlp-evaluation-metrics/metrics.py`.
@@ -22,7 +22,7 @@ Produce reference labels that are trustworthy enough to evaluate the NLP layer a
 7. **Disclose provenance**: who did each pass (human or AI, model and version), human spot-check size, and whether the benchmark was ever used for tuning.
 
 ## EDUINTEL conventions
-- Files: `data/annotations/GUIDELINES.md`, `benchmark_ids.json`, `pass_a.jsonl`, `pass_b.jsonl`, `gold.jsonl`, `agreement.json`, `adjudication_log.jsonl`.
+- Files: `data/annotations/GUIDELINES.md`, `dev/`, `benchmark/FROZEN.json`, `pass_a.jsonl`, `pass_b.jsonl`, `gold.jsonl`, `agreement.json`, `adjudication_log.jsonl`.
 - Gold line: `{"id": "W...", "text_hash": "sha256:...", "spans": [[0, 7, "AI_SYSTEM"]], "labels": {"design": "survey"}, "annotators": ["A", "B"], "adjudicated": true}`; offsets index the exact cleaned text the pipeline uses (hash it).
 - `agreement.json`: `{"task": "design", "n": 80, "kappa": ..., "p_observed": ..., "p_expected": ..., "annotators": {"A": "human", "B": "AI-assisted (model, version)"}, "label_provenance": "..."}`.
 - Required wording when any pass is AI: **"AI-assisted reference labels, not human gold"**.

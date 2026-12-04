@@ -32,7 +32,7 @@ Use it for every Python file in `nlp/`, `pipeline/`, `scripts/` and `tests/`. Pa
 - Layout: `nlp/nltk_layer.py`, `nlp/spacy_layer.py`, `nlp/patterns/`, `nlp/lexicons/`, `nlp/classification/`, `nlp/advanced/`, `nlp/evaluation/`, `pipeline/acquisition/`, `pipeline/build.py`, `pipeline/export/`.
 - Naming: `snake_case` modules and functions; record identifiers as `record_id` (OpenAlex `W...` id or `ERIC:EJ...`); character offsets as `start`/`end` (end exclusive).
 - JSON writing: `json.dump(obj, f, ensure_ascii=False, sort_keys=True, separators=(",", ":"))` for site data, UTF-8 encoding, newline at end.
-- Local env: `.venv` (nltk 3.9.2 locally; the build pins 3.9.4; note version-sensitive results).
+- Local env: `.venv` (nltk 3.9.4, matching the build pin, measured 2026-12-04).
 - Style: PEP 8; docstrings state inputs, outputs and units; lexicons and patterns live in data files under `nlp/lexicons/` and `nlp/patterns/`, not hard-coded in functions.
 
 ## Quality checklist
@@ -51,7 +51,7 @@ Use it for every Python file in `nlp/`, `pipeline/`, `scripts/` and `tests/`. Pa
 - Stripping negations or hedges during "cleaning" before the hedging and claim analyses run.
 - Iterating over a `set` of terms and writing the result unsorted, so JSON diffs on every build.
 - Calling `spacy.load` inside a per-record function.
-- Version drift: results computed with nltk 3.9.2 locally differ from the 3.9.4 build; re-run before quoting numbers.
+- Version drift: Pyodide runs CPython 3.14 with nltk 3.9.4 while the build runs CPython 3.13; re-run the parity test before quoting browser numbers.
 - Exporting NumPy types (`np.float64`), which `json` cannot serialise; convert to built-ins.
 - Hard-coding absolute paths; use paths relative to the repo root.
 
