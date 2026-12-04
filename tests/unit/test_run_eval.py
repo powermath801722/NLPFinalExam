@@ -58,7 +58,7 @@ def _preds() -> dict:
                              {**{k: s[1][k] for k in ("start", "end")}, "role": "interpretation", "hedged": True, "negated": False},
                              {**{k: s[2][k] for k in ("start", "end")}, "role": "finding", "hedged": False, "negated": True}]},
         "W2": {"entities": [{"start": 26, "end": 38, "label": "EDU_TECH"}, {"start": 26, "end": 38, "label": "ORG"}],
-               "taxonomy": [], "study_design": "survey",
+               "taxonomy": ["unclassified"], "study_design": "survey",
                "sentences": [{"start": u[0]["start"], "end": u[0]["end"], "role": "method", "hedged": True},
                              {"start": u[1]["start"], "end": u[1]["end"], "role": "future_work"}]},
     }

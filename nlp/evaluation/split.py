@@ -88,10 +88,13 @@ def stratum_key(record: Mapping, strata: Sequence[str] = DEFAULT_STRATA) -> tupl
 
 
 def is_annotatable(record: Mapping) -> bool:
-    """A record can be sampled only if it has a non-empty abstract and is not retracted."""
+    """A record can be sampled only if it has a non-empty abstract, is not
+    retracted, and is English when a ``language`` field is present (ADR-0003)."""
     abstract = record.get("abstract")
+    lang = record.get("language")
     return (isinstance(abstract, str) and bool(abstract.strip())
-            and not bool(record.get("is_retracted", False)))
+            and not bool(record.get("is_retracted", False))
+            and (lang in (None, "") or str(lang).lower().startswith("en")))
 
 
 def _allocate(sizes: Mapping[tuple[str, ...], int], n: int) -> dict[tuple[str, ...], int]:

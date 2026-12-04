@@ -53,6 +53,8 @@ SCORED_ENTITY_LABELS: tuple[str, ...] = tuple(sorted(CUSTOM_ENTITY_LABELS + ("OR
 SENTENCE_ROLES: tuple[str, ...] = ("background", "finding", "future_work", "interpretation",
                                    "limitation", "method", "objective")
 UNSURE = "unsure"
+# Gold 'none' and the classifier's abstain label 'unclassified' both mean "no category".
+EMPTY_TAXONOMY = frozenset({"none", "unclassified"})
 NO_PRED = "__no_prediction__"
 LOW_SUPPORT = 5
 NOT_EVALUATED = "Accuracy not yet evaluated"
@@ -269,10 +271,10 @@ def _eval_taxonomy(gold: list[dict], pred: Mapping, prov: Mapping, k: int,
     if not rows:
         return _not_evaluated("taxonomy")
     comp_prov = (prov.get("components") or {}).get("taxonomy") or {}
-    g = [frozenset(x for x in r["taxonomy"] if x != "none") for r in rows]
-    p = [frozenset(x for x in ((pred.get(r["record_id"]) or {}).get("taxonomy") or []) if x != "none")
-         for r in rows]
-    labels = sorted(set(comp_prov.get("labels") or []) - {"none"}) or sorted(set().union(*g, *p))
+    g = [frozenset(x for x in r["taxonomy"] if x not in EMPTY_TAXONOMY) for r in rows]
+    p = [frozenset(x for x in ((pred.get(r["record_id"]) or {}).get("taxonomy") or [])
+                   if x not in EMPTY_TAXONOMY) for r in rows]
+    labels = sorted(set(comp_prov.get("labels") or []) - EMPTY_TAXONOMY) or sorted(set().union(*g, *p))
     res = M.multilabel_prf(g, p, labels)
     pairs = list(zip(g, p))
     stat = lambda items: M.multilabel_prf([a for a, _ in items], [b for _, b in items], labels)["micro"]["f"]

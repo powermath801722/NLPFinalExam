@@ -87,10 +87,13 @@ def test_sample_excludes_missing_abstract_retracted_and_excluded_ids():
     bench[0]["abstract"] = ""
     bench[1]["is_retracted"] = True
     bench[2]["abstract"] = None
-    ids = S.sample_benchmark(recs, len(bench) - 4, seed=3, exclude=[bench[3]["record_id"]])
-    assert {bench[i]["record_id"] for i in range(4)}.isdisjoint(ids)
+    bench[4]["language"] = "de"
+    bench[5]["language"] = "en"
+    ids = S.sample_benchmark(recs, len(bench) - 5, seed=3, exclude=[bench[3]["record_id"]])
+    assert {bench[i]["record_id"] for i in range(5)}.isdisjoint(ids)
+    assert bench[5]["record_id"] in ids
     with pytest.raises(ValueError):
-        S.sample_benchmark(recs, len(bench) - 3, seed=3, exclude=[bench[3]["record_id"]])
+        S.sample_benchmark(recs, len(bench) - 4, seed=3, exclude=[bench[3]["record_id"]])
 
 
 def test_sample_rejects_duplicates_and_bad_pool():
