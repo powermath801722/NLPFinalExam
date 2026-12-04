@@ -2,7 +2,7 @@
  "benchmark": {
   "dev_benchmark_disjoint": true,
   "frozen_sha256": "9aff374791ae072dc92d54bf3007090ff7af8afa626cf96c1607922b3cfaed73",
-  "n_benchmark_runs": 1,
+  "n_benchmark_runs": 2,
   "n_docs": 80,
   "split": "benchmark"
  },
@@ -319,8 +319,8 @@
    },
    "benchmark_used_for_tuning": false,
    "ci95": {
-    "hi": 0.4927,
-    "lo": 0.3982,
+    "hi": 0.497,
+    "lo": 0.4032,
     "method": "percentile bootstrap over documents",
     "metric": "accuracy",
     "n_boot": 1000,
@@ -419,13 +419,13 @@
      ],
      [
       3,
-      62,
+      60,
       1,
       1,
       15,
       2,
-      4,
-      30,
+      2,
+      34,
       0
      ],
      [
@@ -447,18 +447,18 @@
     "kind": "ai_assisted",
     "text": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)"
    },
-   "macro_f1": 0.3337,
+   "macro_f1": 0.339,
    "match": null,
    "n_docs": 80,
    "n_items": 673,
    "overall": {
-    "f1": 0.4458,
-    "fn": 373,
-    "fp": 373,
-    "p": 0.4458,
-    "r": 0.4458,
+    "f1": 0.4517,
+    "fn": 369,
+    "fp": 369,
+    "p": 0.4517,
+    "r": 0.4517,
     "support": 673,
-    "tp": 300
+    "tp": 304
    },
    "per_label": [
     {
@@ -472,11 +472,11 @@
      "tp": 0
     },
     {
-     "f1": 0.4427,
+     "f1": 0.445,
      "fn": 13,
-     "fp": 201,
+     "fp": 199,
      "label": "background",
-     "p": 0.2972,
+     "p": 0.2993,
      "r": 0.8673,
      "support": 98,
      "tp": 85
@@ -522,24 +522,24 @@
      "tp": 0
     },
     {
-     "f1": 0.4956,
+     "f1": 0.5,
      "fn": 89,
-     "fp": 25,
+     "fp": 23,
      "label": "method",
-     "p": 0.6914,
+     "p": 0.7089,
      "r": 0.3862,
      "support": 145,
      "tp": 56
     },
     {
-     "f1": 0.3896,
-     "fn": 88,
+     "f1": 0.4304,
+     "fn": 84,
      "fp": 6,
      "label": "objective",
-     "p": 0.8333,
-     "r": 0.2542,
+     "p": 0.85,
+     "r": 0.2881,
      "support": 118,
-     "tp": 30
+     "tp": 34
     },
     {
      "f1": 0.1509,
@@ -1344,5 +1344,10 @@
   "p": "precision = TP / (TP + FP); null when TP + FP = 0",
   "r": "recall = TP / (TP + FN); null when TP + FN = 0",
   "support": "number of gold items (spans, documents or sentences) for the label"
+ },
+ "spec_versions": {
+  "claim_cues": "claim_cues v1.0.1",
+  "design_rules": "design_rules v1.0",
+  "taxonomy": "taxonomy v1.0"
  }
 }

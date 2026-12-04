@@ -216,6 +216,22 @@ def _not_evaluated(comp: str) -> dict:
     return {"component": comp, "status": "not_evaluated", "message": NOT_EVALUATED, "n_docs": 0}
 
 
+def canonical_predictions(predictions: Mapping[str, Mapping]) -> dict[str, Mapping]:
+    """Key predictions by ``canonical_id`` (``ERIC:EJ1`` and ``EJ1`` are one record).
+
+    Alias rows (the same record under both forms) are accepted only when they are
+    identical; conflicting rows for one record raise ``ValueError``. Scoring then
+    no longer depends on whether a producer wrote alias rows.
+    """
+    out: dict[str, Mapping] = {}
+    for key in sorted(predictions):
+        cid = canonical_id(key)
+        if cid in out and out[cid] != predictions[key]:
+            raise ValueError(f"conflicting predictions for {cid} (alias {key!r})")
+        out[cid] = predictions[key]
+    return out
+
+
 # --------------------------------------------------------------------- components
 
 
@@ -226,7 +242,7 @@ def _eval_entities(gold: list[dict], pred: Mapping, prov: Mapping, k: int,
         return _not_evaluated("entities")
     labels = list(SCORED_ENTITY_LABELS)
     g_docs = [_spans(r["entities"]) for r in rows]
-    p_all = [_spans((pred.get(r["record_id"]) or {}).get("entities")) for r in rows]
+    p_all = [_spans((pred.get(canonical_id(r["record_id"])) or {}).get("entities")) for r in rows]
     exact = M.span_prf(g_docs, p_all, "exact", labels)
     overlap = M.span_prf(g_docs, p_all, "overlap", labels)
 
@@ -283,7 +299,7 @@ def _id_agreement(rows: list[dict], pred: Mapping) -> dict:
     n = same = 0
     for r in rows:
         g = _ids(r["entities"])
-        p = _ids((pred.get(r["record_id"]) or {}).get("entities"))
+        p = _ids((pred.get(canonical_id(r["record_id"])) or {}).get("entities"))
         for key, gid in g.items():
             if gid and key in p:
                 n += 1
@@ -299,7 +315,7 @@ def _eval_taxonomy(gold: list[dict], pred: Mapping, prov: Mapping, k: int,
         return _not_evaluated("taxonomy")
     comp_prov = (prov.get("components") or {}).get("taxonomy") or {}
     g = [frozenset(x for x in r["taxonomy"] if x not in EMPTY_TAXONOMY) for r in rows]
-    p = [frozenset(x for x in ((pred.get(r["record_id"]) or {}).get("taxonomy") or [])
+    p = [frozenset(x for x in ((pred.get(canonical_id(r["record_id"])) or {}).get("taxonomy") or [])
                    if x not in EMPTY_TAXONOMY) for r in rows]
     labels = sorted(set(comp_prov.get("labels") or []) - EMPTY_TAXONOMY) or sorted(set().union(*g, *p))
     res = M.multilabel_prf(g, p, labels)
@@ -357,7 +373,7 @@ def _eval_design(gold: list[dict], pred: Mapping, prov: Mapping, k: int,
         return _not_evaluated("study_design")
     comp_prov = (prov.get("components") or {}).get("study_design") or {}
     g = [r["study_design"] for r in rows]
-    p = [str((pred.get(r["record_id"]) or {}).get("study_design") or NO_PRED) for r in rows]
+    p = [str((pred.get(canonical_id(r["record_id"])) or {}).get("study_design") or NO_PRED) for r in rows]
     labels = sorted(set(comp_prov.get("labels") or []) | set(g) | set(p))
     out = _single_label("study_design", rows, g, p, labels, [r["record_id"] for r in rows], prov, k,
                         n_boot, seed, lambda i: {"title": rows[i].get("title")}, "rule-based classifier")
@@ -372,7 +388,7 @@ def _aligned_sentences(gold: list[dict], pred: Mapping) -> tuple[list[tuple[dict
     for r in gold:
         if r.get("sentences") is None:
             continue
-        ps = {(s["start"], s["end"]): s for s in (pred.get(r["record_id"]) or {}).get("sentences") or []}
+        ps = {(s["start"], s["end"]): s for s in (pred.get(canonical_id(r["record_id"])) or {}).get("sentences") or []}
         for s in r["sentences"]:
             m = ps.get((s["start"], s["end"]))
             if m is None:
@@ -472,7 +488,8 @@ def evaluate_full(gold_dir: str | Path, predictions: Mapping[str, Mapping], *, r
              runs_path: str | Path | None = None,
              dataset_metrics: Mapping | Callable[[], Mapping] | None = None,
              system: Mapping | None = None, run_label: str | None = None,
-             n_boot: int = 1000, seed: int = 13, max_examples: int = 10) -> dict:
+             n_boot: int = 1000, seed: int = 13, max_examples: int = 10,
+             run_meta: Mapping | None = None) -> dict:
     """Score every component and return the DETAILED result (dev or benchmark).
 
     The detailed result keeps everything ``reports/nlp-evaluation.md`` needs
@@ -519,15 +536,16 @@ def evaluate_full(gold_dir: str | Path, predictions: Mapping[str, Mapping], *, r
         if split != "benchmark":
             raise ValueError("record_run=True is only allowed when scoring the benchmark split")
         runs["runs"] = int(runs.get("runs", 0)) + 1
-        runs.setdefault("history", []).append({"run": runs["runs"], "gold_sha256": gold_sha,
-                                               "label": run_label})
+        entry = {**dict(run_meta or {}), "run": runs["runs"], "gold_sha256": gold_sha, "label": run_label}
+        runs.setdefault("history", []).append(entry)
         runs.setdefault("used_for_tuning", False)
         _write_json(runs_path, runs)
 
+    predictions = canonical_predictions(predictions)
     components = {c: _EVALUATORS[c](gold, predictions, prov, max_examples, n_boot, seed)
                   for c in COMPONENTS}
     provs = sorted({v["labels_provenance"] for v in components.values() if "labels_provenance" in v})
-    n_missing = sum(1 for r in gold if r["record_id"] not in predictions)
+    n_missing = sum(1 for r in gold if canonical_id(r["record_id"]) not in predictions)
 
     ds = dataset_metrics() if callable(dataset_metrics) else dataset_metrics
     return {
@@ -714,7 +732,8 @@ def _dev_ids(ann_dir: Path) -> set[str]:
 
 def evaluate(gold_dir: str | Path, predictions: Mapping[str, Mapping], *, record_run: bool = False,
              runs_path: str | Path | None = None, run_label: str | None = None,
-             n_boot: int = 1000, seed: int = 13, max_examples: int = 10) -> dict:
+             n_boot: int = 1000, seed: int = 13, max_examples: int = 10,
+             run_meta: Mapping | None = None) -> dict:
     """Score the BENCHMARK and return the ``data`` payload of ``site/data/evaluation.json``.
 
     The payload validates against ``schemas/evaluation.schema.json``. Components
@@ -724,7 +743,8 @@ def evaluate(gold_dir: str | Path, predictions: Mapping[str, Mapping], *, record
     """
     gold_dir = Path(gold_dir)
     full = evaluate_full(gold_dir, predictions, record_run=record_run, runs_path=runs_path,
-                         run_label=run_label, n_boot=n_boot, seed=seed, max_examples=max_examples)
+                         run_label=run_label, n_boot=n_boot, seed=seed, max_examples=max_examples,
+                         run_meta=run_meta)
     if full["split"] != "benchmark":
         raise ValueError(f"evaluation.json reports the benchmark only; got split={full['split']!r} "
                          "(use evaluate_full for dev)")
@@ -746,18 +766,20 @@ def _main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--snapshot", help="snapshot file for dataset completeness metrics")
     ap.add_argument("--record-run", action="store_true", help="count this benchmark run (once per release)")
     ap.add_argument("--run-label")
+    ap.add_argument("--run-meta", help="JSON file merged into the RUNS.json history entry (hashes, versions)")
     ap.add_argument("--full", action="store_true",
                     help="detailed result for reports/nlp-evaluation.md instead of the schema payload")
     ap.add_argument("--out", help="write the payload here (default: stdout)")
     a = ap.parse_args(argv)
     with open(a.pred, encoding="utf-8") as f:
         preds = json.load(f)
+    meta = json.loads(Path(a.run_meta).read_text(encoding="utf-8")) if a.run_meta else None
     ds = (lambda: dataset_completeness(load_snapshot_records(a.snapshot))) if a.snapshot else None
     if a.full:
         payload = evaluate_full(a.gold, preds, record_run=a.record_run, dataset_metrics=ds,
-                                run_label=a.run_label)
+                                run_label=a.run_label, run_meta=meta)
     else:
-        payload = evaluate(a.gold, preds, record_run=a.record_run, run_label=a.run_label)
+        payload = evaluate(a.gold, preds, record_run=a.record_run, run_label=a.run_label, run_meta=meta)
     text = json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=1) + "\n"
     if a.out:
         Path(a.out).write_text(text, encoding="utf-8")

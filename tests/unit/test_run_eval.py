@@ -281,3 +281,12 @@ def test_schema_payload_on_repo_benchmark_dir_validates():
     assert _schema_errors(data) == []
     assert data["benchmark"]["n_docs"] == 80 and data["benchmark"]["dev_benchmark_disjoint"] is True
     assert not (bench / "RUNS.json").exists()  # a non-recorded call never creates the counter
+
+
+def test_canonical_predictions_merges_eric_aliases_and_rejects_conflicts():
+    from nlp.evaluation.run_eval import canonical_predictions
+    row = {"study_design": "survey"}
+    assert canonical_predictions({"ERIC:EJ1": row, "EJ1": row, "W2": {}}) == {"EJ1": row, "W2": {}}
+    assert canonical_predictions({"ERIC:EJ1": row}) == {"EJ1": row}
+    with pytest.raises(ValueError, match="conflicting"):
+        canonical_predictions({"ERIC:EJ1": row, "EJ1": {"study_design": "qualitative"}})

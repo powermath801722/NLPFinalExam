@@ -42,7 +42,8 @@ def _validator() -> jsonschema.Draft202012Validator:
 
 def test_validates_as_evaluation_payload(result):
     frozen = _load(BENCH / "FROZEN.json")
-    env = {"schema": "eduintel/evaluation", "schema_version": "1.1.0",
+    env = {"schema": "eduintel/evaluation",
+           "schema_version": _load(ROOT / "schemas" / "evaluation.schema.json")["x-eduintel"]["schema_version"],
            "provenance": {"snapshot": frozen["snapshot"], "snapshot_date": "2026-12-04",
                           "corpus_sha256": frozen["snapshot_sha256"], "pipeline_version": "1.0.0",
                           "sources": ["OpenAlex (CC0 metadata)", "ERIC (IES)"],
@@ -98,3 +99,12 @@ def test_no_abstract_text(result):
     strings = [v for _, _, v in _walk(result) if isinstance(v, str) and len(v) >= 25]
     for s in strings:
         assert not any(s in t for t in texts), s[:60]
+
+
+def test_spec_versions_match_metadata_and_runs(result):
+    meta = ROOT / "data" / "metadata"
+    for name in ("claim_cues", "design_rules", "taxonomy"):
+        assert result["spec_versions"][name] == _load(meta / f"{name}.json")["version"]
+    last = _load(BENCH / "RUNS.json")["history"][-1]
+    for name, short in last.get("spec_versions", {}).items():
+        assert result["spec_versions"][name].endswith("v" + short)

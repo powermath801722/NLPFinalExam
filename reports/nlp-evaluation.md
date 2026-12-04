@@ -1,38 +1,64 @@
-# EDUINTEL NLP evaluation: benchmark run 1 and dev-split error analysis
+# EDUINTEL NLP evaluation: benchmark runs 1 and 2, and dev-split error analysis
 
 - **Questions:** How well do EDUINTEL's NLP components match the reference labels? Which kinds of error cause the gaps?
 - **Owner:** Validation (`nlp-evaluator`). **Date:** 2026-12-04.
 - **Label status:** **AI-assisted reference labels, not human gold.** Benchmark labels come from two AI passes, adjudicated by the pass A annotator (see `reports/annotation-agreement.md`). Dev labels are a single AI pass (pilot). Human spot-check n = 0.
 - **Framing:** the scores below are **modest**, and they are measured against AI-assisted labels. They say how closely the system reproduces those labels on 80 abstracts. They do not show that any label is correct, and they say nothing about the literature itself.
+- **Published figures:** run 2 is the final, published run. Run 1 is disclosed here.
 
-## 1. Benchmark run 1: what was measured
+## 1. Benchmark runs: what was measured
 
-| Item | Value |
-|---|---|
-| Benchmark | 80 held-out records (`FROZEN.json`); dev and benchmark ids are disjoint (tested) |
-| Gold | `gold.jsonl`, sha256 `b94cb0f6…` (`GOLD.json`); hashed before any system output was read |
-| Predictions | `build/predictions/benchmark_predictions.json`, copy of 2026-12-04 03:12, sha256 `a6d71f9a…` |
-| Runs | **1** (`RUNS.json`, counted). No rule was changed after looking at benchmark output (`benchmark_used_for_tuning: false`). |
-| Published result | `data/annotations/benchmark/evaluation_result.json`: the frozen `data` payload of `site/data/evaluation.json`, schema 1.1.0, with no text, spans or offsets. The build publishes this file and does not re-score (Atlas decision, 2026-12-04). |
-| Missing predictions | 2 benchmark records (EJ1362547, EJ1461509) were not in the analysed corpus and count as empty predictions |
-| Bootstrap | Percentile bootstrap over records, 1,000 resamples, seed 13 |
+| Item | Run 1 | Run 2 (final, published) |
+|---|---|---|
+| Benchmark | 80 held-out records (`FROZEN.json`); dev and benchmark ids are disjoint (tested) | same |
+| Gold | `gold.jsonl`, sha256 `b94cb0f6…` (`GOLD.json`); hashed before any system output was read | same file and hash |
+| Predictions | copy of `build/predictions/benchmark_predictions.json` from 03:12, sha256 `a6d71f9a…` | final build, 07:22, sha256 `bdce64f3…` |
+| Spec versions | not recorded | `claim_cues v1.0.1`, `design_rules v1.0`, `taxonomy v1.0`, read from `data/metadata/*.json` |
+| Scorer | `run_eval.py` as of run 1 (scorer commit not recorded in `RUNS.json`) | HEAD `1be883c` **plus an uncommitted change** to `nlp/evaluation/run_eval.py` (file sha256 `1b8f889e…`; recorded in `RUNS.json`). The change canonicalises ERIC ids and alias rows and records run metadata. No metric definition changed. |
+| Missing predictions | 2 (EJ1362547, EJ1461509), scored as empty predictions | 2, the same records |
+| Run count | `RUNS.json` `runs` = 2; `benchmark_used_for_tuning: false` | |
+| Bootstrap | percentile bootstrap over records, 1,000 resamples, seed 13 | same |
+| Published result | – | `data/annotations/benchmark/evaluation_result.json`: the `data` payload, schema 1.2.0, with `spec_versions` and no text, spans or offsets. The build publishes this file and does not re-score. |
 
-## 2. Benchmark results (n = 80 records)
+**Why run 2 exists.** Run 1 scored a pre-release build. Between the two runs, the system received changes that Atlas listed:
 
-| Component | Unit and n | Main figure | 95% CI | Other figures |
-|---|---|---|---|---|
-| Entities (8 labels, exact match) | 1,440 gold spans | F1 0.5911 | 0.5442–0.6349 | P 0.7157, R 0.5035; macro-F1 0.4427 |
-| Entities (overlap, same label) | 1,440 gold spans | F1 0.6963 | – | P 0.843, R 0.5931 |
-| Study design (single label) | 80 records | accuracy 0.575 | 0.4625–0.675 | macro-F1 0.4326 |
-| Taxonomy (multi-label, micro) | 152 gold labels | F1 0.5603 | 0.4701–0.6383 | P 0.6857, R 0.4737; macro-F1 0.4895 |
-| Sentence roles | 673 sentences (13 `unsure` excluded) | accuracy 0.4458 | 0.3982–0.4927 | macro-F1 0.3337 |
-| Hedged flag | 686 sentences, 55 gold positives | F1 0.6118 | 0.4675–0.74 | P 0.8667, R 0.4727 |
-| Negated flag | 686 sentences, 14 gold positives | F1 0.6471 | 0.40–0.8095 | P 0.55, R 0.7857 |
-| Boosters, causal language | – | not yet evaluated | – | – |
+- the claim_cues v1.0.1 spec fix;
+- restoring the `unclear` direction;
+- boilerplate stripping;
+- export fixes.
+
+These were developed without looking at benchmark output. No rule was tuned on the benchmark. Run 2 scores the final build and is the last scoring run.
+
+The schema does not allow a `previous_runs` field, so the run 1 disclosure lives in this report and in `RUNS.json` only.
+
+## 2. Benchmark results (n = 80 records), run 1 vs run 2
+
+| Component | Unit and n | Run 1 | Run 2 (published) | Run 2 95% CI | Delta |
+|---|---|---|---|---|---|
+| Entities, exact match | 1,440 gold spans | F1 0.5911 (P 0.7157, R 0.5035) | F1 0.5911 (P 0.7157, R 0.5035) | 0.5442–0.6349 | 0 |
+| Entities, overlap match | 1,440 gold spans | F1 0.6963 | F1 0.6963 | – | 0 |
+| Entities, macro-F1 | 8 labels | 0.4427 | 0.4427 | – | 0 |
+| Study design | 80 records | accuracy 0.575, macro-F1 0.4326 | accuracy 0.575, macro-F1 0.4326 | 0.4625–0.675 | 0 |
+| Taxonomy, micro | 152 gold labels | F1 0.5603 (P 0.6857, R 0.4737); macro-F1 0.4895 | same | 0.4701–0.6383 | 0 |
+| Sentence roles | 673 sentences (13 `unsure` excluded; 15 gold sentences unaligned with the predicted sentences, all in the 2 missing records) | accuracy 0.4458, macro-F1 0.3337 | accuracy 0.4517, macro-F1 0.339 | 0.4032–0.497 | +0.0059 (+4 sentences) |
+| Hedged flag | 686 sentences, 55 gold positives | F1 0.6118 | F1 0.6118 | 0.4675–0.74 | 0 |
+| Negated flag | 686 sentences, 14 gold positives | F1 0.6471 | F1 0.6471 | 0.40–0.8095 | 0 |
+| Boosters, causal language | – | not yet evaluated | not yet evaluated | – | – |
+
+**What changed between the runs.**
+
+- The only measurable change is sentence roles: 4 more sentences correct.
+  - Objective recall rose from 0.2542 to 0.2881.
+  - Objective→background fell from 62 to 60.
+  - Method precision rose from 0.6914 to 0.7089.
+- The +0.0059 change lies well inside both runs' confidence intervals. **It is not evidence of an improvement.**
+- Every other scored component is identical between the runs, although the predictions file changed (different sha256).
+- The run 2 changes therefore did not move entities, design, taxonomy or the flags on this benchmark.
+- Finding *direction* (where `unclear` was restored) is not a scored component of `run_eval` yet. Run 2 therefore cannot show any effect of that fix.
 
 ### 2.1 Benchmark aggregates that point to causes
 
-These are counts only, taken from `evaluation_result.json`. No benchmark text was read for this section.
+These are counts only, taken from `evaluation_result.json` (run 2; identical to run 1 except where noted). No benchmark text was read for this section.
 
 **Entities: recall by label.**
 
@@ -51,7 +77,7 @@ Overall entity recall (0.50) is held up by AI_SYSTEM. Every other high-frequency
 
 **Roles.** Rows are gold labels and columns are predictions.
 
-- The largest cells are method→background 73, objective→background 62 and finding→background 49. Background has recall 0.8673 but precision only 0.2972.
+- The largest cells are method→background 73, objective→background 60 (62 in run 1) and finding→background 49. Background has recall 0.8673 but precision only 0.2993 (0.2972 in run 1).
 - Next come recommendation→interpretation 37 and finding→interpretation 37.
 - Recommendation recall is 0.087 (n = 46).
 
@@ -132,7 +158,7 @@ Dev confusion, rows = gold: method→background 14 of 22, finding→background 7
    - This is the largest benchmark cell (73).
 2. **Objective cues fail on common aim frames.**
    - "This research aims to" (W7215258612 S0), "This systematic literature review aims to" (W7140224158 S2) and "This study introduced an app" (EJ1444235 S0) all came out as background.
-   - Benchmark objective recall is 0.2542. The aim cue probably does not fire when the subject is "This research/review", or a later rule overrides it. **Unverified:** I did not read `claim_cues.json`'s cue lists; Syntax/Evidence should check on dev.
+   - Benchmark objective recall is 0.2881 in run 2 (0.2542 in run 1). The aim cue probably does not fire when the subject is "This research/review", or a later rule overrides it. **Unverified:** I did not read `claim_cues.json`'s cue lists; Syntax/Evidence should check on dev.
 3. **Findings without an explicit "results show" frame.**
    - Review findings enumerated with "Firstly/Secondly/Thirdly" (W4320926820 S5–S7).
    - "Three theme categories were thematically identified" (W7140224158 S6).
@@ -192,7 +218,7 @@ Every change must be developed and checked on the dev split. The benchmark is re
 - **Dev sample size:** n = 10 labelled records. The failure categories are qualitative, and the dev rates are imprecise (design accuracy CI 0.3–0.9).
 - **Rare classes:** benchmark classes with n ≤ 5 (case study, observational, design-based research, limitation, knowledge retention, policy framework) cannot support per-class claims.
 - **Missing records:** the 2 benchmark records missing from the predictions lower every benchmark figure slightly. They are counted as empty predictions, not removed.
-- **Scorer caveat:** `run_eval` looks up predictions by the gold `record_id` exactly. A dev run without `ERIC:` aliases first produced spurious "no prediction" rows. Pipeline's benchmark predictions include the aliases (verified: run 1 has 2 missing records, both truly absent). Canonicalising ids in the scorer is a pending fix. I did not change it after run 1.
+- **Scorer fix between runs:** in run 1, `run_eval` looked up predictions by the exact gold `record_id`. A dev run without `ERIC:` aliases had produced spurious "no prediction" rows. Run 1 was not affected, because Pipeline's file contained the aliases and its 2 missing records are truly absent. Before run 2, the scorer was changed to canonicalise ids (`canonical_predictions`; conflicting alias rows raise an error), with a unit test. A check on the dev labels gives identical metrics with and without alias rows. Run 2 still has the same 2 truly missing records.
 
 ## 6. Sources
 
