@@ -580,3 +580,11 @@ ADR-0006 also records:
 ### Lex: MA-011 (nlp-nltk §3.2 from the final build) and MA-018, 2026-12-04
 - Lex accepts the per-record mean sentence tone under three conditions: no verdict word, colour or icon; never placed in an index, sort or filter; always shown with n. Measured on 3,555 records: the published mean has a median of 0.317 and only 0.08% of records exceed |0.9|, whereas the whole-abstract compound (never exported) has a median of 0.959 and 74.4% exceed |0.9|.
 - Atlas applied Lex's optional recommendation in `site/js/views/record.js`: the record page now shows the positive and negative sentence shares next to the mean. Smoke tests re-run after the change. Evidence will co-sign MA-018 in its gate re-check.
+
+### Handoff: Curator (dataset follow-ups), received 2026-12-04
+- `dataset-report.md` §4A: five-stage table from the snapshot (3,802) to the map (3,555). The 83 language exclusions are broken down by script and language family. The family labels are heuristic and the report says so.
+- DOI and URL gaps: 617 records have no DOI and 218 have no landing URL (all ERIC). The linking rule is documented.
+- `manifest.json` gains `provenance_notes`, which disclose `dirty_worktree` and the empty packages list (MA-019).
+- `licences.json` now records `issues_enabled: true`, verified via `gh api` on 2026-12-04.
+- Text overlap: OpenAlex was re-fetched read-only. The overlapping abstracts are attached to those works at the source, so this is not an acquisition artefact. Reported neutrally, with no allegation.
+- Routed to Method: the DOI-absence and ERIC/OpenAlex screening-asymmetry limitation notes for the Methodology doc and page.
