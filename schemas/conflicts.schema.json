@@ -168,7 +168,7 @@
               "sides": {
                 "type": "array",
                 "uniqueItems": true,
-                "description": "Since 1.2.0. One entry per direction present in the group, in the spec order. n_total = finding sentences in that direction before truncation; n_shown = items listed. For a neutral 'M shown of N' line only; never in column headings (claim_cues conflict_detection.display_rules, audit P10-02).",
+                "description": "Since 1.2.0. One entry per direction column of the group, in the spec order; a column with no sentence may be listed with zeros. Every direction that occurs in items has an entry. n_total = finding sentences in that direction before truncation; n_shown = items listed in that direction. For a neutral 'M shown of N' line only; never in column headings (claim_cues conflict_detection.display_rules, audit P10-02).",
                 "items": {
                   "type": "object",
                   "additionalProperties": false,

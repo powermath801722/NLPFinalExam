@@ -445,3 +445,8 @@ ADR-0006 also records:
 ### Syntax: findings 12 and 17, 2026-12-04
 - Ruler share now uses emitted entities only: 79.9% on dev (n=2,337), consistent with Lex's 80.1%. The all-label view is kept internally. A new test was added.
 - `docs/nlp-spacy.md`: 5 of 8 fixes applied. Items 2, 3, 6 and the built numbers are pending, because no site/data existed during the run. Syntax will be resumed after the final rebuild.
+
+### Architect: schema 1.2.0 (Evidence audit follow-up), 2026-12-04
+- Optional fields added: evidence_profile facets, conflict citation, doi, source_url and sides, gap_matrix summary (+ cells_flagged), evaluation spec_versions. n_band values are restored. The evidence_profile budget is raised from 100 KB to 200 KB to fit the required facets (actual 116,794 B), and the change is recorded in ADR-0006.
+- tests/schema on the 07:03 build: 2 real failures (direction order, spec_versions). Both are routed to Pipeline. Atlas will check the two test adjustments Architect made (sides with zeros, empty cross tables below n=20) in the Quality and Meta review.
+- `anchor_syntheses` is deferred; verified curation is out of scope for this release. P10-12 traceability is an open architecture item, recorded for the final report.

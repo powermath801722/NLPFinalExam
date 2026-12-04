@@ -589,16 +589,23 @@ def test_built_evidence_profiles_are_complete() -> None:
         assert [x["key"] for x in p["label_confidence"]] == ["high", "medium", "low"], cat
         assert [x["key"] for x in p["by_design_confidence"]] == ["high", "medium", "low", "unclassified"], cat
         assert [x["key"] for x in p["by_design_group"]] == groups, cat
-        for facet in ("by_n_band", "by_direction", "by_design", "by_design_group", "label_confidence",
-                      "by_design_confidence", "by_paradigm"):
+        for facet in ("by_n_band", "by_direction", "by_design", "by_design_group", "by_design_confidence",
+                      "by_paradigm"):
             assert sum(x["n"] for x in p[facet]) == n, f"{cat}.{facet} does not sum to n_records"
+        expected_conf = 0 if cat == "unclassified" else n  # no category label, so no label confidence
+        assert sum(x["n"] for x in p["label_confidence"]) == expected_conf, cat
         years = [y["year"] for y in p["by_year"]]
         assert years == list(range(years[0], years[-1] + 1)) and sum(y["n"] for y in p["by_year"]) == n, cat
-        assert {(c["row"], c["col"]) for c in p["n_band_by_direction"]} == \
-            {(b, d) for b in PROFILE_N_BANDS for d in PROFILE_DIRECTIONS}, cat
-        assert {(c["row"], c["col"]) for c in p["design_group_by_direction"]} == \
-            {(g, d) for g in groups for d in PROFILE_DIRECTIONS}, cat
         assert p["chartable"] == (n >= 5) and p["cross_tables_shown"] == (n >= 20), cat
+        if p["cross_tables_shown"]:
+            assert {(c["row"], c["col"]) for c in p["n_band_by_direction"]} == \
+                {(b, d) for b in PROFILE_N_BANDS for d in PROFILE_DIRECTIONS}, cat
+            assert {(c["row"], c["col"]) for c in p["design_group_by_direction"]} == \
+                {(g, d) for g in groups for d in PROFILE_DIRECTIONS}, cat
+            assert sum(c["n"] for c in p["n_band_by_direction"]) == n, cat
+            assert sum(c["n"] for c in p["design_group_by_direction"]) == n, cat
+        else:
+            assert p["n_band_by_direction"] == [] and p["design_group_by_direction"] == [], cat
         assert p["reporting_cues"]["causal_language_nonexperimental"] == p["causal_wording_non_experimental"], cat
 
 
@@ -612,7 +619,9 @@ def test_built_conflict_sides_match_items() -> None:
         shown = {}
         for i in g["items"]:
             shown[i["direction"]] = shown.get(i["direction"], 0) + 1
-        assert {s["direction"]: s["n_shown"] for s in g["sides"]} == shown, g["category"]
+        sides = {s["direction"]: s["n_shown"] for s in g["sides"]}
+        assert set(shown) <= set(sides), f"{g['category']}: a listed direction has no side"
+        assert all(n == shown.get(direction, 0) for direction, n in sides.items()), g["category"]
         assert all(s["n_shown"] <= s["n_total"] for s in g["sides"]), g["category"]
 
 

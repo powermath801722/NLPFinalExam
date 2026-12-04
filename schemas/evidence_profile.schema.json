@@ -117,7 +117,7 @@
               },
               "label_confidence": {
                 "type": "array",
-                "description": "Taxonomy label confidence of this category's records. Since 1.2.0. Every value listed, zeros included, in the spec order (evidence_profile_spec facets).",
+                "description": "Taxonomy label confidence of this category's records. Since 1.2.0. Every value listed, zeros included, in the spec order (evidence_profile_spec facets). Sums to n_records, except in the 'unclassified' profile, where every value is 0 (no category label, so no label confidence).",
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
@@ -210,7 +210,7 @@
               },
               "n_band_by_direction": {
                 "type": "array",
-                "description": "Cross-table n band x direction, counts only, every cell including 0. Shown only when cross_tables_shown. Since 1.2.0.",
+                "description": "Cross-table n band x direction, counts only. Since 1.2.0: every cell including 0 when cross_tables_shown is true; empty when it is false (n_records < 20).",
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
@@ -241,7 +241,7 @@
               },
               "design_group_by_direction": {
                 "type": "array",
-                "description": "Cross-table design group x direction, counts only, every cell including 0. Shown only when cross_tables_shown. Since 1.2.0.",
+                "description": "Cross-table design group x direction, counts only. Since 1.2.0: every cell including 0 when cross_tables_shown is true; empty when it is false (n_records < 20).",
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
