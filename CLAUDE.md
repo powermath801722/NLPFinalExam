@@ -12,8 +12,8 @@ Show what AI-in-education research studies, how it studies it, what authors repo
 
 | Stage | What runs | Notes |
 |---|---|---|
-| Developer machine | `python -m pipeline.acquisition` (OpenAlex primary, ERIC supplement) | Rate-limited; produces a dated snapshot in `data/raw/` with a manifest. Never run on Netlify. |
-| Netlify build (Ubuntu Noble) | `python -m pipeline.build`: NLTK + spaCy + classifiers + aggregates, written to `site/data/*.json` | `PYTHON_VERSION=3.13`; `requirements.txt` auto-installed; pins `nltk==3.9.4`, spaCy 3.8.x, `en_core_web_sm` 3.8.0 wheel, scikit-learn |
+| Developer machine | `python -m pipeline.acquisition` (OpenAlex primary, ERIC supplement), then `python -m pipeline.build`: NLTK + spaCy + classifiers + aggregates, written to `site/data/*.json` and **committed** (ADR-0007) | Acquisition is rate-limited and produces a dated snapshot in `data/raw/` with a manifest. The build needs the git-ignored abstracts file. Neither runs on Netlify. |
+| Netlify build (Ubuntu Noble) | `python -m pipeline.verify`: offline check of the committed `site/data/` (schemas, sizes, provenance, licensing rules, NLTK zips) | `PYTHON_VERSION=3.13`; `requirements.txt` auto-installed; pins `nltk==3.9.4`, spaCy 3.8.x, `en_core_web_sm` 3.8.0 wheel, scikit-learn |
 | Netlify runtime | Static files only | **No Python at request time.** Functions are TS/JS/Go only; we use none. |
 | Browser | Vanilla JS app + SVG charts; **Pyodide 314.0.8** module Web Worker with **nltk 3.9.4** for "Analyze Your Own Research" | NLTK data from `site/nltk_data/*.zip` (no `nltk.download` in the browser). **spaCy does not run in Pyodide.** Its EntityRuler patterns run in a JS matcher labelled as such. |
 
@@ -62,7 +62,7 @@ Publish directory: `site/`. Source research: `docs/README.md` (index), with the 
 
 * Python 3.13, typed and documented functions, deterministic output (sorted keys, stable ordering), and no network access inside `pipeline.build`.
 * JSON written to `site/data/` follows the schemas in `schemas/` and uses the envelope `{schema, schema_version, provenance, data}`; `provenance` carries `pipeline_version` and `snapshot_date`. Volatile values (build time, durations) live only in `build_info.json`.
-* Binding design decisions are recorded in `docs/adr/` (ADR-0001 to ADR-0005). ADRs override older notes.
+* Binding design decisions are recorded in `docs/adr/` (ADR-0001 to ADR-0007). ADRs override older notes.
 * Front end: vanilla HTML/CSS/JS with no tracking or third-party analytics. Accessible per WCAG 2.2 AA intent, and it works at 360 px width.
 * Every panel is labelled with the library or method that produced it: **NLTK**, **spaCy**, **NLTK + spaCy**, **rule-based classifier**, or **computed in your browser**.
 
@@ -100,9 +100,10 @@ Publish directory: `site/`. Source research: `docs/README.md` (index), with the 
 ## 11. Useful commands
 
 ```bash
-python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+python -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
 python -m pipeline.acquisition        # developers only: refresh the snapshot
-python -m pipeline.build              # the exact Netlify build command
+python -m pipeline.build              # full NLP build (local; needs the abstracts file); commit site/data/ afterwards
+python -m pipeline.verify             # the exact Netlify build command (ADR-0007)
 pytest -q                             # all Python tests
 python -m http.server -d site 8000    # serve the built site locally
 python scripts/team/validate_team.py  # validate agents, skills and knowledge

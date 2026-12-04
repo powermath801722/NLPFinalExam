@@ -70,7 +70,16 @@ def _parse_csp(policy: str) -> dict[str, list[str]]:
 
 
 def test_build_command_is_the_pipeline_entry_point(cfg: dict) -> None:
-    assert cfg["build"]["command"] == "python -m pipeline.build"
+    # ADR-0007 (lead decision 1, option c1): site/data is built locally and committed; Netlify runs the offline
+    # verification of the committed output, which fails the deploy on any missing, edited or non-compliant file.
+    assert cfg["build"]["command"] == "python -m pipeline.verify"
+    assert (ROOT / "pipeline" / "verify.py").exists()
+
+
+def test_prebuilt_site_data_is_committed() -> None:
+    import subprocess
+    tracked = subprocess.run(["git", "ls-files", "site/data/build_info.json"], cwd=ROOT, capture_output=True, text=True).stdout
+    assert tracked.strip() == "site/data/build_info.json", "ADR-0007: site/data must be committed for Netlify to publish it"
 
 
 def test_publish_directory_is_site(cfg: dict) -> None:

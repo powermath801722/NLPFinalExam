@@ -1,5 +1,13 @@
 # Deploying EDUINTEL to Netlify
 
+> **Current state (2026-12-04): lead decision 1 is decided as option (c1); see ADR-0007.**
+> - The NLP build runs locally, and the generated `site/data/` is committed.
+> - Netlify runs `python -m pipeline.verify`, an offline check of the committed output, and then publishes `site/`.
+> - The first Netlify build, run before this change, failed as designed on the missing abstracts file.
+> - The project lead gave the production go-ahead on 2026-12-04.
+> - Where older paragraphs below say Netlify runs `pipeline.build`, ADR-0007 supersedes them.
+
+
 **Owner:** Netlify (`netlify-engineer`). **Status:** runbook refreshed on 2026-12-04 against the repository and the official pages listed in §16. **Nothing has been deployed, and no Netlify site has been created.** No production deploy happens without the project lead's explicit go-ahead (`CLAUDE.md` §5; `reports/lead-decisions.md` item 5).
 
 **Question this answers:** what must be true before a Netlify deploy, how the build runs, what the build measured, which deployment option the lead still has to choose, what to check after a deploy, and how to remove published content.
@@ -30,7 +38,7 @@ Netlify runs these steps on each deploy. Python runs at **build time only**.
 2. **Select the build image.** Ubuntu 24.04 (Noble) [VERIFIED 2026-12-04, [Available software at build time](https://docs.netlify.com/build/configure-builds/available-software-at-build-time/)]. The default Python on the image is listed only as `3.x` [VERIFIED 2026-12-04, same page], so the pin is required.
 3. **Pin Python.** `PYTHON_VERSION = "3.13"` in `netlify.toml`. The Python pin is documented as `PYTHON_VERSION`, `runtime.txt` or `Pipfile` [VERIFIED 2026-12-04, [Manage build dependencies, Python](https://docs.netlify.com/build/configure-builds/manage-dependencies/)]. The first build pins Node, Ruby, Go and Yarn to the image defaults, but **not Python** [VERIFIED 2026-12-04, [Build configuration overview, Build image defaults](https://docs.netlify.com/build/configure-builds/overview/)].
 4. **Install dependencies.** The manage-dependencies page says that before the build command runs, Netlify installs the declared dependencies [VERIFIED 2026-12-04, same page: "Before running your build command ... Netlify will install them before running your build"]. For Python it names `requirements.txt` with `pip install` [VERIFIED 2026-12-04]. Pins: `nltk==3.9.4`, `spacy==3.8.18`, `en_core_web_sm` 3.8.0 wheel URL, `scikit-learn==1.9.1`, `numpy==2.5.5`, `scipy==1.18.1`, `jsonschema==4.26.0` (`requirements.txt`). Do not add `pip install` to the build command.
-5. **Run the build command** in Bash: `python -m pipeline.build`. The build "runs in the Bash shell" [VERIFIED 2026-12-04, [Build configuration overview](https://docs.netlify.com/build/configure-builds/overview/)]. It reads committed files, makes no API calls, and writes `site/` (§2.1).
+5. **Run the build command** in Bash: `python -m pipeline.verify` (ADR-0007). Older wording: `python -m pipeline.build`. The build "runs in the Bash shell" [VERIFIED 2026-12-04, [Build configuration overview](https://docs.netlify.com/build/configure-builds/overview/)]. It reads committed files, makes no API calls, and writes `site/` (§2.1).
 6. **Publish** only `site/`. "Only files in the publish directory are deployed" [VERIFIED 2026-12-04, Build configuration overview].
 7. **Deploy atomically.** "No changes go live on your site's public URL before all changes have been uploaded" [VERIFIED 2026-12-04, [Deploy overview](https://docs.netlify.com/deploy/deploy-overview/)].
 
@@ -128,7 +136,7 @@ Headers are global. Netlify does not scope `[[headers]]` to a deploy context [FR
 | Setting | Value | Where |
 |---|---|---|
 | Base directory | empty (repository root) | `netlify.toml` (no `base` key) |
-| Build command | `python -m pipeline.build` | `netlify.toml` `[build] command` |
+| Build command | `python -m pipeline.verify` (ADR-0007; was `python -m pipeline.build`) | `netlify.toml` `[build] command` |
 | Publish directory | `site` | `netlify.toml` `[build] publish` |
 | Functions directory | none (`netlify/functions` absent) | repository |
 | `PYTHON_VERSION` | `3.13` | `netlify.toml` `[build.environment]` |
@@ -154,9 +162,9 @@ Preview URLs can be opened by anyone with the link unless password protection is
 
 ---
 
-## 7. Deployment options for lead decision 1 (not chosen)
+## 7. Deployment options for lead decision 1 (decided: c1)
 
-**The lead has not decided.** This section lists the options and what each one means for Netlify. It does not choose one. The reversible default, from `reports/lead-decisions.md`, is the current state: the abstracts file stays git-ignored, the Netlify build fails loudly, and nothing is published.
+**Decided 2026-12-04: option (c1), recorded in ADR-0007.** The table below is kept as the record of the options considered. The reversible default, from `reports/lead-decisions.md`, is the current state: the abstracts file stays git-ignored, the Netlify build fails loudly, and nothing is published.
 
 Sources: `reports/lead-decisions.md` item 1 (options a, b, c); `reports/review-architecture-deploy.md` finding 1 (options c1, c2, d).
 

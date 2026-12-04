@@ -1,0 +1,28 @@
+EDUINTEL data and documentation licence
+
+1. EDUINTEL's own derived data and documentation are licensed under the
+   Creative Commons Attribution 4.0 International licence (CC BY 4.0):
+   https://creativecommons.org/licenses/by/4.0/
+   Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+   This covers labels, classifications, counts, aggregates, evaluation results, the
+   annotation guidelines and EDUINTEL-authored text in site/data/, data/metadata/,
+   data/annotations/ (manifests and guidelines), docs/, reports/, knowledge/ and
+   presentation/. Attribute as: "EDUINTEL (2026), AI in Education research map".
+
+2. NOT covered by any EDUINTEL licence:
+   - Abstract text, including the full open-tier abstracts and the restricted-tier
+     excerpts shown in site/data/records/. Rights remain with the authors and
+     publishers. Each displayed abstract carries its own attribution, licence note
+     and source link. There is no bulk abstract export.
+   - The git-ignored local file data/raw/abstracts-*.json (never distributed).
+
+3. Third-party metadata keeps its source terms:
+   - OpenAlex metadata: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+   - ERIC metadata: provided by the Institute of Education Sciences (ERIC); see the
+     ERIC terms on https://eric.ed.gov.
+
+4. Takedown and corrections: open an issue in the project's GitHub repository with
+   the label "takedown" or "correction" (see docs/data-licensing.md section 2.7).
+
+Licences chosen by the project lead on 2026-12-04 (reports/lead-decisions.md, item 2).
