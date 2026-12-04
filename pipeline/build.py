@@ -273,6 +273,7 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
         cfg.predictions_dir.mkdir(parents=True, exist_ok=True)
         (cfg.predictions_dir / "benchmark_predictions.json").write_bytes(canonical_json(preds))
         evaluation, eval_source = ev_mod.evaluation_data(gold_dir)
+        eval_dropped = quotes.filter_error_examples(evaluation, displays, restricted)
         if eval_source == "missing":
             log(f"WARNING: {gold_dir / ev_mod.RESULT_NAME} is missing; publishing the 'not yet evaluated' state "
                 "(the build never scores the benchmark, ADR-0004)")
@@ -364,7 +365,7 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
             "n_snapshot": len(recs_all), "screen": {k: len(v) for k, v in screen.excluded.items()},
             "borderline_included": len(screen.borderline_included), "borderline_excluded": len(screen.borderline_excluded),
             "topic_table": topic_table, "timings": cfg.timings, "kwic_dropped": kwic_dropped,
-            "displacy_dropped": disp_dropped, "benchmark_missing": missing, "n_frozen": len(ids),
+            "displacy_dropped": disp_dropped, "eval_examples_dropped": eval_dropped, "eval_source": eval_source, "benchmark_missing": missing, "n_frozen": len(ids),
             "n_conflict_groups": len(conflicts["groups"]), "n_flagged": sum(1 for c in gaps["cells"] if c["signal"] in
                                                                              ("low_count_vs_expected", "zero_count_vs_expected")),
             "topic_k": topics["k"], "n_shards": len(shards)}

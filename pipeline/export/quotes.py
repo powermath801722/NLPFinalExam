@@ -52,3 +52,31 @@ def filter_displacy(samples: list[Mapping[str, Any]], displays: Mapping[str, Dis
         else:
             dropped += 1
     return kept, dropped
+
+
+def filter_error_examples(evaluation: dict[str, Any], displays: Mapping[str, Display | None],
+                          restricted: Mapping[str, bool]) -> int:
+    """Drop evaluation error examples that quote restricted text outside the excerpt (in place); returns count dropped.
+
+    Examples for records that are not in the analysed corpus are dropped too. Kept restricted
+    examples get their offsets recomputed against the displayed text (or null).
+    """
+    dropped = 0
+    for comp in evaluation["components"]:
+        kept = []
+        for ex in comp.get("error_examples") or []:
+            rid = ex["record_id"]
+            if rid not in restricted:
+                dropped += 1
+                continue
+            if restricted[rid]:
+                disp = displays.get(rid)
+                pos = disp.text.find(ex["text"]) if disp else -1
+                if pos < 0:
+                    dropped += 1
+                    continue
+                if ex.get("start") is not None:
+                    ex = {**ex, "start": pos, "end": pos + len(ex["text"])}
+            kept.append(ex)
+        comp["error_examples"] = kept
+    return dropped

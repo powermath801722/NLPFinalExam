@@ -1,0 +1,1348 @@
+{
+ "benchmark": {
+  "dev_benchmark_disjoint": true,
+  "frozen_sha256": "9aff374791ae072dc92d54bf3007090ff7af8afa626cf96c1607922b3cfaed73",
+  "n_benchmark_runs": 1,
+  "n_docs": 80,
+  "split": "benchmark"
+ },
+ "components": [
+  {
+   "agreement": null,
+   "benchmark_used_for_tuning": false,
+   "ci95": null,
+   "component": "boosters",
+   "confusion": null,
+   "error_examples": [],
+   "label_provenance": {
+    "human_spot_check_n": null,
+    "kind": "ai_assisted",
+    "text": "No reference labels yet. Planned: AI-assisted reference labels, not human gold (Validation pass + independent second pass, adjudicated; human spot-check size to be recorded)."
+   },
+   "macro_f1": null,
+   "match": null,
+   "n_docs": null,
+   "n_items": null,
+   "overall": null,
+   "per_label": [],
+   "status": "not_yet_evaluated",
+   "system": "EDUINTEL booster lexicon on NLTK tokens",
+   "unit": "sentence"
+  },
+  {
+   "agreement": null,
+   "benchmark_used_for_tuning": false,
+   "ci95": null,
+   "component": "causal_language",
+   "confusion": null,
+   "error_examples": [],
+   "label_provenance": {
+    "human_spot_check_n": null,
+    "kind": "ai_assisted",
+    "text": "No reference labels yet. Planned: AI-assisted reference labels, not human gold (Validation pass + independent second pass, adjudicated; human spot-check size to be recorded)."
+   },
+   "macro_f1": null,
+   "match": null,
+   "n_docs": null,
+   "n_items": null,
+   "overall": null,
+   "per_label": [],
+   "status": "not_yet_evaluated",
+   "system": "rule-based causal-language cues (data/metadata/claim_cues.json)",
+   "unit": "sentence"
+  },
+  {
+   "agreement": {
+    "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement)",
+    "metric": "span_f1",
+    "n": 1397,
+    "value": 0.9042
+   },
+   "benchmark_used_for_tuning": false,
+   "ci95": {
+    "hi": 0.6349,
+    "lo": 0.5442,
+    "method": "percentile bootstrap over documents",
+    "metric": "f1",
+    "n_boot": 1000,
+    "seed": 13
+   },
+   "component": "entities",
+   "confusion": null,
+   "error_examples": [],
+   "label_provenance": {
+    "human_spot_check_n": 0,
+    "kind": "ai_assisted",
+    "text": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)"
+   },
+   "macro_f1": 0.4427,
+   "match": "exact",
+   "n_docs": 80,
+   "n_items": 1440,
+   "overall": {
+    "f1": 0.5911,
+    "fn": 715,
+    "fp": 288,
+    "p": 0.7157,
+    "r": 0.5035,
+    "support": 1440,
+    "tp": 725
+   },
+   "per_label": [
+    {
+     "f1": 0.844,
+     "fn": 105,
+     "fp": 82,
+     "label": "AI_SYSTEM",
+     "p": 0.8605,
+     "r": 0.8282,
+     "support": 611,
+     "tp": 506
+    },
+    {
+     "f1": 0.8276,
+     "fn": 4,
+     "fp": 1,
+     "label": "DATASET",
+     "p": 0.9231,
+     "r": 0.75,
+     "support": 16,
+     "tp": 12
+    },
+    {
+     "f1": 0.359,
+     "fn": 24,
+     "fp": 1,
+     "label": "EDU_TECH",
+     "p": 0.875,
+     "r": 0.2258,
+     "support": 31,
+     "tp": 7
+    },
+    {
+     "f1": 0.4314,
+     "fn": 156,
+     "fp": 18,
+     "label": "LEARNING_OUTCOME",
+     "p": 0.7857,
+     "r": 0.2973,
+     "support": 222,
+     "tp": 66
+    },
+    {
+     "f1": 0.146,
+     "fn": 21,
+     "fp": 96,
+     "label": "ORG",
+     "p": 0.0943,
+     "r": 0.3226,
+     "support": 31,
+     "tp": 10
+    },
+    {
+     "f1": 0.25,
+     "fn": 6,
+     "fp": 0,
+     "label": "POLICY_FRAMEWORK",
+     "p": 1.0,
+     "r": 0.1429,
+     "support": 7,
+     "tp": 1
+    },
+    {
+     "f1": 0.285,
+     "fn": 268,
+     "fp": 28,
+     "label": "POPULATION",
+     "p": 0.6782,
+     "r": 0.1804,
+     "support": 327,
+     "tp": 59
+    },
+    {
+     "f1": 0.3988,
+     "fn": 131,
+     "fp": 62,
+     "label": "RESEARCH_METHOD",
+     "p": 0.5079,
+     "r": 0.3282,
+     "support": 195,
+     "tp": 64
+    }
+   ],
+   "status": "evaluated",
+   "system": "spaCy en_core_web_sm NER + EntityRuler (before ner)",
+   "unit": "span"
+  },
+  {
+   "agreement": {
+    "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement); one-to-one mapped spaCy sentences",
+    "metric": "cohen_kappa",
+    "n": 661,
+    "value": 0.8073
+   },
+   "benchmark_used_for_tuning": false,
+   "ci95": {
+    "hi": 0.74,
+    "lo": 0.4675,
+    "method": "percentile bootstrap over documents",
+    "metric": "f1",
+    "n_boot": 1000,
+    "seed": 13
+   },
+   "component": "hedges",
+   "confusion": {
+    "labels": [
+     "false",
+     "true"
+    ],
+    "matrix": [
+     [
+      627,
+      4
+     ],
+     [
+      29,
+      26
+     ]
+    ]
+   },
+   "error_examples": [],
+   "label_provenance": {
+    "human_spot_check_n": 0,
+    "kind": "ai_assisted",
+    "text": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)"
+   },
+   "macro_f1": null,
+   "match": null,
+   "n_docs": 80,
+   "n_items": 686,
+   "overall": {
+    "f1": 0.6118,
+    "fn": 29,
+    "fp": 4,
+    "p": 0.8667,
+    "r": 0.4727,
+    "support": 55,
+    "tp": 26
+   },
+   "per_label": [
+    {
+     "f1": 0.6118,
+     "fn": 29,
+     "fp": 4,
+     "label": "hedged",
+     "p": 0.8667,
+     "r": 0.4727,
+     "support": 55,
+     "tp": 26
+    }
+   ],
+   "status": "evaluated",
+   "system": "EDUINTEL hedge lexicon on NLTK tokens",
+   "unit": "sentence"
+  },
+  {
+   "agreement": {
+    "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement); one-to-one mapped spaCy sentences",
+    "metric": "cohen_kappa",
+    "n": 659,
+    "value": 0.8866
+   },
+   "benchmark_used_for_tuning": false,
+   "ci95": {
+    "hi": 0.8095,
+    "lo": 0.4,
+    "method": "percentile bootstrap over documents",
+    "metric": "f1",
+    "n_boot": 1000,
+    "seed": 13
+   },
+   "component": "negation",
+   "confusion": {
+    "labels": [
+     "false",
+     "true"
+    ],
+    "matrix": [
+     [
+      663,
+      9
+     ],
+     [
+      3,
+      11
+     ]
+    ]
+   },
+   "error_examples": [],
+   "label_provenance": {
+    "human_spot_check_n": 0,
+    "kind": "ai_assisted",
+    "text": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)"
+   },
+   "macro_f1": null,
+   "match": null,
+   "n_docs": 80,
+   "n_items": 686,
+   "overall": {
+    "f1": 0.6471,
+    "fn": 3,
+    "fp": 9,
+    "p": 0.55,
+    "r": 0.7857,
+    "support": 14,
+    "tp": 11
+   },
+   "per_label": [
+    {
+     "f1": 0.6471,
+     "fn": 3,
+     "fp": 9,
+     "label": "negated",
+     "p": 0.55,
+     "r": 0.7857,
+     "support": 14,
+     "tp": 11
+    }
+   ],
+   "status": "evaluated",
+   "system": "EDUINTEL negation scope rules on NLTK tokens",
+   "unit": "sentence"
+  },
+  {
+   "agreement": {
+    "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement); one-to-one mapped spaCy sentences",
+    "metric": "cohen_kappa",
+    "n": 661,
+    "value": 0.9244
+   },
+   "benchmark_used_for_tuning": false,
+   "ci95": {
+    "hi": 0.4927,
+    "lo": 0.3982,
+    "method": "percentile bootstrap over documents",
+    "metric": "accuracy",
+    "n_boot": 1000,
+    "seed": 13
+   },
+   "component": "sentence_roles",
+   "confusion": {
+    "labels": [
+     "__no_prediction__",
+     "background",
+     "finding",
+     "future_work",
+     "interpretation",
+     "limitation",
+     "method",
+     "objective",
+     "recommendation"
+    ],
+    "matrix": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      2,
+      85,
+      0,
+      0,
+      7,
+      2,
+      2,
+      0,
+      0
+     ],
+     [
+      6,
+      49,
+      52,
+      0,
+      37,
+      4,
+      17,
+      1,
+      1
+     ],
+     [
+      0,
+      0,
+      0,
+      4,
+      4,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      14,
+      1,
+      1,
+      69,
+      1,
+      2,
+      0,
+      2
+     ],
+     [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      4,
+      73,
+      3,
+      0,
+      2,
+      2,
+      56,
+      5,
+      0
+     ],
+     [
+      3,
+      62,
+      1,
+      1,
+      15,
+      2,
+      4,
+      30,
+      0
+     ],
+     [
+      0,
+      3,
+      0,
+      1,
+      37,
+      1,
+      0,
+      0,
+      4
+     ]
+    ]
+   },
+   "error_examples": [],
+   "label_provenance": {
+    "human_spot_check_n": 0,
+    "kind": "ai_assisted",
+    "text": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)"
+   },
+   "macro_f1": 0.3337,
+   "match": null,
+   "n_docs": 80,
+   "n_items": 673,
+   "overall": {
+    "f1": 0.4458,
+    "fn": 373,
+    "fp": 373,
+    "p": 0.4458,
+    "r": 0.4458,
+    "support": 673,
+    "tp": 300
+   },
+   "per_label": [
+    {
+     "f1": null,
+     "fn": 0,
+     "fp": 15,
+     "label": "__no_prediction__",
+     "p": 0.0,
+     "r": null,
+     "support": 0,
+     "tp": 0
+    },
+    {
+     "f1": 0.4427,
+     "fn": 13,
+     "fp": 201,
+     "label": "background",
+     "p": 0.2972,
+     "r": 0.8673,
+     "support": 98,
+     "tp": 85
+    },
+    {
+     "f1": 0.4622,
+     "fn": 115,
+     "fp": 6,
+     "label": "finding",
+     "p": 0.8966,
+     "r": 0.3114,
+     "support": 167,
+     "tp": 52
+    },
+    {
+     "f1": 0.5333,
+     "fn": 4,
+     "fp": 3,
+     "label": "future_work",
+     "p": 0.5714,
+     "r": 0.5,
+     "support": 8,
+     "tp": 4
+    },
+    {
+     "f1": 0.5287,
+     "fn": 21,
+     "fp": 102,
+     "label": "interpretation",
+     "p": 0.4035,
+     "r": 0.7667,
+     "support": 90,
+     "tp": 69
+    },
+    {
+     "f1": 0.0,
+     "fn": 1,
+     "fp": 12,
+     "label": "limitation",
+     "p": 0.0,
+     "r": 0.0,
+     "support": 1,
+     "tp": 0
+    },
+    {
+     "f1": 0.4956,
+     "fn": 89,
+     "fp": 25,
+     "label": "method",
+     "p": 0.6914,
+     "r": 0.3862,
+     "support": 145,
+     "tp": 56
+    },
+    {
+     "f1": 0.3896,
+     "fn": 88,
+     "fp": 6,
+     "label": "objective",
+     "p": 0.8333,
+     "r": 0.2542,
+     "support": 118,
+     "tp": 30
+    },
+    {
+     "f1": 0.1509,
+     "fn": 42,
+     "fp": 3,
+     "label": "recommendation",
+     "p": 0.5714,
+     "r": 0.087,
+     "support": 46,
+     "tp": 4
+    }
+   ],
+   "status": "evaluated",
+   "system": "spaCy sentences + rule-based role cues",
+   "unit": "sentence"
+  },
+  {
+   "agreement": {
+    "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement)",
+    "metric": "cohen_kappa",
+    "n": 80,
+    "value": 0.8327
+   },
+   "benchmark_used_for_tuning": false,
+   "ci95": {
+    "hi": 0.675,
+    "lo": 0.4625,
+    "method": "percentile bootstrap over documents",
+    "metric": "accuracy",
+    "n_boot": 1000,
+    "seed": 13
+   },
+   "component": "study_design",
+   "confusion": {
+    "labels": [
+     "__no_prediction__",
+     "case_study",
+     "conceptual_theoretical",
+     "design_based_research",
+     "literature_review",
+     "meta_analysis",
+     "mixed_methods",
+     "observational",
+     "position_editorial",
+     "qualitative",
+     "quasi_experimental",
+     "randomized_controlled_trial",
+     "scoping_review",
+     "survey",
+     "system_evaluation",
+     "systematic_review",
+     "unclassified"
+    ],
+    "matrix": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      5
+     ],
+     [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      3
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      15,
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      3,
+      0,
+      1
+     ]
+    ]
+   },
+   "error_examples": [],
+   "label_provenance": {
+    "human_spot_check_n": 0,
+    "kind": "ai_assisted",
+    "text": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)"
+   },
+   "macro_f1": 0.4326,
+   "match": null,
+   "n_docs": 80,
+   "n_items": 80,
+   "overall": {
+    "f1": 0.575,
+    "fn": 34,
+    "fp": 34,
+    "p": 0.575,
+    "r": 0.575,
+    "support": 80,
+    "tp": 46
+   },
+   "per_label": [
+    {
+     "f1": null,
+     "fn": 0,
+     "fp": 2,
+     "label": "__no_prediction__",
+     "p": 0.0,
+     "r": null,
+     "support": 0,
+     "tp": 0
+    },
+    {
+     "f1": 0.0,
+     "fn": 1,
+     "fp": 1,
+     "label": "case_study",
+     "p": 0.0,
+     "r": 0.0,
+     "support": 1,
+     "tp": 0
+    },
+    {
+     "f1": 0.4615,
+     "fn": 6,
+     "fp": 1,
+     "label": "conceptual_theoretical",
+     "p": 0.75,
+     "r": 0.3333,
+     "support": 9,
+     "tp": 3
+    },
+    {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "label": "design_based_research",
+     "p": 1.0,
+     "r": 1.0,
+     "support": 1,
+     "tp": 1
+    },
+    {
+     "f1": 0.4,
+     "fn": 3,
+     "fp": 0,
+     "label": "literature_review",
+     "p": 1.0,
+     "r": 0.25,
+     "support": 4,
+     "tp": 1
+    },
+    {
+     "f1": null,
+     "fn": 0,
+     "fp": 0,
+     "label": "meta_analysis",
+     "p": null,
+     "r": null,
+     "support": 0,
+     "tp": 0
+    },
+    {
+     "f1": 0.7692,
+     "fn": 2,
+     "fp": 1,
+     "label": "mixed_methods",
+     "p": 0.8333,
+     "r": 0.7143,
+     "support": 7,
+     "tp": 5
+    },
+    {
+     "f1": 0.0,
+     "fn": 1,
+     "fp": 4,
+     "label": "observational",
+     "p": 0.0,
+     "r": 0.0,
+     "support": 1,
+     "tp": 0
+    },
+    {
+     "f1": 0.3636,
+     "fn": 6,
+     "fp": 1,
+     "label": "position_editorial",
+     "p": 0.6667,
+     "r": 0.25,
+     "support": 8,
+     "tp": 2
+    },
+    {
+     "f1": 0.7143,
+     "fn": 0,
+     "fp": 4,
+     "label": "qualitative",
+     "p": 0.5556,
+     "r": 1.0,
+     "support": 5,
+     "tp": 5
+    },
+    {
+     "f1": 0.75,
+     "fn": 1,
+     "fp": 1,
+     "label": "quasi_experimental",
+     "p": 0.75,
+     "r": 0.75,
+     "support": 4,
+     "tp": 3
+    },
+    {
+     "f1": null,
+     "fn": 0,
+     "fp": 0,
+     "label": "randomized_controlled_trial",
+     "p": null,
+     "r": null,
+     "support": 0,
+     "tp": 0
+    },
+    {
+     "f1": 0.6667,
+     "fn": 1,
+     "fp": 0,
+     "label": "scoping_review",
+     "p": 1.0,
+     "r": 0.5,
+     "support": 2,
+     "tp": 1
+    },
+    {
+     "f1": 0.8108,
+     "fn": 4,
+     "fp": 3,
+     "label": "survey",
+     "p": 0.8333,
+     "r": 0.7895,
+     "support": 19,
+     "tp": 15
+    },
+    {
+     "f1": 0.3077,
+     "fn": 4,
+     "fp": 5,
+     "label": "system_evaluation",
+     "p": 0.2857,
+     "r": 0.3333,
+     "support": 6,
+     "tp": 2
+    },
+    {
+     "f1": 1.0,
+     "fn": 0,
+     "fp": 0,
+     "label": "systematic_review",
+     "p": 1.0,
+     "r": 1.0,
+     "support": 7,
+     "tp": 7
+    },
+    {
+     "f1": 0.1111,
+     "fn": 5,
+     "fp": 11,
+     "label": "unclassified",
+     "p": 0.0833,
+     "r": 0.1667,
+     "support": 6,
+     "tp": 1
+    }
+   ],
+   "status": "evaluated",
+   "system": "rule-based design classifier (data/metadata/design_rules.json)",
+   "unit": "document"
+  },
+  {
+   "agreement": {
+    "between": "pass A vs pass B, two AI-assisted passes (not human inter-annotator agreement); mean of per-category yes/no Cohen's kappa",
+    "metric": "cohen_kappa",
+    "n": 80,
+    "value": 0.764
+   },
+   "benchmark_used_for_tuning": false,
+   "ci95": {
+    "hi": 0.6383,
+    "lo": 0.4701,
+    "method": "percentile bootstrap over documents",
+    "metric": "f1",
+    "n_boot": 1000,
+    "seed": 13
+   },
+   "component": "taxonomy",
+   "confusion": null,
+   "error_examples": [],
+   "label_provenance": {
+    "human_spot_check_n": 0,
+    "kind": "ai_assisted",
+    "text": "AI-assisted reference labels, not human gold (pass A: Validation; pass B: Quality; both AI agent sessions; adjudicated by Validation, who also wrote pass A; human spot-check n = 0)"
+   },
+   "macro_f1": 0.4895,
+   "match": null,
+   "n_docs": 80,
+   "n_items": 80,
+   "overall": {
+    "f1": 0.5603,
+    "fn": 80,
+    "fp": 33,
+    "p": 0.6857,
+    "r": 0.4737,
+    "support": 152,
+    "tp": 72
+   },
+   "per_label": [
+    {
+     "f1": 0.6667,
+     "fn": 3,
+     "fp": 2,
+     "label": "academic_integrity",
+     "p": 0.7143,
+     "r": 0.625,
+     "support": 8,
+     "tp": 5
+    },
+    {
+     "f1": null,
+     "fn": 0,
+     "fp": 1,
+     "label": "accessibility",
+     "p": 0.0,
+     "r": null,
+     "support": 0,
+     "tp": 0
+    },
+    {
+     "f1": 0.75,
+     "fn": 1,
+     "fp": 1,
+     "label": "ai_tutoring",
+     "p": 0.75,
+     "r": 0.75,
+     "support": 4,
+     "tp": 3
+    },
+    {
+     "f1": 0.8889,
+     "fn": 1,
+     "fp": 0,
+     "label": "algorithmic_bias",
+     "p": 1.0,
+     "r": 0.8,
+     "support": 5,
+     "tp": 4
+    },
+    {
+     "f1": 0.25,
+     "fn": 8,
+     "fp": 4,
+     "label": "automated_assessment",
+     "p": 0.3333,
+     "r": 0.2,
+     "support": 10,
+     "tp": 2
+    },
+    {
+     "f1": 0.7273,
+     "fn": 1,
+     "fp": 2,
+     "label": "creativity",
+     "p": 0.6667,
+     "r": 0.8,
+     "support": 5,
+     "tp": 4
+    },
+    {
+     "f1": 0.7143,
+     "fn": 3,
+     "fp": 1,
+     "label": "critical_thinking",
+     "p": 0.8333,
+     "r": 0.625,
+     "support": 8,
+     "tp": 5
+    },
+    {
+     "f1": 0.5,
+     "fn": 3,
+     "fp": 3,
+     "label": "educational_equity",
+     "p": 0.5,
+     "r": 0.5,
+     "support": 6,
+     "tp": 3
+    },
+    {
+     "f1": 0.6,
+     "fn": 4,
+     "fp": 4,
+     "label": "institutional_governance",
+     "p": 0.6,
+     "r": 0.6,
+     "support": 10,
+     "tp": 6
+    },
+    {
+     "f1": null,
+     "fn": 2,
+     "fp": 0,
+     "label": "knowledge_retention",
+     "p": null,
+     "r": 0.0,
+     "support": 2,
+     "tp": 0
+    },
+    {
+     "f1": 0.5714,
+     "fn": 10,
+     "fp": 2,
+     "label": "learning_achievement",
+     "p": 0.8,
+     "r": 0.4444,
+     "support": 18,
+     "tp": 8
+    },
+    {
+     "f1": 0.0,
+     "fn": 9,
+     "fp": 2,
+     "label": "long_term_consequences",
+     "p": 0.0,
+     "r": 0.0,
+     "support": 9,
+     "tp": 0
+    },
+    {
+     "f1": 0.6316,
+     "fn": 5,
+     "fp": 2,
+     "label": "motivation",
+     "p": 0.75,
+     "r": 0.5455,
+     "support": 11,
+     "tp": 6
+    },
+    {
+     "f1": 0.7429,
+     "fn": 6,
+     "fp": 3,
+     "label": "personalized_learning",
+     "p": 0.8125,
+     "r": 0.6842,
+     "support": 19,
+     "tp": 13
+    },
+    {
+     "f1": 0.4444,
+     "fn": 2,
+     "fp": 3,
+     "label": "privacy",
+     "p": 0.4,
+     "r": 0.5,
+     "support": 4,
+     "tp": 2
+    },
+    {
+     "f1": 0.5556,
+     "fn": 7,
+     "fp": 1,
+     "label": "student_engagement",
+     "p": 0.8333,
+     "r": 0.4167,
+     "support": 12,
+     "tp": 5
+    },
+    {
+     "f1": 0.4348,
+     "fn": 12,
+     "fp": 1,
+     "label": "teacher_productivity",
+     "p": 0.8333,
+     "r": 0.2941,
+     "support": 17,
+     "tp": 5
+    },
+    {
+     "f1": 0.3333,
+     "fn": 3,
+     "fp": 1,
+     "label": "teacher_workload",
+     "p": 0.5,
+     "r": 0.25,
+     "support": 4,
+     "tp": 1
+    }
+   ],
+   "status": "evaluated",
+   "system": "rule-based taxonomy classifier (data/metadata/taxonomy.json)",
+   "unit": "document"
+  }
+ ],
+ "definitions": {
+  "f1": "2PR / (P + R), from counts pooled over labels (micro); for entities exact span match (same start, end and label); null when P or R is undefined",
+  "macro_f1": "unweighted mean of per-label F1 over the fixed label list",
+  "p": "precision = TP / (TP + FP); null when TP + FP = 0",
+  "r": "recall = TP / (TP + FN); null when TP + FN = 0",
+  "support": "number of gold items (spans, documents or sentences) for the label"
+ }
+}

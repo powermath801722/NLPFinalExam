@@ -90,8 +90,11 @@ def test_no_25_word_run_of_a_restricted_abstract_outside_its_excerpt() -> None:
         pytest.skip("abstracts file absent")
     excerpt: dict[str, str] = {}
     restricted: set[str] = set()
+    open_texts: set[str] = set()
     for rec in _shards():
         ad = rec["abstract_display"]
+        if ad and ad["rights_tier"] == "open":
+            open_texts.add(ad["text"])  # a different work with the same wording carries its own open licence
         if ad and ad["rights_tier"] == "restricted":
             restricted.add(rec["record_id"])
             excerpt[rec["record_id"]] = ad["text"]
@@ -105,7 +108,7 @@ def test_no_25_word_run_of_a_restricted_abstract_outside_its_excerpt() -> None:
     for path in sorted(DATA.rglob("*.json")):
         doc = json.loads(path.read_text(encoding="utf-8"))
         for s in _strings(doc):
-            if len(s) < 120:
+            if len(s) < 120 or s in open_texts:
                 continue
             w = _norm(s)
             for i in range(0, max(len(w) - WINDOW + 1, 0)):

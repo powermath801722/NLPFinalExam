@@ -114,3 +114,32 @@ def test_first_log_line_is_the_python_version(tmp_path, capsys):
         run(cfg)
     first = capsys.readouterr().out.splitlines()[0]
     assert first.startswith("[build] Python 3.13.")
+
+
+def test_build_never_opens_the_benchmark_gold(tmp_path, monkeypatch):
+    """ADR-0004: pipeline.build must not read gold.jsonl, pass_a.jsonl or pass_b.jsonl, nor score."""
+    import builtins
+    import io
+
+    opened: list[str] = []
+    real_open = builtins.open
+    real_io_open = io.open
+
+    def spy(file, *a, **k):
+        opened.append(str(file))
+        return real_open(file, *a, **k)
+
+    monkeypatch.setattr(builtins, "open", spy)
+    monkeypatch.setattr(Path, "read_text", (lambda orig: lambda self, *a, **k: (opened.append(str(self)), orig(self, *a, **k))[1])(Path.read_text))
+    monkeypatch.setattr(Path, "read_bytes", (lambda orig: lambda self, *a, **k: (opened.append(str(self)), orig(self, *a, **k))[1])(Path.read_bytes))
+    run(_cfg(tmp_path, "g"))
+    forbidden = [p for p in opened if p.endswith(("gold.jsonl", "pass_a.jsonl", "pass_b.jsonl"))]
+    assert forbidden == []
+    assert any(p.endswith("FROZEN.json") for p in opened)  # the frozen id list is read, labels are not
+
+
+def test_pipeline_sources_never_reference_gold_or_scoring():
+    import re
+    for src in sorted((ROOT / "pipeline").rglob("*.py")):
+        text = src.read_text(encoding="utf-8")
+        assert not re.search(r"gold\.jsonl|pass_[ab]\.jsonl|run_eval\.evaluate|\bevaluate_full\b|\bevaluate\(", text), src
