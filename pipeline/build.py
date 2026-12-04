@@ -8,6 +8,10 @@ classifiers and the scikit-learn analyses, and writes every file of ``schemas/``
 envelope. Output is deterministic: sorted keys, stable ordering, fixed random seeds. The only
 values that differ between two builds of one snapshot are ``built_at``, ``context``,
 ``commit_ref`` and the stage durations in ``build_info.json``.
+
+Environment: ``NLTK_DATA`` (default ``<repo>/site/nltk_data``), ``EDUINTEL_N_PROCESS`` (spaCy worker
+processes, default 2; use 1 on a memory-constrained builder, about half the peak memory),
+``CONTEXT`` and ``COMMIT_REF`` (Netlify, recorded in build_info).
 """
 
 from __future__ import annotations
@@ -53,7 +57,7 @@ class BuildConfig:
     takedowns: Path | None = None
     check_manifest: bool = True
     check_pins: bool = True
-    n_process: int = 2
+    n_process: int = field(default_factory=lambda: int(os.environ.get("EDUINTEL_N_PROCESS", "2")))
     stage_assets: bool = True
     timings: list[tuple[str, float, int | None]] = field(default_factory=list)
 
@@ -208,14 +212,13 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
     data_dir = site / "data"
 
     with Stage(cfg, "stage_browser_assets"):
-        sys.path.insert(0, str(cfg.root / "scripts" / "dev"))
-        import stage_browser_assets  # type: ignore[import-not-found]
         if cfg.stage_assets:
-            stage_browser_assets.stage(cfg.root)
+            from pipeline.staging import stage
+            stage(cfg.root, site)
         if os.environ.get("NLTK_DATA"):
             nltk_dir = Path(os.environ["NLTK_DATA"])
         else:
-            nltk_dir = cfg.root / ("site" if cfg.stage_assets else "nlp") / "nltk_data"
+            nltk_dir = (site if cfg.stage_assets else cfg.root / "nlp") / "nltk_data"
         log(f"NLTK data: {nltk_dir}")
         sums = nltk_layer.setup_nltk_data(nltk_dir)
 
@@ -380,8 +383,7 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
                      ("taxonomy", "design_rules", "claim_cues", "gap_matrix_spec", "evidence_profile_spec",
                       "inclusion_criteria", "flow_labels")}
     spec_versions["entity_patterns"] = patterns["patterns_version"]
-    # schema pattern is flat (nltk_data/<name>.zip) while the staged layout is nested; the nested location is in `package`
-    nd = [{"package": k.removesuffix(".zip"), "path": f"nltk_data/{k.split('/')[-1]}",
+    nd = [{"package": k.removesuffix(".zip"), "path": f"nltk_data/{k}",
            "bytes": (nltk_dir / k).stat().st_size, "sha256": v} for k, v in sorted(sums.items())]
     total_gz = sum(f["gzip_bytes"] for f in files)
     cfg.timings.append(("total_before_build_info", round(time.perf_counter() - t_all, 3), None))
@@ -411,7 +413,8 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--n-process", type=int, default=2)
+    ap.add_argument("--n-process", type=int, default=int(os.environ.get("EDUINTEL_N_PROCESS", "2")),
+                    help="spaCy worker processes (env EDUINTEL_N_PROCESS; 1 lowers peak memory, 2 is faster)")
     ap.add_argument("--summary", type=Path, help="write the run summary JSON here (scratch)")
     args = ap.parse_args(argv)
     try:

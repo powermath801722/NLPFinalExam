@@ -412,3 +412,7 @@ ADR-0006 also records:
   - **Net effect: stricter.**
 - Nuance: in the new cumulative test, a phrase repeated within a single abstract counts its words once. This corrects overcounting in a test added in the same change, so the baseline is not weakened. It is flagged for Quality's review.
 - `_abstracts()` skips when the git-ignored abstracts file is absent (as before, where it returned empty and then skipped).
+
+### Interface: `unclear` direction support, 2026-12-04
+- `shared.js` now reads the direction order from `taxonomy.directions`, with a fallback that includes `unclear`. `labels.js` has a fallback label. The fixtures carry an `unclear` finding.
+- Reported: smoke 119/119 in both modes. Open (minor): no assertion yet on the `unclear` label text. Routed to Quality.

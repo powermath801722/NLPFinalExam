@@ -130,7 +130,7 @@ def build_record_view(b: Mapping[str, Any], lic: Mapping[str, Any], gap_spec: Ma
     sent_rows: list[list[Any]] = []
     cues: list[list[Any]] = []
     tone_by_span = {(s["start"], s["end"]): s["tone"]["compound"] for s in (nl["sentences"] if nl else [])}
-    dirs = {"positive", "mixed", "null", "negative", "not_stated"}
+    dirs = {"positive", "mixed", "null", "negative", "unclear", "not_stated"}
 
     def cue(kind: str, label: str, sent: int | None, start: int, end: int, rule: str) -> None:
         r = rb(start, end)
@@ -173,7 +173,8 @@ def build_record_view(b: Mapping[str, Any], lic: Mapping[str, Any], gap_spec: Ma
         for s in claims["sentences"]:
             if s["role"] == "limitation":
                 cue("limitation", "limitation", s["sent"], s["start"], s["end"], "ROLE_LIMITATION")
-    cues = sorted({tuple(c) for c in cues}, key=lambda c: (c[3], c[4], c[0], c[1]))[:MAX_CUES]
+    # total order over all six fields: the cut at MAX_CUES never depends on set iteration order
+    cues = sorted({tuple(c) for c in cues}, key=lambda c: (c[3], c[4], c[0], c[1], c[2], c[5]))[:MAX_CUES]
     cues = [list(c) for c in cues]
 
     # ---- entities
@@ -240,7 +241,6 @@ def build_record_view(b: Mapping[str, Any], lic: Mapping[str, Any], gap_spec: Ma
     # ---- index row parts and analysis row
     crec = claims["record"] if claims else None
     rd = crec["record_direction"] if crec else "not_stated"
-    rd = "not_stated" if rd == "unclear" else rd
     ent_counts = Counter(e["id"] for e in out["ents"] if e["id"] and e["label"] != "PERSON")
     top_ents = [k for k, _ in sorted(ent_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:3]]
     cats = {c["id"]: c["confidence"] for c in tax["categories"]}

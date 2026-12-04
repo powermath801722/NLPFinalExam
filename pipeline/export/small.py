@@ -65,7 +65,7 @@ def taxonomy_data() -> dict[str, Any]:
              for r in cc["sentence_roles"]["labels"]]
     fd = cc["finding_direction"]
     directions = [{"id": d, "display": fd["display"][d], "description": fd["definitions"].get(d)}
-                  for d in ("positive", "mixed", "null", "negative", "not_stated")]
+                  for d in ("positive", "mixed", "null", "negative", "unclear", "not_stated")]
     ents = [{"id": k, "label": v["label"], "display": v["display"]} for k, v in sorted(kinds.items())
             if v["label"] in ENTITY_LABEL_DISPLAY]
     return {"taxonomy_version": tax["version"], "design_rules_version": dr["version"],

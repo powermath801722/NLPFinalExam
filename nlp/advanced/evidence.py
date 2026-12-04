@@ -17,7 +17,7 @@ from nlp.classification.claims import n_band
 
 PROFILE_CAPTION = "Descriptive counts from abstracts. Not a quality or certainty rating."
 N_BANDS = ("lt30", "30_99", "100_499", "ge500", "not_stated")
-DIRECTIONS = ("positive", "mixed", "null", "negative", "not_stated")
+DIRECTIONS = ("positive", "mixed", "null", "negative", "unclear", "not_stated")
 MIN_PER_SIDE = 2
 MAX_ITEMS_PER_GROUP = 60
 REVIEW_GROUP = "review"
@@ -34,8 +34,8 @@ def schema_n_band(value: int | None, group: str) -> str:
 
 
 def profile_direction(d: str) -> str:
-    """``unclear`` is not a schema direction: it is reported as ``not_stated``."""
-    return "not_stated" if d == "unclear" else d
+    """Record direction as counted in the profile (``unclear`` is its own schema value)."""
+    return d
 
 
 def evidence_profile_data(rows: Sequence[Mapping[str, Any]], category_ids: Sequence[str]) -> dict[str, Any]:
