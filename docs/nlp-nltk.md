@@ -158,7 +158,7 @@ This is what the site shows. Every number below was read by script from the buil
 | Whole-abstract compound on the same 3,555 abstracts (measured for comparison only; never exported) | median 0.959; 74.4% have \|compound\| > 0.9 |
 | `nltk_stats.json` size | 59,852 bytes (budget 500,000) |
 
-About 61% "positive" sentences describes the evaluative vocabulary of abstracts. It does not show that any intervention works. The sentence-level median was 0.3182 both in 3.1 (3,802 records, Punkt sentences) and in the 3,638-record build of 06:53. It is 0.34 here. The method did not change between those builds; the record set did (the English-language check removed 83 records), so the shift reflects the corpus, not the measure.
+About 61% "positive" sentences describes the evaluative vocabulary of abstracts. It does not show that any intervention works. The sentence-level median was 0.3182 both in 3.1 (3,802 records, Punkt sentences) and in the 3,638-record build of 06:53. It is 0.34 here. The method did not change between those builds; the record set did (83 fewer records once the new English-language check was added; the per-reason exclusion counts are in `flow.json`, not re-derived here), so the shift reflects the corpus, not the measure.
 
 ### 3.3 Vendored NLTK data [MEASURED]
 

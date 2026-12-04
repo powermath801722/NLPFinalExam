@@ -1,6 +1,6 @@
 // Record detail (#/record/<id>): metadata, attribution (docs/data-licensing.md section 2.5), abstract display,
 // highlighted entities and cues, "why this label?" cues, sentence roles, design, categories, similar records.
-import { h, fmt, num, panel, note, table, link, external, safeUrl, confBadge, badge, humanize, uid } from "../dom.js";
+import { h, fmt, num, pct, panel, note, table, link, external, safeUrl, confBadge, badge, humanize, uid } from "../dom.js";
 import { loadRecord, loadIndex, methodLabel, loadJSON } from "../data.js";
 import { recordHref } from "../router.js";
 import { catName, designName, popName, roleName, dirName, entName, entLabelName, reportProblemUrl, attribution, fillTemplate, ATTRIBUTION } from "../labels.js";
@@ -98,7 +98,7 @@ export async function render(route, ctx) {
       table({ caption: "Claims", columns: [{ key: "subj", label: "Subject" }, { key: "verb", label: "Verb" }, { key: "obj", label: "Object" },
         { key: "f", label: "Flags", render: (c) => [c.negated ? "negated" : null, c.hedged ? "hedged" : null, c.attributed ? "attributed" : null].filter(Boolean).join(", ") || "none" }], rows: d.claims })) : null,
     panel({ title: "Lexical profile", method: "NLTK (computed at build time)" },
-      h("p", {}, `Tokens ${fmt(d.nltk.n_tokens)}, distinct words ${fmt(d.nltk.n_types)}, type-token ratio ${num(d.nltk.ttr)}. Mean VADER sentence tone ${d.nltk.tone.mean == null ? "n/a" : num(d.nltk.tone.mean)} over ${d.nltk.tone.n_sents} sentences (exploratory; not a measure of whether anything works).`)),
+      h("p", {}, `Tokens ${fmt(d.nltk.n_tokens)}, distinct words ${fmt(d.nltk.n_types)}, type-token ratio ${num(d.nltk.ttr)}. Mean VADER sentence tone ${d.nltk.tone.mean == null ? "n/a" : num(d.nltk.tone.mean)} over ${d.nltk.tone.n_sents} sentences${d.nltk.tone.share_pos == null ? "" : ` (${pct(d.nltk.tone.share_pos)} of sentences positive in tone, ${pct(d.nltk.tone.share_neg)} negative in tone)`} (exploratory; not a measure of whether anything works).`)),
     panel({ title: "Similar records", method: "scikit-learn (TF-IDF cosine, computed at build time)", caption: "Records with similar vocabulary. Not a recommendation and not a ranking of quality." },
       d.similar.length ? h("ul", { class: "plain" }, d.similar.map((s) => { const r = index.byId.get(s.record_id); return h("li", {}, link(recordHref(s.record_id), r?.title ?? s.record_id), ` (similarity ${num(s.score)})`); })) : note("No similar records were listed for this record.")),
     panel({ title: "Source and attribution" },

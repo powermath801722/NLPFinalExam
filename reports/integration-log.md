@@ -576,3 +576,7 @@ ADR-0006 also records:
 
 ### Syntax: nlp-spacy.md final numbers, 2026-12-04
 - Every number was read by script from the final build (3,555 records). Claims: 1,063 in 656 records (not evidence). The spaCy stage took 33.6 s. Ruler share is 81.5% emitted-only; this differs from the 80.1% measured on the earlier 3,638-record build because the record set changed. MA-011 lines are resolved. spaCy unit tests: 44 passed.
+
+### Lex: MA-011 (nlp-nltk §3.2 from the final build) and MA-018, 2026-12-04
+- Lex accepts the per-record mean sentence tone under three conditions: no verdict word, colour or icon; never placed in an index, sort or filter; always shown with n. Measured on 3,555 records: the published mean has a median of 0.317 and only 0.08% of records exceed |0.9|, whereas the whole-abstract compound (never exported) has a median of 0.959 and 74.4% exceed |0.9|.
+- Atlas applied Lex's optional recommendation in `site/js/views/record.js`: the record page now shows the positive and negative sentence shares next to the mean. Smoke tests re-run after the change. Evidence will co-sign MA-018 in its gate re-check.

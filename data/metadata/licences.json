@@ -112,7 +112,9 @@
     "decide_within_working_days": 15,
     "issue_labels": ["takedown", "privacy", "correction"],
     "issue_tracker_url": "https://github.com/powermath801722/NLPFinalExam/issues",
-    "issues_enabled": "UNVERIFIED",
+    "issues_enabled": true,
+    "issues_enabled_verified_on": "2026-12-04",
+    "issues_enabled_verification": "gh api repos/powermath801722/NLPFinalExam --jq .has_issues returned true (2026-12-04)",
     "list_file": "data/metadata/takedowns.json",
     "note": "Team targets to be agreed. Hide text first, investigate second. Git history is not erased by removal; history rewrite is the project lead's decision."
   },

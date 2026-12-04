@@ -67,6 +67,68 @@ Seeds (fixed constants): OpenAlex `20261204`, ERIC `20261204`. OpenAlex: per-yea
 
 Arithmetic checks: {'after_dedup_minus_removed_equals_screened': True, 'identified_minus_duplicates_equals_after_dedup': True, 'included_by_source_sums_to_included': True, 'screened_minus_excluded_equals_included': True}. Dedup review pairs pending: 6. ERIC documents without a publication year (not sampled): 0.
 
+## 4A. From snapshot to map (build-time stages)
+
+Section 4 ends at 3802 records, the number after the acquisition-stage rules. The published map holds **3555 records** (`site/data/build_info.json` `counts.n_records` = 3555). The difference of 247 records (247 by the build stages below plus 0 takedowns) is applied by `pipeline.build` from the snapshot, which is not modified. All counts in this section were read by script from `site/data/flow.json` (`screening.stages`) and `site/data/build_info.json`, 2026-12-04; criteria version: `data/metadata/inclusion_criteria.json` v1.1; relevance threshold tau = 2 (untuned default).
+
+| # | stage id | applied by | applies to | records screened | excluded | by reason |
+|---|---|---|---|---|---|---|
+| 1 | `acquisition_metadata_rules` | acquisition | openalex+eric | 3969 | 167 | abstract_under_50_words: 47, document_type_not_article_or_review: 115, non_english: 5 |
+| 2 | `build_language_script_check` | build | openalex+eric | 3802 | 36 | non_english: 36 |
+| 3 | `build_language_check` | build | openalex+eric | 3766 | 47 | non_english: 47 |
+| 4 | `build_ai_relevance_eric` | build | eric | 857 | 164 | ai_in_passing_below_threshold: 80, no_ai_term_in_title_or_abstract: 84 |
+| 5 | `build_takedowns` | build | openalex+eric | 3555 | 0 | none |
+
+Arithmetic: 3969 screened - 414 excluded across the five stages = 3555 records in the map. Build-time exclusions: 36 + 47 + 164 = 247 (3802 - 247 = 3555). Borderline records flagged for human audit by the AI-relevance rule: 94 (kept in the map, not excluded). Retracted records excluded before screening: 6.
+
+**Asymmetric screening (source-specific selection effect).** The AI-relevance stage (I5b, I6) runs on ERIC records only: 164 of 857 ERIC records (19.1%) were excluded, against 0 of 2945 OpenAlex records. OpenAlex records are assumed to pass I5b and I6 by construction of the `oa-core-v1` title search; that assumption has not been tested record by record (Ethics review, finding 14). Counts by source in the map therefore reflect different selection rules. `manifest.json` `counts.included` (3802) means "after acquisition-stage rules, before build-time screening".
+
+### OpenAlex `language` metadata was wrong for 83 records
+
+83 records (36 + 47) carry `language = "en"` in the snapshot but their abstract is not English, by the two build-time rules. All 83 are OpenAlex records; none is from ERIC. Method: read-only script over `data/raw/snapshot-2026-12-04.json` and `data/raw/abstracts-2026-12-04.json`, re-applying `pipeline.screening.non_latin_share` and `function_word_ratio` with the thresholds in `inclusion_criteria.json`; it reproduced 36 and 47 exactly. The script was not committed (scratch only) and nothing was written to the snapshot.
+
+| rule | records | script / language family | n |
+|---|---|---|---|
+| A: majority non-Latin script | 36 | Hangul (Korean script) | 24 |
+| | | Arabic script (language not identified) | 7 |
+| | | Cyrillic script (language not identified) | 5 |
+| B: English function-word ratio < 0.05 (Latin script) | 47 | Indonesian / Malay | 37 |
+| | | Spanish | 3 |
+| | | French | 2 |
+| | | Turkish (2 abstracts; one is garbled by an encoding error) | 2 |
+| | | Portuguese | 1 |
+| | | Czech | 1 |
+| | | Uzbek (Latin script) | 1 |
+
+The script totals for rule A come from Unicode character names. The language families for rule B are my own labels from a small stop-word heuristic plus reading the first words of each abstract (n = 47); they are not the output of a language identifier and are **not validated**. Script is therefore reported for rule A, not language. The rule B figures cover only abstracts with at least 20 Latin word tokens; shorter non-English abstracts would not be caught by it. Rule A also removes bilingual abstracts whose majority script is not Latin. The source's language field is not trustworthy for this corpus; the 5 records dropped at the acquisition stage by the field are a separate count.
+
+### Records without a DOI or landing URL
+
+Counts re-measured by script on the 3802 snapshot records (2026-12-04): **617 have no DOI** (OpenAlex 361 of 2945; ERIC 256 of 857) and **218 have no `landing_url`** (all ERIC; all 218 also have no DOI). All 2945 OpenAlex records have a `landing_url`; every ERIC record has an `ED`/`EJ` id (`source_id`). These confirm Ethics finding 5.
+
+Attribution and link rule (`pipeline/export/records.py` `source_url`, read 2026-12-04): the link shown with a record is the DOI link (`https://doi.org/<doi>`) if there is a DOI; otherwise the source landing page; otherwise the OpenAlex work page (`https://openalex.org/<source_id>`) or the ERIC record page (`https://eric.ed.gov/?id=<source_id>`). Every record therefore has an attributed link. The attribution text names the source (OpenAlex CC0 or ERIC) and the "(c) the authors or publisher" notice. A missing DOI is stated on the Methodology page as a coverage limit (about 16% of snapshot records, 617 of 3802); a record without a DOI is not thereby of lower quality, and the pipeline does not treat it so. De-duplication by DOI could not apply to these records (title and year only), so duplicate detection is weaker for them.
+
+### Text shared between pairs of different works (data-quality check)
+
+Ethics observed two pairs of different restricted works whose abstracts share a long identical word run. On 2026-12-04 I fetched each work from the live OpenAlex API (`GET https://api.openalex.org/works/<id>`, no key, no personal data in the request) and compared title, year, type, venue and the reconstructed abstract with our snapshot. This is a data-attachment check only; it cannot establish why two texts overlap.
+
+| id | title (as in OpenAlex) | year | venue | live abstract identical to snapshot |
+|---|---|---|---|---|
+| W2809428505 | Artificial Intelligence Impacts on Higher Education | 2018 | AIS Electronic Library (AISeL); no DOI | yes (105 words) |
+| W7160504289 | Implementation of artificial intelligence in higher education: An empirical study in West Bengal | 2026 | International Journal of Social Science and Education Research; DOI 10.33545/26649845.2026.v8.i5a.624 | yes (293 words) |
+| W3215021720 | SOME RESULTS AND ANALYZES FROM THE TEACHING OF ARTIFICIAL INTELLIGENCE IN HIGH SCHOOL | 2021 | Education and Technologies Journal; DOI 10.26883/2010.211.3206 | yes (144 words) |
+| W3118630601 | LEARNING TASKS IN ARTIFICIAL INTELLIGENCE EDUCATION | 2020 | Education and Technologies Journal; DOI 10.26883/2010.201.2292 | yes (173 words) |
+
+Findings: for all four works, title, year and venue in the snapshot equal the live OpenAlex record, none is flagged retracted, and the abstract reconstructed from the live inverted index equals the snapshot abstract. So the overlap is not an artefact of our acquisition or reconstruction: OpenAlex currently attaches these texts to these works. Measured overlap (case-folded word tokens): pair 1, 31 words from the start of both abstracts (W2809428505 is 105 words; the shared run opens W7160504289's 293-word abstract); pair 2, 26 words, at word 0 of W3215021720 and word 38 of W3118630601 (the two works are listed under the same journal; the shared run itself mentions schools in Bulgaria). **Not established:** whether the OpenAlex abstract for W7160504289 matches the publisher's own abstract (the publisher page was not fetched), whether the works share authors, and why the text overlaps. Possible explanations include a data error at the source or in the abstract ingestion, shared boilerplate, a related version of a work, or text reuse; these data cannot distinguish them. EDUINTEL makes no allegation and the site carries no wording about these pairs. Suggested follow-up, if the project lead wants more: compare the W7160504289 abstract with the publisher page; if OpenAlex is wrong, report it to OpenAlex and use the takedown/correction route in `data/metadata/takedowns.json`.
+
+### Acquisition provenance limitations
+
+* `manifest.json` records `script.dirty_worktree: true` at `script.git_commit` 687eba3e844387d94818cb5c96866ccbb926f12b: acquisition ran from a worktree with uncommitted changes, so that commit alone may not reproduce the code that ran. The reproducible artefacts are the snapshot and abstracts hashes (section 11) and the sha256 of each of the 44 stored raw pages.
+* `environment.packages` is `{}`: acquisition did not record package versions (Python 3.13.18 and platform `linux` only). Versions at acquisition time are UNVERIFIED.
+* The same facts are recorded in a new `provenance_notes` field in `data/metadata/manifest.json` (the manifest schema allows extra top-level properties). A rerun of acquisition rewrites the manifest and would drop that field.
+* Not re-acquired in this step (no network acquisition run). Remedy at the next snapshot: acquire from a clean committed worktree and record package versions.
+* `build_info.json` has `commit_ref: null` and `context: local`, as expected for a local build.
+
 ## 5. Included records per source and year
 
 | year | openalex | eric | total |
@@ -153,7 +215,7 @@ The licence is `primary_location.license` as returned by OpenAlex (the version a
 
 * Snapshot `data/raw/snapshot-2026-12-04.json` sha256 `9a35ead3e2e5774b3be536b02bf443fb35bbea3e69c83ed618f0d95ac5ddf08b`; abstracts file sha256 `073168532998d7924759b8ab9320104408c3fd48581402b10fed88aefb521ad1`.
 * 44 raw API pages in `data/raw/2026-12-04/` (git-ignored; sha256 per page in the manifest). Reruns on the same date reuse these stored pages without network calls.
-* Entry point `python -m pipeline.acquisition`, git commit `687eba3e844387d94818cb5c96866ccbb926f12b`, dirty worktree: True.
+* Entry point `python -m pipeline.acquisition`, git commit `687eba3e844387d94818cb5c96866ccbb926f12b`, dirty worktree: True (consequence and missing package versions: see section 4A, Acquisition provenance limitations).
 
 ## 12. Sources consulted
 
