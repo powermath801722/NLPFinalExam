@@ -91,6 +91,14 @@ class LanguageResult:
     criteria_version: str
 
 
+def function_word_ratio(text: str, words: frozenset[str], rx: re.Pattern[str]) -> tuple[int, float]:
+    """(number of word tokens, share of them that are English function words)."""
+    toks = [m.group(0).lower() for m in rx.finditer(text)]
+    if not toks:
+        return 0, 0.0
+    return len(toks), sum(1 for t in toks if t in words) / len(toks)
+
+
 @lru_cache(maxsize=None)
 def _is_latin_letter(ch: str) -> bool:
     return unicodedata.name(ch, "").startswith("LATIN")

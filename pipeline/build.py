@@ -237,7 +237,8 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
         log(f"takedowns: {len(td_ids)} listed, {n_takedowns} applied, {len(td_ids - in_snapshot)} not in this snapshot")
         log(f"{len(recs_all)} snapshot records; build-time language check excluded "
             f"{sum(len(v) for v in lang.excluded.values())} (openalex {len(lang.excluded['openalex'])}, "
-            f"eric {len(lang.excluded['eric'])}); ERIC AI-relevance screening excluded "
+            f"eric {len(lang.excluded['eric'])}; rule A script {len(lang.by_rule['script'])}, rule B function words "
+            f"{len(lang.by_rule['function_words'])}); ERIC AI-relevance screening excluded "
             f"{sum(len(v) for v in screen.excluded.values())}; {len(recs)} analysed")
     if not recs:
         raise BuildError("empty corpus after screening")
@@ -420,7 +421,7 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
     log(f"OK: {len(files) + 1} files, {total} B data ({total_gz} B gzip) in {wall:.1f}s")
     return {"wall_seconds": round(wall, 1), "files": files, "total_bytes": total, "n_records": len(rows),
             "n_snapshot": len(recs_all), "screen": {k: len(v) for k, v in screen.excluded.items()},
-            "language_excluded": {k: v for k, v in lang.excluded.items()},
+            "language_excluded": {k: len(v) for k, v in lang.excluded.items()}, "language_by_rule": {k: len(v) for k, v in lang.by_rule.items()}, "language_excluded_ids": {k: v for k, v in lang.excluded.items()},
             "borderline_included": len(screen.borderline_included), "borderline_excluded": len(screen.borderline_excluded),
             "topic_table": topic_table, "timings": cfg.timings, "kwic_dropped": kwic_dropped,
             "displacy_dropped": disp_dropped, "eval_examples_dropped": eval_dropped, "eval_source": eval_source, "benchmark_missing": missing, "n_frozen": len(ids),

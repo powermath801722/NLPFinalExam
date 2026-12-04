@@ -87,6 +87,8 @@ def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_o
     excluded.update(bt)
     excluded["takedown_requested"] = n_takedowns
     n_lang = sum(len(v) for v in lang.excluded.values()) if lang is not None else 0
+    n_script = len(lang.by_rule["script"]) if lang is not None else 0
+    n_words = n_lang - n_script
     excluded["non_english"] = excluded.get("non_english", 0) + n_lang
     screened = fc["screened"]
     if screened - sum(excluded.values()) != n_in_map:
@@ -128,12 +130,13 @@ def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_o
                            f"tau = {screen.tau}, untuned default)"),
         "identification": {"sources": sources, "records_identified": fc["identification"]["identified_total"],
                            "removed_before_screening": removed},
-        "screening": {"method": ("Four stages, listed in `stages`. Stage 1: automated metadata rules applied by acquisition "
-                                 "(abstract length, year, language field, document type). Stage 2: a build-time language check "
-                                 "on the abstract text for all sources (the source language field can be wrong). Stage 3: "
+        "screening": {"method": ("Five stages, listed in `stages`. Stage 1: automated metadata rules applied by acquisition "
+                                 "(abstract length, year, language field, document type). Stages 2 and 3: a build-time language "
+                                 "check on the abstract text for all sources, by script and by English function words (the source "
+                                 "language field can be wrong). Stage 4: "
                                  "build-time screening applied to ERIC records only: an AI term in the title or abstract (I5b) "
                                  f"and an AI term in the title or at least {screen.tau} separate AI-term matches in the abstract "
-                                 "(I6); OpenAlex records pass I5b and I6 by construction of the query. Stage 4: takedown "
+                                 "(I6); OpenAlex records pass I5b and I6 by construction of the query. Stage 5: takedown "
                                  "requests. Rule-based, titles and abstracts only, no independent human screeners."),
                       "records_screened": screened, "excluded": excluded, "relevance_threshold_tau": screen.tau,
                       "borderline_flagged": len(screen.borderline_excluded) + len(screen.borderline_included),
@@ -142,13 +145,20 @@ def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_o
                            "applies_to": ["openalex", "eric"],
                            "method": "Abstract length, publication year, language field and document type (inclusion criteria I1-I4).",
                            "records_screened": screened, "excluded": dict(fc["excluded_by_reason"])},
+                          {"id": "build_language_script_check", "applied_by": "build", "applies_to": ["openalex", "eric"],
+                           "method": ("Inclusion criterion I3 build_check rule A, all sources: excluded when more than "
+                                      f"{(lang.max_non_latin_share if lang else 0.5):.0%} of the alphabetic characters of the abstract "
+                                      "are not Latin script (Hangul, Arabic, Cyrillic and similar). A bilingual abstract whose "
+                                      "majority script is not Latin is excluded too, because the English-only NLP cannot process it."),
+                           "records_screened": screened - sum(fc["excluded_by_reason"].values()),
+                           "excluded": {"non_english": n_script}},
                           {"id": "build_language_check", "applied_by": "build", "applies_to": ["openalex", "eric"],
-                           "method": ("Inclusion criterion I3 build_check, all sources: excluded when the abstract has at least "
-                                      f"{lang.min_tokens if lang else 20} word tokens and fewer than "
+                           "method": ("Inclusion criterion I3 build_check rule B, all sources: excluded when the abstract has at least "
+                                      f"{lang.min_tokens if lang else 20} Latin word tokens and fewer than "
                                       f"{(lang.min_ratio if lang else 0.05):.0%} of them are English function words "
                                       "(the language field in the source can be wrong). Heuristic, not a language identifier."),
-                           "records_screened": screened - sum(fc["excluded_by_reason"].values()),
-                           "excluded": {"non_english": n_lang}},
+                           "records_screened": screened - sum(fc["excluded_by_reason"].values()) - n_script,
+                           "excluded": {"non_english": n_words}},
                           {"id": "build_ai_relevance_eric", "applied_by": "build", "applies_to": ["eric"],
                            "method": ("Inclusion criteria I5(b) and I6 applied to ERIC records at build time "
                                       f"(tau = {screen.tau}, untuned default)."),
