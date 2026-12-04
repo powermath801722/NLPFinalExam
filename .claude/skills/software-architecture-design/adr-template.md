@@ -39,4 +39,4 @@ Facts carry sources or [MEASURED] notes.>
 
 - ADR-0001: Precompute all spaCy analyses at build time; live text uses NLTK in Pyodide plus a JS pattern matcher
 - ADR-0002: Commit a dated OpenAlex/ERIC snapshot; the Netlify build never calls the APIs
-- ADR-0003: Shard per-record detail JSON (100 records per shard) and lazy-load it
+- ADR-0003: Shard per-record detail JSON (50 records per shard per ADR-0006; this template example predates it) and lazy-load it

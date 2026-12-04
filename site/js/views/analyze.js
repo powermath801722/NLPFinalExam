@@ -5,7 +5,7 @@ import { loadData, DATA_BASE } from "../data.js";
 import { entName, entLabelName, ENTITY_MATCHER_LABEL } from "../labels.js";
 
 const STAGES = {
-  "loading-pyodide": "Loading Python (about 7.5 MB, first visit only)…",
+  "loading-pyodide": "Loading Python (about 8 MB (7.6 MiB measured), first visit only)…",
   "loading-nltk": "Loading NLTK…",
   "loading-data": "Loading language data (tokenizer, stopwords, VADER lexicon)…",
   ready: "Ready. Paste text and press Analyze.",
@@ -40,7 +40,7 @@ export async function render(route, ctx) {
   const file = h("input", { type: "file", id: ids.file, accept: ".txt,.md,text/plain,text/markdown" });
   const out = h("div", { id: "an-results", tabindex: "-1" });
   const btn = h("button", { type: "button", class: "btn", id: "an-run", "aria-describedby": ids.why }, "Analyze");
-  const why = h("span", { id: ids.why, class: "hint" }, "Analysis starts when the analyser is ready; first use downloads about 7.5 MB.");
+  const why = h("span", { id: ids.why, class: "hint" }, "Analysis starts when the analyser is ready; first use downloads about 8 MB (7.6 MiB measured).");
   const clear = h("button", { type: "button", class: "btn btn--secondary" }, "Clear text and results");
 
   file.addEventListener("change", async () => {

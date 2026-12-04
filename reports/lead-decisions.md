@@ -42,7 +42,7 @@ These are collected during Step 6 and raised before any Netlify deploy, as instr
 
 ## 9. Cumulative 100-word excerpt test (added 2026-12-04)
 
-**Context.** A stricter licensing test was added in Phase 10. It counts every 8-word phrase of a copyright-restricted abstract that appears anywhere on the site. With that rule, 353 records exceed 100 words. The extra matches are almost all stock phrases that unrelated records happen to share (e.g. "the results of this study indicate that the").
+**Context.** A stricter licensing test was added in Phase 10. It counts every 8-word phrase of a copyright-restricted abstract that appears anywhere on the site. With that rule, 353 records exceed 100 words (Meta reproduced 353; the 352 in the table below is from an earlier build). The extra matches are almost all stock phrases that unrelated records happen to share (e.g. "the results of this study indicate that the").
 
 How the count changes with phrase length (records over budget):
 
@@ -60,3 +60,11 @@ The separate 25-word cross-record test passes, and every record's own excerpt is
 - **(c)** Use a longer phrase window (e.g. 20 words), with a data fix for the 2 remaining records.
 
 **Atlas recommendation:** (c) with 20 words plus a data fix for the 2 records, or (b). Either keeps a real cross-record check without counting stock phrases.
+
+## 10. CLAUDE.md edits (added 2026-12-04, from Meta MA-013)
+
+CLAUDE.md is yours to edit; the agents have not changed it. Two lines are out of date:
+- §6 lists ADR-0001 to ADR-0005. ADR-0006 (JSON contracts) also exists, with two amendments.
+- §11 installs `requirements.txt`, which has no pytest. `requirements-dev.txt` does.
+
+**Proposed change:** §6 becomes "ADR-0001 to ADR-0006", and the §11 install line uses `requirements-dev.txt`.

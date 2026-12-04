@@ -68,7 +68,7 @@ Also `Referrer-Policy: no-referrer` and `Permissions-Policy: camera=(), micropho
 
 ## 6. Limitations and uncertainties
 
-* This notice makes design promises; the site does not yet exist, so none is verified as running. Each must be backed by the checks in §5 before launch.
+* This notice makes design promises. (Updated 2026-12-04 by Meta, audit MA-011: the site now exists and some checks in §5 have run: a privacy canary on the Analyze page found 0 leaks in 29 requests, Chromium only, n = 1 run (`reports/test-report.md` §2), and the enforced CSP header gave 0 CSP violations in Chromium (`docs/browser-analysis.md`). Firefox, WebKit and a deployed Netlify preview are not verified.) Each promise must be backed by the checks in §5 before launch.
 * The CSP is untested. How a module worker's own response headers govern its fetches was not verified (`knowledge/research-ethics/privacy-by-design-browser-csp.md`).
 * Netlify and jsDelivr data handling is outside our control and was not fetched here.
 * Whether GDPR applies to the project lead's or any visitor's situation is not decided here. The high-level orientation (Art. 4(1) author names are personal data; Art. 5 principles; Art. 14(5)(b) and Art. 89(1) for research) is in `knowledge/research-ethics/gdpr-basics.md` and is not legal advice.

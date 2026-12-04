@@ -1,6 +1,6 @@
 {
   "spec": "eduintel/inclusion_criteria",
-  "version": "inclusion_criteria v1.0",
+  "version": "inclusion_criteria v1.1",
   "schema_version": "1.0.0",
   "created": "2026-12-04",
   "owner": "methodology-expert (specification)",
@@ -104,7 +104,63 @@
       ],
       "exclusion_reason_key": "non_english",
       "known_bias": "language bias; OpenAlex language detection can be wrong for short or mixed-language texts",
-      "applied_in_query": "OpenAlex language:en"
+      "applied_in_query": "OpenAlex language:en",
+      "build_check": {
+        "id": "I3.build_language_check",
+        "applied_in": "pipeline.build, stages build_language_script_check (rule A) then build_language_check (rule B), all sources, in evaluation order before I5 and I6",
+        "reason": "The language field in OpenAlex (and ERIC) can be wrong: records whose abstract is not English were found with language 'en' (measured 2026-12-04 on the snapshot: Indonesian, Portuguese, Czech, Spanish, and abstracts in Hangul, Arabic or Cyrillic script). The NLP pipeline is English-only.",
+        "exclusion_reason_key": "non_english",
+        "rule_a_script": {
+          "rule": "Exclude when non-Latin alphabetic characters are more than max_non_latin_share of all alphabetic characters. A character is Latin when unicodedata.name(c) starts with 'LATIN'.",
+          "max_non_latin_share": 0.5,
+          "note": "Catches abstracts in Hangul, Arabic, Cyrillic and similar, which have too few Latin tokens for rule B. A bilingual abstract whose majority script is not Latin (for example English plus Cyrillic, W4387497840) is excluded too, because the English-only NLP cannot process it; the methods text says so."
+        },
+        "rule_b_function_words": {
+          "rule": "Of the records that pass rule A: exclude when the abstract has at least min_word_tokens Latin word tokens and the share of them that are English function words is below min_function_word_ratio. Abstracts with fewer tokens are never excluded by this rule.",
+          "min_word_tokens": 20,
+          "min_function_word_ratio": 0.05,
+          "token_regex": "[A-Za-z']+",
+          "lowercase": true,
+          "function_words": [
+            "a",
+            "an",
+            "and",
+            "are",
+            "as",
+            "at",
+            "be",
+            "been",
+            "by",
+            "can",
+            "for",
+            "from",
+            "has",
+            "have",
+            "in",
+            "is",
+            "it",
+            "its",
+            "not",
+            "of",
+            "on",
+            "or",
+            "our",
+            "that",
+            "the",
+            "their",
+            "these",
+            "this",
+            "to",
+            "was",
+            "we",
+            "were",
+            "which",
+            "will",
+            "with"
+          ],
+          "measurement": "2026-12-04, abstracts with >= 20 tokens: 48 records below 0.05, all non-English by inspection; lowest English record 0.081; no record between 0.05 and 0.08 (Atlas). A heuristic with that gap, not a trained language identifier; it can miss non-English text with many English function words."
+        }
+      }
     },
     {
       "id": "I4",
@@ -250,5 +306,12 @@
       "fail": "abstract mentions 'in the age of AI' once; title has no AI term",
       "borderline": "abstract mentions 'chatbot' once and 'LLM' once (2 matches -> pass)"
     }
-  }
+  },
+  "changelog": [
+    {
+      "version": "inclusion_criteria v1.1",
+      "date": "2026-12-04",
+      "change": "I3 gains build_check: rule A (non-Latin script majority) and rule B (English function-word ratio), applied at build time to all sources."
+    }
+  ]
 }

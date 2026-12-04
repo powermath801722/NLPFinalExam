@@ -85,14 +85,14 @@
 | Pyodide (`pyodide-engineer`) | sonnet | 9 | 6,379 |
 | Architect (`software-architect`) | opus | 7 | 6,019 |
 | Pipeline (`pipeline-engineer`) | sonnet | 8 | 6,190 |
-| Netlify (`netlify-engineer`) | haiku | 10 | 8,644 |
+| Netlify (`netlify-engineer`) | haiku | 10 | 8,842 |
 | Interface (`frontend-engineer`) | sonnet | 7 | 5,926 |
-| Visual (`visualization-expert`) | sonnet | 9 | 8,395 |
+| Visual (`visualization-expert`) | sonnet | 9 | 8,514 |
 | Graph (`knowledge-graph-expert`) | sonnet | 7 | 5,385 |
 | Quality (`qa-engineer`) | sonnet | 7 | 5,315 |
 | Validation (`nlp-evaluator`) | opus | 6 | 4,180 |
 | Ethics (`research-ethics`) | sonnet | 9 | 6,622 |
-| **Total** | | **146** | **118,571** |
+| **Total** | | **146** | **118,888** |
 
 ### Skill library
 

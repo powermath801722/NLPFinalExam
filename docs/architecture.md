@@ -361,6 +361,6 @@ flowchart LR
 | Validation's `evaluate()` payload and Lex's `analyze_text`/`corpus_stats` outputs validate against the 1.1.0 schemas | [MEASURED] 0 errors, 2026-12-04 |
 | Syntax's `spacy_stats_data` (plus the mapped 1.1.0 blocks and 4 synthetic samples) and `export_patterns_for_browser(include_extensions=True)` on the dev split validate against the 1.1.0 schemas | [MEASURED] 0 errors, 51,450 B and 61,233 B, 2026-12-04 |
 | Index ≈ 375–400 B/record, shard ≈ 4.6–6.0 KB/record in the row-table layout | [MEASURED] synthetic fixtures, n = 3,000–4,000 |
-| Row tables, 50 records per shard, one field one file, `lexicons.json`, `author_index.json` split | [RECOMMENDATION] ADR-0006 (Proposed) |
+| Row tables, 50 records per shard, one field one file, `lexicons.json`, `author_index.json` split | [DECISION] ADR-0006, Accepted 2026-12-04 (`docs/adr/0006-json-contracts-and-file-set.md`; was "Proposed", updated by Meta, MA-011) |
 | Per-file budgets other than the index, shard and total | [RECOMMENDATION] |
 | CSP additions beyond the tested core; displaCy escaping | [UNVERIFIED] |

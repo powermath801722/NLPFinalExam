@@ -49,7 +49,7 @@ Plus the abstain label **`unclassified`** (record status, not a category). It is
 
 ### 2.2 Relation to the earlier 12-dimension draft
 
-`docs/project-overview.md`, the `research-taxonomy-design` skill template, `docs/evaluation-and-benchmarks.md` and `scripts/team/team_data.py` still describe **12 dimensions**. The project lead's instruction for this step (2026-12-04) replaces them with the 18 categories below. Those files should be updated by their owners; until then, **this document and `taxonomy.json` are the current taxonomy** [RECOMMENDATION: Atlas to confirm, and Architect to record in an ADR if needed].
+When this spec was written, `docs/project-overview.md`, the `research-taxonomy-design` skill template, `docs/evaluation-and-benchmarks.md` and `scripts/team/team_data.py` described **12 dimensions**. (Updated 2026-12-04 by Meta, audit MA-011: `docs/evaluation-and-benchmarks.md` §1, `scripts/team/team_data.py` and the skill now say 18 categories; `docs/project-overview.md` keeps the twelve only as guiding questions, with an 18-category notice.) The project lead's instruction for this step (2026-12-04) replaces them with the 18 categories below. Those files should be updated by their owners; until then, **this document and `taxonomy.json` are the current taxonomy** [RECOMMENDATION: Atlas to confirm, and Architect to record in an ADR if needed].
 
 | 12-dimension draft id | taxonomy v1.0 categories |
 |---|---|
@@ -899,14 +899,14 @@ Full rules are in `taxonomy.json` → `decision_rules`. In short:
 | Statement | Status | Basis |
 |---|---|---|
 | The project lead requires exactly 18 multi-label categories with abstention | Requirement | Step 6 Phase 2 task brief, 2026-12-04 |
-| Earlier project docs describe 12 dimensions | [VERIFIED] | `docs/project-overview.md`, `docs/evaluation-and-benchmarks.md`, `scripts/team/team_data.py` (read 2026-12-04) |
+| Earlier project docs described 12 dimensions | [VERIFIED] at the time of writing; since updated to 18 (re-checked 2026-12-04 by Meta, MA-011) | `docs/project-overview.md`, `docs/evaluation-and-benchmarks.md`, `scripts/team/team_data.py` |
 | Zawacki-Richter et al. (2019) use four application areas incl. adaptive systems/personalisation and ITS | [VERIFIED] | `docs/research-methodology.md` §2.12 |
 | Comparison condition and outcome measure moderate ITS results | [VERIFIED] (authors' reports) | Kulik & Fletcher 2016; Ma et al. 2014, via §2.12 |
 | Pipeline implements the classifier; Scholar writes the spec | [VERIFIED] | ADR-0004 |
 | Scoring weights, thresholds, gates and enumeration cap | [RECOMMENDATION] | This spec; to be checked on the dev split |
 | The rules are implementable with string/lemma matching plus counts | [MEASURED] | Reference script reproduced all `matcher_expected` values on 54 invented sentences (spaCy 3.8.18, 2026-12-04); not an accuracy estimate |
 | Vocabulary drift lowers recall unevenly across years | [UNVERIFIED] | Expectation; measure per-period recall on dev |
-| Per-category accuracy | Not yet evaluated | Awaits Validation's benchmark scoring |
+| Per-category accuracy | [MEASURED] on the held-out benchmark (AI-assisted reference labels, not human gold) | `site/data/evaluation.json` `components[taxonomy]`, `reports/nlp-evaluation.md` (Updated 2026-12-04 by Meta, audit MA-011: was "Not yet evaluated") |
 
 ## Changelog
 

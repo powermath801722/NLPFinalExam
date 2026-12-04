@@ -78,7 +78,7 @@ def taxonomy_data() -> dict[str, Any]:
 
 def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_ok: int,
               records_by_source: Mapping[str, Sequence[Mapping[str, Any]]], fc: Mapping[str, Any],
-              n_takedowns: int = 0) -> dict[str, Any]:
+              n_takedowns: int = 0, lang: Any = None, n_eric_after_language: int | None = None) -> dict[str, Any]:
     """flow.json: Curator's counts (flow_counts.json) plus the labelled build-time screening stage."""
     fl = load_spec("flow_labels")
     labels_all = fl["flow_json_labels"]["labels"]
@@ -86,6 +86,8 @@ def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_o
     excluded = dict(fc["excluded_by_reason"])
     excluded.update(bt)
     excluded["takedown_requested"] = n_takedowns
+    n_lang = sum(len(v) for v in lang.excluded.values()) if lang is not None else 0
+    excluded["non_english"] = excluded.get("non_english", 0) + n_lang
     screened = fc["screened"]
     if screened - sum(excluded.values()) != n_in_map:
         raise BuildError(f"flow arithmetic: screened {screened} - excluded {sum(excluded.values())} != in map {n_in_map}")
@@ -110,8 +112,10 @@ def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_o
          screened == fc["identification"]["identified_total"] - removed["duplicates_total"] - removed["retracted"] - removed["no_abstract"]),
         ("records_in_map == screened - sum(excluded), including the build-time screening stage",
          n_in_map == screened - sum(excluded.values())),
-        ("build-time screening excludes ERIC records only",
+        ("build-time AI-relevance screening (I5b, I6) excludes ERIC records only",
          all(i.startswith("ERIC:") for ids in screen.excluded.values() for i in ids)),
+        ("build-time language check covers all sources and excludes only records with an abstract of the minimum length",
+         lang is None or all(i.startswith("ERIC:") == (src == "eric") for src, ids in lang.excluded.items() for i in ids)),
     ]
     bad = [r for r, ok in checks if not ok]
     if bad:
@@ -124,26 +128,35 @@ def flow_data(screen: ScreenResult, n_in_map: int, n_classified: int, n_design_o
                            f"tau = {screen.tau}, untuned default)"),
         "identification": {"sources": sources, "records_identified": fc["identification"]["identified_total"],
                            "removed_before_screening": removed},
-        "screening": {"method": ("Three stages, listed in `stages`. Stage 1: automated metadata rules applied by acquisition "
-                                 "(abstract length, year, language, document type). Stage 2: build-time screening applied by "
-                                 "pipeline.build to ERIC records only: an AI term in the title or abstract (I5b) and an AI term in "
-                                 f"the title or at least {screen.tau} separate AI-term matches in the abstract (I6). OpenAlex "
-                                 "records pass I5b and I6 by construction of the query. Stage 3: takedown requests. Rule-based, "
-                                 "titles and abstracts only, no independent human screeners."),
+        "screening": {"method": ("Four stages, listed in `stages`. Stage 1: automated metadata rules applied by acquisition "
+                                 "(abstract length, year, language field, document type). Stage 2: a build-time language check "
+                                 "on the abstract text for all sources (the source language field can be wrong). Stage 3: "
+                                 "build-time screening applied to ERIC records only: an AI term in the title or abstract (I5b) "
+                                 f"and an AI term in the title or at least {screen.tau} separate AI-term matches in the abstract "
+                                 "(I6); OpenAlex records pass I5b and I6 by construction of the query. Stage 4: takedown "
+                                 "requests. Rule-based, titles and abstracts only, no independent human screeners."),
                       "records_screened": screened, "excluded": excluded, "relevance_threshold_tau": screen.tau,
                       "borderline_flagged": len(screen.borderline_excluded) + len(screen.borderline_included),
                       "stages": [
                           {"id": "acquisition_metadata_rules", "applied_by": "acquisition",
                            "applies_to": ["openalex", "eric"],
-                           "method": "Abstract length, publication year, language and document type (inclusion criteria I1-I4).",
+                           "method": "Abstract length, publication year, language field and document type (inclusion criteria I1-I4).",
                            "records_screened": screened, "excluded": dict(fc["excluded_by_reason"])},
+                          {"id": "build_language_check", "applied_by": "build", "applies_to": ["openalex", "eric"],
+                           "method": ("Inclusion criterion I3 build_check, all sources: excluded when the abstract has at least "
+                                      f"{lang.min_tokens if lang else 20} word tokens and fewer than "
+                                      f"{(lang.min_ratio if lang else 0.05):.0%} of them are English function words "
+                                      "(the language field in the source can be wrong). Heuristic, not a language identifier."),
+                           "records_screened": screened - sum(fc["excluded_by_reason"].values()),
+                           "excluded": {"non_english": n_lang}},
                           {"id": "build_ai_relevance_eric", "applied_by": "build", "applies_to": ["eric"],
                            "method": ("Inclusion criteria I5(b) and I6 applied to ERIC records at build time "
                                       f"(tau = {screen.tau}, untuned default)."),
-                           "records_screened": len(records_by_source.get("eric", [])), "excluded": bt},
+                           "records_screened": n_eric_after_language if n_eric_after_language is not None
+                           else len(records_by_source.get("eric", [])), "excluded": bt},
                           {"id": "build_takedowns", "applied_by": "build", "applies_to": ["openalex", "eric"],
                            "method": "Records listed in data/metadata/takedowns.json are removed.",
-                           "records_screened": screened - sum(fc["excluded_by_reason"].values()) - sum(bt.values()),
+                           "records_screened": screened - sum(fc["excluded_by_reason"].values()) - n_lang - sum(bt.values()),
                            "excluded": {"takedown_requested": n_takedowns}}]},
         "included": {"records_in_map": n_in_map, "classified_to_at_least_one_category": n_classified,
                      "design_confidence_medium_or_high": n_design_ok},

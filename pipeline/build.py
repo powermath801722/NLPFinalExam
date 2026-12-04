@@ -227,15 +227,18 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
         if any(not isinstance(r.get("abstract"), str) or not r["abstract"].strip() for r in recs_all):
             raise BuildError("a snapshot record has no abstract text (the snapshot guarantees one)")
         recs_all = sorted(recs_all, key=lambda r: r["record_id"])
-        screen = screening.screen_records(recs_all)
+        lang = screening.language_check(recs_all)
+        screen = screening.screen_records(lang.kept)
         td_ids = load_takedown_ids(cfg.takedowns)
         in_snapshot = {r["record_id"] for r in recs_all}
         recs = [r for r in screen.kept if r["record_id"] not in td_ids]
         n_takedowns = len(screen.kept) - len(recs)
         st.n = len(recs)
         log(f"takedowns: {len(td_ids)} listed, {n_takedowns} applied, {len(td_ids - in_snapshot)} not in this snapshot")
-        log(f"{len(recs_all)} snapshot records, {sum(len(v) for v in screen.excluded.values())} excluded by build-time "
-            f"screening, {len(recs)} analysed")
+        log(f"{len(recs_all)} snapshot records; build-time language check excluded "
+            f"{sum(len(v) for v in lang.excluded.values())} (openalex {len(lang.excluded['openalex'])}, "
+            f"eric {len(lang.excluded['eric'])}); ERIC AI-relevance screening excluded "
+            f"{sum(len(v) for v in screen.excluded.values())}; {len(recs)} analysed")
     if not recs:
         raise BuildError("empty corpus after screening")
 
@@ -359,7 +362,8 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
             w("records_shard", s, ["NLTK", "spaCy", "rule-based classifier", "source metadata"],
               data_dir / "records" / f"shard-{n:03d}.json")
         flow = small.flow_data(screen, len(rows), n_classified, n_design, by_source,
-                               json.loads(cfg.flow_counts.read_text(encoding="utf-8")), n_takedowns)
+                               json.loads(cfg.flow_counts.read_text(encoding="utf-8")), n_takedowns, lang,
+                               sum(1 for r in lang.kept if r["source"] == "eric"))
         w("flow", flow, ["source metadata", "curated specification", "rule-based classifier"])
         w("taxonomy", small.taxonomy_data(), ["curated specification"])
         w("aggregates", small.aggregates_data(rows, {}), ["rule-based classifier", "spaCy"])
@@ -416,6 +420,7 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
     log(f"OK: {len(files) + 1} files, {total} B data ({total_gz} B gzip) in {wall:.1f}s")
     return {"wall_seconds": round(wall, 1), "files": files, "total_bytes": total, "n_records": len(rows),
             "n_snapshot": len(recs_all), "screen": {k: len(v) for k, v in screen.excluded.items()},
+            "language_excluded": {k: v for k, v in lang.excluded.items()},
             "borderline_included": len(screen.borderline_included), "borderline_excluded": len(screen.borderline_excluded),
             "topic_table": topic_table, "timings": cfg.timings, "kwic_dropped": kwic_dropped,
             "displacy_dropped": disp_dropped, "eval_examples_dropped": eval_dropped, "eval_source": eval_source, "benchmark_missing": missing, "n_frozen": len(ids),

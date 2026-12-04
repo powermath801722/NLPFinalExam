@@ -533,3 +533,33 @@ ADR-0006 also records:
   - no record falls between 0.05 and 0.08;
   - the lowest English example is 0.081.
 - **Atlas decision:** enforce the existing criterion with a build-time `build_language_check` stage (ratio < 0.05 over ≥20 tokens, all sources, recorded in flow). This is criterion enforcement, not tuning. 2 benchmark records (W7216583169, W7217592056) will be excluded, so a **counted benchmark run 3** follows. research-analysis.md will be regenerated after the rebuild.
+
+### Handoff: Meta (Phase 10 whole-project audit), received 2026-12-04
+- Report: `reports/meta-audit.md`, with 19 findings: 3 blocking, 9 major, 7 minor.
+- The test-edit history check (CLAUDE.md §8) found every edit stricter or neutral, and no skip or xfail added to get green.
+- Passed with no finding:
+  - no runtime Python, and no spaCy in Pyodide;
+  - versions consistent;
+  - 18 categories;
+  - all 95 envelopes correct;
+  - no bulk export;
+  - retracted records excluded;
+  - no leaderboard;
+  - no overclaiming;
+  - the AI-label disclosure is present.
+- Meta's factual edits to stale knowledge notes, skill examples and docs were accepted. Each edit is marked in its file.
+- **Atlas dispositions:**
+  - MA-001 (non-English): fix in progress. Atlas traced Meta's higher count to 36 non-Latin-script abstracts (Hangul, Arabic, Cyrillic) that the function-word rule cannot see. Pipeline is adding a script rule (non-Latin letters > 50%). The final count will be reported after the rebuild.
+  - MA-002: the 352/353 inconsistency is corrected in decision 9. This entry also logs the change to the cumulative test's counting rule in commit `2b83d89`: it now counts excerpt words plus matched words of *other* strings outside the excerpt. Meta judged this not a weakening, and Atlas agrees. The test still fails, and it remains lead decision 9.
+  - MA-003: lead decision 1 (deploy only).
+  - MA-004: missing review partners. Netlify (Step 7), Method (dedup, ERIC document type, legacy_id_map, flow and criteria for the language stage) and Curator (dataset report and manifest) will be dispatched after the rebuild. The docs index attribution is corrected so it no longer overstates co-authorship.
+  - MA-005: Evidence will re-check and close its gate after the rebuild.
+  - MA-006: deploy.md goes to Netlify in Step 7.
+  - MA-007: research-analysis.md now exists (Scholar, logged above). NLTK and spaCy sections are added to nlp-evaluation.md with run 3. ethics-review.md is updated by Ethics.
+  - MA-011: stale doc lines go to their owners after the rebuild.
+  - MA-012: **accepted as a disclosed limitation**. Direction and causal-wording counts carry "Accuracy not yet evaluated" because they are not benchmark components. Record-level drill-down from profile counts is future work, and is named in the final report.
+  - MA-013: lead decision 10.
+  - MA-014 and MA-015: fixed by Atlas. The skills now state the ADR-0006 budget and 50-record shards with measured sizes, and the Analyze page says "about 8 MB (7.6 MiB measured)".
+  - MA-017: Quality restores the aria-label query.
+  - MA-018: Lex and Evidence will confirm in writing.
+  - MA-019: Curator discloses it in the dataset report.

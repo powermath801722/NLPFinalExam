@@ -19,6 +19,8 @@ Sources: ADR-0005 (network view scope), `schemas/graph.schema.json`, `knowledge/
 
 ## 2. Measurements
 
+> **Note (Meta audit MA-011, 2026-12-04):** the table below is Graph's development run on all 3,802 snapshot records, before build-time screening. The published `site/data/graph.json` covers only the records in the map (`n_docs`), so its node, edge and size figures differ. Read the current values from `graph.json` and `build_info.json`, not from this table.
+
 Run: `load_snapshot_records("data/raw/snapshot-2026-12-04.json")`, `process_records`, `build_graph` (CPython 3.13 venv).
 
 | Quantity | Value |

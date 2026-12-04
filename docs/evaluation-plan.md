@@ -118,4 +118,4 @@ Validation is an AI agent. Any label set with an AI pass is therefore published 
 | Scored entity labels = 7 custom + ORG; PERSON never annotated | [RECOMMENDATION] (privacy rule CLAUDE.md §7) |
 | One benchmark scoring per release, counted in RUNS.json | [VERIFIED] binding rule, ADR-0004 |
 | "AI-assisted reference labels, not human gold" | [VERIFIED] binding rule, CLAUDE.md §9 and ADR-0004 |
-| Any accuracy of any EDUINTEL component | **Not yet measured.** No reference labels exist yet. |
+| Any accuracy of any EDUINTEL component | [MEASURED] for entities, study design, taxonomy, sentence roles, hedges and negation (counted benchmark runs in `data/annotations/benchmark/RUNS.json`; published in `site/data/evaluation.json`; AI-assisted reference labels, not human gold). Boosters and causal language: not yet evaluated (Updated 2026-12-04 by Meta, audit MA-011: was "Not yet measured") |

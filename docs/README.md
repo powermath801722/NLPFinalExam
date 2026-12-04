@@ -67,12 +67,13 @@ These describe what was actually built. Where they disagree with the Step 3 rese
 | [build-report.md](../reports/build-report.md) | Build stages, timings, file sizes against budgets, topic-model choice |
 | [annotation-agreement.md](../reports/annotation-agreement.md) | Agreement between the two AI-assisted annotation passes, and adjudication |
 | [nlp-evaluation.md](../reports/nlp-evaluation.md) | Benchmark runs 1 and 2 (n = 80, AI-assisted reference labels, not human gold) and dev-split error analysis |
+| [research-analysis.md](../reports/research-analysis.md) | Scholar: descriptive analysis of what the corpus studies, how, what authors report, where evidence is thin, and what it cannot establish |
 | [pyodide-performance.md](../reports/pyodide-performance.md) | Browser load time, size, parity and CSP measurements |
 | [test-report.md](../reports/test-report.md) | Phase 9 QA: pytest, browser, privacy canary, accessibility (axe), determinism |
-| [validity-audit.md](../reports/validity-audit.md) | Evidence and Scholar: overclaiming scan and validity audit of the built outputs |
-| [review-licensing-provenance.md](../reports/review-licensing-provenance.md) | Ethics and Curator: licensing, provenance and privacy review |
-| [review-architecture-deploy.md](../reports/review-architecture-deploy.md) | Architect and Netlify: deploy feasibility and schema review |
-| [review-nltk-spacy.md](../reports/review-nltk-spacy.md) | Lex and Syntax: cross-review of the NLTK and spaCy outputs |
+| [validity-audit.md](../reports/validity-audit.md) | Evidence (written with Scholar's perspective as a brief; Scholar did not co-author): overclaiming scan and validity audit of the built outputs |
+| [review-licensing-provenance.md](../reports/review-licensing-provenance.md) | Ethics (Curator's provenance perspective as a brief; Curator did not co-author): licensing, provenance and privacy review |
+| [review-architecture-deploy.md](../reports/review-architecture-deploy.md) | Architect (Netlify's runbook reviewed; Netlify did not co-author): deploy feasibility and schema review |
+| [review-nltk-spacy.md](../reports/review-nltk-spacy.md) | Lex, reviewing both directions (Syntax applied the resulting fixes): cross-review of the NLTK and spaCy outputs |
 | [meta-audit.md](../reports/meta-audit.md) | Meta: whole-project audit |
 | [integration-log.md](../reports/integration-log.md) | Atlas: every handoff, verification re-run and decision, in order |
 | [lead-decisions.md](../reports/lead-decisions.md) | Decisions reserved for the project lead |
