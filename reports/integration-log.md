@@ -212,3 +212,22 @@ ADR-0006 also records:
 - The worker result is accepted as `{type:"result", id, result, computed, env}`. `result` validates against `live_result`, and the provenance (`computed`, `env`) stays outside it.
 - ADR-0001 is amended: the NLTK zips keep NLTK's nested layout (`tokenizers/`, `corpora/`, `sentiment/`), because NLTK resolves resources by that path and it is verified working in Pyodide.
 - **CSP finding for Netlify:** a page `<meta>` CSP does not govern a module worker. The CSP must be sent as an HTTP header on `/js/pyodide-worker.mjs` as well as on the pages.
+
+## Handoffs received: Syntax (Phase 4 spaCy) and Quality (annotation pass B)
+
+**Syntax:**
+- Files: `nlp/spacy_layer.py`, `nlp/patterns/entity_patterns.jsonl` (818 patterns, 206 ids), `entity_kinds.json`, `site/js/pattern-matcher.js`, tests and `docs/nlp-spacy.md`.
+- Atlas re-ran `pytest tests/unit/test_spacy_layer.py`: 42 passed.
+- Syntax tuned on the dev split only.
+- Measured throughput: 48.7–49.9 docs/s single-process and 89.5 docs/s with `n_process=2`.
+- Routed: a schema bump to Architect (`entity_patterns` gates; `spacy_stats` categories, person count, subtypes), and integration notes to Pipeline.
+- Graph is dispatched.
+
+**Quality pass B:**
+- `pass_b.jsonl` covers all 80 benchmark records under guidelines v1.1, written independently.
+- Its sentence boundaries come from a regex and do not match spaCy's. Validation aligns them before computing agreement.
+
+**Incident (Atlas):** the annotation `.jsonl` files embed full abstract text, and WIP commits pushed two of them to the public dev branch.
+- They are now untracked, and `data/annotations/**/*.jsonl` and `/build/` are git-ignored.
+- A history rewrite was attempted and blocked by the session's permission system. It is escalated to the project lead as decision 7 in `reports/lead-decisions.md`.
+- `main` will receive a squashed final tree only.

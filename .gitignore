@@ -16,3 +16,6 @@ build/
 
 # annotation files embed abstract text (third-party rights; see reports/lead-decisions.md #1)
 data/annotations/**/*.jsonl
+
+# build scratch (predictions for benchmark scoring)
+/build/
