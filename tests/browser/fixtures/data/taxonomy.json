@@ -1,0 +1,393 @@
+{
+ "data": {
+  "categories": [
+   {
+    "definition": "Records that study, compare or explicitly discuss learners' academic achievement or learning performance in connection with an AI system: test or exam scores, grades, learning gains, or performance on a learning task (e.g. writing, mathematics, programming). Measured and self-reported achievement bo",
+    "exclusion": [],
+    "id": "learning_achievement",
+    "inclusion": [],
+    "name": "Learning achievement",
+    "view": "learning_outcomes_observatory"
+   },
+   {
+    "definition": "Records that study or explicitly discuss whether learners keep knowledge or skills after a delay: delayed post-tests, retention or recall tests, long-term memory and forgetting, and retention-oriented techniques (spaced repetition, retrieval practice) delivered or supported by AI.",
+    "exclusion": [],
+    "id": "knowledge_retention",
+    "inclusion": [],
+    "name": "Knowledge retention",
+    "view": "learning_outcomes_observatory"
+   },
+   {
+    "definition": "Records that study or explicitly discuss learners' critical thinking or related higher-order reasoning (evaluating information and arguments, reflective, analytical or independent thinking, evaluative judgement), whether as an outcome, a skill to be supported, or a concern that AI may weaken it.",
+    "exclusion": [],
+    "id": "critical_thinking",
+    "inclusion": [],
+    "name": "Critical thinking",
+    "view": "critical_thinking_cognitive_outcomes"
+   },
+   {
+    "definition": "Records that study or explicitly discuss learners' creativity: creative thinking, divergent thinking, creative performance or self-efficacy, originality of ideas and ideation, including concerns that AI homogenises or replaces creative work.",
+    "exclusion": [],
+    "id": "creativity",
+    "inclusion": [],
+    "name": "Creativity",
+    "view": "learning_outcomes_observatory"
+   },
+   {
+    "definition": "Records that study or explicitly discuss learners' engagement with learning (behavioural, cognitive, emotional or agentic), participation, time on task, persistence, course completion and dropout, in connection with AI.",
+    "exclusion": [],
+    "id": "student_engagement",
+    "inclusion": [],
+    "name": "Student engagement",
+    "view": "learning_outcomes_observatory"
+   },
+   {
+    "definition": "Records that study or explicitly discuss learners' motivation and related affective-motivational constructs: intrinsic and extrinsic motivation, self-efficacy, interest, achievement goals, enjoyment, anxiety, attitudes towards learning, in connection with AI.",
+    "exclusion": [],
+    "id": "motivation",
+    "inclusion": [],
+    "name": "Motivation",
+    "view": "learning_outcomes_observatory"
+   },
+   {
+    "definition": "Records that study or explicitly discuss AI that adapts content, sequence, pace, difficulty or feedback to the individual learner: adaptive learning systems, learner or student modelling, knowledge tracing used for adaptation, learning-path recommendation and individualised or differentiated instruc",
+    "exclusion": [],
+    "id": "personalized_learning",
+    "inclusion": [],
+    "name": "Personalized learning",
+    "view": "ai_tutoring_personalized_learning"
+   },
+   {
+    "definition": "Records that study or explicitly discuss AI that tutors learners interactively: intelligent tutoring systems, AI or LLM tutors, conversational and pedagogical agents used for instruction, hinting and step-based help, including comparisons with human tutoring or conventional instruction.",
+    "exclusion": [],
+    "id": "ai_tutoring",
+    "inclusion": [],
+    "name": "AI tutoring",
+    "view": "ai_tutoring_personalized_learning"
+   },
+   {
+    "definition": "Records that study or explicitly discuss how AI relates to the efficiency, output or quality of teachers' professional work: lesson and materials planning, instructional design, instructional or teaching quality, time saved on teaching tasks, teachers' use of AI as a work assistant, and professional",
+    "exclusion": [],
+    "id": "teacher_productivity",
+    "inclusion": [],
+    "name": "Teacher productivity",
+    "view": "teachers_institutional_impact"
+   },
+   {
+    "definition": "Records that study or explicitly discuss the amount, intensity or burden of teachers' work in relation to AI: workload, time demands, administrative and grading burden, stress, burnout and well-being, whether AI is presented as reducing or adding to them.",
+    "exclusion": [],
+    "id": "teacher_workload",
+    "inclusion": [],
+    "name": "Teacher workload",
+    "view": "teachers_institutional_impact"
+   },
+   {
+    "definition": "Records that study or explicitly discuss making AI-supported education usable by learners with disabilities or specific access needs (sensory, physical, cognitive or learning disabilities, neurodivergence), including assistive technology, accessible design and universal design for learning.",
+    "exclusion": [],
+    "id": "accessibility",
+    "inclusion": [],
+    "name": "Accessibility",
+    "view": "educational_equity_accessibility"
+   },
+   {
+    "definition": "Records that study or explicitly discuss the fair distribution of AI-related educational access, opportunities and outcomes across social groups: digital divide, socioeconomic, rural or urban, gender, racial or ethnic, linguistic or regional disparities, under-served or marginalised learners, and di",
+    "exclusion": [],
+    "id": "educational_equity",
+    "inclusion": [],
+    "name": "Educational equity",
+    "view": "educational_equity_accessibility"
+   },
+   {
+    "definition": "Records that study or explicitly discuss the collection, use and protection of learners' or teachers' data in AI-supported education: privacy, data protection law, consent for data use, data security, monitoring, proctoring and surveillance.",
+    "exclusion": [],
+    "id": "privacy",
+    "inclusion": [],
+    "name": "Privacy",
+    "view": "ethics_privacy_algorithmic_bias"
+   },
+   {
+    "definition": "Records that study or explicitly discuss bias, unfairness or discrimination in AI models, data or outputs used in education, and the related transparency, explainability and accountability of those systems.",
+    "exclusion": [],
+    "id": "algorithmic_bias",
+    "inclusion": [],
+    "name": "Algorithmic bias",
+    "view": "ethics_privacy_algorithmic_bias"
+   },
+   {
+    "definition": "Records that study or explicitly discuss honesty in learners' academic work in the presence of AI: plagiarism, cheating, contract cheating, unauthorised AI use, authorship of submitted work, AI-text detection and assessment security.",
+    "exclusion": [],
+    "id": "academic_integrity",
+    "inclusion": [],
+    "name": "Academic integrity",
+    "view": "academic_integrity"
+   },
+   {
+    "definition": "Records that study or explicitly discuss AI that assesses learners or their work: automated scoring and grading (essays, short answers, code), AI-generated feedback, automated writing evaluation, item and question generation, and computerised adaptive testing.",
+    "exclusion": [],
+    "id": "automated_assessment",
+    "inclusion": [],
+    "name": "Automated assessment",
+    "view": null
+   },
+   {
+    "definition": "Records that study or explicitly discuss how schools, universities, education systems and governments govern AI in education: institutional and national policies and guidelines, regulation and legal frameworks, governance structures, adoption strategies, leadership and procurement decisions.",
+    "exclusion": [],
+    "id": "institutional_governance",
+    "inclusion": [],
+    "name": "Institutional governance",
+    "view": "teachers_institutional_impact"
+   },
+   {
+    "definition": "Records that study or explicitly discuss consequences of AI use for learning or cognition that unfold over time: over-reliance and dependency, cognitive offloading, deskilling, skill development or atrophy, and effects followed over semesters or years (longitudinal designs).",
+    "exclusion": [],
+    "id": "long_term_consequences",
+    "inclusion": [],
+    "name": "Long-term consequences",
+    "view": "critical_thinking_cognitive_outcomes"
+   }
+  ],
+  "claim_cues_version": "claims v1.0",
+  "design_groups": [
+   {
+    "design_labels": [
+     "rct",
+     "quasi_experimental"
+    ],
+    "display": "Experimental",
+    "id": "experimental"
+   },
+   {
+    "design_labels": [
+     "survey",
+     "qualitative_interview"
+    ],
+    "display": "Observational",
+    "id": "observational"
+   },
+   {
+    "design_labels": [
+     "systematic_review"
+    ],
+    "display": "Review",
+    "id": "review"
+   },
+   {
+    "design_labels": [
+     "unclassified"
+    ],
+    "display": "Unspecified",
+    "id": "unspecified"
+   }
+  ],
+  "design_labels": [
+   {
+    "display": "Randomised controlled trial",
+    "id": "rct",
+    "paradigm": "quantitative",
+    "precedence": 4
+   },
+   {
+    "display": "Quasi-experimental",
+    "id": "quasi_experimental",
+    "paradigm": "quantitative",
+    "precedence": 3
+   },
+   {
+    "display": "Survey",
+    "id": "survey",
+    "paradigm": "quantitative",
+    "precedence": 2
+   },
+   {
+    "display": "Interview study",
+    "id": "qualitative_interview",
+    "paradigm": "qualitative",
+    "precedence": 2
+   },
+   {
+    "display": "Systematic review",
+    "id": "systematic_review",
+    "paradigm": "secondary",
+    "precedence": 5
+   },
+   {
+    "display": "Unclassified",
+    "id": "unclassified",
+    "paradigm": null,
+    "precedence": 0
+   }
+  ],
+  "design_rules_version": "design_rules v1.0",
+  "directions": [
+   {
+    "description": null,
+    "display": "Positive reported",
+    "id": "positive"
+   },
+   {
+    "description": null,
+    "display": "Mixed reported",
+    "id": "mixed"
+   },
+   {
+    "description": null,
+    "display": "No difference reported",
+    "id": "null"
+   },
+   {
+    "description": null,
+    "display": "Negative reported",
+    "id": "negative"
+   },
+   {
+    "description": null,
+    "display": "Not stated",
+    "id": "not_stated"
+   }
+  ],
+  "entities": [
+   {
+    "display": "ChatGPT",
+    "id": "chatgpt",
+    "label": "AI_SYSTEM"
+   },
+   {
+    "display": "higher education",
+    "id": "higher_education",
+    "label": "POPULATION"
+   },
+   {
+    "display": "intelligent tutoring system",
+    "id": "intelligent_tutoring_system",
+    "label": "AI_SYSTEM"
+   },
+   {
+    "display": "K-12",
+    "id": "k12",
+    "label": "POPULATION"
+   },
+   {
+    "display": "learning outcomes",
+    "id": "learning_outcomes",
+    "label": "LEARNING_OUTCOME"
+   },
+   {
+    "display": "randomized controlled trial",
+    "id": "randomized_controlled_trial",
+    "label": "RESEARCH_METHOD"
+   }
+  ],
+  "entity_labels": [
+   {
+    "description": null,
+    "display": "Ai System",
+    "id": "AI_SYSTEM"
+   },
+   {
+    "description": null,
+    "display": "Edu Tech",
+    "id": "EDU_TECH"
+   },
+   {
+    "description": null,
+    "display": "Research Method",
+    "id": "RESEARCH_METHOD"
+   },
+   {
+    "description": null,
+    "display": "Learning Outcome",
+    "id": "LEARNING_OUTCOME"
+   },
+   {
+    "description": null,
+    "display": "Population",
+    "id": "POPULATION"
+   },
+   {
+    "description": null,
+    "display": "Policy Framework",
+    "id": "POLICY_FRAMEWORK"
+   },
+   {
+    "description": null,
+    "display": "Dataset",
+    "id": "DATASET"
+   }
+  ],
+  "populations": [
+   {
+    "description": null,
+    "display": "K-12",
+    "id": "k12"
+   },
+   {
+    "description": null,
+    "display": "Higher education",
+    "id": "higher_education"
+   },
+   {
+    "description": null,
+    "display": "Teachers",
+    "id": "teachers"
+   }
+  ],
+  "sentence_roles": [
+   {
+    "description": null,
+    "display": "Background",
+    "id": "background"
+   },
+   {
+    "description": null,
+    "display": "Objective",
+    "id": "objective"
+   },
+   {
+    "description": null,
+    "display": "Method",
+    "id": "method"
+   },
+   {
+    "description": null,
+    "display": "Finding",
+    "id": "finding"
+   },
+   {
+    "description": null,
+    "display": "Interpretation",
+    "id": "interpretation"
+   },
+   {
+    "description": null,
+    "display": "Recommendation",
+    "id": "recommendation"
+   },
+   {
+    "description": null,
+    "display": "Limitation",
+    "id": "limitation"
+   },
+   {
+    "description": null,
+    "display": "Future work",
+    "id": "future_work"
+   }
+  ],
+  "taxonomy_version": "taxonomy v1.0"
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "curated specification"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/taxonomy",
+ "schema_version": "1.0.0"
+}

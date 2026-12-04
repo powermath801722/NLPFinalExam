@@ -1,0 +1,64 @@
+{
+ "data": {
+  "checks": [
+   {
+    "passed": true,
+    "rule": "records_identified == sum(sources[].records_retrieved)"
+   }
+  ],
+  "generated_from": "record status fields; never hand-edited",
+  "honesty_statement": "This diagram follows the layout of the PRISMA 2020 flow diagram. EDUINTEL is not a PRISMA-compliant systematic review.",
+  "identification": {
+   "records_identified": 16,
+   "removed_before_screening": {
+    "retracted": 1
+   },
+   "sources": [
+    {
+     "query_ids": [
+      "oa-core-v1"
+     ],
+     "records_retrieved": 16,
+     "reported_total": null,
+     "retrieved_at": "2026-12-05T09:00:00Z",
+     "source": "openalex"
+    }
+   ]
+  },
+  "included": {
+   "classified_to_at_least_one_category": 12,
+   "design_confidence_medium_or_high": 0,
+   "records_in_map": 12
+  },
+  "labels": {
+   "off_topic": "Excluded: not about AI in education",
+   "retracted": "Retracted (removed before screening)"
+  },
+  "layout_basis": "PRISMA 2020 flow diagram layout (Identification -> Screening -> Included)",
+  "screening": {
+   "borderline_flagged": 0,
+   "excluded": {
+    "off_topic": 3
+   },
+   "method": "automated, rule-based, title and abstract only",
+   "records_screened": 15,
+   "relevance_threshold_tau": null
+  }
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "source metadata",
+   "rule-based classifier"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/flow",
+ "schema_version": "1.0.0"
+}

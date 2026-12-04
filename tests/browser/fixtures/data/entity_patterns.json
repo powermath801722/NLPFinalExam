@@ -1,0 +1,70 @@
+{
+ "data": {
+  "case": "lower",
+  "gate_contexts": {
+   "ai": "\\b(?:ai|chatbots?)\\b"
+  },
+  "gates": {
+   "claude": "ai"
+  },
+  "note": "spaCy patterns applied in-browser by a JS matcher - not the spaCy model.",
+  "patterns_version": "patterns v1.0",
+  "phrases": [
+   {
+    "id": "chatgpt",
+    "label": "AI_SYSTEM",
+    "text": "chatgpt"
+   },
+   {
+    "id": "higher_education",
+    "label": "POPULATION",
+    "text": "higher education"
+   },
+   {
+    "id": "k12",
+    "label": "POPULATION",
+    "text": "k-12"
+   },
+   {
+    "id": "learning_outcomes",
+    "label": "LEARNING_OUTCOME",
+    "text": "learning outcomes"
+   }
+  ],
+  "skipped": [],
+  "spacy": "3.8.0",
+  "token_patterns": [
+   {
+    "id": "meta_analysis",
+    "label": "RESEARCH_METHOD",
+    "pattern": [
+     {
+      "LOWER": "meta"
+     },
+     {
+      "ORTH": "-"
+     },
+     {
+      "LOWER": "analysis"
+     }
+    ]
+   }
+  ]
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "spaCy",
+   "curated specification"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/entity_patterns",
+ "schema_version": "1.1.0"
+}

@@ -1,0 +1,514 @@
+{
+ "data": {
+  "by_category": [
+   {
+    "key": "ai_tutoring",
+    "n": 3
+   },
+   {
+    "key": "algorithmic_bias",
+    "n": 2
+   },
+   {
+    "key": "automated_assessment",
+    "n": 2
+   },
+   {
+    "key": "educational_equity",
+    "n": 2
+   },
+   {
+    "key": "learning_achievement",
+    "n": 2
+   },
+   {
+    "key": "academic_integrity",
+    "n": 1
+   },
+   {
+    "key": "accessibility",
+    "n": 1
+   },
+   {
+    "key": "creativity",
+    "n": 1
+   },
+   {
+    "key": "critical_thinking",
+    "n": 1
+   },
+   {
+    "key": "institutional_governance",
+    "n": 1
+   },
+   {
+    "key": "knowledge_retention",
+    "n": 1
+   },
+   {
+    "key": "motivation",
+    "n": 1
+   },
+   {
+    "key": "privacy",
+    "n": 1
+   },
+   {
+    "key": "student_engagement",
+    "n": 1
+   },
+   {
+    "key": "teacher_workload",
+    "n": 1
+   }
+  ],
+  "by_design": [
+   {
+    "key": "quasi_experimental",
+    "n": 3
+   },
+   {
+    "key": "rct",
+    "n": 3
+   },
+   {
+    "key": "survey",
+    "n": 2
+   },
+   {
+    "key": "unclassified",
+    "n": 2
+   },
+   {
+    "key": "qualitative_interview",
+    "n": 1
+   },
+   {
+    "key": "systematic_review",
+    "n": 1
+   }
+  ],
+  "by_direction": [
+   {
+    "key": "positive",
+    "n": 6
+   },
+   {
+    "key": "negative",
+    "n": 4
+   },
+   {
+    "key": "null",
+    "n": 3
+   }
+  ],
+  "by_entity": [
+   {
+    "key": "chatgpt",
+    "n": 10
+   },
+   {
+    "key": "higher_education",
+    "n": 8
+   },
+   {
+    "key": "k12",
+    "n": 4
+   },
+   {
+    "key": "learning_outcomes",
+    "n": 3
+   },
+   {
+    "key": "randomized_controlled_trial",
+    "n": 3
+   },
+   {
+    "key": "intelligent_tutoring_system",
+    "n": 2
+   }
+  ],
+  "by_population": [
+   {
+    "key": "higher_education",
+    "n": 8
+   },
+   {
+    "key": "k12",
+    "n": 4
+   },
+   {
+    "key": "teachers",
+    "n": 1
+   }
+  ],
+  "by_source": [
+   {
+    "key": "openalex",
+    "n": 10
+   },
+   {
+    "key": "eric",
+    "n": 2
+   }
+  ],
+  "by_type": [
+   {
+    "key": "article",
+    "n": 10
+   },
+   {
+    "key": "report",
+    "n": 1
+   },
+   {
+    "key": "review",
+    "n": 1
+   }
+  ],
+  "by_year": [
+   {
+    "key": 2023,
+    "n": 2
+   },
+   {
+    "key": 2024,
+    "n": 4
+   },
+   {
+    "key": 2025,
+    "n": 4
+   },
+   {
+    "key": 2026,
+    "n": 2
+   }
+  ],
+  "caption": "Counts of records in this corpus (schema fixtures, not research records). Records can carry several labels.",
+  "category_by_design": [
+   {
+    "col": "survey",
+    "n": 1,
+    "row": "academic_integrity"
+   },
+   {
+    "col": "qualitative_interview",
+    "n": 1,
+    "row": "accessibility"
+   },
+   {
+    "col": "quasi_experimental",
+    "n": 1,
+    "row": "ai_tutoring"
+   },
+   {
+    "col": "rct",
+    "n": 1,
+    "row": "ai_tutoring"
+   },
+   {
+    "col": "survey",
+    "n": 1,
+    "row": "ai_tutoring"
+   },
+   {
+    "col": "quasi_experimental",
+    "n": 1,
+    "row": "algorithmic_bias"
+   },
+   {
+    "col": "systematic_review",
+    "n": 1,
+    "row": "algorithmic_bias"
+   },
+   {
+    "col": "quasi_experimental",
+    "n": 1,
+    "row": "automated_assessment"
+   },
+   {
+    "col": "unclassified",
+    "n": 1,
+    "row": "automated_assessment"
+   },
+   {
+    "col": "rct",
+    "n": 1,
+    "row": "creativity"
+   },
+   {
+    "col": "quasi_experimental",
+    "n": 1,
+    "row": "critical_thinking"
+   },
+   {
+    "col": "qualitative_interview",
+    "n": 1,
+    "row": "educational_equity"
+   },
+   {
+    "col": "survey",
+    "n": 1,
+    "row": "educational_equity"
+   },
+   {
+    "col": "unclassified",
+    "n": 1,
+    "row": "institutional_governance"
+   },
+   {
+    "col": "rct",
+    "n": 1,
+    "row": "knowledge_retention"
+   },
+   {
+    "col": "quasi_experimental",
+    "n": 1,
+    "row": "learning_achievement"
+   },
+   {
+    "col": "rct",
+    "n": 1,
+    "row": "learning_achievement"
+   },
+   {
+    "col": "rct",
+    "n": 1,
+    "row": "motivation"
+   },
+   {
+    "col": "systematic_review",
+    "n": 1,
+    "row": "privacy"
+   },
+   {
+    "col": "rct",
+    "n": 1,
+    "row": "student_engagement"
+   },
+   {
+    "col": "unclassified",
+    "n": 1,
+    "row": "teacher_workload"
+   }
+  ],
+  "category_by_population": [
+   {
+    "col": "higher_education",
+    "n": 1,
+    "row": "academic_integrity"
+   },
+   {
+    "col": "higher_education",
+    "n": 1,
+    "row": "accessibility"
+   },
+   {
+    "col": "higher_education",
+    "n": 1,
+    "row": "ai_tutoring"
+   },
+   {
+    "col": "k12",
+    "n": 2,
+    "row": "ai_tutoring"
+   },
+   {
+    "col": "higher_education",
+    "n": 2,
+    "row": "algorithmic_bias"
+   },
+   {
+    "col": "k12",
+    "n": 1,
+    "row": "algorithmic_bias"
+   },
+   {
+    "col": "higher_education",
+    "n": 1,
+    "row": "automated_assessment"
+   },
+   {
+    "col": "teachers",
+    "n": 1,
+    "row": "automated_assessment"
+   },
+   {
+    "col": "k12",
+    "n": 1,
+    "row": "creativity"
+   },
+   {
+    "col": "higher_education",
+    "n": 1,
+    "row": "critical_thinking"
+   },
+   {
+    "col": "higher_education",
+    "n": 1,
+    "row": "educational_equity"
+   },
+   {
+    "col": "k12",
+    "n": 1,
+    "row": "educational_equity"
+   },
+   {
+    "col": "higher_education",
+    "n": 1,
+    "row": "institutional_governance"
+   },
+   {
+    "col": "k12",
+    "n": 1,
+    "row": "knowledge_retention"
+   },
+   {
+    "col": "higher_education",
+    "n": 2,
+    "row": "learning_achievement"
+   },
+   {
+    "col": "higher_education",
+    "n": 1,
+    "row": "motivation"
+   },
+   {
+    "col": "higher_education",
+    "n": 1,
+    "row": "privacy"
+   },
+   {
+    "col": "k12",
+    "n": 1,
+    "row": "privacy"
+   },
+   {
+    "col": "higher_education",
+    "n": 1,
+    "row": "student_engagement"
+   },
+   {
+    "col": "teachers",
+    "n": 1,
+    "row": "teacher_workload"
+   }
+  ],
+  "category_by_year": [
+   {
+    "col": 2025,
+    "n": 1,
+    "row": "academic_integrity"
+   },
+   {
+    "col": 2026,
+    "n": 1,
+    "row": "accessibility"
+   },
+   {
+    "col": 2024,
+    "n": 2,
+    "row": "ai_tutoring"
+   },
+   {
+    "col": 2025,
+    "n": 1,
+    "row": "ai_tutoring"
+   },
+   {
+    "col": 2023,
+    "n": 1,
+    "row": "algorithmic_bias"
+   },
+   {
+    "col": 2026,
+    "n": 1,
+    "row": "algorithmic_bias"
+   },
+   {
+    "col": 2024,
+    "n": 1,
+    "row": "automated_assessment"
+   },
+   {
+    "col": 2026,
+    "n": 1,
+    "row": "automated_assessment"
+   },
+   {
+    "col": 2023,
+    "n": 1,
+    "row": "creativity"
+   },
+   {
+    "col": 2024,
+    "n": 1,
+    "row": "critical_thinking"
+   },
+   {
+    "col": 2024,
+    "n": 1,
+    "row": "educational_equity"
+   },
+   {
+    "col": 2026,
+    "n": 1,
+    "row": "educational_equity"
+   },
+   {
+    "col": 2025,
+    "n": 1,
+    "row": "institutional_governance"
+   },
+   {
+    "col": 2023,
+    "n": 1,
+    "row": "knowledge_retention"
+   },
+   {
+    "col": 2024,
+    "n": 2,
+    "row": "learning_achievement"
+   },
+   {
+    "col": 2025,
+    "n": 1,
+    "row": "motivation"
+   },
+   {
+    "col": 2023,
+    "n": 1,
+    "row": "privacy"
+   },
+   {
+    "col": 2025,
+    "n": 1,
+    "row": "student_engagement"
+   },
+   {
+    "col": 2024,
+    "n": 1,
+    "row": "teacher_workload"
+   }
+  ],
+  "n_records": 12,
+  "n_unclassified_category": 0,
+  "n_unclassified_design": 2
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "source metadata",
+   "rule-based classifier"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/aggregates",
+ "schema_version": "1.0.0"
+}

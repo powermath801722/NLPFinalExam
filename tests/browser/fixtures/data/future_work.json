@@ -1,0 +1,67 @@
+{
+ "data": {
+  "caption": "Future-work sentences quoted from abstracts (authors' words). Potential directions, not verified gaps.",
+  "items": [
+   {
+    "categories": [
+     "academic_integrity"
+    ],
+    "end": 208,
+    "populations": [
+     "higher_education"
+    ],
+    "record_id": "W9000003",
+    "ref": "W9000003#s3",
+    "sent": 3,
+    "start": 166,
+    "text": "Future work should examine longer periods."
+   },
+   {
+    "categories": [
+     "accessibility",
+     "educational_equity"
+    ],
+    "end": 202,
+    "populations": [
+     "higher_education"
+    ],
+    "record_id": "W9000006",
+    "ref": "W9000006#s3",
+    "sent": 3,
+    "start": 160,
+    "text": "Future work should examine longer periods."
+   },
+   {
+    "categories": [
+     "educational_equity",
+     "ai_tutoring"
+    ],
+    "end": 210,
+    "populations": [
+     "k12"
+    ],
+    "record_id": "W9000009",
+    "ref": "W9000009#s3",
+    "sent": 3,
+    "start": 168,
+    "text": "Future work should examine longer periods."
+   }
+  ]
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "rule-based classifier",
+   "spaCy"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/future_work",
+ "schema_version": "1.0.0"
+}

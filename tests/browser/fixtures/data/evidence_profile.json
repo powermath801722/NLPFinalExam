@@ -1,0 +1,490 @@
+{
+ "data": {
+  "caption": "Descriptive counts from abstracts. Not a quality or certainty rating.",
+  "profiles": [
+   {
+    "by_design": [
+     {
+      "key": "survey",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "negative",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "not_stated",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "academic_integrity",
+    "causal_wording_non_experimental": 0,
+    "limitation_not_detected": 1,
+    "limitation_stated": 0,
+    "n_records": 1
+   },
+   {
+    "by_design": [
+     {
+      "key": "qualitative_interview",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "positive",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "not_stated",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "accessibility",
+    "causal_wording_non_experimental": 0,
+    "limitation_not_detected": 1,
+    "limitation_stated": 0,
+    "n_records": 1
+   },
+   {
+    "by_design": [
+     {
+      "key": "quasi_experimental",
+      "n": 1
+     },
+     {
+      "key": "rct",
+      "n": 1
+     },
+     {
+      "key": "survey",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "negative",
+      "n": 1
+     },
+     {
+      "key": "null",
+      "n": 1
+     },
+     {
+      "key": "positive",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "100_499",
+      "n": 1
+     },
+     {
+      "key": "30_99",
+      "n": 1
+     },
+     {
+      "key": "not_stated",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "ai_tutoring",
+    "causal_wording_non_experimental": 1,
+    "limitation_not_detected": 1,
+    "limitation_stated": 2,
+    "n_records": 3
+   },
+   {
+    "by_design": [
+     {
+      "key": "quasi_experimental",
+      "n": 1
+     },
+     {
+      "key": "systematic_review",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "negative",
+      "n": 1
+     },
+     {
+      "key": "positive",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "30_99",
+      "n": 1
+     },
+     {
+      "key": "not_stated",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "algorithmic_bias",
+    "causal_wording_non_experimental": 0,
+    "limitation_not_detected": 1,
+    "limitation_stated": 1,
+    "n_records": 2
+   },
+   {
+    "by_design": [
+     {
+      "key": "quasi_experimental",
+      "n": 1
+     },
+     {
+      "key": "unclassified",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "negative",
+      "n": 1
+     },
+     {
+      "key": "positive",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "30_99",
+      "n": 1
+     },
+     {
+      "key": "not_stated",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "automated_assessment",
+    "causal_wording_non_experimental": 1,
+    "limitation_not_detected": 2,
+    "limitation_stated": 0,
+    "n_records": 2
+   },
+   {
+    "by_design": [
+     {
+      "key": "rct",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "null",
+      "n": 1
+     },
+     {
+      "key": "positive",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "100_499",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "creativity",
+    "causal_wording_non_experimental": 0,
+    "limitation_not_detected": 1,
+    "limitation_stated": 0,
+    "n_records": 1
+   },
+   {
+    "by_design": [
+     {
+      "key": "quasi_experimental",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "negative",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "30_99",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "critical_thinking",
+    "causal_wording_non_experimental": 0,
+    "limitation_not_detected": 0,
+    "limitation_stated": 1,
+    "n_records": 1
+   },
+   {
+    "by_design": [
+     {
+      "key": "qualitative_interview",
+      "n": 1
+     },
+     {
+      "key": "survey",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "negative",
+      "n": 1
+     },
+     {
+      "key": "positive",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "not_stated",
+      "n": 2
+     }
+    ],
+    "by_paradigm": [],
+    "category": "educational_equity",
+    "causal_wording_non_experimental": 1,
+    "limitation_not_detected": 2,
+    "limitation_stated": 0,
+    "n_records": 2
+   },
+   {
+    "by_design": [
+     {
+      "key": "unclassified",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "null",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "not_stated",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "institutional_governance",
+    "causal_wording_non_experimental": 0,
+    "limitation_not_detected": 1,
+    "limitation_stated": 0,
+    "n_records": 1
+   },
+   {
+    "by_design": [
+     {
+      "key": "rct",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "null",
+      "n": 1
+     },
+     {
+      "key": "positive",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "100_499",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "knowledge_retention",
+    "causal_wording_non_experimental": 0,
+    "limitation_not_detected": 1,
+    "limitation_stated": 0,
+    "n_records": 1
+   },
+   {
+    "by_design": [
+     {
+      "key": "quasi_experimental",
+      "n": 1
+     },
+     {
+      "key": "rct",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "negative",
+      "n": 1
+     },
+     {
+      "key": "positive",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "100_499",
+      "n": 1
+     },
+     {
+      "key": "30_99",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "learning_achievement",
+    "causal_wording_non_experimental": 0,
+    "limitation_not_detected": 0,
+    "limitation_stated": 2,
+    "n_records": 2
+   },
+   {
+    "by_design": [
+     {
+      "key": "rct",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "positive",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "100_499",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "motivation",
+    "causal_wording_non_experimental": 0,
+    "limitation_not_detected": 0,
+    "limitation_stated": 1,
+    "n_records": 1
+   },
+   {
+    "by_design": [
+     {
+      "key": "systematic_review",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "positive",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "not_stated",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "privacy",
+    "causal_wording_non_experimental": 0,
+    "limitation_not_detected": 0,
+    "limitation_stated": 1,
+    "n_records": 1
+   },
+   {
+    "by_design": [
+     {
+      "key": "rct",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "positive",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "100_499",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "student_engagement",
+    "causal_wording_non_experimental": 0,
+    "limitation_not_detected": 0,
+    "limitation_stated": 1,
+    "n_records": 1
+   },
+   {
+    "by_design": [
+     {
+      "key": "unclassified",
+      "n": 1
+     }
+    ],
+    "by_direction": [
+     {
+      "key": "positive",
+      "n": 1
+     }
+    ],
+    "by_n_band": [
+     {
+      "key": "not_stated",
+      "n": 1
+     }
+    ],
+    "by_paradigm": [],
+    "category": "teacher_workload",
+    "causal_wording_non_experimental": 1,
+    "limitation_not_detected": 1,
+    "limitation_stated": 0,
+    "n_records": 1
+   }
+  ]
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "rule-based classifier",
+   "spaCy",
+   "NLTK"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/evidence_profile",
+ "schema_version": "1.0.0"
+}

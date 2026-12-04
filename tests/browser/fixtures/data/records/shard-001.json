@@ -1,0 +1,943 @@
+{
+ "data": {
+  "captions": {
+   "claims": "Extracted claim phrasing: surface wording, not causal evidence.",
+   "design": "Rule-based design label from cues in the abstract; not a quality rating.",
+   "tone": "Evaluative tone (VADER, exploratory): lexicon tone per sentence, not finding direction or effectiveness."
+  },
+  "columns": {
+   "cues": [
+    "kind",
+    "label",
+    "sent",
+    "start",
+    "end",
+    "rule"
+   ],
+   "entities": [
+    "start",
+    "end",
+    "label",
+    "id",
+    "source"
+   ],
+   "sentences": [
+    "sent",
+    "start",
+    "end",
+    "role",
+    "direction",
+    "verb_class",
+    "hedged",
+    "boosted",
+    "negated",
+    "tone"
+   ]
+  },
+  "records": [
+   {
+    "abstract_display": {
+     "attribution": "Excerpt from the abstract (not the full text). (c) the authors or publisher. Shown for scholarly analysis. See the source for terms.",
+     "is_excerpt": true,
+     "rights_tier": "restricted",
+     "source_url": "https://eric.ed.gov/?id=EJ9000007",
+     "text": "Fixture background sentence about ChatGPT in higher education. We conducted a quasi-experimental comparison. Reported engagement was lower in the placeholder condition. A limitation is the small placeholder sample."
+    },
+    "authors": [
+     "A. Fixture",
+     "B. Placeholder",
+     "C. Example"
+    ],
+    "authors_truncated": false,
+    "claims": [],
+    "concepts": [
+     "placeholder sample",
+     "fixture sentence"
+    ],
+    "cues": [
+     [
+      "role",
+      "background",
+      0,
+      0,
+      7,
+      "ROLE_BACKGROUND_1"
+     ],
+     [
+      "role",
+      "method",
+      1,
+      63,
+      65,
+      "ROLE_METHOD_1"
+     ],
+     [
+      "design",
+      "quasi_experimental",
+      1,
+      78,
+      96,
+      "DESIGN_QUASI_EXPERIMENTAL"
+     ],
+     [
+      "role",
+      "finding",
+      2,
+      109,
+      117,
+      "ROLE_FINDING_1"
+     ],
+     [
+      "role",
+      "limitation",
+      3,
+      169,
+      170,
+      "ROLE_LIMITATION_1"
+     ]
+    ],
+    "design_labels": [
+     "quasi_experimental"
+    ],
+    "design_paradigm": "quantitative",
+    "doi": null,
+    "entities": [
+     [
+      34,
+      41,
+      "AI_SYSTEM",
+      "chatgpt",
+      "ruler"
+     ],
+     [
+      45,
+      61,
+      "POPULATION",
+      "higher_education",
+      "ruler"
+     ]
+    ],
+    "n_in_corpus_citations": 0,
+    "n_sentences_total": 4,
+    "nltk": {
+     "hedge_rate_per_sent": 0.0,
+     "mattr": null,
+     "mtld": null,
+     "n_tokens": 28,
+     "n_types": 24,
+     "tone": {
+      "mean": 0.1,
+      "n_sents": 4,
+      "share_neg": 0.0,
+      "share_pos": 0.25
+     },
+     "ttr": 0.8
+    },
+    "record_id": "ERIC:EJ9000007",
+    "sample_size": null,
+    "sentences": [
+     [
+      0,
+      0,
+      62,
+      "background",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      1,
+      63,
+      108,
+      "method",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      2,
+      109,
+      168,
+      "finding",
+      "negative",
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      3,
+      169,
+      214,
+      "limitation",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ]
+    ],
+    "similar": [
+     {
+      "record_id": "W9000001",
+      "score": 0.9
+     }
+    ],
+    "source_records": [
+     {
+      "query_id": "eric-core-v1",
+      "retrieved_at": "2026-12-05T09:00:00Z",
+      "source": "eric",
+      "source_id": "EJ9000007",
+      "url": "https://eric.ed.gov/?id=EJ9000007"
+     }
+    ]
+   },
+   {
+    "abstract_display": {
+     "attribution": "Excerpt from the abstract (not the full text). (c) the authors or publisher. Shown for scholarly analysis. See the source for terms.",
+     "is_excerpt": true,
+     "rights_tier": "restricted",
+     "source_url": "https://eric.ed.gov/?id=ED9000008",
+     "text": "This schema fixture examines learning outcomes in a placeholder sample. No significant difference was found between the groups."
+    },
+    "authors": [
+     "A. Fixture",
+     "B. Placeholder",
+     "C. Example"
+    ],
+    "authors_truncated": false,
+    "claims": [],
+    "concepts": [
+     "placeholder sample",
+     "fixture sentence"
+    ],
+    "cues": [
+     [
+      "role",
+      "objective",
+      0,
+      0,
+      4,
+      "ROLE_OBJECTIVE_1"
+     ],
+     [
+      "role",
+      "finding",
+      1,
+      102,
+      107,
+      "ROLE_FINDING_1"
+     ]
+    ],
+    "design_labels": [],
+    "design_paradigm": null,
+    "doi": null,
+    "entities": [],
+    "n_in_corpus_citations": 1,
+    "n_sentences_total": 2,
+    "nltk": {
+     "hedge_rate_per_sent": 0.0,
+     "mattr": null,
+     "mtld": null,
+     "n_tokens": 18,
+     "n_types": 18,
+     "tone": {
+      "mean": 0.1,
+      "n_sents": 2,
+      "share_neg": 0.0,
+      "share_pos": 0.25
+     },
+     "ttr": 0.8
+    },
+    "record_id": "ERIC:ED9000008",
+    "sample_size": null,
+    "sentences": [
+     [
+      0,
+      0,
+      71,
+      "objective",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      1,
+      72,
+      127,
+      "finding",
+      "null",
+      null,
+      false,
+      false,
+      true,
+      0.0
+     ]
+    ],
+    "similar": [],
+    "source_records": [
+     {
+      "query_id": "eric-core-v1",
+      "retrieved_at": "2026-12-05T09:00:00Z",
+      "source": "eric",
+      "source_id": "ED9000008",
+      "url": "https://eric.ed.gov/?id=ED9000008"
+     }
+    ]
+   },
+   {
+    "abstract_display": {
+     "attribution": "Excerpt from the abstract (not the full text). (c) the authors or publisher. Shown for scholarly analysis. See the source for terms.",
+     "is_excerpt": true,
+     "rights_tier": "restricted",
+     "source_url": "https://doi.org/10.9999/fixture.9",
+     "text": "Fixture background sentence about ChatGPT in higher education. Reported engagement was lower in the placeholder condition. These fixture results may suggest a benefit. Future work should examine longer periods."
+    },
+    "authors": [
+     "A. Fixture",
+     "B. Placeholder",
+     "C. Example"
+    ],
+    "authors_truncated": true,
+    "claims": [],
+    "concepts": [
+     "placeholder sample",
+     "fixture sentence"
+    ],
+    "cues": [
+     [
+      "role",
+      "background",
+      0,
+      0,
+      7,
+      "ROLE_BACKGROUND_1"
+     ],
+     [
+      "role",
+      "finding",
+      1,
+      63,
+      71,
+      "ROLE_FINDING_1"
+     ],
+     [
+      "role",
+      "interpretation",
+      2,
+      123,
+      128,
+      "ROLE_INTERPRETATION_1"
+     ],
+     [
+      "hedge",
+      "may",
+      2,
+      145,
+      148,
+      "HEDGE_MODAL"
+     ],
+     [
+      "role",
+      "future_work",
+      3,
+      168,
+      174,
+      "ROLE_FUTURE_WORK_1"
+     ]
+    ],
+    "design_labels": [
+     "survey"
+    ],
+    "design_paradigm": "quantitative",
+    "doi": "10.9999/fixture.9",
+    "entities": [],
+    "n_in_corpus_citations": 2,
+    "n_sentences_total": 4,
+    "nltk": {
+     "hedge_rate_per_sent": 0.0,
+     "mattr": null,
+     "mtld": null,
+     "n_tokens": 29,
+     "n_types": 27,
+     "tone": {
+      "mean": 0.1,
+      "n_sents": 4,
+      "share_neg": 0.0,
+      "share_pos": 0.25
+     },
+     "ttr": 0.8
+    },
+    "record_id": "W9000009",
+    "sample_size": null,
+    "sentences": [
+     [
+      0,
+      0,
+      62,
+      "background",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      1,
+      63,
+      122,
+      "finding",
+      "negative",
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      2,
+      123,
+      167,
+      "interpretation",
+      null,
+      null,
+      true,
+      false,
+      false,
+      0.0
+     ],
+     [
+      3,
+      168,
+      210,
+      "future_work",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ]
+    ],
+    "similar": [
+     {
+      "record_id": "W9000001",
+      "score": 0.9
+     },
+     {
+      "record_id": "W9000002",
+      "score": 0.8
+     },
+     {
+      "record_id": "W9000006",
+      "score": 0.7
+     }
+    ],
+    "source_records": [
+     {
+      "query_id": "oa-core-v1",
+      "retrieved_at": "2026-12-05T09:00:00Z",
+      "source": "openalex",
+      "source_id": "W9000009",
+      "url": "https://openalex.org/W9000009"
+     }
+    ]
+   },
+   {
+    "abstract_display": {
+     "attribution": "(c) the authors or publisher; licence reported by the source: CC BY. Source: https://doi.org/10.9999/fixture.10",
+     "is_excerpt": false,
+     "rights_tier": "open",
+     "source_url": "https://doi.org/10.9999/fixture.10",
+     "text": "Fixture background sentence about ChatGPT in higher education. We ran a randomized controlled trial with 120 students. Scores were higher in the placeholder group. A limitation is the small placeholder sample."
+    },
+    "authors": [
+     "A. Fixture",
+     "B. Placeholder",
+     "C. Example"
+    ],
+    "authors_truncated": false,
+    "claims": [],
+    "concepts": [
+     "placeholder sample",
+     "fixture sentence"
+    ],
+    "cues": [
+     [
+      "role",
+      "background",
+      0,
+      0,
+      7,
+      "ROLE_BACKGROUND_1"
+     ],
+     [
+      "role",
+      "method",
+      1,
+      63,
+      65,
+      "ROLE_METHOD_1"
+     ],
+     [
+      "design",
+      "rct",
+      1,
+      72,
+      99,
+      "DESIGN_RCT"
+     ],
+     [
+      "role",
+      "finding",
+      2,
+      119,
+      125,
+      "ROLE_FINDING_1"
+     ],
+     [
+      "role",
+      "limitation",
+      3,
+      164,
+      165,
+      "ROLE_LIMITATION_1"
+     ]
+    ],
+    "design_labels": [
+     "rct"
+    ],
+    "design_paradigm": "quantitative",
+    "doi": "10.9999/fixture.10",
+    "entities": [
+     [
+      34,
+      41,
+      "AI_SYSTEM",
+      "chatgpt",
+      "ruler"
+     ],
+     [
+      45,
+      61,
+      "POPULATION",
+      "higher_education",
+      "ruler"
+     ],
+     [
+      72,
+      99,
+      "RESEARCH_METHOD",
+      "randomized_controlled_trial",
+      "ruler"
+     ]
+    ],
+    "n_in_corpus_citations": 0,
+    "n_sentences_total": 4,
+    "nltk": {
+     "hedge_rate_per_sent": 0.0,
+     "mattr": null,
+     "mtld": null,
+     "n_tokens": 31,
+     "n_types": 26,
+     "tone": {
+      "mean": 0.1,
+      "n_sents": 4,
+      "share_neg": 0.0,
+      "share_pos": 0.25
+     },
+     "ttr": 0.8
+    },
+    "record_id": "W9000010",
+    "sample_size": {
+     "end": 117,
+     "n": 120,
+     "start": 105,
+     "unit": "students"
+    },
+    "sentences": [
+     [
+      0,
+      0,
+      62,
+      "background",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      1,
+      63,
+      118,
+      "method",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      2,
+      119,
+      163,
+      "finding",
+      "positive",
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      3,
+      164,
+      209,
+      "limitation",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ]
+    ],
+    "similar": [],
+    "source_records": [
+     {
+      "query_id": "oa-core-v1",
+      "retrieved_at": "2026-12-05T09:00:00Z",
+      "source": "openalex",
+      "source_id": "W9000010",
+      "url": "https://openalex.org/W9000010"
+     }
+    ]
+   },
+   {
+    "abstract_display": {
+     "attribution": "Excerpt from the abstract (not the full text). (c) the authors or publisher. Shown for scholarly analysis. See the source for terms.",
+     "is_excerpt": true,
+     "rights_tier": "restricted",
+     "source_url": "https://doi.org/10.9999/fixture.11",
+     "text": "This schema fixture examines learning outcomes in a placeholder sample. We conducted a quasi-experimental comparison. Reported engagement was lower in the placeholder condition."
+    },
+    "authors": [
+     "A. Fixture",
+     "B. Placeholder",
+     "C. Example"
+    ],
+    "authors_truncated": false,
+    "claims": [],
+    "concepts": [
+     "placeholder sample",
+     "fixture sentence"
+    ],
+    "cues": [
+     [
+      "role",
+      "objective",
+      0,
+      0,
+      4,
+      "ROLE_OBJECTIVE_1"
+     ],
+     [
+      "role",
+      "method",
+      1,
+      72,
+      74,
+      "ROLE_METHOD_1"
+     ],
+     [
+      "design",
+      "quasi_experimental",
+      1,
+      87,
+      105,
+      "DESIGN_QUASI_EXPERIMENTAL"
+     ],
+     [
+      "role",
+      "finding",
+      2,
+      118,
+      126,
+      "ROLE_FINDING_1"
+     ]
+    ],
+    "design_labels": [
+     "quasi_experimental"
+    ],
+    "design_paradigm": "quantitative",
+    "doi": "10.9999/fixture.11",
+    "entities": [],
+    "n_in_corpus_citations": 1,
+    "n_sentences_total": 3,
+    "nltk": {
+     "hedge_rate_per_sent": 0.0,
+     "mattr": null,
+     "mtld": null,
+     "n_tokens": 23,
+     "n_types": 20,
+     "tone": {
+      "mean": 0.1,
+      "n_sents": 3,
+      "share_neg": 0.0,
+      "share_pos": 0.25
+     },
+     "ttr": 0.8
+    },
+    "record_id": "W9000011",
+    "sample_size": null,
+    "sentences": [
+     [
+      0,
+      0,
+      71,
+      "objective",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      1,
+      72,
+      117,
+      "method",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      2,
+      118,
+      177,
+      "finding",
+      "negative",
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ]
+    ],
+    "similar": [
+     {
+      "record_id": "W9000004",
+      "score": 0.9
+     },
+     {
+      "record_id": "W9000005",
+      "score": 0.8
+     }
+    ],
+    "source_records": [
+     {
+      "query_id": "oa-core-v1",
+      "retrieved_at": "2026-12-05T09:00:00Z",
+      "source": "openalex",
+      "source_id": "W9000011",
+      "url": "https://openalex.org/W9000011"
+     }
+    ]
+   },
+   {
+    "abstract_display": {
+     "attribution": "Excerpt from the abstract (not the full text). (c) the authors or publisher. Shown for scholarly analysis. See the source for terms.",
+     "is_excerpt": true,
+     "rights_tier": "restricted",
+     "source_url": "https://doi.org/10.9999/fixture.12",
+     "text": "This schema fixture examines learning outcomes in a placeholder sample. We ran a randomized controlled trial with 120 students. Scores were higher in the placeholder group. No significant difference was found between the groups."
+    },
+    "authors": [
+     "A. Fixture",
+     "B. Placeholder",
+     "C. Example"
+    ],
+    "authors_truncated": false,
+    "claims": [],
+    "concepts": [
+     "placeholder sample",
+     "fixture sentence"
+    ],
+    "cues": [
+     [
+      "role",
+      "objective",
+      0,
+      0,
+      4,
+      "ROLE_OBJECTIVE_1"
+     ],
+     [
+      "role",
+      "method",
+      1,
+      72,
+      74,
+      "ROLE_METHOD_1"
+     ],
+     [
+      "design",
+      "rct",
+      1,
+      81,
+      108,
+      "DESIGN_RCT"
+     ],
+     [
+      "role",
+      "finding",
+      2,
+      128,
+      134,
+      "ROLE_FINDING_1"
+     ],
+     [
+      "role",
+      "finding",
+      3,
+      203,
+      208,
+      "ROLE_FINDING_1"
+     ]
+    ],
+    "design_labels": [
+     "rct"
+    ],
+    "design_paradigm": "quantitative",
+    "doi": "10.9999/fixture.12",
+    "entities": [
+     [
+      81,
+      108,
+      "RESEARCH_METHOD",
+      "randomized_controlled_trial",
+      "ruler"
+     ]
+    ],
+    "n_in_corpus_citations": 2,
+    "n_sentences_total": 4,
+    "nltk": {
+     "hedge_rate_per_sent": 0.0,
+     "mattr": null,
+     "mtld": null,
+     "n_tokens": 34,
+     "n_types": 30,
+     "tone": {
+      "mean": 0.1,
+      "n_sents": 4,
+      "share_neg": 0.0,
+      "share_pos": 0.25
+     },
+     "ttr": 0.8
+    },
+    "record_id": "W9000012",
+    "sample_size": null,
+    "sentences": [
+     [
+      0,
+      0,
+      71,
+      "objective",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      1,
+      72,
+      127,
+      "method",
+      null,
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      2,
+      128,
+      172,
+      "finding",
+      "positive",
+      null,
+      false,
+      false,
+      false,
+      0.0
+     ],
+     [
+      3,
+      173,
+      228,
+      "finding",
+      "null",
+      null,
+      false,
+      false,
+      true,
+      0.0
+     ]
+    ],
+    "similar": [],
+    "source_records": [
+     {
+      "query_id": "oa-core-v1",
+      "retrieved_at": "2026-12-05T09:00:00Z",
+      "source": "openalex",
+      "source_id": "W9000012",
+      "url": "https://openalex.org/W9000012"
+     }
+    ]
+   }
+  ],
+  "shard": 1
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "NLTK",
+   "spaCy",
+   "rule-based classifier",
+   "scikit-learn",
+   "source metadata"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/records_shard",
+ "schema_version": "1.0.0"
+}

@@ -1,0 +1,118 @@
+{
+ "data": {
+  "ai_system_kinds": {
+   "ai_system": {
+    "n_mentions": 1,
+    "n_records": 1
+   }
+  },
+  "caption": "spaCy en_core_web_sm 3.8.0 with EntityRuler before ner. Accuracy on this corpus: see evaluation.",
+  "claim_patterns": [],
+  "claims": {
+   "by_claim_type": [],
+   "by_pattern_class": [],
+   "by_verb": [],
+   "n": 0,
+   "n_records": 0,
+   "note": "surface phrasing, not causal evidence"
+  },
+  "concepts": [
+   {
+    "concept": "placeholder sample",
+    "n_records": 7
+   }
+  ],
+  "displacy_samples": [
+   {
+    "caption": "Entity highlighting sample (fixture).",
+    "markup": "<div class=\"entities\">Fixture background sentence about <mark class=\"entity ent-ai-system\">ChatGPT <span class=\"entity-label\">AI_SYSTEM</span></mark> in <mark class=\"entity ent-population\">higher education <span class=\"entity-label\">POPULATION</span></mark>.</div>",
+    "record_id": "W9000001",
+    "sent": 0,
+    "style": "ent",
+    "text": "Fixture background sentence about ChatGPT in higher education."
+   }
+  ],
+  "entity_counts_by_label": [
+   {
+    "label": "AI_SYSTEM",
+    "n_mentions": 9,
+    "n_records": 9
+   },
+   {
+    "label": "POPULATION",
+    "n_mentions": 12,
+    "n_records": 12
+   }
+  ],
+  "institution_subtypes": {
+   "educational_institution": {
+    "n_mentions": 0,
+    "n_records": 0
+   },
+   "other_org": {
+    "n_mentions": 0,
+    "n_records": 0
+   },
+   "university": {
+    "n_mentions": 0,
+    "n_records": 0
+   }
+  },
+  "model": "en_core_web_sm",
+  "patterns_version": "patterns v1.0",
+  "person": {
+   "n_mentions": 0,
+   "n_records": 0,
+   "note": "PERSON spans are counted only; names are never listed (ADR-0005)"
+  },
+  "pos_distribution": [
+   {
+    "n": 3,
+    "pos": "NOUN",
+    "share": 0.375
+   }
+  ],
+  "source_counts": {
+   "ner": 0,
+   "ruler": 1
+  },
+  "top_entities": [
+   {
+    "display": "ChatGPT",
+    "id": "chatgpt",
+    "label": "AI_SYSTEM",
+    "n_mentions": 10,
+    "n_records": 10
+   },
+   {
+    "display": "higher education",
+    "id": "higher_education",
+    "label": "POPULATION",
+    "n_mentions": 8,
+    "n_records": 8
+   },
+   {
+    "display": "K-12",
+    "id": "k12",
+    "label": "POPULATION",
+    "n_mentions": 4,
+    "n_records": 4
+   }
+  ]
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "spaCy"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/spacy_stats",
+ "schema_version": "1.1.0"
+}

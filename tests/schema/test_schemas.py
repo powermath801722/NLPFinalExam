@@ -214,6 +214,18 @@ def _mutations() -> list[tuple[str, str, Any]]:
     def no_prisma_disclaimer(d: dict) -> None:
         d["data"]["honesty_statement"] = "Follows PRISMA."
 
+    def other_org_texts(d: dict) -> None:
+        d["data"]["institution_subtypes"]["other_org"]["texts"] = ["Smith"]
+
+    def person_names(d: dict) -> None:
+        d["data"]["person"]["names"] = ["Smith"]
+
+    def corpus_sample_without_record(d: dict) -> None:
+        d["data"]["displacy_samples"][0]["synthetic"] = False
+
+    def gates_without_contexts(d: dict) -> None:
+        del d["data"]["gate_contexts"]
+
     def nan_like(d: dict) -> None:
         d["data"]["records"][0]["nltk"]["ttr"] = "NaN"
 
@@ -239,6 +251,10 @@ def _mutations() -> list[tuple[str, str, Any]]:
         ("build_info", "wrong Pyodide version", wrong_pyodide),
         ("flow", "missing not-PRISMA statement", no_prisma_disclaimer),
         ("records_shard", "NaN written as a string", nan_like),
+        ("spacy_stats", "other_org surface texts listed", other_org_texts),
+        ("spacy_stats", "PERSON names listed", person_names),
+        ("spacy_stats", "null record_id on a non-synthetic sample", corpus_sample_without_record),
+        ("entity_patterns", "gates without gate_contexts", gates_without_contexts),
     ]
 
 
@@ -342,7 +358,8 @@ def test_built_restricted_text_within_display_budget() -> None:
                 add(line["record_id"], " ".join([line["left"], line["match"], line["right"]]))
     if (spacy_stats := load_optional("spacy_stats")) is not None:
         for sample in spacy_stats["displacy_samples"]:
-            add(sample["record_id"], sample["text"])
+            if sample["record_id"] is not None:  # synthetic samples are not corpus text
+                add(sample["record_id"], sample["text"])
 
     over = {}
     for rid, text in excerpt.items():
@@ -368,3 +385,61 @@ def test_document_level_error_example_needs_no_offsets() -> None:
         {"record_id": "ERIC:EJ123", "kind": "confusion", "level": "document", "gold": "survey",
          "predicted": "qualitative", "text": "Example title (schema fixture)"}]
     assert errors_for("evaluation", instance) == []
+
+
+COUNT_ONLY_BLOCKS = {"other_org", "person", "researchers", "institution_subtypes"}
+ALLOWED_TEXT_FIELDS = {"note", "source"}  # fixed caveat/provenance strings, never surface texts
+
+
+def _count_only(node: Any, path: str) -> list[str]:
+    """Return violations: anything other than counts (and fixed note/source strings)."""
+    if not isinstance(node, dict):
+        return [path]
+    bad = []
+    for key, sub in node.get("properties", {}).items():
+        if key in ALLOWED_TEXT_FIELDS:
+            continue
+        if sub.get("$ref", "").endswith("#/$defs/count") or sub.get("type") == "integer":
+            continue
+        if sub.get("type") == "object":
+            bad += _count_only(sub, f"{path}.{key}")
+            continue
+        bad.append(f"{path}.{key}")
+    if node.get("additionalProperties", False) is not False:
+        bad.append(f"{path} (additionalProperties)")
+    return bad
+
+
+def _find_properties(node: Any, names: set[str], path: str = "") -> Iterator[tuple[str, Any]]:
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "properties" and isinstance(value, dict):
+                for prop, sub in value.items():
+                    if prop in names:
+                        yield f"{path}.{prop}", sub
+            if key not in {"examples", "const", "enum"}:
+                yield from _find_properties(value, names, f"{path}.{key}" if key != "properties" else path)
+    elif isinstance(node, list):
+        for item in node:
+            yield from _find_properties(item, names, path)
+
+
+@pytest.mark.parametrize("name", sorted(SCHEMAS))
+def test_person_and_other_org_blocks_are_counts_only(name: str) -> None:
+    """ADR-0005: no schema may list PERSON names or other_org surface texts (which can hold
+    mis-tagged author surnames). Such blocks may contain counts only."""
+    violations = []
+    for path, sub in _find_properties(SCHEMAS[name], COUNT_ONLY_BLOCKS):
+        violations += _count_only(sub, path)
+    assert not violations, f"non-count fields in count-only blocks: {violations}"
+
+
+def test_built_gates_reference_known_contexts() -> None:
+    if not DATA_FILES:
+        pytest.skip(NOT_BUILT)
+    path = DATA_DIR / "entity_patterns.json"
+    if not path.exists():
+        pytest.skip("entity_patterns.json not built")
+    data = _load(path)["data"]
+    missing = sorted(set(data.get("gates", {}).values()) - set(data.get("gate_contexts", {})))
+    assert not missing, f"gates refer to unknown gate_contexts: {missing}"

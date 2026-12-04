@@ -1,0 +1,285 @@
+{
+ "data": {
+  "groups": [
+   {
+    "id": "nlp_libraries",
+    "items": [
+     {
+      "description": "Natural Language Toolkit (pinned nltk 3.9.4): tokenisation, stopwords, FreqDist, collocations, VADER.",
+      "doi": null,
+      "kind": "official_docs",
+      "licence": "Apache-2.0",
+      "title": "NLTK documentation",
+      "url": "https://www.nltk.org/",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Bird, Klein & Loper: the reference text for NLTK methods.",
+      "doi": null,
+      "kind": "book",
+      "licence": null,
+      "title": "Natural Language Processing with Python (the NLTK book)",
+      "url": "https://www.nltk.org/book/",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "API reference for the VADER sentiment analyser used for sentence-level tone.",
+      "doi": null,
+      "kind": "official_docs",
+      "licence": null,
+      "title": "NLTK VADER module",
+      "url": "https://www.nltk.org/api/nltk.sentiment.vader.html",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Hutto & Gilbert (2014). VADER was designed for social-media text; EDUINTEL uses it only as exploratory sentence-level tone.",
+      "doi": "10.1609/icwsm.v8i1.14550",
+      "kind": "paper",
+      "licence": null,
+      "title": "VADER: A Parsimonious Rule-Based Model for Sentiment Analysis of Social Media Text",
+      "url": "https://doi.org/10.1609/icwsm.v8i1.14550",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "spaCy 3.8 (pinned): pipelines, nlp.pipe, sentence segmentation.",
+      "doi": null,
+      "kind": "official_docs",
+      "licence": "MIT",
+      "title": "spaCy usage documentation",
+      "url": "https://spacy.io/usage",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Rule-based entity patterns placed before the statistical NER.",
+      "doi": null,
+      "kind": "official_docs",
+      "licence": null,
+      "title": "spaCy EntityRuler",
+      "url": "https://spacy.io/api/entityruler",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "en_core_web_sm 3.8.0: published accuracy is measured on OntoNotes, not on academic abstracts.",
+      "doi": null,
+      "kind": "official_docs",
+      "licence": null,
+      "title": "spaCy English models",
+      "url": "https://spacy.io/models/en",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "TF-IDF, NMF topic modelling and cosine similarity at build time.",
+      "doi": null,
+      "kind": "official_docs",
+      "licence": "BSD-3-Clause",
+      "title": "scikit-learn",
+      "url": "https://scikit-learn.org/stable/",
+      "verified": "2026-12-03"
+     }
+    ],
+    "title": "NLP libraries"
+   },
+   {
+    "id": "browser_and_hosting",
+    "items": [
+     {
+      "description": "Pyodide 314.0.8 runs NLTK in your browser for Analyze Your Own Research. spaCy does not run in Pyodide.",
+      "doi": null,
+      "kind": "official_docs",
+      "licence": null,
+      "title": "Pyodide documentation",
+      "url": "https://pyodide.org/en/stable/",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Static hosting; Python runs only during the build.",
+      "doi": null,
+      "kind": "official_docs",
+      "licence": null,
+      "title": "Netlify documentation",
+      "url": "https://docs.netlify.com/",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Build command, publish directory, headers.",
+      "doi": null,
+      "kind": "official_docs",
+      "licence": null,
+      "title": "Netlify file-based configuration (netlify.toml)",
+      "url": "https://docs.netlify.com/build/configure-builds/file-based-configuration/",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Accessibility guideline the interface targets (AA intent).",
+      "doi": null,
+      "kind": "standard",
+      "licence": null,
+      "title": "WCAG 2.2",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "verified": "2026-12-03"
+     }
+    ],
+    "title": "Browser runtime and hosting"
+   },
+   {
+    "id": "data_sources",
+    "items": [
+     {
+      "description": "Primary source of records (metadata CC0). Abstracts are reconstructed from abstract_inverted_index and may be copyrighted.",
+      "doi": null,
+      "kind": "data_source",
+      "licence": "CC0-1.0 (metadata)",
+      "title": "OpenAlex API documentation",
+      "url": "https://help.openalex.org/",
+      "verified": "2026-12-03"
+     },
+     {
+      "description": "How OpenAlex licenses its data.",
+      "doi": null,
+      "kind": "data_source",
+      "licence": null,
+      "title": "OpenAlex licences",
+      "url": "https://help.openalex.org/data/licenses/",
+      "verified": "2026-12-03"
+     },
+     {
+      "description": "Supplementary source: the Education Resources Information Center (IES, U.S. Department of Education).",
+      "doi": null,
+      "kind": "data_source",
+      "licence": null,
+      "title": "ERIC API",
+      "url": "https://eric.ed.gov/?api",
+      "verified": "2026-12-03"
+     },
+     {
+      "description": "Authors and publishers keep copyright of ERIC abstracts.",
+      "doi": null,
+      "kind": "data_source",
+      "licence": null,
+      "title": "ERIC copyright",
+      "url": "https://eric.ed.gov/?copyright",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "The public-domain dedication covering OpenAlex metadata.",
+      "doi": null,
+      "kind": "licence",
+      "licence": null,
+      "title": "CC0 1.0 legal code",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.en",
+      "verified": "2026-12-03"
+     }
+    ],
+    "title": "Data sources"
+   },
+   {
+    "id": "research_methods",
+    "items": [
+     {
+      "description": "Reporting guideline for systematic reviews. EDUINTEL uses a PRISMA-style flow but is not a PRISMA-compliant systematic review.",
+      "doi": null,
+      "kind": "standard",
+      "licence": null,
+      "title": "PRISMA statement",
+      "url": "https://www.prisma-statement.org/",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Page et al. (2021), BMJ.",
+      "doi": "10.1136/bmj.n71",
+      "kind": "paper",
+      "licence": null,
+      "title": "The PRISMA 2020 statement",
+      "url": "https://doi.org/10.1136/bmj.n71",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Tricco et al. (2018), Annals of Internal Medicine.",
+      "doi": "10.7326/M18-0850",
+      "kind": "paper",
+      "licence": null,
+      "title": "PRISMA Extension for Scoping Reviews (PRISMA-ScR)",
+      "url": "https://doi.org/10.7326/M18-0850",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Cohen (1960): the kappa statistic used for inter-annotator agreement.",
+      "doi": "10.1177/001316446002000104",
+      "kind": "paper",
+      "licence": null,
+      "title": "A Coefficient of Agreement for Nominal Scales",
+      "url": "https://doi.org/10.1177/001316446002000104",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "Zawacki-Richter et al. (2019): a prior map of AI-in-education research.",
+      "doi": "10.1186/s41239-019-0171-0",
+      "kind": "paper",
+      "licence": null,
+      "title": "Systematic review of research on artificial intelligence applications in higher education",
+      "url": "https://doi.org/10.1186/s41239-019-0171-0",
+      "verified": "2026-12-04"
+     }
+    ],
+    "title": "Research methodology"
+   },
+   {
+    "id": "project",
+    "items": [
+     {
+      "description": "Source code, documentation, schemas, tests and the dataset manifest.",
+      "doi": null,
+      "kind": "repository",
+      "licence": null,
+      "title": "EDUINTEL GitHub repository",
+      "url": "https://github.com/powermath801722/NLPFinalExam",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "The agentic coding tool used to build EDUINTEL with an 18-agent team.",
+      "doi": null,
+      "kind": "official_docs",
+      "licence": null,
+      "title": "Claude Code documentation",
+      "url": "https://code.claude.com/docs/en/overview",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "How the project's specialist agents are defined.",
+      "doi": null,
+      "kind": "official_docs",
+      "licence": null,
+      "title": "Claude Code subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents",
+      "verified": "2026-12-04"
+     },
+     {
+      "description": "How the agents' preloaded skills are defined.",
+      "doi": null,
+      "kind": "official_docs",
+      "licence": null,
+      "title": "Claude Code skills",
+      "url": "https://code.claude.com/docs/en/skills",
+      "verified": "2026-12-04"
+     }
+    ],
+    "title": "This project"
+   }
+  ]
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "curated specification"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/resources",
+ "schema_version": "1.0.0"
+}

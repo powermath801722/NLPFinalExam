@@ -231,3 +231,23 @@ ADR-0006 also records:
 - They are now untracked, and `data/annotations/**/*.jsonl` and `/build/` are git-ignored.
 - A history rewrite was attempted and blocked by the session's permission system. It is escalated to the project lead as decision 7 in `reports/lead-decisions.md`.
 - `main` will receive a squashed final tree only.
+
+## Handoff received: Graph (Phase 6)
+
+**Files:** `nlp/advanced/graph.py` (`build_graph`, plain Python), `tests/unit/test_graph.py` and `docs/knowledge-graph.md`. Atlas re-ran the tests: 7 passed.
+
+**Graph's full-corpus run:**
+
+| Quantity | Value |
+|---|---|
+| Nodes | 106 |
+| Edges | 1,149 (minimum support 5) |
+| Ego networks | 15 |
+| Size | 502,273 B (budget 1,000,000) |
+
+**Design choices:**
+- Generic ids and ORG are excluded.
+- Typed claim edges are skipped, because the schema allows only co-occurrence edges.
+- Ego networks keep each entity's top 20 neighbours.
+
+**Open point:** the largest nodes include broad ruler terms (`survey`, `engagement`). Entity precision per label is measured on the benchmark. Syntax reviews those patterns in Phase 10.

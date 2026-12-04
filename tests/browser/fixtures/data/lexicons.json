@@ -1,0 +1,46 @@
+{
+ "data": {
+  "boosters": [],
+  "claim_cues": {
+   "version": "claims v1.0"
+  },
+  "design_rules": {
+   "version": "design_rules v1.0"
+  },
+  "hedge_lexicon_version": "eduintel-hedge-v1",
+  "hedges": [
+   {
+    "category": "epistemic_verb",
+    "cue": "suggest",
+    "match": "lemma"
+   }
+  ],
+  "negators": [
+   "not"
+  ],
+  "scope_terminators": [
+   "but"
+  ],
+  "stopwords_domain": [
+   "study"
+  ],
+  "stopwords_query": [
+   "ai"
+  ]
+ },
+ "provenance": {
+  "corpus_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": [
+   "curated specification"
+  ],
+  "pipeline_version": "0.1.0",
+  "snapshot": "data/raw/snapshot-2026-12-05.json",
+  "snapshot_date": "2026-12-05",
+  "sources": [
+   "OpenAlex (CC0 metadata)",
+   "ERIC"
+  ]
+ },
+ "schema": "eduintel/lexicons",
+ "schema_version": "1.0.0"
+}
