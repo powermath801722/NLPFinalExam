@@ -41,7 +41,7 @@ Options from `python -m nltk.downloader --help` (nltk 3.9.4):
 from pathlib import Path
 import nltk
 
-REQUIRED = ["corpora/stopwords", "sentiment/vader_lexicon.zip", "tokenizers/punkt_tab/english/"]
+REQUIRED = ["corpora/stopwords/", "sentiment/vader_lexicon.zip", "tokenizers/punkt_tab/english/"]
 
 def require_nltk_data(root: Path) -> None:
     missing = []
@@ -60,7 +60,19 @@ With `NLTK_DATA=./nd` set before Python started:
 - `stopwords.words("english")` had 198 entries;
 - `SentimentIntensityAnalyzer().polarity_scores("good results")["compound"]` was 0.4404.
 
-The punkt_tab resource path above is an assumption based on the unzipped layout. **Confirm it against `punkt_tab`'s directory listing** before relying on it. VADER was checked as `sentiment/vader_lexicon.zip`.
+Resource names were tested on 2026-12-03 with nltk 3.9.4 against a directory holding **only the three zips** (no unzipped folders):
+
+- **Found:**
+  - `corpora/stopwords/` (trailing slash) → resolved inside `stopwords.zip`;
+  - `corpora/stopwords/english`;
+  - `corpora/stopwords.zip`;
+  - `sentiment/vader_lexicon.zip`;
+  - `tokenizers/punkt_tab/english/`.
+- **Raised `LookupError`:** `corpora/stopwords` **without** the trailing slash. Use the slash form or the `.zip` form in checks.
+- **Loading worked from the zips alone** (with `NLTK_DATA` set and `HOME` pointed at a nonexistent directory):
+  - `stopwords.words("english")` → 198 words;
+  - `sent_tokenize("Results improved, e.g. scores rose. Dr. Smith agreed.")` → `['Results improved, e.g.', 'scores rose.', 'Dr. Smith agreed.']`;
+  - the VADER compound for "good results" → 0.4404.
 
 ## Two strategies for EDUINTEL
 
@@ -68,7 +80,7 @@ The punkt_tab resource path above is an assumption based on the unzipped layout.
 
 - Download once on a developer machine with `-d nltk_data`.
 - Commit only the needed zips (`stopwords`, `vader_lexicon`, `punkt_tab`) in the same layout, for example `site/nltk_data/corpora/stopwords.zip`. The browser worker needs these zips anyway.
-- The build sets `NLTK_DATA` to that directory. NLTK can read zipped resources, as VADER's `.zip` path shows. Whether `stopwords` and `punkt_tab` load **from zip only** (without the unzipped folder) was **not tested**. Test it before deleting the unzipped copies.
+- The build sets `NLTK_DATA` to that directory. Zip-only loading of all three resources was tested locally (see above), so the unzipped copies are not needed.
 - Record each zip's sha256 in `build_info` and check it at build start.
 
 **B. Download in the build script.**

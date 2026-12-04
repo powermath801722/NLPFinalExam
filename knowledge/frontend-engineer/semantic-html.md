@@ -67,7 +67,7 @@ From [MDN, `<th>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/E
 ```
 
 - `<caption>` is the table's name; include the `n` and the snapshot so a screenshot is self-explanatory.
-- Sortable columns: put a `<button>` inside the `<th>` and set `aria-sort="ascending|descending"` on the `<th>`.
+- Sortable columns: put a `<button>` inside the `<th>` and set `aria-sort="ascending"` or `"descending"` on the `<th>` of the **one** currently sorted column. MDN: the attribute only informs assistive technology and "doesn't have any impact on the actual sort order". Move it when the sort column changes.
 - The chart-alternative tables from WCAG 1.1.1 use the same markup.
 
 ## Forms and labels
@@ -107,4 +107,6 @@ From [MDN, `<th>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/E
 - MDN, Structuring documents (landmark elements): https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Structuring_documents (Verified: 2026-12-03 via Firecrawl)
 - MDN, `<th>`: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/th (Verified: 2026-12-03 via Firecrawl)
 - MDN, `<label>`: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/label (Verified: 2026-12-03 via Firecrawl; the page's Accessibility section was not captured in full)
+- MDN, ARIA `aria-sort`: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-sort (Verified: 2026-12-03 via Firecrawl)
+- MDN, `<fieldset>`: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset (Verified: 2026-12-03 via Firecrawl)
 - W3C WCAG 2.2, 1.3.1 and 4.1.2: https://www.w3.org/TR/WCAG22/ (Verified: 2026-12-03)
