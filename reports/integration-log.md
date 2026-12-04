@@ -507,3 +507,21 @@ ADR-0006 also records:
   - xfails removed (the claims tests now pass as normal tests);
   - boilerplate stripping (5 pieces);
   - kwic n_dropped.
+
+### Benchmark run 2 and frozen-tree verification, 2026-12-04
+- Validation run 2, the final run, is counted in RUNS.json with `used_for_tuning: false`.
+  - The scorer now canonicalises ERIC aliases, with no metric change. The committed `run_eval.py` sha256 `1b8f889e…` matches the RUNS.json record.
+  - Every component is identical to run 1 except sentence roles: 0.4458 → 0.4517 (4 of 673 sentences), which is within the CI and not evidence of improvement.
+  - The published `evaluation.json` carries `n_benchmark_runs` 2 and `spec_versions` (claim_cues v1.0.1, design_rules v1.0, taxonomy v1.0).
+- Atlas rebuild: 95 files, 18.6 MB (4.24 MB gzip), 194.7 s in-process (3 m 18 s wall).
+- **Frozen-tree results (no agents running):**
+
+  | Check | Result |
+  |---|---|
+  | `pytest -q` | **1 failed, 825 passed, 1 skipped**. The failure is the cumulative 8-word budget test, lead decision 9. |
+  | `test_site_smoke.mjs` (fixtures) | **132/132** |
+  | `test_site_smoke.mjs --real` | **132/132** |
+  | `test_charts.mjs` | **543/543** |
+  | `test_pyodide_worker.mjs` | **13/13** |
+  | `test_pattern_matcher.mjs` | **10 passed** |
+  | `validate_team.py` | **65/65** |
