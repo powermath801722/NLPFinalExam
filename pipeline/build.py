@@ -272,7 +272,10 @@ def run(cfg: BuildConfig) -> dict[str, Any]:
         preds, missing = ev_mod.predictions_for(bundles, ids)
         cfg.predictions_dir.mkdir(parents=True, exist_ok=True)
         (cfg.predictions_dir / "benchmark_predictions.json").write_bytes(canonical_json(preds))
-        evaluation = ev_mod.evaluation_data(gold_dir, preds)
+        evaluation, eval_source = ev_mod.evaluation_data(gold_dir)
+        if eval_source == "missing":
+            log(f"WARNING: {gold_dir / ev_mod.RESULT_NAME} is missing; publishing the 'not yet evaluated' state "
+                "(the build never scores the benchmark, ADR-0004)")
         log(f"benchmark predictions for {len(ids) - len(missing)} of {len(ids)} frozen ids ({len(missing)} not in the analysed corpus)")
 
     # ---- write
