@@ -525,3 +525,11 @@ ADR-0006 also records:
   | `test_pyodide_worker.mjs` | **13/13** |
   | `test_pattern_matcher.mjs` | **10 passed** |
   | `validate_team.py` | **65/65** |
+
+### Handoff: Scholar (reports/research-analysis.md), received 2026-12-04
+- A descriptive analysis in 7 sections, plus "cannot establish", sources (10 DOIs verified via the OpenAlex API) and a reproduction appendix. Every number comes from a script over site/data. The script is now durable in `scripts/analysis/research_analysis.py`, using a repo-relative path.
+- **Finding raised by Scholar, measured by Atlas:** 48 of 3,638 mapped records have non-English abstracts (Indonesian, Portuguese, Czech, Spanish), and OpenAlex's `language` field wrongly says "en". This violates the English inclusion criterion. Atlas measured the English function-word ratio:
+  - all 48 records below 0.05 are non-English;
+  - no record falls between 0.05 and 0.08;
+  - the lowest English example is 0.081.
+- **Atlas decision:** enforce the existing criterion with a build-time `build_language_check` stage (ratio < 0.05 over ≥20 tokens, all sources, recorded in flow). This is criterion enforcement, not tuning. 2 benchmark records (W7216583169, W7217592056) will be excluded, so a **counted benchmark run 3** follows. research-analysis.md will be regenerated after the rebuild.

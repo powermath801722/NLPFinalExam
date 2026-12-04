@@ -1,11 +1,15 @@
-# EDUINTEL netlify.toml (example). Copy to the repo root as netlify.toml and review with
-# the netlify-engineer before use. Facts verified 2026-12-03 (see docs/netlify-architecture.md).
+# EDUINTEL netlify.toml (example). This copy mirrors the repo-root netlify.toml as committed and
+# checked on 2026-12-04 (Meta audit MA-008). The repo-root file is authoritative: if they differ,
+# trust ../../../netlify.toml and docs/deploy.md, and update this copy.
 #
-# - Python runs ONLY here, at build time. Netlify Functions are TypeScript/JavaScript/Go only.
-# - requirements.txt in the base directory is pip-installed automatically BEFORE the command:
-#     nltk==3.9.4, spacy==3.8.x (exact), scikit-learn (pinned),
-#     en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+# - Python runs ONLY in the [build] command, at build time (Ubuntu 24.04 Noble image).
+#   Netlify Functions are TypeScript/JavaScript/Go only, so this site has no runtime code.
+# - requirements.txt in the base directory (repo root) is pip-installed BEFORE the command:
+#     nltk==3.9.4, spacy==3.8.18, en_core_web_sm 3.8.0 wheel (GitHub release URL),
+#     scikit-learn==1.9.1, numpy, scipy, jsonschema (exact pins in requirements.txt).
 # - The build never calls OpenAlex/ERIC; it reads the committed snapshot in data/raw/.
+# - No NLTK_DATA variable: pipeline/build.py defaults to <repo>/site/nltk_data (pipeline/build.py, module docstring).
+# - Optional: EDUINTEL_N_PROCESS=1 lowers peak build memory (spaCy in one process); default 2.
 # - No production deploy without the project lead's explicit go-ahead.
 
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
@@ -15,26 +19,31 @@
   publish = "site"
 
 [build.environment]
+  # Netlify does NOT read .python-version; PYTHON_VERSION is the documented pin.
   PYTHON_VERSION = "3.13"
-  # Repo-local NLTK data used by the build; the same zips are copied to site/nltk_data/ for Pyodide.
-  NLTK_DATA = "./nltk_data"
 
-# Data files (ADR-0001): /data/* and /nltk_data/* have UN-hashed names, so they keep Netlify's
-# default revalidating cache (public, max-age=0, must-revalidate). NEVER mark them immutable.
-# Long immutable caching is only valid for content-hashed URLs (a future option).
-
-# The module Web Worker pins the Pyodide version (314.0.8): serve as JS and always revalidate.
-# Worker path is fixed by ADR-0002.
+# Security headers on every response, including /js/pyodide-worker.mjs.
+# CSP is ENFORCED: this exact string ran in headless Chromium with zero console errors or CSP
+# violations (reports/pyodide-performance.md, docs/browser-analysis.md). Without
+# 'wasm-unsafe-eval' the analyser times out after 60 s. A page <meta> CSP does not govern the
+# module worker, so the header is the one that matters for the worker.
 [[headers]]
-  for = "/js/pyodide-worker.mjs"
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'self'; frame-ancestors 'none'"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+
+# Module worker: JavaScript MIME type (nosniff is set) and always revalidated, because it pins
+# the Pyodide version (314.0.8). Worker path fixed by ADR-0002.
+[[headers]]
+  for = "/js/*.mjs"
   [headers.values]
     Content-Type = "text/javascript; charset=utf-8"
     Cache-Control = "public, max-age=0, must-revalidate"
 
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    # [UNVERIFIED] Candidate CSP; test against the preview before enabling.
-    # Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self'; img-src 'self' data:; style-src 'self'"
+# Caching: no rule for /data/*, /nltk_data/*, /py/* or /js/*, so Netlify's default applies
+# (public, max-age=0, must-revalidate). NEVER add "immutable" to these un-hashed paths (ADR-0001).
+# Redirects: none (the app uses hash routing, site/js/router.js). Functions and Edge Functions: none.
