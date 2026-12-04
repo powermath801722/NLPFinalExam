@@ -257,6 +257,9 @@ What should NLTK do in EDUINTEL, and how, so that its outputs are reproducible a
 
 ### 4.1 Module layout (build time, Python)
 
+> **Superseded in part by ADR-0002 (2026-12-04):** NLTK consumes spaCy sentence offsets as `{"record_id", "sentences": [[start, end], ...]}`; any `"sents"` key below is the original proposal. Pure functions shared with the browser live in `nlp/nltk_core.py` (ADR-0004).
+
+
 ```
 pipeline/nlp_nltk.py
   setup_nltk_data(data_dir: str) -> None          # sets NLTK_DATA / nltk.data.path; verifies sha256 of vendored zips

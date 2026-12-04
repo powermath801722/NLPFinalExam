@@ -36,7 +36,7 @@ Use it for all Python code and exported data. Browser and Pyodide checks are cov
 - Markers: `@pytest.mark.slow` for model-loading or benchmark tests; register markers in the pytest config.
 - Fixtures: `tests/fixtures/mini_snapshot.json` (about 10–20 real-shaped records, including edge cases), `tests/fixtures/sentences/*.txt`.
 - Benchmark integrity: tests must not tune on `data/annotations/` benchmark items; development samples are separate (`docs/evaluation-and-benchmarks.md` §2.3). Report n and metric definitions; label AI-assisted labels as such.
-- Versions: the build pins `nltk==3.9.4`; the local `.venv` has 3.9.2. Note this if a test's expected value is version-sensitive.
+- Versions: the build pins `nltk==3.9.4`; the local `.venv` matches (3.9.4, measured 2026-12-04). A preflight test fails if they diverge.
 
 ## Rules that are never broken
 

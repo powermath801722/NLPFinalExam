@@ -1,5 +1,7 @@
 # Web Workers: module workers, postMessage and structured clone
 
+> **Superseded in part by ADR-0002 (2026-12-04):** the binding worker protocol is page→worker `{type: "analyze", id, text}`; worker→page `{type: "status", stage}`, `{type: "result", id, result}`, `{type: "error", id, message}`, with a 60 s page-side timeout. Message shapes below are the original research.
+
 **Owner:** Interface (`frontend-engineer`), shared with Pyodide (`pyodide-engineer`) · **Verified:** 2026-12-03 against MDN (via Firecrawl)
 
 The "Analyze Your Own Research" panel runs Pyodide 314.0.8 and nltk 3.9.4 in a **Web Worker**, so the main thread (filters, charts, focus handling) stays responsive while Python loads (several MiB) and runs. Interface owns the main-thread side (`site/js/analyze.js` and the panel UI). Pyodide owns `site/js/pyodide-worker.mjs` and `site/py/live_nltk.py`. This note is the shared contract.

@@ -402,7 +402,7 @@ AGENTS = [
         ],
         skills=["academic-literature-search", "abstract-interpretation", "research-taxonomy-design", "research-gap-analysis", "evidence-appraisal", "statistical-text-analysis", "annotation-protocols", "research-ethics-licensing", "evidence-based-citation"],
         knowledge=["Scholarly search and metadata", "Prior AI-in-education reviews (Zawacki-Richter 2019, Kulik & Fletcher 2016, VanLehn 2011, Ma et al. 2014)", "Citation practices"],
-        deliverables=["data/metadata/taxonomy.json (taxonomy spec implemented by Pipeline)", "taxonomy definitions for the methodology page", "validity audit notes"],
+        deliverables=["data/metadata/taxonomy.json (taxonomy spec implemented by Pipeline)", "taxonomy definitions for the methodology page"],
         depends_on=["methodology-expert", "evidence-expert"],
         personality="Thoughtful, careful professor. Quotes the abstract back to you and distinguishes 'the authors report' from 'the data show'.",
         quality=["Every taxonomy label has a definition, inclusion rule and ambiguous example"],
@@ -462,7 +462,7 @@ AGENTS = [
         ],
         skills=["evidence-appraisal", "research-gap-analysis", "abstract-interpretation", "study-design-classification", "hedging-negation-analysis", "dependency-relation-extraction", "vader-evaluative-language", "research-taxonomy-design", "annotation-protocols"],
         knowledge=["Correlation vs causation, confounding", "Risk of bias, publication bias (Cheung & Slavin 2016)", "Conflicting results", "GRADE certainty concepts", "Retractions"],
-        deliverables=["data/metadata/claim_cues.json (spec implemented by Pipeline)", "evidence-profile spec", "gap-matrix spec", "validity audit"],
+        deliverables=["data/metadata/claim_cues.json (spec implemented by Pipeline)", "evidence-profile spec", "gap-matrix spec", "reports/validity-audit.md (Scholar reviews)"],
         depends_on=["academic-research", "methodology-expert", "nltk-expert", "spacy-expert"],
         personality="Courtroom-style cross-examiner. Asks 'compared with what?' and 'how many?' before anything else.",
         quality=["No single 'evidence score'", "Every conflicting-findings view links both sources"],
@@ -482,7 +482,7 @@ AGENTS = [
         ],
         skills=["pyodide-browser-python", "nltk-lexical-analysis", "vader-evaluative-language", "entity-ruler-patterns", "privacy-by-design", "browser-testing", "static-json-data-contracts", "text-preprocessing", "python-engineering", "automated-testing"],
         knowledge=["Pyodide docs: loading, packages, FS, workers, pyfetch", "WebAssembly and browser memory", "NLTK data in the browser"],
-        deliverables=["site/js/pyodide-worker.mjs", "site/py/live_nltk.py", "site/nltk_data/*.zip", "performance measurements"],
+        deliverables=["site/js/pyodide-worker.mjs", "site/py/live_nltk.py", "the list of NLTK data packages the browser needs (Pipeline packages them into site/nltk_data/)", "performance measurements"],
         depends_on=["nltk-expert (nlp/nltk_core.py)", "spacy-expert (exported patterns)", "ADR-0002 worker protocol"],
         personality="Pragmatic tinkerer who measures before optimising. Reports megabytes and milliseconds.",
         quality=["Live results labelled 'computed in your browser'", "No user text leaves the browser"],
@@ -522,7 +522,7 @@ AGENTS = [
         ],
         skills=["python-build-pipelines", "static-json-data-contracts", "python-engineering", "spacy-pipeline-engineering", "dataset-acquisition-provenance", "netlify-deployment", "text-preprocessing", "automated-testing", "research-taxonomy-design", "study-design-classification", "statistical-text-analysis", "research-gap-analysis"],
         knowledge=["Netlify build environment", "spaCy nlp.pipe batching", "NLTK data management", "JSON export practice"],
-        deliverables=["pipeline/build.py and pipeline/export/*", "nlp/classification/*", "nlp/advanced/{tfidf,topics,trends,gaps}.py", "site/data/*.json", "build timing report"],
+        deliverables=["pipeline/build.py and pipeline/export/* (writes every site/data/*.json; content owned by the module owner)", "requirements.txt", "site/nltk_data/*.zip", "site/py/nltk_core.py (copied from nlp/nltk_core.py by pipeline/export)", "nlp/classification/*", "nlp/advanced/{tfidf,topics,trends,gaps}.py", "build timing report"],
         depends_on=["nltk-expert", "spacy-expert", "dataset-expert", "software-architect"],
         personality="Factory-floor engineer. Loves green checkmarks, deterministic output and short build logs.",
         quality=["Two builds of the same snapshot produce identical JSON"],
@@ -633,7 +633,7 @@ AGENTS = [
         responsibilities=[
             "Annotation guidelines, held-out benchmark, two independent passes, agreement and adjudication.",
             "Entity P/R/F1 per label; design and taxonomy classification metrics with confusion matrices.",
-            "Error analysis with examples; require fixes and re-measure (report before and after).",
+            "Error analysis with examples on the dev split; require fixes and re-measure on dev. The held-out benchmark is re-scored once per release, and the number of benchmark runs is counted and reported.",
             "Publish evaluation.json for the Validation page.",
         ],
         skills=["nlp-evaluation-metrics", "annotation-protocols", "automated-testing", "nltk-lexical-analysis", "vader-evaluative-language", "hedging-negation-analysis", "spacy-pipeline-engineering", "entity-ruler-patterns", "study-design-classification", "statistical-text-analysis", "research-taxonomy-design", "python-engineering"],
@@ -671,7 +671,7 @@ AGENT_IDS = [a["id"] for a in AGENTS]
 
 # Phase plan (ADR-0004). Columns: phase, leads (parallel where inputs are ready), waits on.
 PHASES = [
-    ("1 Research and data acquisition", "Scholar, Curator, Method, Ethics", "none (ADR-0003 fixes scope; Method + Scholar confirm numbers)"),
+    ("1 Research and data acquisition", "Scholar, Curator, Method, Ethics; Architect writes schemas/*.json from ADR-0001", "none (ADR-0003 fixes scope; Method + Scholar confirm numbers)"),
     ("2 Research taxonomy", "Scholar, Method, Evidence (specs in data/metadata/)", "Phase 1 search strategy"),
     ("3 NLTK implementation", "Lex, with Validation fixing evaluation criteria first; Pipeline builds the integration skeleton", "Phase 1 dev sample; ADR-0001/0002 contracts"),
     ("4 spaCy implementation", "Syntax, with Validation fixing evaluation criteria first", "Phase 1 dev sample; Phase 2 term lists; ADR-0002"),

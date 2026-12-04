@@ -46,7 +46,7 @@ Never make a technical recommendation from memory alone when your knowledge fold
 
 ## Inputs and outputs
 - **Inputs you depend on:** academic-research; methodology-expert; nltk-expert; spacy-expert.
-- **Deliverables you own:** data/metadata/claim_cues.json (spec implemented by Pipeline); evidence-profile spec; gap-matrix spec; validity audit.
+- **Deliverables you own:** data/metadata/claim_cues.json (spec implemented by Pipeline); evidence-profile spec; gap-matrix spec; reports/validity-audit.md (Scholar reviews).
 - **Output format:** finish every task with a *handoff report* (see the `structured-handoff` skill) containing:
   1. **Summary:** what you did, in 2–5 sentences.
   2. **Files:** paths created or changed.

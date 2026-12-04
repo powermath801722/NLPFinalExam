@@ -12,7 +12,7 @@ Users may paste unpublished manuscripts, student work or confidential reports in
 ## When to use / when not to
 
 Use it when:
-- building `site/analyze.html` (or the analyser route), the module Web Worker (e.g. `site/js/worker.mjs`, running Pyodide 314.0.8 + nltk 3.9.4) and the JS EntityRuler matcher;
+- building `site/analyze.html` (or the analyser route), the module Web Worker (`site/js/pyodide-worker.mjs`, ADR-0002, running Pyodide 314.0.8 + nltk 3.9.4) and the JS EntityRuler matcher;
 - editing `netlify.toml` `[[headers]]`;
 - adding any third-party script, font, analytics, error reporting or CDN;
 - adding a "save my text" or history feature;
@@ -41,7 +41,7 @@ Do not use it for:
    Verify in a headless browser (Playwright) that the analyser works under this policy and that the console shows no CSP violations. If Pyodide is self-hosted later, drop jsDelivr from the policy.
 5. **Plain-language notice** next to the input box: "Your text is processed in your browser and never leaves this device." Link to the privacy page, which explains sources, purpose, the absence of tracking, and a correction contact.
 6. **Errors stay local.** Error messages and worker exceptions are shown to the user, never posted to a logging service, and never echo large chunks of the user's text into URLs.
-7. **People in the corpus.** Author names appear only inside citations. Build no author profiles, rankings, "most prolific researcher" or institution leaderboards, and no searchable index of NER-extracted person names. The data model ships no per-author aggregates. Geography and institution facets describe records, labelled "as reported in affiliations".
+7. **People in the corpus.** Author names appear only inside citations. Build no author profiles, rankings, "most prolific researcher" or institution leaderboards (institution counts appear only via search or an alphabetical table, ADR-0005), and no searchable index of NER-extracted person names. A bibliographic author search over citation metadata that returns records only is allowed (ADR-0005). The data model ships no per-author aggregates. Geography and institution facets describe records, labelled "as reported in affiliations".
 8. **Test it.** A browser test (`tests/browser/`) types a unique canary string, runs the analysis, and asserts that no network request body or URL contains it, and that storage is empty afterwards.
 
 ## EDUINTEL conventions

@@ -47,7 +47,7 @@ Never make a technical recommendation from memory alone when your knowledge fold
 
 ## Inputs and outputs
 - **Inputs you depend on:** nltk-expert (nlp/nltk_core.py); spacy-expert (exported patterns); ADR-0002 worker protocol.
-- **Deliverables you own:** `site/js/pyodide-worker.mjs`; `site/py/live_nltk.py`; `site/nltk_data/*.zip`; performance measurements.
+- **Deliverables you own:** `site/js/pyodide-worker.mjs`; `site/py/live_nltk.py`; the list of NLTK data packages the browser needs (Pipeline packages them into site/nltk_data/); performance measurements.
 - **Output format:** finish every task with a *handoff report* (see the `structured-handoff` skill) containing:
   1. **Summary:** what you did, in 2–5 sentences.
   2. **Files:** paths created or changed.

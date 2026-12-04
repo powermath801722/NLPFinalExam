@@ -22,7 +22,7 @@ Lesson: de-duplication is a classifier with **false merges** (two different pape
 
 1. **Normalise DOIs**: lower-case, strip `https://doi.org/`, `http://dx.doi.org/` and `doi:`, and trim. For ERIC, extract DOIs only from `url` values containing `doi.org/10.`. Exact match → merge.
 2. **Normalised title + year**: lower-case, strip punctuation and diacritics, collapse whitespace, exact match.
-3. **Fuzzy title**: token-set similarity ≥ 0.92 (or TF-IDF cosine ≥ 0.9 on title plus opening words) **and** year difference ≤ 1 **and** at least one shared author surname. Log as a *probable* duplicate. Thresholds are untested defaults.
+3. **Fuzzy title** (binding thresholds, ADR-0003, 2026-12-04): normalised-title similarity ≥ 0.95 **and** year difference ≤ 1 merges; 0.90–0.95 goes to manual review (first-author surname check); two different DOIs are never merged. Every decision is logged. (The earlier ≥ 0.92 token-set proposal is superseded.)
 4. **Precedence**: keep the record with a DOI and an abstract, the published version over the preprint, and OpenAlex over ERIC. Keep `merged_from[]` with every source ID.
 
 OpenAlex already merges some preprint/published pairs into one work. Its documentation says a secondary DOI (a preprint's, a Zenodo version's) can find the work it belongs to through the `doi:` filter, because the filter matches the DOIs of all locations. So a DOI that "disappears" may have been merged, not lost.

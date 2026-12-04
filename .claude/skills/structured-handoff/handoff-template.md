@@ -44,7 +44,7 @@ Copy into your final report. Delete the hints in parentheses. Keep it short; lin
 ### Outputs produced
 | Path | What it is | Shape | schema_version |
 |---|---|---|---|
-| `data/processed/sentences.json` | spaCy sentence boundaries per record | `{"schema_version":"1.0.0","records":[{"record_id":"W123","sentences":[{"start":0,"end":142}]}]}` | 1.0.0 |
+| `data/processed/sentences.json` | spaCy sentence boundaries per record | `{"schema_version":"1.0.0","records":[{"record_id":"W123","sentences":[[0,142]]}]}` | 1.0.0 |
 
 ### Verification performed
 - `pytest tests/unit/test_spacy_layer.py -q` → 12 passed

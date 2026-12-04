@@ -289,6 +289,9 @@ Label inventory: AI_SYSTEM, EDU_TECH, RESEARCH_METHOD, LEARNING_OUTCOME, POPULAT
 
 ### 4.3 Per-document JSON shape (`public/data/spacy/docs/{id}.json` or one `spacy_annotations.json`)
 
+> **Superseded in part by ADR-0002 (2026-12-04):** the sentence contract is `{"record_id": "W123", "sentences": [[start, end], ...]}` and outputs go to `site/data/` (ADR-0001), not `"sents"` or `public/data/`.
+
+
 ```json
 {
   "id": "W123456789",

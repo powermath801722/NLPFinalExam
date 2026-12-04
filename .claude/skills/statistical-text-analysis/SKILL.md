@@ -23,6 +23,7 @@ Produce corpus statistics that are reproducible, comparable across groups of dif
 
 ## EDUINTEL conventions
 - Outputs: `site/data/terms_by_year.json`, `site/data/collocations.json`, `site/data/topics.json`, `site/data/trends.json`.
+- Shapes below are `data` payloads inside the ADR-0001 envelope (added by `pipeline/export`).
 - `collocations.json`: `{"meta": {"measure": "likelihood_ratio", "min_freq": 5, "min_docs": 3, "note": "association strength, not significance"}, "bigrams": [{"ngram": ["machine", "learning"], "score": 358.18, "freq": 39, "docs": 31, "pmi": 7.9}]}` (score/freq measured on the sample; pmi/docs illustrative).
 - Trend row: `{"year", "n_records", "k", "share", "suppressed", "partial"}`.
 
@@ -96,7 +97,7 @@ print(f.score_ngrams(m.likelihood_ratio))
 
 ## Who holds this skill
 - Expert: Lex (`nltk-expert`).
-- Working: Graph (`knowledge-graph-expert`), Validation (`nlp-evaluator`), Scholar (`academic-research`), Visual (`visualization-expert`).
+- Working: Graph (`knowledge-graph-expert`), Validation (`nlp-evaluator`), Scholar (`academic-research`), Visual (`visualization-expert`), Pipeline (`pipeline-engineer`, implements `nlp/advanced/{tfidf,topics,trends}.py`).
 
 ## References
 - `docs/nltk-research.md` §2.5, §2.6, §2.14, §4.2–4.4; `docs/advanced-nlp-methods.md` §2.1, §2.2, §2.6 (TF-IDF, NMF, trends, measured runtimes).

@@ -13,7 +13,7 @@ Abstracts are compressed and promotional. A sentence like "This suggests AI tuto
 
 Use it when:
 - designing or reviewing claim/limitation/future-work rules in `nlp/classification/claims.py` and the cue lexicons;
-- labelling sentence roles in `data/annotations/` gold sets;
+- labelling sentence roles in `data/annotations/dev/`, or as a second independent pass on the benchmark (spec authors are never the sole benchmark annotator, ADR-0004);
 - writing or reviewing record cards, conflict views and quote selections;
 - a reviewer asks why a sentence is tagged as it is.
 

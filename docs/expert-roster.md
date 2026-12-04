@@ -250,7 +250,6 @@ Required collaborations (from the project brief):
 **Deliverables**
 - data/metadata/taxonomy.json (taxonomy spec implemented by Pipeline)
 - taxonomy definitions for the methodology page
-- validity audit notes
 
 **Depends on:** methodology-expert; evidence-expert
 
@@ -365,7 +364,7 @@ Required collaborations (from the project brief):
 - data/metadata/claim_cues.json (spec implemented by Pipeline)
 - evidence-profile spec
 - gap-matrix spec
-- validity audit
+- reports/validity-audit.md (Scholar reviews)
 
 **Depends on:** academic-research; methodology-expert; nltk-expert; spacy-expert
 
@@ -401,7 +400,7 @@ Required collaborations (from the project brief):
 **Deliverables**
 - site/js/pyodide-worker.mjs
 - site/py/live_nltk.py
-- site/nltk_data/*.zip
+- the list of NLTK data packages the browser needs (Pipeline packages them into site/nltk_data/)
 - performance measurements
 
 **Depends on:** nltk-expert (nlp/nltk_core.py); spacy-expert (exported patterns); ADR-0002 worker protocol
@@ -472,10 +471,12 @@ Required collaborations (from the project brief):
 - JSON export practice
 
 **Deliverables**
-- pipeline/build.py and pipeline/export/*
+- pipeline/build.py and pipeline/export/* (writes every site/data/*.json; content owned by the module owner)
+- requirements.txt
+- site/nltk_data/*.zip
+- site/py/nltk_core.py (copied from nlp/nltk_core.py by pipeline/export)
 - nlp/classification/*
 - nlp/advanced/{tfidf,topics,trends,gaps}.py
-- site/data/*.json
 - build timing report
 
 **Depends on:** nltk-expert; spacy-expert; dataset-expert; software-architect
@@ -670,7 +671,7 @@ Required collaborations (from the project brief):
 **Detailed responsibilities**
 - Annotation guidelines, held-out benchmark, two independent passes, agreement and adjudication.
 - Entity P/R/F1 per label; design and taxonomy classification metrics with confusion matrices.
-- Error analysis with examples; require fixes and re-measure (report before and after).
+- Error analysis with examples on the dev split; require fixes and re-measure on dev. The held-out benchmark is re-scored once per release, and the number of benchmark runs is counted and reported.
 - Publish evaluation.json for the Validation page.
 
 **Required skills** (see `skill-matrix.md`; ★ = expert proficiency)
@@ -766,7 +767,7 @@ Binding decisions on ownership, contracts and scope are recorded in `docs/adr/` 
 
 | Phase | Lead agents (run in parallel where inputs are ready) | Waits on |
 |---|---|---|
-| 1 Research and data acquisition | Scholar, Curator, Method, Ethics | none (ADR-0003 fixes scope; Method + Scholar confirm numbers) |
+| 1 Research and data acquisition | Scholar, Curator, Method, Ethics; Architect writes schemas/*.json from ADR-0001 | none (ADR-0003 fixes scope; Method + Scholar confirm numbers) |
 | 2 Research taxonomy | Scholar, Method, Evidence (specs in data/metadata/) | Phase 1 search strategy |
 | 3 NLTK implementation | Lex, with Validation fixing evaluation criteria first; Pipeline builds the integration skeleton | Phase 1 dev sample; ADR-0001/0002 contracts |
 | 4 spaCy implementation | Syntax, with Validation fixing evaluation criteria first | Phase 1 dev sample; Phase 2 term lists; ADR-0002 |

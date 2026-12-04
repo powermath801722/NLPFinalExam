@@ -41,7 +41,7 @@ Use it for `pipeline/build.py`, `pipeline/export/`, the build's stage order, NLT
 - Output root: `site/` (publish dir); data in `site/data/`, NLTK zips in `site/nltk_data/`.
 - Env: `PYTHON_VERSION=3.13`, `NLTK_DATA` pointing to a repo-local directory; read env vars with defaults so local runs work.
 - Logs: one line per stage, `[build] stage=<name> n=<records> seconds=<t>`; errors prefixed `[build] ERROR`.
-- Local run: `.venv/bin/python -m pipeline.build` (local nltk is 3.9.2; preflight should warn, not silently pass, on the pin mismatch).
+- Local run: `.venv/bin/python -m pipeline.build` (the local `.venv` now has nltk 3.9.4, measured 2026-12-04; preflight must **fail** on any mismatch with the pin).
 
 ## Quality checklist
 

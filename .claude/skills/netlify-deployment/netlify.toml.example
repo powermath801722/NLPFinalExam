@@ -24,9 +24,9 @@
 # Long immutable caching is only valid for content-hashed URLs (a future option).
 
 # The module Web Worker pins the Pyodide version (314.0.8): serve as JS and always revalidate.
-# Adjust the path to the real worker file name.
+# Worker path is fixed by ADR-0002.
 [[headers]]
-  for = "/js/worker.mjs"
+  for = "/js/pyodide-worker.mjs"
   [headers.values]
     Content-Type = "text/javascript; charset=utf-8"
     Cache-Control = "public, max-age=0, must-revalidate"

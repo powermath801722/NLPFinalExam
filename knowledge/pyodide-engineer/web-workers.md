@@ -1,5 +1,7 @@
 # Running Pyodide in a module Web Worker
 
+> **Superseded in part by ADR-0002 (2026-12-04):** the binding worker protocol is page→worker `{type: "analyze", id, text}`; worker→page `{type: "status", stage}`, `{type: "result", id, result}`, `{type: "error", id, message}`, with a 60 s page-side timeout. Message shapes below are the original research.
+
 Owner: `pyodide-engineer`. Verified: 2026-12-03. Pyodide 314.0.8.
 
 ## The rule since 314.0.0

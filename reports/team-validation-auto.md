@@ -74,25 +74,25 @@
 
 | Agent | Model | Notes (excl. README) | Words |
 |---|---|---|---|
-| Atlas (`orchestrator`) | opus | 7 | 5,826 |
+| Atlas (`orchestrator`) | opus | 7 | 5,835 |
 | Meta (`meta-agent`) | opus | 9 | 6,865 |
 | Lex (`nltk-expert`) | opus | 10 | 6,984 |
 | Syntax (`spacy-expert`) | opus | 10 | 7,962 |
 | Scholar (`academic-research`) | opus | 6 | 6,057 |
 | Curator (`dataset-expert`) | sonnet | 8 | 6,986 |
-| Method (`methodology-expert`) | opus | 8 | 7,254 |
+| Method (`methodology-expert`) | opus | 8 | 7,265 |
 | Evidence (`evidence-expert`) | opus | 9 | 7,520 |
-| Pyodide (`pyodide-engineer`) | sonnet | 9 | 6,337 |
-| Architect (`software-architect`) | opus | 7 | 5,992 |
+| Pyodide (`pyodide-engineer`) | sonnet | 9 | 6,379 |
+| Architect (`software-architect`) | opus | 7 | 6,019 |
 | Pipeline (`pipeline-engineer`) | sonnet | 8 | 6,187 |
 | Netlify (`netlify-engineer`) | haiku | 10 | 8,644 |
-| Interface (`frontend-engineer`) | sonnet | 7 | 5,884 |
+| Interface (`frontend-engineer`) | sonnet | 7 | 5,926 |
 | Visual (`visualization-expert`) | sonnet | 9 | 8,395 |
 | Graph (`knowledge-graph-expert`) | sonnet | 7 | 5,385 |
 | Quality (`qa-engineer`) | sonnet | 7 | 5,315 |
 | Validation (`nlp-evaluator`) | opus | 6 | 4,175 |
-| Ethics (`research-ethics`) | sonnet | 9 | 6,596 |
-| **Total** | | **146** | **118,364** |
+| Ethics (`research-ethics`) | sonnet | 9 | 6,617 |
+| **Total** | | **146** | **118,516** |
 
 ### Skill library
 
@@ -102,38 +102,38 @@
 | `knowledge-base-consultation` | 827 | 1 |
 | `structured-handoff` | 761 | 2 |
 | `technical-documentation` | 765 | 2 |
-| `python-engineering` | 836 | 1 |
+| `python-engineering` | 840 | 1 |
 | `text-preprocessing` | 955 | 1 |
-| `static-json-data-contracts` | 887 | 2 |
+| `static-json-data-contracts` | 892 | 2 |
 | `automated-testing` | 901 | 2 |
-| `statistical-text-analysis` | 1006 | 1 |
-| `research-taxonomy-design` | 1060 | 2 |
-| `annotation-protocols` | 789 | 2 |
-| `privacy-by-design` | 961 | 1 |
+| `statistical-text-analysis` | 1023 | 1 |
+| `research-taxonomy-design` | 1072 | 2 |
+| `annotation-protocols` | 809 | 2 |
+| `privacy-by-design` | 986 | 1 |
 | `frontend-accessibility` | 1034 | 1 |
 | `browser-testing` | 880 | 1 |
-| `research-gap-analysis` | 829 | 1 |
+| `research-gap-analysis` | 833 | 1 |
 | `nltk-lexical-analysis` | 926 | 1 |
 | `vader-evaluative-language` | 887 | 1 |
 | `hedging-negation-analysis` | 1064 | 2 |
 | `spacy-pipeline-engineering` | 908 | 1 |
-| `entity-ruler-patterns` | 954 | 3 |
+| `entity-ruler-patterns` | 964 | 3 |
 | `dependency-relation-extraction` | 1096 | 1 |
 | `displacy-visualization` | 807 | 1 |
 | `academic-literature-search` | 875 | 1 |
-| `abstract-interpretation` | 847 | 1 |
-| `study-design-classification` | 1000 | 2 |
+| `abstract-interpretation` | 863 | 1 |
+| `study-design-classification` | 1012 | 2 |
 | `prisma-flow-reporting` | 933 | 2 |
 | `evidence-appraisal` | 1043 | 1 |
 | `dataset-acquisition-provenance` | 974 | 2 |
 | `deduplication-record-linkage` | 995 | 2 |
 | `research-ethics-licensing` | 967 | 2 |
-| `software-architecture-design` | 845 | 2 |
-| `python-build-pipelines` | 887 | 2 |
+| `software-architecture-design` | 854 | 2 |
+| `python-build-pipelines` | 891 | 2 |
 | `pyodide-browser-python` | 1196 | 1 |
 | `netlify-deployment` | 978 | 2 |
 | `data-visualization` | 920 | 2 |
-| `knowledge-graph-modeling` | 945 | 1 |
+| `knowledge-graph-modeling` | 998 | 1 |
 | `nlp-evaluation-metrics` | 912 | 2 |
 | `orchestration-parallel-planning` | 917 | 2 |
 | `team-audit-gap-detection` | 805 | 2 |

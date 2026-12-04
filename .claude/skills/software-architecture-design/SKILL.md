@@ -29,7 +29,7 @@ Use it for decisions that affect more than one module or agent, or that are hard
 ## EDUINTEL conventions
 
 - Fixed decisions (only an accepted ADR can change them): Python only at build; Functions TS/JS/Go only; no runtime server; acquisition offline with a committed dated snapshot in `data/raw/`; build `python -m pipeline.build` writes `site/data/`; publish dir `site/`; Python 3.13 via `PYTHON_VERSION`; `nltk==3.9.4`, spaCy 3.8.x, `en_core_web_sm` 3.8.0 wheel, scikit-learn; vanilla JS + SVG; Pyodide 314.0.8 from jsDelivr in a module Web Worker with NLTK data from `site/nltk_data/`; EntityRuler before `ner`, LOWER, canonical ids, exported to `site/data/entity_patterns.json`.
-- Package map: `nlp/nltk_layer.py`, `nlp/spacy_layer.py`, `nlp/patterns/`, `nlp/lexicons/`, `nlp/classification/`, `nlp/advanced/`, `nlp/evaluation/`, `pipeline/acquisition/`, `pipeline/build.py`, `pipeline/export/`, `site/{index.html,css/,js/,data/,nltk_data/}`, `tests/{unit,integration,browser,benchmarks}`.
+- Package map: `nlp/nltk_layer.py`, `nlp/nltk_core.py` (pure functions shared with the browser), `nlp/spacy_layer.py`, `nlp/patterns/`, `nlp/lexicons/`, `nlp/classification/`, `nlp/advanced/`, `nlp/evaluation/`, `pipeline/acquisition/`, `pipeline/build.py`, `pipeline/export/`, `schemas/`, `docs/adr/`, `site/{index.html,css/,js/,py/,data/,nltk_data/}`, `tests/{unit,integration,browser,benchmarks}`.
 - Dependency direction: `pipeline` → `nlp` (never the reverse); `nlp` modules do no file or network I/O; `site/js` reads only `/data/*.json` and `/nltk_data/*`.
 - ADR numbering: zero-padded four digits (`0001`), never reused.
 

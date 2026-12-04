@@ -50,7 +50,7 @@ Never make a technical recommendation from memory alone when your knowledge fold
 
 ## Inputs and outputs
 - **Inputs you depend on:** nltk-expert; spacy-expert; dataset-expert; software-architect.
-- **Deliverables you own:** pipeline/build.py and pipeline/export/*; `nlp/classification/*`; `nlp/advanced/{tfidf,topics,trends,gaps}.py`; `site/data/*.json`; build timing report.
+- **Deliverables you own:** pipeline/build.py and pipeline/export/* (writes every site/data/*.json; content owned by the module owner); `requirements.txt`; `site/nltk_data/*.zip`; site/py/nltk_core.py (copied from nlp/nltk_core.py by pipeline/export); `nlp/classification/*`; `nlp/advanced/{tfidf,topics,trends,gaps}.py`; build timing report.
 - **Output format:** finish every task with a *handoff report* (see the `structured-handoff` skill) containing:
   1. **Summary:** what you did, in 2–5 sentences.
   2. **Files:** paths created or changed.
