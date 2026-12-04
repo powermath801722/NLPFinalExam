@@ -19,7 +19,7 @@
 
 | Feature | Systematic review | Scoping review | EDUINTEL |
 |---|---|---|---|
-| Question | Focused (e.g. effect of X on Y) | Broad (what exists, gaps, concepts) | Broad, 12 dimensions |
+| Question | Focused (e.g. effect of X on Y) | Broad (what exists, gaps, concepts) | Broad, 18 categories (taxonomy v1.0) |
 | Protocol | Pre-registered | Recommended | Criteria fixed in code; no registration |
 | Search | Comprehensive, multi-database | Comprehensive within scope | Two APIs, English only, capped |
 | Selection | Dual, independent | Usually dual | Automated rules plus audit sample |

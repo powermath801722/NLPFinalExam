@@ -43,7 +43,7 @@ The FAIR Guiding Principles (Wilkinson et al., 2016, *Scientific Data*, doi:10.1
 
 - **Findable:** persistent IDs for every record (DOI, OpenAlex W-ID, ERIC EJ/ED number). The derived dataset gets a version tag and, ideally, a release DOI (for example via a repository archive service), if the team chooses to publish it.
 - **Accessible:** static JSON plus documented schemas. Metadata remains available even where abstracts are not redistributed.
-- **Interoperable:** standard identifiers and ISO dates. Labels from documented vocabularies (the design taxonomy and the 12 dimensions).
+- **Interoperable:** standard identifiers and ISO dates. Labels from documented vocabularies (the design taxonomy and the 18 taxonomy categories).
 - **Reusable:** an explicit licence for EDUINTEL's own derived data and code, kept separate from the third-party abstract rights. Detailed provenance: query strings, snapshot dates, pipeline version, library versions, rule-lexicon versions.
 
 **Provenance record per item** (minimum): `source`, `source_id`, `doi`, `retrieved_at`, `query_id`, `pipeline_version`, `inclusion_status`, `exclusion_reason`, `merged_from[]`, `is_retracted` (at snapshot).
@@ -99,7 +99,7 @@ These mitigations follow ACM **1.3** (no "false or misleading claims") and **2.5
 - **Publication bias:** positive results are over-represented (see `research-methodology.md` §2.11).
 - **NER bias:** Mishra, He & Belli (2020, arXiv:2008.03415) found that English NER systems "perform better at identifying names from specific demographic groups". EDUINTEL does not rely on person-name extraction for any analysis. GPE/ORG extraction for countries and institutions may also be uneven for non-Western names and transliterations. EntityRuler patterns for countries and regions should be **curated for global coverage** (all UN member state names plus common variants), and their recall should be checked on a sample of non-Western contexts.
 - **Lexicon bias:** hedging and booster lexicons derive mainly from Anglophone academic writing (Hyland 1998, doi:10.1075/pbns.54). Authors writing in English as an additional language may hedge differently, and VADER was built for social-media text (Hutto & Gilbert 2014, doi:10.1609/icwsm.v8i1.14550), not scholarly prose. Tone and hedging differences between regions must not be interpreted as differences in rigour.
-- **Topic framing bias:** the 12 dimensions reflect the project's framing. Equity, privacy and bias dimensions may be under-retrieved if their vocabulary differs. Report per-dimension retrieval counts and known-item recall.
+- **Topic framing bias:** the taxonomy categories (18 in v1.0) reflect the project's framing. Equity, privacy and bias dimensions may be under-retrieved if their vocabulary differs. Report per-dimension retrieval counts and known-item recall.
 - The UNESCO **Recommendation on the Ethics of Artificial Intelligence** was adopted by the General Conference at its 41st session on 23 November 2021. It highlights concerns that AI may "embed and exacerbate" biases and "deepen existing divides and inequalities". It also stresses the need for "transparency and understandability of the workings of algorithms". These are the same concerns EDUINTEL maps in the literature, and they apply to EDUINTEL's own tooling.
 
 ### 2.8 Explainability

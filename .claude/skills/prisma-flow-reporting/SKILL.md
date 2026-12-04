@@ -40,7 +40,7 @@ Do not use it for:
 > This diagram follows the *layout* of the PRISMA 2020 flow diagram so that readers can see how records were selected. EDUINTEL is **not** a PRISMA-compliant systematic review. It had no pre-registered protocol. Screening was automated, rule-based and applied to titles and abstracts only, with no independent human screeners. No full texts were assessed. No risk-of-bias or certainty-of-evidence assessment was carried out.
 
 - File: `site/data/flow.json` (schema `eduintel-flow v1`). `research-methodology.md` §2.2 calls it `data/flow.json`; the build writes the published copy under `site/data/`.
-- Included-box sub-counts: records classified to ≥ 1 of the 12 dimensions; records whose study design was classified with confidence ≥ medium.
+- Included-box sub-counts: records classified to ≥ 1 of the 18 taxonomy categories; records whose study design was classified with confidence ≥ medium.
 - Wording: "records" (not "studies") before inclusion; "included in the research map" (not "included in the review").
 - Source boxes show the query ids (e.g. `oa-core-v1`, `eric-v1`), the snapshot date and the API's reported total at retrieval time, because live counts drift.
 

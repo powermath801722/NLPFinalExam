@@ -57,7 +57,7 @@ Notes:
 - For single-label multiclass with all labels included, **micro P = micro R = micro F1 = accuracy** (0.70 here).
 - Micro averaging is dominated by frequent classes, macro by rare ones. With 1–2 gold items per class, macro-F1 swings on single decisions.
 
-## Multi-label (the 12 research dimensions)
+## Multi-label (the research categories: 18 in taxonomy v1.0, updated 2026-12-04)
 
 - Use a binary indicator matrix (`MultiLabelBinarizer`) with `average='micro'`, `'macro'` and `'samples'`, plus per-label rows and `hamming_loss`.
 - Report label cardinality (mean labels per abstract) for gold and predicted.

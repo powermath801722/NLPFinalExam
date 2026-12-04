@@ -1,6 +1,6 @@
 ---
 name: research-taxonomy-design
-description: Design and maintain EDUINTEL's multi-label classification schemes - the 12 AI-in-education research dimensions and any facet taxonomy (population, paradigm, reported direction) - with definitions, inclusion and exclusion rules, seed terms, ambiguous cases, confidence and an explicit 'unclassified' outcome. Use when adding or changing a dimension or facet, writing nlp/classification/taxonomy rules or lexicons, preparing annotation guidelines for dimension labels, or resolving a disputed label. Never force a label; abstention is valid.
+description: Design and maintain EDUINTEL's multi-label classification schemes - the 18 AI-in-education research categories (taxonomy v1.0) and any facet taxonomy (population, paradigm, reported direction) - with definitions, inclusion and exclusion rules, seed terms, ambiguous cases, confidence and an explicit 'unclassified' outcome. Use when adding or changing a dimension or facet, writing nlp/classification/taxonomy rules or lexicons, preparing annotation guidelines for dimension labels, or resolving a disputed label. Never force a label; abstention is valid.
 ---
 
 # Research Taxonomy Design
@@ -12,7 +12,7 @@ Every count, trend and gap cell on the site depends on how records are sorted in
 ## When to use / when not to
 
 Use it when:
-- defining or revising the 12 dimensions, or a facet such as population (K-12 / higher education / teachers / adult & vocational) or reported direction;
+- defining or revising the 18 categories, or a facet such as population (K-12 / higher education / teachers / adult & vocational) or reported direction;
 - writing the spec `data/metadata/taxonomy.json` (Scholar) or its implementation `nlp/classification/taxonomy.py` (Pipeline), ADR-0004;
 - writing the dimension section of the annotation guideline in `data/annotations/`;
 - a reviewer disputes a label.
@@ -23,7 +23,7 @@ Do not use it for:
 
 ## Procedure
 
-1. **Start from the template** [taxonomy-template.json](taxonomy-template.json). It has the 12 dimensions with `id`, `name`, `definition`, `inclusion`, `exclusion`, `seed_terms` and an `ambiguous_example`. It is a draft: refine it, do not treat it as validated.
+1. **Start from the template** [taxonomy-template.json](taxonomy-template.json). It has the original 12-dimension draft (superseded by the 18 categories in `data/metadata/taxonomy.json`, which is now the source of truth) with `id`, `name`, `definition`, `inclusion`, `exclusion`, `seed_terms` and an `ambiguous_example`. It is a draft: refine it, do not treat it as validated.
 2. **Write each definition as a test.** A good definition lets two annotators decide independently. Name the construct, the population if relevant, and what counts as "about" the dimension (a studied construct or an explicit concern, not a passing mention).
 3. **Write inclusion and exclusion rules** that map to detectable text: term blocks combined with AND (e.g. a generative-AI term AND a learning-outcome term). Write exclusions for known polysemy: "policy network" (RL), "critical role", "response bias", "student retention" vs "knowledge retention".
 4. **Anchor in prior syntheses.** Check the scheme against the verified anchor reviews (Zawacki-Richter et al. 2019 application taxonomy; Kulik & Fletcher 2016 and Ma et al. 2014 for tutoring; UNESCO 2023 for policy). Note where EDUINTEL departs from them and why.
@@ -35,7 +35,7 @@ Do not use it for:
 
 ## EDUINTEL conventions
 
-The 12 dimensions (ids from the template):
+The original 12 draft dimensions (ids from the template; superseded by taxonomy v1.0, see `docs/research-taxonomy.md` §2.2 crosswalk):
 
 | # | id | Name |
 |---|---|---|
@@ -90,11 +90,11 @@ Per-record output:
 
 ## Additional resources
 
-- [taxonomy-template.json](taxonomy-template.json): 12 dimensions with definition, inclusion, exclusion, seed terms and an ambiguous example each.
+- [taxonomy-template.json](taxonomy-template.json): the original 12-dimension draft with definition, inclusion, exclusion, seed terms and an ambiguous example each.
 
 ## References
 
-- `docs/project-overview.md` (the 12 dimensions)
+- `docs/project-overview.md` (original dimensions; current: `docs/research-taxonomy.md`)
 - `docs/research-methodology.md` §2.3 (dimension query blocks), §2.12 (anchor reviews)
 - `docs/advanced-nlp-methods.md` §2.2 (NMF topics vs fixed dimensions), §2.9 (gap matrix)
 - `docs/evaluation-and-benchmarks.md` (multi-label metrics)

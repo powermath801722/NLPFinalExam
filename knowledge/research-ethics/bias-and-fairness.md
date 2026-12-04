@@ -62,7 +62,7 @@ Verified: 2026-12-03 (each study's bibliographic data checked via the Crossref o
 ## 4. Other fairness concerns
 
 - **Lexicon bias.** Hedging and booster lexicons and VADER were built from Anglophone and social-media text. Do not read regional differences in tone or hedging as differences in rigour.
-- **Framing bias.** The 12 dimensions reflect the project's framing. Report per-dimension retrieval counts.
+- **Framing bias.** The taxonomy categories (18 in v1.0, updated 2026-12-04) reflect the project's framing. Report per-dimension retrieval counts.
 - **Topic-model bias.** OpenAlex topics are classifier output. Education subfields may be assigned unevenly.
 
 **Normative anchors:**

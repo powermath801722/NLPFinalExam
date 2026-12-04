@@ -31,6 +31,15 @@
           "type": "integer",
           "minimum": 1
         },
+        "venues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Venue display names, sorted by casefolded name; rows refer to them by venue_index."
+        },
         "columns": {
           "const": [
             "record_id",
@@ -38,7 +47,7 @@
             "year",
             "sources",
             "type",
-            "venue",
+            "venue_index",
             "doi",
             "categories",
             "design",
@@ -84,13 +93,13 @@
               {
                 "anyOf": [
                   {
-                    "type": "string",
-                    "minLength": 1
+                    "$ref": "_envelope.schema.json#/$defs/count"
                   },
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "description": "Position in data.venues (the venue lookup table and Explorer facet list); null when unknown."
               },
               {
                 "anyOf": [
@@ -148,9 +157,9 @@
                 "items": {
                   "$ref": "_envelope.schema.json#/$defs/snake_id"
                 },
-                "maxItems": 5,
+                "maxItems": 3,
                 "uniqueItems": true,
-                "description": "Up to 5 canonical EntityRuler ids, most frequent in the record first (ties by id)."
+                "description": "Up to 3 canonical EntityRuler ids, most frequent in the record first (ties by id). Full entity lists are in the shard; full co-occurrence support is in graph.json."
               },
               {
                 "type": "array",
@@ -200,7 +209,8 @@
         "columns",
         "n_records",
         "records",
-        "records_per_shard"
+        "records_per_shard",
+        "venues"
       ]
     }
   },
@@ -226,13 +236,16 @@
       "data": {
         "n_records": 1,
         "records_per_shard": 50,
+        "venues": [
+          "Example Venue"
+        ],
         "columns": [
           "record_id",
           "title",
           "year",
           "sources",
           "type",
-          "venue",
+          "venue_index",
           "doi",
           "categories",
           "design",
@@ -254,7 +267,7 @@
               "openalex"
             ],
             "article",
-            "Example Venue",
+            0,
             "10.1234/example.1",
             [
               [

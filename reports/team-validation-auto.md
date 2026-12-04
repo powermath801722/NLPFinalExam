@@ -80,7 +80,7 @@
 | Syntax (`spacy-expert`) | opus | 10 | 7,962 |
 | Scholar (`academic-research`) | opus | 6 | 6,057 |
 | Curator (`dataset-expert`) | sonnet | 8 | 6,994 |
-| Method (`methodology-expert`) | opus | 8 | 7,265 |
+| Method (`methodology-expert`) | opus | 8 | 7,267 |
 | Evidence (`evidence-expert`) | opus | 9 | 7,520 |
 | Pyodide (`pyodide-engineer`) | sonnet | 9 | 6,379 |
 | Architect (`software-architect`) | opus | 7 | 6,019 |
@@ -90,9 +90,9 @@
 | Visual (`visualization-expert`) | sonnet | 9 | 8,395 |
 | Graph (`knowledge-graph-expert`) | sonnet | 7 | 5,385 |
 | Quality (`qa-engineer`) | sonnet | 7 | 5,315 |
-| Validation (`nlp-evaluator`) | opus | 6 | 4,175 |
-| Ethics (`research-ethics`) | sonnet | 9 | 6,617 |
-| **Total** | | **146** | **118,559** |
+| Validation (`nlp-evaluator`) | opus | 6 | 4,180 |
+| Ethics (`research-ethics`) | sonnet | 9 | 6,622 |
+| **Total** | | **146** | **118,571** |
 
 ### Skill library
 
@@ -107,12 +107,12 @@
 | `static-json-data-contracts` | 892 | 2 |
 | `automated-testing` | 901 | 2 |
 | `statistical-text-analysis` | 1023 | 1 |
-| `research-taxonomy-design` | 1072 | 2 |
+| `research-taxonomy-design` | 1102 | 2 |
 | `annotation-protocols` | 809 | 2 |
 | `privacy-by-design` | 986 | 1 |
 | `frontend-accessibility` | 1034 | 1 |
 | `browser-testing` | 880 | 1 |
-| `research-gap-analysis` | 833 | 1 |
+| `research-gap-analysis` | 836 | 1 |
 | `nltk-lexical-analysis` | 926 | 1 |
 | `vader-evaluative-language` | 887 | 1 |
 | `hedging-negation-analysis` | 1064 | 2 |
@@ -123,7 +123,7 @@
 | `academic-literature-search` | 875 | 1 |
 | `abstract-interpretation` | 863 | 1 |
 | `study-design-classification` | 1022 | 2 |
-| `prisma-flow-reporting` | 933 | 2 |
+| `prisma-flow-reporting` | 934 | 2 |
 | `evidence-appraisal` | 1043 | 1 |
 | `dataset-acquisition-provenance` | 974 | 2 |
 | `deduplication-record-linkage` | 995 | 2 |

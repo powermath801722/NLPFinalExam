@@ -13,7 +13,7 @@ How will EDUINTEL measure, rather than assume, the quality of its NLP outputs, d
 | Custom entities (AI_SYSTEM, EDU_TECH, RESEARCH_METHOD, LEARNING_OUTCOME, POPULATION, POLICY_FRAMEWORK, DATASET) | spaCy EntityRuler + `en_core_web_sm` NER | Span-level precision / recall / F1, per label (spaCy `Scorer`, `ents_per_type`) | Hand-annotated entity spans on a held-out benchmark sample |
 | Standard entities (ORG, GPE, PERSON…) | spaCy `en_core_web_sm` | Same, per label | Same sample |
 | Study-design classifier (RCT, quasi-experimental, survey, qualitative, review, meta-analysis…) | Rule-based cue classifier (spaCy lemmas and matcher + NLTK tokens) | Accuracy, macro-F1, per-class P/R/F1, confusion matrix | One gold design label per abstract |
-| Research-dimension taxonomy (multi-label, 12 dimensions) | Lexicon/rule classifier | Micro and macro F1, per-label P/R/F1, Hamming loss | Gold multi-label set per abstract |
+| Research-dimension taxonomy (multi-label, 18 categories (taxonomy v1.0)) | Lexicon/rule classifier | Micro and macro F1, per-label P/R/F1, Hamming loss | Gold multi-label set per abstract |
 | Hedging / booster cues | NLTK tokens + custom lexicon | Sentence-level precision (and recall on the sample) | Gold sentence labels (hedged? boosted?) |
 | Claim / limitation sentence extraction | spaCy sentences + cue patterns | Precision/recall of "limitation" and "finding" sentence tags | Gold sentence tags |
 | Causal vs. correlational language | Cue lexicon + dependency check | Per-class P/R/F1 | Gold sentence tags |

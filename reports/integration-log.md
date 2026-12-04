@@ -101,3 +101,15 @@ Atlas re-checked the following independently:
 - The design ids still need reconciling with Method's `design_rules.json`. Pipeline maps them, and Method confirms the mapping.
 
 All thresholds are untested heuristics. Until Validation publishes scores, views show "Accuracy not yet evaluated".
+
+## Handoff received: Scholar (Phase 2 taxonomy)
+
+**Files:** `data/metadata/taxonomy.json` (taxonomy v1.0: 18 categories, 555 seed terms), `docs/research-taxonomy.md` (with the 12→18 crosswalk in §2.2) and `data/metadata/research_questions.json` (RQ1–RQ9). JSON parse: ok. A reference-matcher run on 54 constructed sentences checked that the rules can be implemented. It is not an accuracy estimate.
+
+**Decision (Atlas):** the 18 categories come from the project lead's Step 6 brief, so they supersede the "12 dimensions" draft. Atlas updated the binding references:
+- the `research-taxonomy-design`, `research-gap-analysis` and `prisma-flow-reporting` skills;
+- `team_data.py`, then regenerated the team files (validator 65/65);
+- the evaluation, ethics, technical-recommendations, project-overview and README docs;
+- 3 knowledge notes.
+
+No ADR is needed, because this is a content change requested by the lead, not an architectural one.

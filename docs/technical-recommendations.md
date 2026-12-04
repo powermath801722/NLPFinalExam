@@ -46,7 +46,7 @@ Which architecture lets EDUINTEL use NLTK and spaCy for what each does best, run
  │   │                     hedges/boosters/negation                                             │
  │   ├─ nlp/spacy_layer    NER + EntityRuler, lemmas/POS, noun chunks, dependency relations,    │
  │   │                     sentence offsets, displaCy SVG for sample sentences                  │
- │   ├─ nlp/classification taxonomy (12 dimensions), study design, claim/limitation/causal cues │
+ │   ├─ nlp/classification taxonomy (18 categories), study design, claim/limitation/causal cues │
  │   ├─ nlp/advanced       TF-IDF terms, NMF topics, similarity, trends, gap matrix, co-occurrence│
  │   ├─ nlp/evaluation     scores vs data/annotations benchmark ─► evaluation.json              │
  │   └─ pipeline/export    site/data/*.json  + nltk data zips + entity patterns JSON            │

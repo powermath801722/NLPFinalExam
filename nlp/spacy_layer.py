@@ -431,12 +431,14 @@ def extract_concepts(doc: Doc, max_concepts: int = 25) -> list[dict[str, Any]]:
     "higher education" stays "higher education". Chunks are dropped when the head is a
     pronoun, stopword, number, generic head (``GENERIC_HEADS``) or inside a custom entity
     (those are counted by canonical id instead). Determiners, pronouns, stopwords,
-    numbers and non-alphabetic tokens are removed from modifiers.
+    numbers and non-alphabetic tokens are removed from modifiers. Chunks headed by any
+    named entity (custom or OntoNotes) are skipped.
     """
     counts: Counter[str] = Counter()
     for chunk in doc.noun_chunks:
         root = chunk.root
-        if root.ent_type_ in _CUSTOM or root.pos_ in {"PRON", "NUM"} or root.is_stop:
+        # Named entities (custom: counted by id; NER ORG/GPE/...: metadata, not concepts).
+        if root.ent_type_ or root.pos_ in {"PRON", "NUM"} or root.is_stop:
             continue
         head = HEAD_LEMMA_FIX.get(root.lemma_.lower(), root.lemma_.lower())
         if head in GENERIC_HEADS or len(head) < 3 or not _ALPHA_TOKEN_RE.match(head):
@@ -547,6 +549,31 @@ def _claim(doc: Doc, sent_idx: int, pattern: str, verb: Token, lemma: str,
     }
 
 
+_OBJ_REPAIR_STOP_DEPS = frozenset({"prep", "relcl", "punct", "cc", "conj", "mark", "advcl"})
+
+
+def _repair_object(obj: Token, span: tuple[int, int], obj_ent: Span | None,
+                   ent_by_token: Mapping[int, Span]) -> tuple[tuple[int, int], Span | None]:
+    """Extend an object whose head is not a LEARNING_OUTCOME to a following outcome entity.
+
+    Handles the known sm mis-parse "increase K-12 learning outcomes" (``K-12`` as ``dobj``,
+    ``learning`` as ``acl``): scan up to 4 tokens right of the head, inside its subtree,
+    stopping at prepositions, clauses and punctuation.
+    """
+    if obj_ent is not None and obj_ent.label_ == "LEARNING_OUTCOME":
+        return span, obj_ent
+    doc = obj.doc
+    subtree = {t.i for t in obj.subtree}
+    end = obj_ent.end if obj_ent is not None else obj.i + 1
+    for i in range(end, min(end + 4, len(doc))):
+        if i not in subtree or doc[i].dep_ in _OBJ_REPAIR_STOP_DEPS:
+            break
+        found = ent_by_token.get(i)
+        if found is not None and found.label_ == "LEARNING_OUTCOME":
+            return (span[0], found.end - 1), found
+    return span, obj_ent
+
+
 def _conj_chain(tok: Token) -> list[Token]:
     """The token plus its coordinated nouns ("writing and motivation")."""
     out, stack = [tok], [tok]
@@ -600,6 +627,7 @@ def extract_claims(doc: Doc, dep_matcher: DependencyMatcher,
         flags = _flags(verb)
         for obj in _conj_chain(doc[roles["obj"]]):
             obj_ent = _link(obj, ent_by_token)
+            obj_span, obj_ent = _repair_object(obj, _phrase(obj), obj_ent, ent_by_token)
             sides = {e.label_ for e in (subj_ent, obj_ent) if e is not None}
             if pattern == "ASSOC_WITH":
                 if not sides & AI_SUBJECT_LABELS:
@@ -610,48 +638,59 @@ def extract_claims(doc: Doc, dep_matcher: DependencyMatcher,
             if key in claims:
                 continue
             claims[key] = _claim(doc, sent_of(verb), pattern, verb, verb.lemma_.lower(),
-                                 _phrase(subj), subj_ent, _phrase(obj), obj_ent, flags)
+                                 _phrase(subj), subj_ent, obj_span, obj_ent, flags)
 
     covered_verbs = {k[0] for k in claims}
-    for ent in custom_ents:
-        if ent.label_ not in AI_SUBJECT_LABELS:
-            continue
-        i, skipped = ent.end, []
+
+    def skip_modifiers(i: int) -> tuple[int, list[Token]]:
+        skipped: list[Token] = []
         while i < len(doc) and doc[i].lower_ in _FALLBACK_SKIP:
             skipped.append(doc[i])
             i += 1
-        if i >= len(doc) or doc[i].lower_ not in _FALLBACK_VERB_FORMS or i in covered_verbs:
+        return i, skipped
+
+    def is_obj_ent(j: int) -> bool:
+        return j in ent_by_token and ent_by_token[j].label_ not in AI_SUBJECT_LABELS
+
+    for ent in custom_ents:
+        if ent.label_ not in AI_SUBJECT_LABELS:
             continue
-        if doc[i].sent.start != ent.sent.start:
-            continue
-        verb, lemma = doc[i], _FALLBACK_VERB_FORMS[doc[i].lower_]
-        flags = _flags(verb, skipped)
-        obj_ents: list[Span] = []
-        j = i + 1
-        while j < len(doc) and j - i <= FALLBACK_WINDOW and doc[j].sent.start == verb.sent.start:
-            if doc[j].lower_ in _FALLBACK_BOUNDARY or doc[j].lower_ in _FALLBACK_VERB_FORMS:
-                break
-            if j in ent_by_token and ent_by_token[j].label_ not in AI_SUBJECT_LABELS:
-                found = ent_by_token[j]
-                obj_ents.append(found)
-                j = found.end
-                # coordinated objects: "... engagement and motivation"
-                while (j + 1 < len(doc) and doc[j].lower_ in {"and", ","}
-                       and (j + 1) in ent_by_token
-                       and ent_by_token[j + 1].label_ not in AI_SUBJECT_LABELS):
-                    found = ent_by_token[j + 1]
-                    obj_ents.append(found)
+        i, skipped = skip_modifiers(ent.end)
+        # One subject may govern a chain: "ChatGPT improved X and reduced Y".
+        while (i < len(doc) and doc[i].lower_ in _FALLBACK_VERB_FORMS
+               and i not in covered_verbs and doc[i].sent.start == ent.sent.start):
+            verb, lemma = doc[i], _FALLBACK_VERB_FORMS[doc[i].lower_]
+            flags = _flags(verb, skipped)
+            objs: list[tuple[int, Span]] = []  # (first token of object phrase, entity)
+            j = i + 1
+            while j < len(doc) and j - i <= FALLBACK_WINDOW and doc[j].sent.start == verb.sent.start:
+                if doc[j].lower_ in _FALLBACK_BOUNDARY or doc[j].lower_ in _FALLBACK_VERB_FORMS:
+                    break
+                if is_obj_ent(j):
+                    found = ent_by_token[j]
+                    first = i + 1
+                    # "K-12 learning outcomes": prefer the adjacent outcome entity
+                    if (found.label_ != "LEARNING_OUTCOME" and is_obj_ent(found.end)
+                            and ent_by_token[found.end].label_ == "LEARNING_OUTCOME"):
+                        found = ent_by_token[found.end]
+                    objs.append((first, found))
                     j = found.end
+                    # coordinated objects: "... engagement and motivation"
+                    while j + 1 < len(doc) and doc[j].lower_ in {"and", ","} and is_obj_ent(j + 1):
+                        found = ent_by_token[j + 1]
+                        objs.append((found.start, found))
+                        j = found.end
+                    break
+                j += 1
+            for first, obj_ent in objs:
+                key = (verb.i, ent.root.i, obj_ent.root.i)
+                if key not in claims:
+                    claims[key] = _claim(doc, sent_of(verb), "SURFACE_SEQ", verb, lemma,
+                                         (ent.start, ent.end - 1), ent,
+                                         (first, obj_ent.end - 1), obj_ent, flags)
+            if not objs or j >= len(doc) or doc[j].lower_ not in {"and", ","}:
                 break
-            j += 1
-        for k, obj_ent in enumerate(obj_ents):
-            obj_first = i + 1 if k == 0 else obj_ent.start
-            key = (verb.i, ent.root.i, obj_ent.root.i)
-            if key in claims:
-                continue
-            claims[key] = _claim(doc, sent_of(verb), "SURFACE_SEQ", verb, lemma,
-                                 (ent.start, ent.end - 1), ent,
-                                 (obj_first, obj_ent.end - 1), obj_ent, flags)
+            i, skipped = skip_modifiers(j + 1)
     return [claims[k] for k in sorted(claims, key=lambda k: (claims[k]["sent"], k))]
 
 

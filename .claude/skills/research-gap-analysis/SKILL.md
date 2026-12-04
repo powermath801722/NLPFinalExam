@@ -22,7 +22,7 @@ Do not use it for:
 
 ## Procedure
 
-1. **Define the cube.** Axes: the 12 dimensions × population (`k12`, `higher_ed`, `teachers`, `adult_vocational`, `not_stated`) × design group (`experimental` = RCT + quasi-experimental; `non_experimental` = observational, survey, case; `qualitative` (incl. mixed); `review` = systematic, scoping, meta-analysis; `non_empirical` = conceptual, position; `technical` = system evaluation; `unclassified`). Optionally add a time facet (pre-2023 vs GenAI era ≥ 2023).
+1. **Define the cube.** Axes: the 18 taxonomy categories (v1.0) × population (`k12`, `higher_ed`, `teachers`, `adult_vocational`, `not_stated`) × design group (`experimental` = RCT + quasi-experimental; `non_experimental` = observational, survey, case; `qualitative` (incl. mixed); `review` = systematic, scoping, meta-analysis; `non_empirical` = conceptual, position; `technical` = system evaluation; `unclassified`). Optionally add a time facet (pre-2023 vs GenAI era ≥ 2023).
 2. **Count included records per cell** (multi-label records count in each of their cells; state this). Store `n`, the confidence mix (`low_conf_share`) and the record ids.
 3. **Compute reference expectations** so "low" means something: the row and column marginals and the expected count under independence (row total × column total / grand total). Flag a cell as a **candidate** when n is at or below a small floor (e.g. ≤ 3) **and** well below expectation, or when n = 0 in a row whose total is large. These are heuristics; state the rule.
 4. **Add structural gap signals:**
@@ -80,7 +80,7 @@ Gap candidate shape (in `site/data/gap_matrix.json`):
 - `docs/advanced-nlp-methods.md` §2.9 (gap matrix, pitfalls), §4.7
 - `docs/research-methodology.md` §2.3 (search coverage), §2.7 (design labels), §5 (limitations)
 - `docs/ethics-and-responsible-research.md` §2.5 ("gap = proof of absence" risk), §2.7 (bias)
-- `docs/project-overview.md` (Research Gap Observatory, 12 dimensions)
+- `docs/project-overview.md` (Research Gap Observatory, taxonomy in `docs/research-taxonomy.md`)
 - `knowledge/evidence-expert/`, `knowledge/academic-research/`
 - Arksey & O'Malley (2005), scoping studies and gap identification: https://doi.org/10.1080/1364557032000119616
 - PRISMA-ScR: https://doi.org/10.7326/M18-0850

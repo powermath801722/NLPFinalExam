@@ -8,7 +8,7 @@ Research verified on **2026-12-03** against current official documentation, live
 
 | # | Document | What it answers |
 |---|---|---|
-| 1 | [project-overview.md](project-overview.md) | What EDUINTEL is, its 12 research dimensions, and why it is a research *map* and not a verdict |
+| 1 | [project-overview.md](project-overview.md) | What EDUINTEL is, its research dimensions (now the 18-category taxonomy v1.0, see research-taxonomy.md), and why it is a research *map* and not a verdict |
 | 2 | [nltk-research.md](nltk-research.md) | What NLTK does best here: tokenization, collocations, lexical diversity, VADER (with measured limits), hedging and negation, data packages, Pyodide |
 | 3 | [spacy-research.md](spacy-research.md) | What spaCy does best: model choice, NER errors on AI/education text, EntityRuler labels, noun chunks, dependency relations, displaCy, throughput, evaluation |
 | 4 | [academic-datasets.md](academic-datasets.md) | OpenAlex, ERIC, Semantic Scholar, Crossref, PubMed, arXiv: access, licences, live counts, abstract coverage, recommended queries and schema |
