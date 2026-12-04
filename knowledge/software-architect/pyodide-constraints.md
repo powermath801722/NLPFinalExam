@@ -24,13 +24,13 @@
 
 ```js
 // main thread (site/js/analyze.js)
-const worker = new Worker("/js/worker.mjs", { type: "module" });
+const worker = new Worker("/js/pyodide-worker.mjs", { type: "module" });
 worker.postMessage({ id: 1, type: "analyze", text });   // plain data only
 worker.onmessage = ({ data }) => { /* {id, type: "result"|"progress"|"error", payload} */ };
 ```
 
 ```js
-// site/js/worker.mjs (module worker)
+// site/js/pyodide-worker.mjs (module worker)
 import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 const pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/" });
 await pyodide.loadPackage(["nltk"]);

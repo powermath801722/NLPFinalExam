@@ -73,7 +73,7 @@ Because the browser default is `max-age=0`, repeat visitors re-check every JSON 
 
 Caveats:
 - `immutable` is only safe if the build **never** writes different bytes to an existing URL. The NLTK zip names must therefore include a version (for example `/nltk_data/3.9.4/vader_lexicon.zip`), or must not be marked immutable.
-- `index.html`, `build_info.json` (which names the current data version) and `worker.mjs` keep the default `max-age=0, must-revalidate`.
+- `index.html`, `build_info.json` (which names the current data version) and `pyodide-worker.mjs` keep the default `max-age=0, must-revalidate`.
 - Netlify docs warn that renamed hashed files can break tabs that were open across a deploy (see `static-publishing-and-deploys.md`).
 - Pyodide itself comes from jsDelivr, which already sends `cache-control: public, max-age=31536000` and `access-control-allow-origin: *` for the pinned `v314.0.8` URLs (checked with curl, 2026-12-03).
 

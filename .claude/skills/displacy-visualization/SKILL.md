@@ -57,7 +57,7 @@ assert dep_svg == stable_dep_svg(doc, "W1-s0")          # deterministic across r
 sample = {"id": "W1", "sent": 0, "text": doc.text, "ent_html": ent_html, "dep_svg": dep_svg,
           "spacy": spacy.__version__, "model": "en_core_web_sm-" + nlp.meta["version"],
           "synthetic": True}
-print(len(ent_html), len(dep_svg), len(json.dumps(sample)))   # 737 8196 9847 (bytes, this sentence)
+print(len(ent_html), len(dep_svg), len(json.dumps(sample)))   # 737 7683 9334 (bytes, this sentence)
 print(displacy.render(nlp("Scores <b>rose</b> & ChatGPT helped."), style="ent",
                       page=False, jupyter=False)[:90])          # text is HTML-escaped (&lt;b&gt;)
 ```
@@ -72,7 +72,7 @@ print(displacy.render(nlp("Scores <b>rose</b> & ChatGPT helped."), style="ent",
 ## Common pitfalls
 - **Non-deterministic output**: two renders of the same doc differed because of the random uuid in ids (measured); this breaks reproducible builds and caching.
 - `displacy.serve` defaults to `page=True` and starts a server.
-- A short 10-word sentence already gives an ~8 KB dependency SVG with these options; long abstract sentences are wider. Budget per sample.
+- A short 10-word sentence already gives a ~7.7 KB dependency SVG with these options; long abstract sentences are wider. Budget per sample.
 - Without `options["ents"]`, every NER label (CARDINAL, DATE, ...) is drawn and custom labels get the default grey; pass the label list and colours.
 - displaCy shows the model's output, errors included: label the panel "model output, may be wrong" and point to the evaluation page.
 - Inline styles in the HTML may conflict with a strict Content-Security-Policy (`style-src`); check with the CSP the Netlify engineer sets [not tested here].

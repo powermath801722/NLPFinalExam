@@ -77,7 +77,7 @@ def negation_spans(tokens):
 print(negation_spans(word_tokenize("No significant differences were found, but engagement increased.")))
 print(negation_spans(word_tokenize("Not only did the tool help, it didn't harm learning.")))
 ```
-Outputs: `['suggest', 'may', 'to some extent']`, `[]`, `['clearly', 'demonstrate', 'potential']`; scope `['significant', 'differences', 'were', 'found']`; only the `n't` span in the last sentence. Run from the repository root (the lexicon path is relative).
+Outputs: `['suggest', 'may', 'to some extent']`, `[]`, `['potential', 'clearly', 'demonstrate']` (hedges listed before boosters); scope `['significant', 'differences', 'were', 'found']`; only the `n't` span in the last sentence. Run from the repository root (the lexicon path is relative).
 
 ## Quality checklist
 - [ ] Every cue in the lexicon has a category, POS rule and a note on known false positives.
