@@ -26,13 +26,14 @@ def filter_kwic(kwic: Mapping[str, Any], displays: Mapping[str, Display | None],
                 lines.append(ln)
                 continue
             shown = disp.text if disp else ""
-            span = ln["left"] + ln["match"] + ln["right"]
+            left, right = ln["left"].rstrip(), ln["right"].lstrip()
+            span = " ".join([left, ln["match"], right])  # single-space form: the form checked against the excerpt
             pos = shown.find(span)
-            if disp is None or pos < 0 or disp.rebase(ln["start"], ln["end"]) is None:
+            if disp is None or pos < 0:
                 dropped += 1
                 continue
-            s = pos + len(ln["left"])
-            lines.append({**ln, "start": s, "end": s + len(ln["match"])})
+            s = pos + len(left) + 1
+            lines.append({**ln, "left": left, "right": right, "start": s, "end": s + len(ln["match"])})
         terms.append({**t, "lines": lines})
     return {**kwic, "terms": terms}, dropped
 

@@ -1,6 +1,6 @@
 """Evaluation export (``evaluation.json``) and the benchmark predictions file.
 
-Scoring is Validation's (``nlp.evaluation.run_eval.evaluate``). This module only (a) turns the
+Scoring is Validation's (their release run writes ``evaluation_result.json``). This module only (a) turns the
 analysed frozen-benchmark records into the predictions shape that function documents and
 (b) maps ids back to the schema's ``ERIC:`` form. No gold file is opened here, and nothing is
 tuned on the benchmark: the classifiers' rules come from the specs, and tuning used dev ids only.
