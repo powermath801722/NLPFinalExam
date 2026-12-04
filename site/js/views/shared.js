@@ -1,5 +1,5 @@
 // Building blocks reused by several views.
-import { h, fmt, humanize, badge, confBadge, panel, note, table } from "../dom.js";
+import { h, fmt, num, humanize, badge, confBadge, panel, note, table, external, safeUrl } from "../dom.js";
 import { recordHref, href } from "../router.js";
 import { catName, designName, popName, dirName, entName, taxonomy, N_BAND, EVIDENCE_CAPTION } from "../labels.js";
 import * as chart from "../chartbridge.js";
@@ -50,26 +50,58 @@ export function profileCard(p, env, { level = 3 } = {}) {
 
 export const profileCaption = () => h("p", { class: "caption" }, EVIDENCE_CAPTION);
 
-/** Conflicting findings side by side (never netted). groups: conflicts.data.groups */
+export const CONFLICT_SCOPE_NOTE = "Sentences in a group can concern different outcomes, comparisons or questions; they are not necessarily about the same effect. Each is the authors' wording, shown side by side and never counted as a vote.";
+export const PUBLICATION_BIAS_NOTE = "Favourable results are more likely to be published, so this corpus likely over-represents them.";
+
+/** "Accuracy not yet evaluated", or the measured macro F1 with n, for one evaluation.json component. */
+export function accuracyNote(evaluation, component) {
+  const c = evaluation?.components?.find((x) => x.component === component);
+  if (!c || c.status !== "evaluated") return "Accuracy not yet evaluated";
+  return `Accuracy (AI-assisted reference labels, not human gold): macro F1 ${c.macro_f1 == null ? "n/a" : num(c.macro_f1)} on ${fmt(c.n_items)} items`;
+}
+
+/** Visible notice for a thin category: fewer than THIN_N records or no high-confidence label. Returns null otherwise. */
+export const THIN_N = 50;
+export function thinNotice(categoryId, index) {
+  if (!index) return null;
+  const rows = index.items.filter((r) => r.categories.some((c) => c.id === categoryId));
+  const high = rows.filter((r) => r.categories.some((c) => c.id === categoryId && c.confidence === "high")).length;
+  if (rows.length >= THIN_N && high > 0) return null;
+  return h("p", { class: "note note--thin", role: "note" }, h("strong", {}, `Thin evidence base in this corpus (n = ${fmt(rows.length)}). `),
+    `${fmt(high)} of these records have a high-confidence label for ${catName(categoryId)}. Treat counts for this category as a prompt to check the records, not as a pattern.`);
+}
+
+/** One side's n from the build ({n_total, n_shown}) worded without comparison between sides; null when not exported. */
+function sideShown(g, d) {
+  const s = g.sides?.[d] ?? g.by_direction?.[d];
+  return s && s.n_total != null && s.n_shown != null ? `${fmt(s.n_shown)} records shown of ${fmt(s.n_total)}` : null;
+}
+
+/** Conflicting findings side by side (never netted, no counts in headings). groups: conflicts.data.groups */
 export function conflictsBlock(groups, index) {
-  if (!groups.length) return note("No category in this selection has findings reported in more than one direction in this corpus.");
+  if (!groups.length) return note("No category in this selection has findings reported in more than one direction in this corpus. This does not mean the findings agree: many result sentences have no detectable outcome or direction.");
   // Order and ids come from taxonomy.json directions; the list below is only a fallback if it is missing.
   const dirs = taxonomy()?.directions?.map((x) => x.id) ?? ["positive", "mixed", "null", "negative", "unclear", "not_stated"];
-  return h("div", {}, groups.map((g) => {
+  return h("div", {}, note(CONFLICT_SCOPE_NOTE), groups.map((g) => {
     const present = dirs.filter((d) => g.items.some((i) => i.direction === d));
     return h("details", { class: "conflict", open: groups.length <= 2 ? true : null },
-      h("summary", {}, `${catName(g.category)}: ${fmt(g.n_records)} records, ${fmt(g.items.length)} finding sentences`, g.population ? ` (${popName(g.population)})` : ""),
+      h("summary", {}, `${catName(g.category)}: ${fmt(g.items.length)} sentences shown from ${fmt(g.n_records)} records`, g.population ? ` (${popName(g.population)})` : ""),
       h("div", { class: `grid grid--${Math.min(3, present.length) || 1}` }, present.map((d) =>
-        h("section", { class: "conflict__col", "aria-label": `${dirName(d)} (${g.items.filter((i) => i.direction === d).length})` },
-          h("h4", {}, dirName(d), " ", h("span", { class: "count" }, `(${fmt(g.items.filter((i) => i.direction === d).length)})`)),
+        h("section", { class: "conflict__col", "aria-label": dirName(d) },
+          h("h4", {}, dirName(d)),
+          sideShown(g, d) ? h("p", { class: "caption" }, sideShown(g, d)) : null,
           h("ul", { class: "plain" }, g.items.filter((i) => i.direction === d).map((i) => {
             const rec = index?.byId.get(i.record_id);
+            const url = i.doi ? `https://doi.org/${i.doi}` : safeUrl(i.source_url);
             return h("li", { class: "quote" },
+              h("p", { class: "quote__label" }, "Reported finding (authors' words)"),
               h("blockquote", {}, h("p", {}, `“${i.text}”`)),
+              i.citation ? h("p", { class: "quote__cite" }, i.citation) : null,
               h("p", { class: "quote__meta" },
                 i.design === "unclassified" ? "design unclassified" : designName(i.design), i.design_confidence ? ` (${i.design_confidence} confidence)` : "",
                 i.sample_n != null ? `, sample size ${fmt(i.sample_n)} as stated` : "", i.hedged ? ", hedged wording" : "", i.negated ? ", negated wording" : "", " · ",
-                h("a", { href: recordHref(i.record_id) }, rec ? `Open record: ${rec.title}` : `Open record ${i.record_id}`)));
+                h("a", { href: recordHref(i.record_id) }, rec ? `Open record: ${rec.title}` : `Open record ${i.record_id}`),
+                url ? [" · Source: ", external(url, i.doi ? `doi.org/${i.doi}` : url)] : null));
           })))))
     );
   }));

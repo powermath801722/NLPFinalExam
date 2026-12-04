@@ -11,14 +11,9 @@ from nlp.classification.populations import PopulationDetector
 SPEC = load_spec("claim_cues")
 CASES = SPEC["test_cases"]["cases"]
 
-# Spec inconsistencies reported to the spec owner (Evidence). Each reason is exact.
-XFAIL = {
-    ("TC14", "role"): "claim_cues finding role has no cue for 'performed worse on ...': 'performed worse' is only a "
-                      "finding_direction unfavourable phrase and the finding cue lists do not contain it (owner: Evidence).",
-    ("TC14", "direction"): "direction is computed for finding sentences only and TC14 is not assigned finding (see TC14 role).",
-    ("TC26", "role"): "positional fallback gives background for i == 0, n == 1 (r < 0.35) but TC26 expects objective; "
-                      "'discusses' is not an objective cue (owner: Evidence).",
-}
+# claim_cues v1.0.1 fixed the three spec inconsistencies reported earlier (TC14 role and direction, TC26 role);
+# no case is expected to fail any more, so there are no xfail entries.
+XFAIL: dict[tuple[str, str], str] = {}
 
 
 @pytest.fixture(scope="module")

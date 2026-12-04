@@ -429,3 +429,15 @@ ADR-0006 also records:
   - Pipeline (batch 3): xfail removal, conflict doi/citation, gap summary, profile facets, n_band values.
   - Architect: the matching schema fields.
   - Interface: P10-02 to P10-05, P10-08 to P10-13, plus minors.
+
+### Handoff: Lex (NLTK↔spaCy cross-review), received 2026-12-04
+- 17 findings: 0 blocking, 2 major (both fixed in nlp/ and confirmed in the 06:53 build), 9 minor, 6 confirmations.
+- The ADR-0002 offset contract holds: 0 mismatches over 3,638 records and 19,834 sentence rows, and over a 300-record recomputation. Build/browser parity: 10/10 on identical sentences, and 8/10 with the browser's own Punkt split; the 2 differences are explained.
+- Major fixes:
+  - `to_nltk_stats_data` now owns the full 1.1.0 mapping. Min-N year suppression had been missing for cue_rates 2015–2017.
+  - A curly-apostrophe fold restores "n't" negation (8 occurrences).
+- Routed:
+  - Pipeline (batch 4): adapter wiring, nltk_data paths, boilerplate stripping (finding 9).
+  - Interface: cue-scope caption (finding 8) and the KWIC withheld count.
+  - Syntax: nlp-spacy.md fixes and the ruler-share denominator (findings 17 and 12).
+  - Finding 4 (KWIC coverage) is accepted as a licensing-imposed limitation.
