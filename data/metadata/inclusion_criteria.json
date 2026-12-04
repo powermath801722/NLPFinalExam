@@ -96,14 +96,14 @@
       "id": "I3",
       "name": "English language",
       "rule": "Include if the source language field is English ('en' for OpenAlex; English for ERIC).",
-      "rationale": "The NLP pipeline (NLTK and spaCy en_core_web_sm) is English-only. This is a KNOWN BIAS, contrary to Cochrane advice to avoid language restrictions; it under-represents research published in other languages and is reported as a limitation.",
+      "rationale": "The NLP pipeline (NLTK and spaCy en_core_web_sm) is English-only, so a record is included only if its abstract can be analysed as English text. The criterion is checked in two places: on the source language field at acquisition, and on the abstract text itself at build time (build_check, rules A and B), because the source field was found to be wrong for some records. Excluding a record for language is a decision about what this pipeline can process, not a judgement on the record. It is a KNOWN BIAS, contrary to Cochrane advice to consider bias before restricting a review to one language (Handbook ch. 3 §3.4), and it is reported as a limitation.",
       "stage": "screening",
       "automated": true,
       "fields": [
         "language"
       ],
       "exclusion_reason_key": "non_english",
-      "known_bias": "language bias; OpenAlex language detection can be wrong for short or mixed-language texts",
+      "known_bias": "Language bias: research published in other languages is under-represented, and EDUINTEL cannot say what that literature reports; regions and communities that publish mainly in other languages are under-represented with it. The source language field (OpenAlex language detection; ERIC language) can be wrong for short or mixed-language texts. The build-time text check corrects some false 'en' labels but is a heuristic, not a language identifier: rule A also excludes a bilingual abstract whose majority script is not Latin even when it contains a complete English version; rule B can miss non-English text that contains many English function words, and never checks abstracts with fewer than 20 Latin word tokens. The opposite error (an English abstract that the source labels as another language, excluded at acquisition) is not checked. All three steps report under one reason key, non_english; the per-stage split is in site/data/flow.json screening.stages.",
       "applied_in_query": "OpenAlex language:en",
       "build_check": {
         "id": "I3.build_language_check",
@@ -159,7 +159,9 @@
             "with"
           ],
           "measurement": "2026-12-04, abstracts with >= 20 tokens: 48 records below 0.05, all non-English by inspection; lowest English record 0.081; no record between 0.05 and 0.08 (Atlas). A heuristic with that gap, not a trained language identifier; it can miss non-English text with many English function words."
-        }
+        },
+        "rationale": "Rule A runs before rule B because abstracts written mainly in Hangul, Arabic, Cyrillic or similar scripts contain too few Latin word tokens for rule B to decide. Rule B then catches Latin-script abstracts in other languages (for example Indonesian, Portuguese, Czech or Spanish). Both rules run on all sources at build time, after the acquisition stage has applied I1, I2, the source-field part of I3 and I4, and before I5 and I6. In effect, therefore, the text part of I3 is evaluated after I4, not before it as evaluation_order lists: a record that fails both is counted under I4. This changes only the box a record is counted in, never whether it is in the map; on the 2026-12-04 snapshot no record failed both (Method re-applied rules A and B to the raw ERIC descriptions of the 115 I4 exclusions: 0 would fail either rule). The thresholds (more than 50% non-Latin letters; function-word ratio below 0.05 over at least 20 tokens) are set from one inspection of this snapshot, not tuned or validated on a labelled sample.",
+        "known_bias": "Rule A excludes bilingual abstracts (for example an English abstract printed with a Cyrillic or Hangul one, such as W4387497840) whenever the non-Latin part holds more than half of the letters, although the English part could be analysed. Every record excluded by rules A and B in the 2026-12-04 build came from OpenAlex with language 'en' (reports/dataset-report.md §4A), so these exclusions fall unevenly on journals that publish abstracts in several languages. Rule B's function-word list is English-specific and short; a non-English abstract that quotes much English text can pass it. Neither rule identifies the language; the reason shown to readers is 'Not in English'."
       }
     },
     {
@@ -177,7 +179,7 @@
         "review"
       ],
       "exclusion_reason_key": "document_type_not_article_or_review",
-      "known_bias": "excludes conference papers, which carry much computing-side AIED work, and grey literature such as policy reports",
+      "known_bias": "Excludes conference papers, which carry much computing-side AIED work, and grey literature such as policy reports, books and book chapters. For ERIC, the operational rule is: type is 'article' only when ERIC publicationtype contains 'Journal Articles' (pipeline/acquisition/normalize.py); every other ERIC record fails I4. In the 2026-12-04 snapshot all 115 I4 exclusions were ERIC ED documents with peerreviewed = T (most often 'Reports - Research' with 'Speeches/Meeting Papers', and 'Books' with 'Collected Works'); this is about 11.5% of the 1,000 sampled ERIC records. OpenAlex applies the same restriction in the query (type:article|review), so OpenAlex losses to I4 are not counted in the flow.",
       "applied_in_query": "OpenAlex type:article|review"
     },
     {

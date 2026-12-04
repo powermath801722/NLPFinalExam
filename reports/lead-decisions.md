@@ -42,7 +42,13 @@ These are collected during Step 6 and raised before any Netlify deploy, as instr
 
 ## 9. Cumulative 100-word excerpt test (added 2026-12-04)
 
-**Context.** A stricter licensing test was added in Phase 10. It counts every 8-word phrase of a copyright-restricted abstract that appears anywhere on the site. With that rule, 353 records exceed 100 words (Meta reproduced 353; the 352 in the table below is from an earlier build). The extra matches are almost all stock phrases that unrelated records happen to share (e.g. "the results of this study indicate that the").
+**Context.** A stricter licensing test was added in Phase 10. It counts every 8-word phrase of a copyright-restricted abstract that appears anywhere on the site. With that rule, 353 records exceed 100 words (Meta reproduced 353; the 352 in the table below is from an earlier build). The extra matches are **partly** stock phrases shared by unrelated records. Ethics' breakdown on the final 3,555-record build corrects Atlas's earlier "almost all":
+- 350 records are over budget;
+- matching strings: 817 are another record's excerpt, 297 are index titles (173 of them echo the record's own abstract), and about 26 are in conflicts or future-work quotes;
+- removing runs shared by 2 or more restricted abstracts lowers the count only to 171;
+- 166 of the 350 records are over by 10 words or fewer.
+
+On the final build, by window size: 8 words → 350, 10 → 80, 12 → 27, 15 → 10, 20 → 1 (W7215574752, 118 words), 25 → 0 (`reports/ethics-review.md`, Phase 10 status).
 
 How the count changes with phrase length (records over budget):
 
@@ -59,7 +65,14 @@ The separate 25-word cross-record test passes, and every record's own excerpt is
 - **(b)** Approve the attributed version: count a record's own excerpt, plus any 25-word or longer run of its abstract shown elsewhere.
 - **(c)** Use a longer phrase window (e.g. 20 words), with a data fix for the 2 remaining records.
 
-**Atlas recommendation:** (c) with 20 words plus a data fix for the 2 records, or (b). Either keeps a real cross-record check without counting stock phrases.
+**Recommendation (Ethics and Atlas):** (c).
+- Use a 20-word window.
+- Fix the single remaining record's excerpt.
+- Exclude CC0 title fields by path.
+- Keep the 8-word count as an informational line, not a failure.
+- Disclose in `docs/data-licensing.md` that the threshold was set after an 8-word version failed with 350 records.
+
+Option (b) would only restate the 25-word test, which already passes. The test edit must be made with your approval, because the permission system blocked an agent from making it.
 
 ## 10. CLAUDE.md edits (added 2026-12-04, from Meta MA-013)
 

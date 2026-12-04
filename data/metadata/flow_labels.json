@@ -1,6 +1,6 @@
 {
   "spec": "eduintel/flow_labels",
-  "version": "flow_labels v1.0",
+  "version": "flow_labels v1.1",
   "schema_version": "1.0.0",
   "created": "2026-12-04",
   "owner": "methodology-expert (wording)",
@@ -102,7 +102,7 @@
       "label": "Records screened (automated, rule-based; titles and abstracts)",
       "short_label": "Screened",
       "band": "screening",
-      "description": "Every remaining record was checked by fixed rules in a fixed order. No person screened records; no full texts were read.",
+      "description": "Every remaining record was checked by fixed rules in a fixed order, in five stages (metadata rules at acquisition; then, at build time, two language checks on the abstract text, an AI-relevance check for ERIC records, and takedown requests). No person screened records; no full texts were read.",
       "flow_counts_path": "screened",
       "aliases": []
     },
@@ -110,7 +110,7 @@
       "label": "Records excluded by the screening rules",
       "short_label": "Excluded",
       "band": "screening",
-      "description": "Each record is counted once, under the first rule it failed.",
+      "description": "Each record is counted once, under the first rule it failed, across all five screening stages (see stage_labels).",
       "flow_counts_path": "excluded_total",
       "aliases": []
     },
@@ -127,7 +127,7 @@
           "source": "computed at build from design_confidence; not in flow_counts.json"
         },
         "classified_to_at_least_one_category": {
-          "label": "of which classified to at least one of the 12 research dimensions (categories)",
+          "label": "of which classified to at least one of the 18 research categories (taxonomy v1.0)",
           "source": "computed at build from record dimensions; not in flow_counts.json"
         }
       }
@@ -158,13 +158,18 @@
       "label": "Not in English",
       "short_label": "Not in English",
       "band": "screening",
-      "description": "Excluded by criterion I3 (data/metadata/inclusion_criteria.json).",
+      "description": "Excluded by criterion I3 (data/metadata/inclusion_criteria.json) in three stages, all counted under this one row: (1) the source language field is not English (acquisition); (2) build-time rule A, more than half of the letters in the abstract are not Latin script; (3) build-time rule B, an abstract of at least 20 words in which fewer than 5% of the words are English function words. Rules A and B are heuristics, not a language identifier.",
       "flow_counts_path": "excluded_by_reason.non_english",
       "aliases": [],
       "criterion": "I3",
       "present_in_flow_counts": true,
       "if_absent": "do not render the row (the rule was not applied); never render a zero for a rule that did not run",
-      "note": "Known bias: English-only screening under-represents research published in other languages."
+      "note": "Known bias: the NLP pipeline is English-only, so research published in other languages is under-represented. Rule A also excludes bilingual abstracts whose larger part is in a non-Latin script, even when an English version is included.",
+      "stages": [
+        "acquisition_metadata_rules",
+        "build_language_script_check",
+        "build_language_check"
+      ]
     },
     "excluded_by_reason.document_type_not_article_or_review": {
       "label": "Not a journal article or review",
@@ -192,24 +197,46 @@
       "label": "No AI term in the title or abstract",
       "short_label": "No AI term in the title or abstract",
       "band": "screening",
-      "description": "Excluded by criterion I5 (data/metadata/inclusion_criteria.json).",
+      "description": "Excluded by criterion I5(b) (data/metadata/inclusion_criteria.json), applied at build time to ERIC records only. OpenAlex records are assumed to pass it because the OpenAlex query requires an AI term in the title; that assumption has not been tested record by record.",
       "flow_counts_path": "excluded_by_reason.no_ai_term_in_title_or_abstract",
       "aliases": [],
       "criterion": "I5",
-      "present_in_flow_counts": false,
-      "if_absent": "do not render the row (the rule was not applied); never render a zero for a rule that did not run"
+      "present_in_flow_counts": true,
+      "if_absent": "do not render the row (the rule was not applied); never render a zero for a rule that did not run",
+      "stages": [
+        "build_ai_relevance_eric"
+      ],
+      "display_suffix": "(build-time screening of ERIC records)"
     },
     "excluded_by_reason.ai_in_passing_below_threshold": {
       "label": "AI mentioned only in passing",
       "short_label": "AI mentioned only in passing",
       "band": "screening",
-      "description": "Excluded by criterion I6 (data/metadata/inclusion_criteria.json).",
+      "description": "Excluded by criterion I6 (data/metadata/inclusion_criteria.json), applied at build time to ERIC records only. OpenAlex records are assumed to pass it because the OpenAlex query requires an AI term in the title; that assumption has not been tested record by record.",
       "flow_counts_path": "excluded_by_reason.ai_in_passing_below_threshold",
       "aliases": [],
       "criterion": "I6",
-      "present_in_flow_counts": false,
+      "present_in_flow_counts": true,
       "if_absent": "do not render the row (the rule was not applied); never render a zero for a rule that did not run",
-      "note": "Rule threshold: an AI term in the title, or at least 2 AI-term mentions in the abstract (untuned default)."
+      "note": "Rule threshold: an AI term in the title, or at least 2 AI-term mentions in the abstract (untuned default).",
+      "stages": [
+        "build_ai_relevance_eric"
+      ],
+      "display_suffix": "(build-time screening of ERIC records)"
+    },
+    "excluded_by_reason.takedown_requested": {
+      "label": "Removed on a takedown request",
+      "short_label": "Removed on a takedown request",
+      "band": "screening",
+      "description": "Records listed in data/metadata/takedowns.json are removed at build time. A zero row is shown because the stage always runs.",
+      "flow_counts_path": "screening.excluded.takedown_requested (site/data/flow.json; not in flow_counts.json)",
+      "aliases": [],
+      "criterion": null,
+      "present_in_flow_counts": false,
+      "if_absent": "render 0, because the stage runs on every build",
+      "stages": [
+        "build_takedowns"
+      ]
     }
   },
   "box_order": [
@@ -228,6 +255,7 @@
     "excluded_by_reason.not_about_education",
     "excluded_by_reason.no_ai_term_in_title_or_abstract",
     "excluded_by_reason.ai_in_passing_below_threshold",
+    "excluded_by_reason.takedown_requested",
     "included"
   ],
   "mandatory_caption": {
@@ -273,7 +301,8 @@
     "screened == identified_total - duplicates_removed - retracted_removed - no_abstract_removed",
     "excluded_total == sum(excluded_by_reason.*)",
     "included == screened - excluded_total",
-    "duplicates_removed == duplicates_doi + duplicates_title == merge rows in data/metadata/dedup_log.json"
+    "duplicates_removed == duplicates_doi + duplicates_title == merge rows in data/metadata/dedup_log.json",
+    "excluded_by_reason.<key> == sum over screening.stages of stage.excluded.<key> (site/data/flow.json)"
   ],
   "flow_json_labels": {
     "description": "Flat map for the required 'labels' object of site/data/flow.json (schemas/flow.schema.json: snake_case count key -> display label). Pipeline copies the entries for every count key it writes. Keys cover both Curator's flow_counts names (no_abstract) and the flow.schema example names (missing_abstract).",
@@ -281,7 +310,7 @@
       "abstract_under_50_words": "Abstract shorter than 50 words",
       "ai_in_passing_below_threshold": "AI mentioned only in passing",
       "borderline_flagged": "Borderline records flagged for human audit (AI relevance rule)",
-      "classified_to_at_least_one_category": "of which classified to at least one of the 12 research dimensions",
+      "classified_to_at_least_one_category": "of which classified to at least one of the 18 research categories",
       "design_confidence_medium_or_high": "of which study design classified with medium or high confidence",
       "document_type_not_article_or_review": "Not a journal article or review",
       "duplicates_doi": "Duplicates removed: same DOI",
@@ -292,15 +321,17 @@
       "missing_abstract": "Records without an abstract removed",
       "no_abstract": "Records without an abstract removed",
       "no_ai_term_in_title_or_abstract": "No AI term in the title or abstract",
-      "non_english": "Not in English",
+      "non_english": "Not in English (source language field, or build-time check of the abstract text; known bias)",
       "not_about_education": "Not about education",
       "openalex": "Records identified from OpenAlex",
       "outside_window_2015_2026": "Published outside 2015-2026",
       "records_identified": "Records identified (both sources)",
       "records_in_map": "Records included in the research map",
       "records_screened": "Records screened (automated, rule-based; titles and abstracts)",
-      "retracted": "Retracted records removed (retracted per OpenAlex at snapshot)"
-    }
+      "retracted": "Retracted records removed (retracted per OpenAlex at snapshot)",
+      "takedown_requested": "Removed on a takedown request (build-time)"
+    },
+    "note_on_suffixes": "pipeline/export/small.py appends ' (build-time screening of ERIC records)' to the labels of no_ai_term_in_title_or_abstract and ai_in_passing_below_threshold, so those two labels here carry no suffix."
   },
   "box_to_flow_json": {
     "description": "Where each box's number sits in site/data/flow.json (schemas/flow.schema.json), for renderers that read the published file rather than data/metadata/flow_counts.json.",
@@ -315,5 +346,49 @@
       "excluded_by_reason.*": "screening.excluded.<reason_key>",
       "included": "included.records_in_map"
     }
-  }
+  },
+  "stage_labels": {
+    "description": "Display labels for site/data/flow.json screening.stages[].id, in the order the stages run. Each record is counted in the first stage whose rule it fails. Renderers show these labels, not the raw ids.",
+    "order": [
+      "acquisition_metadata_rules",
+      "build_language_script_check",
+      "build_language_check",
+      "build_ai_relevance_eric",
+      "build_takedowns"
+    ],
+    "labels": {
+      "acquisition_metadata_rules": {
+        "label": "Stage 1: metadata rules (all sources)",
+        "detail": "Abstract of at least 50 words (I1), published 2015-2026 (I2), source language field English (I3), journal article or review (I4). Applied when the snapshot was made.",
+        "applies_to": "OpenAlex and ERIC"
+      },
+      "build_language_script_check": {
+        "label": "Stage 2: language check, script (all sources)",
+        "detail": "Excluded as not in English when more than half of the letters in the abstract are not Latin script (I3, rule A). Bilingual abstracts whose larger part is in a non-Latin script are excluded too, because the NLP is English-only.",
+        "applies_to": "OpenAlex and ERIC"
+      },
+      "build_language_check": {
+        "label": "Stage 3: language check, English function words (all sources)",
+        "detail": "Excluded as not in English when an abstract of at least 20 words has fewer than 5% English function words (I3, rule B). A heuristic, not a language identifier.",
+        "applies_to": "OpenAlex and ERIC"
+      },
+      "build_ai_relevance_eric": {
+        "label": "Stage 4: AI relevance (ERIC records only)",
+        "detail": "An AI term in the title or abstract (I5b), and an AI term in the title or at least 2 AI-term mentions in the abstract (I6; untuned default). OpenAlex records are assumed to pass by construction of the query; this is untested.",
+        "applies_to": "ERIC only"
+      },
+      "build_takedowns": {
+        "label": "Stage 5: takedown requests (all sources)",
+        "detail": "Records listed in data/metadata/takedowns.json are removed.",
+        "applies_to": "OpenAlex and ERIC"
+      }
+    }
+  },
+  "changelog": [
+    {
+      "version": "flow_labels v1.1",
+      "date": "2026-12-04",
+      "change": "Phase 10 (Method): stage_labels for the five screening stages; non_english label and description cover the acquisition field check and build-time rules A and B; I5(b)/I6 rows marked present (build-time, ERIC only); takedown row added; '12 research dimensions' corrected to 18 categories (taxonomy v1.0); per-stage arithmetic check added. Wording only; no counts."
+    }
+  ]
 }

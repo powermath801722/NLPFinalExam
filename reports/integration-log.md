@@ -588,3 +588,31 @@ ADR-0006 also records:
 - `licences.json` now records `issues_enabled: true`, verified via `gh api` on 2026-12-04.
 - Text overlap: OpenAlex was re-fetched read-only. The overlapping abstracts are attached to those works at the source, so this is not an acquisition artefact. Reported neutrally, with no allegation.
 - Routed to Method: the DOI-absence and ERIC/OpenAlex screening-asymmetry limitation notes for the Methodology doc and page.
+
+### Handoffs: Validation run 3 and Ethics Phase 10 status, received 2026-12-04
+- **Benchmark run 3 (counted).** Reason: enforcing the English criterion removed 2 benchmark records from the map. Primary results on all 80 records:
+
+  | Component | Run 3 |
+  |---|---|
+  | Entity exact F1 | 0.587 |
+  | Study design accuracy | 0.5625 |
+  | Role accuracy | 0.443 |
+  | Taxonomy micro-F1 | 0.560 |
+  | Hedges F1 | 0.612 |
+  | Negation F1 | 0.647 |
+
+  The secondary table covers the 76 records still in the map and was declared before scoring. Every change from run 2 is inside its confidence interval.
+- Atlas updated the stale numbers in nlp-evaluation.md §3b to the final build: VADER median 0.34 (n=30,072), ruler share 81.5% with finding 12 resolved, spaCy 33.6 s.
+- Atlas rebuilt to publish run 3: 94 files, 18.3 MB (4.15 MB gzip). `evaluation.json` shows `n_benchmark_runs` 3.
+- **Ethics, Phase 10 status** (`reports/ethics-review.md`):
+  - licensing checks pass on the final build: 0 excerpts over 100 words, 0 records missing attribution, 0 restricted 25-word runs shown outside their excerpt;
+  - the privacy page had not been updated.
+  - **Atlas applied the 3 privacy-page edits** in `site/js/views/static.js`:
+    - a link to Netlify's privacy policy (verified 2026-12-04); jsDelivr is named without a link because its URL is unverified;
+    - a sentence saying participants, students, teachers and schools are not identified;
+    - the "Phase 1 draft" note is gone.
+    - Smoke `--real` 132/132.
+- **Atlas correction:** decision 9 said the 8-word failures were "almost all stock phrases". Ethics' breakdown shows that is only partly true, so decision 9 now gives Ethics' numbers and the joint recommendation (c): a 20-word window plus 1 excerpt fix.
+- Open, for Phase 11 and the final report:
+  - a site-wide English-only coverage statement (Method is supplying the text);
+  - per-label misclassification reporting goes through the general "Report a problem" link.

@@ -363,3 +363,87 @@ So "0 flags" is a property of this corpus, its classifier confidence and these h
   - `grade-evidence-certainty.md`: string search for certainty labels (§C).
 - Docs: `docs/research-methodology.md` §§2.10-2.12; `docs/advanced-nlp-methods.md` §2.9.
 - Measurements: `site/data/*.json` from builds 1 (06:38 UTC) and 2 (06:53:04 UTC), snapshot 2026-12-04; `site/data/evaluation.json` (benchmark run 1, n = 80 documents, AI-assisted reference labels, not human gold).
+
+---
+
+## Gate re-check (2026-12-04)
+
+**Auditor:** Evidence (`evidence-expert`) · **Requested by:** Atlas (`orchestrator`), following Meta's MA-005 · **Reviewer:** Scholar (`academic-research`) · **Pre-registered checklist (§4) and decision rules (§5): unchanged.**
+
+### R.1 Inputs
+
+| Item | Value |
+|---|---|
+| Build | `site/data/build_info.json` `built_at` 2026-12-04T07:56:48Z, `n_records` 3,555 (English criterion, `inclusion_criteria v1.1`), 6 retracted excluded, corpus_sha256 9a35ead3e2e5… |
+| Schemas | `evidence_profile`, `conflicts`, `gap_matrix` 1.2.0; `records_index` and shards 1.1.0 |
+| Spec versions in the build | `claim_cues v1.0.1`, `design_rules v1.0`, `evidence_profile_spec v1.0.0`, `gap_matrix_spec v1.0.0`, `taxonomy v1.0` (`build_info.json` and `evaluation.json` `spec_versions` agree) |
+| Front end | `site/js/**` and `site/index.html` at HEAD dc6c5ad, plus one uncommitted edit in `site/js/views/record.js` made by another agent while this re-check ran (adds tone shares to the Lexical profile line; see R.4). Line numbers below refer to the working tree at the time of the check. |
+| Method | (1) Scripted data checks on `site/data/*.json` and all 72 record shards (Python 3, no network). (2) Code read of `site/js/views/{shared,evidence,category,gaps,record,trends,explorer,analyze}.js` and `site/js/labels.js`. (3) Playwright (Chromium, `/opt/node-tools` playwright 1.63.0) against `python -m http.server -d site 8765`: `#/evidence`, `#/gaps`, `#/trends`, `#/outcomes`, `#/tutoring` and one record page (`ERIC:ED565460`), with page errors and console errors captured. (4) `pytest`. |
+
+### R.2 Status of every Phase 10 finding
+
+Status values: **closed** (verified fixed), **open** (not fixed), **accepted-as-limitation** (needs or has Atlas's written acceptance under §5).
+
+| Id | Severity | Status | Evidence (current build) |
+|---|---|---|---|
+| P10-01 | blocking | **closed** | Rendered: population grid prints 108 numeric cell labels (18 × 6) and design grid 126 (18 × 7), 0 "n/a", 0 page errors. |
+| P10-02 | blocking | **closed** (residual R-01, minor) | `shared.js:138` column heading is `h3` with the direction name only. Rendered: 72 columns, 0 headings and 0 `aria-label`s containing a digit. Truncation exported as `sides[].n_shown` / `n_total`; 7 sides are truncated. |
+| P10-03 | blocking | **closed** | `conflicts.json`: 411 of 411 items have `doi` or `source_url` (357 DOI, 411 URL) and a `citation`. Rendered: 411 of 411 quotes carry a record-card link, an external source link and a citation line (`shared.js:142-151`). |
+| P10-04 | blocking | **closed** | `labels.js:26` `NOT_A_REVIEW` and the `index.html` banner both say "a seeded sample of indexed literature, not a census"; `trends.js` renders `t.caption`. Rendered on `#/evidence` (5 hits) and `#/trends`. |
+| P10-05 | blocking | **closed** | `gaps.js:80,82` panel titles "Apparent gaps in this corpus: category by population / by design group" (rendered). Flag label "Potential gap in this corpus, requiring human verification" (`gap_matrix.json` `label`). |
+| P10-06 | blocking | **closed** | `unclear` restored: `taxonomy.json` direction `unclear` = "Direction unclear". Measured over all 3,555 records: 2,173 `not_stated`, **0** of which display a finding sentence (was ≥ 597); 0 of 1,779 displayed finding sentences lack a direction. (70 `unclear` records show no finding sentence because only an excerpt is displayed; that is consistent, not false.) |
+| P10-07 | major | **closed** | Every profile has `not_reported` and `not_applicable` (learning_achievement: 249 and 104); `labels.js:80` labels both. |
+| P10-08 | major | **accepted-as-limitation recommended** (UI minimum closed; data unit open) | Done: panel retitled "Findings worded in different directions within a category" (`evidence.js:43`, `category.js:96`); scope note "Sentences in a group can concern different outcomes…" (`shared.js:100`); 411 of 411 quotes labelled "Reported finding (authors' words)"; the data caption states the unit "(and population)". Open: grouping is still category × population, not category × outcome; no `differences_to_check`, no `mixed` column (0 review items appear, so the missing reviews band has no effect: 26 of 26 groups meet 2 + 2 on primary studies alone). Quotes verbatim 411 of 411; ordering year-desc then id in 78 of 78 sides. The reversed-reference item ERIC:EJ1507239 is still on the favourable side (P10-24 backlog). |
+| P10-09 | major | **closed** | `gap_matrix.json` `summary`: 0 flagged, 187 eligible, 4 meeting the count rule, 163 hatched, 4 reliable rows. Rendered note: "In this build 0 of 234 cells are marked … zero marked cells is not evidence that no gaps exist." The 4 count-rule cells remain `not_checked` (234 of 234 cells `not_checked`), which is honest. |
+| P10-10 | major | **closed** | `gaps.js:83` design-grid caption "few experimental records is not a shortcoming for such questions" (rendered; `gap_matrix.json` has no `captions`, so the JS fallback is the text shown). |
+| P10-11 | major | **closed except anchor syntheses → accepted-as-limitation recommended** | Facets present in all 19 profiles (incl. `unclassified`): label_confidence, by_design_confidence, by_design_group, by_year with `partial`, n_band × direction and design_group × direction, reporting_cues, chartable, cross_tables_shown. All facets sum to `n_records` (19 of 19 × 6 facets). Zeros kept. "What this profile cannot tell you" box rendered (`shared.js:95`). Publication-bias sentence on the direction chart caption (`shared.js:58`, rendered). Not done: anchor syntheses (`captions.anchor` exists, no view renders it; `resources.json` has no anchor-review group). Nothing is mislabelled, so this is a missing aid, not a misleading one. |
+| P10-12 | major | **accepted-as-limitation by Atlas (MA-012); disclosure condition only half met → open until one copy line is added** | Accuracy gate met: rendered direction caption ends "Accuracy not yet evaluated." and "Causal-wording cue: Accuracy not yet evaluated." (`shared.js:58,90`; `evaluation.json` has `causal_language: not_yet_evaluated` and no `finding_direction` component). "Low recall of result sentences…" line present (`shared.js:93`). Not disclosed: that profile counts do not open their records. `evidence.js:42` says "Open the Research Explorer to read the records behind these counts", but Explorer filters only by category, design, population, source, type and year (`explorer.js:44-51`), so direction and causal-wording counts cannot be reproduced there. See R.3. |
+| P10-13 | major | **closed** (Scholar's taxonomy v1.1 decision logged for next version) | Thin notice rendered for knowledge_retention (n = 14, 0 high) and shown by rule for teacher_workload (n = 33 < 50, `shared.js:111-118`); "Unclassified (no category)" bar (`dashboard.js:19`); "Population not stated" column (`evidence.js:16-19`); per-category confidence facet; `unclassified` profile (1,004 records). |
+| P10-14 | major | **closed** | `evaluation.json` `spec_versions.claim_cues` = "claim_cues v1.0.1", matching the build; `n_benchmark_runs` 2. |
+| P10-15 | minor | **closed** | Direction facet passes no `multiLabel` (`shared.js:57-58`); `multiLabel: true` remains only on category charts, where it is true. |
+| P10-16 | minor | **closed** | `by_direction` order is positive, null, negative, mixed, unclear, not_stated in 19 of 19 profiles. |
+| P10-17 | minor | **closed** | `chartable` / `cross_tables_shown` exported and honoured (`shared.js:47,66`); knowledge_retention (n 14) has cross tables off. |
+| P10-18 | minor | **closed** | `gaps.js:9` "Checked by a person: few records also found with a targeted search" (latent: all cells `not_checked`). |
+| P10-19 | minor | **closed** | `shared.js:129` empty state includes "This does not mean the findings agree…". |
+| P10-20 | minor | **open** (next version) | `taxonomy.json` id `qualitative` vs `gap_matrix.json` `qualitative_or_mixed`; renders as the humanised "Qualitative or mixed", which is readable. |
+| P10-21 | minor | **open** (next version) | `nltk_stats.json` `tone_by_year.rows[].share_positive` / `share_negative` not renamed. The block carries the VADER caveat and feeds no evidence view. |
+| P10-22 | minor | **open** (next version) | `nlp/classification/claims.py:657` still admits `objective` sentences for `n_value`. |
+| P10-23 | minor | **closed** | `analyze.js:109` "positive in tone", "negative in tone". |
+| P10-24 | minor | **open** (spec backlog, claim_cues v1.1, dev split only) | Unchanged; owner Evidence. |
+| P10-25 | minor | **closed** (accepted in Phase 10) | Text-only panels; no computed output. |
+
+New in this re-check:
+
+- **R-01 (minor): per-side totals under each conflict column.** `shared.js:122-125,139` prints "12 records shown of 12" under each heading, which puts a per-side count next to each column. It is not in the heading and there is no ratio, total across sides or winner, so the blocking rule in §4.5 is not triggered, and the number is needed to disclose truncation in 7 sides. **Fix (Interface, next version):** show the line only when `n_shown < n_total`, worded "Not all records on this side are shown (20 of N)"; fix the plural "1 records".
+- **R-02 (minor, observed, not mine):** `pytest -q` → 1 failed, 829 passed, 1 skipped. The failure is `tests/integration/test_licensing.py::test_cumulative_restricted_text_per_record_stays_within_the_budget` (350 restricted records over 100 distinct words), with uncommitted edits in `data/metadata/licences.json` in the tree. This is a licensing gate for Ethics and Pipeline, not a validity finding, but it must be resolved before release under CLAUDE.md §8.
+
+### R.3 Task 2: does the UI disclose the accepted P10-12 / MA-012 limitation?
+
+**Partly.** The "Accuracy not yet evaluated" half is disclosed wherever direction and causal-wording counts appear (rendered: 3 times on `#/evidence`, 15 on `#/outcomes`, 6 on `#/tutoring`). The "no record drill-down" half is not disclosed, and `evidence.js:42` implies the opposite. **Condition for the acceptance to hold (Interface, one line):** replace `evidence.js:42` with: "Profile counts do not link to their records in this version. The Research Explorer filters by category, design, population, source, type and year, but not by reported direction or causal-wording cue, so those counts cannot be reproduced there." Add the same sentence to the profile panel in `category.js:94-95`. No data change needed.
+
+### R.4 Task 3: MA-018, the per-record "mean VADER sentence tone"
+
+**Decision: acceptable as shown. No change required.** Reasons:
+1. It is a mean of sentence-level compounds, which is the summary the team's VADER convention specifies (`vader-evaluative-language` skill: `n_sents`, `mean`, `share_pos`, `share_neg`, "never a single per-abstract verdict"). It is not the whole-abstract compound that saturates (median 0.9524 on 300 abstracts, `docs/nltk-research.md`), which is what R4 in `knowledge/meta-agent/project-rules-summary.md` targets.
+2. It is isolated from evidence: no tone key in `records_index.json` or `conflicts.json`, so it cannot be sorted, filtered or grouped by; `nlp/advanced/evidence.py` and `gaps.py` take no tone input (grep, this re-check); it sits in the "Lexical profile" panel (`record.js:100-101`), not beside design, direction or the conflict quotes.
+3. It carries its caveat in the same sentence ("exploratory; not a measure of whether anything works"), and the sentence rows with per-sentence tone are shown in the Sentence roles table (`record.js:84-90`).
+
+Conditions that keep it acceptable: keep the wording "Mean VADER sentence tone" and "positive/negative in tone" (the uncommitted `record.js:101` edit complies; rendered: "Mean VADER sentence tone 0.33 over 6 sentences (50% of sentences positive in tone, 0% negative in tone) (exploratory; …)", 0 page errors); never add it to the records index, Explorer sorting, profiles, conflicts or gap cells; never call it "abstract tone" or "sentiment of the study". MA-018 asks Lex to co-sign; this is Evidence's half.
+
+### R.5 Release-gate verdict (§5)
+
+- **Blocking (§5 rule 1): met.** P10-01 to P10-06 are closed, verified in data and in the rendered site. No new blocking finding.
+- **Major (§5 rule 2): not yet fully met.** Closed: P10-07, P10-09, P10-10, P10-13, P10-14. Remaining, each needing Atlas's written acceptance or a fix:
+  - P10-12: accepted by Atlas, **conditional** on the one-line disclosure in R.3 (Interface).
+  - P10-08 (outcome unit, `differences_to_check`, `mixed` column): Evidence recommends acceptance as a disclosed limitation for this release, because the UI now states that sentences in a group may concern different outcomes, and the caption names the category × population unit.
+  - P10-11 (anchor syntheses only): Evidence recommends acceptance; nothing is mislabelled.
+- **Minor (§5 rule 3):** P10-20, P10-21, P10-22, P10-24, R-01 logged for the next version.
+
+**Verdict: CONDITIONAL PASS.** The validity gate passes once (a) Interface adds the R.3 disclosure sentence and (b) Atlas records written acceptance of the P10-08 and P10-11 residuals. Separately, release still needs the licensing test in R-02 to pass (not a validity-gate item). MA-005 can be closed: the "5 blocking findings open" status at the top of the Phase 10 section is superseded by this section.
+
+### R.6 Sources
+
+- Knowledge (Verified 2026-12-03): `knowledge/evidence-expert/README.md`, `conflicting-results-heterogeneity.md` (outcome and comparator as moderators, P10-08), `publication-bias-small-study-effects.md` (no vote counts, R-01), `causal-language-and-spin.md` (VADER is not spin, R.4); `knowledge/meta-agent/project-rules-summary.md` R4.
+- Docs: `docs/nltk-research.md` (VADER saturation, measured n = 300); `docs/research-methodology.md` §§2.10-2.12; `docs/advanced-nlp-methods.md` §2.9; ADR-0001, ADR-0004 (`docs/adr/README.md`).
+- Specs: `data/metadata/claim_cues.json` v1.0.1 `conflict_detection.display_rules`; `evidence_profile_spec v1.0.0`; `gap_matrix_spec v1.0.0`.
+- Measurements: `site/data/*.json` from the 07:56:48Z build (n = 3,555 records, 72 shards, 411 conflict items, 234 gap cells, 19 profiles); Playwright run on 2026-12-04 as described in R.1; `pytest -q` (local `.venv`, Python 3.13) → 1 failed, 829 passed, 1 skipped; `pytest -q tests/unit/test_claims.py` → 88 passed.
