@@ -131,7 +131,7 @@ Not a `site/data` file: `live_result.schema.json` is the worker result (ADR-0002
   * VADER: an exploratory caveat;
   * topics: "exploratory".
 * **Versioning.**
-  * Each schema states its current version in `x-eduintel.schema_version` and fixes the major in `schema_version`. On 2026-12-04 all are 1.0.0 except `nltk_stats`, `evaluation` and `live_result` at 1.1.0 (ADR-0006 §9).
+  * Each schema states its current version in `x-eduintel.schema_version` and fixes the major in `schema_version`. On 2026-12-04 all are 1.0.0 except `nltk_stats`, `evaluation`, `live_result`, `spacy_stats` and `entity_patterns` at 1.1.0 (ADR-0006 §9). In `spacy_stats`, `person` and `institution_subtypes` (including `other_org`) are counts only, and a displaCy sample may have `record_id: null` only when `synthetic: true`. In `entity_patterns`, `gates` (surface form → context key) requires `gate_contexts` (key → regex).
   * An optional field, or a tuple column appended at the end, is a minor bump. A rename, removal, reorder or type change is a major bump; all consumers are updated in the same change and announced in a handoff.
 * **Provenance labels.** `provenance.generated_by` drives the panel label (CLAUDE.md §6): `NLTK`, `spaCy`, both (shown as "NLTK + spaCy"), `rule-based classifier`, `scikit-learn`, `source metadata`, `curated specification`, `benchmark scoring`. Live results are labelled "computed in your browser".
 
@@ -337,6 +337,7 @@ flowchart LR
 | `knowledge/software-architect/pyodide-constraints.md` | worker messages `progress`/`payload` | ADR-0002 `status`/`result` | Architect (note update proposed) |
 | `nlp/evaluation/run_eval.py` `_schema_errors` | publishes `canonical_id(record_id)` (prefix-stripped) | publish the snapshot id (`ERIC:EJ…`); otherwise the error examples fail validation | Validation |
 | `nlp/nltk_core.py` `to_live_result`, `nlp/nltk_layer.py` `to_nltk_stats_data` | "lossy by design of schema v1.0.0" | fill the 1.1.0 optional fields (mapping validated by the Architect, 0 errors) | Lex |
+| `nlp/spacy_layer.py` `spacy_stats_data` | 1.0 projection; drops samples without `record_id`; stats use `mentions`, dicts for dep/by_verb/by_claim_type | emit the 1.1.0 blocks (`mentions`→`n_mentions`; dep `[{dep,n,share}]`; by_verb `[{verb,n,n_negated,n_hedged,n_attributed}]`; by_claim_type `[{claim_type,n}]`) and keep synthetic samples as `{record_id: null, sent: null, synthetic: true}` | Syntax |
 | `knowledge/software-architect/json-schema-data-contracts.md` | example pattern `E[DJ]\d+` | `ERIC:E[DJ]\d+` | Architect (note update proposed) |
 
 ## 14. Verified facts vs. recommendations
@@ -348,6 +349,7 @@ flowchart LR
 | The schemas are valid draft 2020-12 and accept their examples; known-bad cases are rejected | [MEASURED] `pytest tests/schema` 2026-12-04 |
 | On the real snapshot (n = 3,802), the index is 1,426,927 B and the largest shard 191,918 B | [MEASURED] real metadata and abstracts, synthetic NLP fields |
 | Validation's `evaluate()` payload and Lex's `analyze_text`/`corpus_stats` outputs validate against the 1.1.0 schemas | [MEASURED] 0 errors, 2026-12-04 |
+| Syntax's `spacy_stats_data` (plus the mapped 1.1.0 blocks and 4 synthetic samples) and `export_patterns_for_browser(include_extensions=True)` on the dev split validate against the 1.1.0 schemas | [MEASURED] 0 errors, 51,450 B and 61,233 B, 2026-12-04 |
 | Index ≈ 375–400 B/record, shard ≈ 4.6–6.0 KB/record in the row-table layout | [MEASURED] synthetic fixtures, n = 3,000–4,000 |
 | Row tables, 50 records per shard, one field one file, `lexicons.json`, `author_index.json` split | [RECOMMENDATION] ADR-0006 (Proposed) |
 | Per-file budgets other than the index, shard and total | [RECOMMENDATION] |
