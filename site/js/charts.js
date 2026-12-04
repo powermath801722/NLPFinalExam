@@ -792,15 +792,17 @@ export function flowDiagram(container, flowData, opts = {}) {
   const statement = typeof d.honesty_statement === "string" && /not a PRISMA-compliant systematic review/.test(d.honesty_statement) && /pre-registered/.test(d.honesty_statement) ? d.honesty_statement : FLOW_STATEMENT;
   const ident = d.identification; const scr = d.screening; const inc = d.included;
   const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
-  const removed = Object.entries(ident.removed_before_screening || {});
+  // Keys ending in "_total" are derived subtotals (e.g. duplicates_total = duplicates_doi + duplicates_title); never add them again.
+  const parts = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !k.endsWith("_total")));
+  const removed = Object.entries(parts(ident.removed_before_screening));
   const excluded = Object.entries(scr.excluded || {});
-  const okIdent = ident.records_identified - sum(ident.removed_before_screening) === scr.records_screened;
+  const okIdent = ident.records_identified - sum(parts(ident.removed_before_screening)) === scr.records_screened;
   const okScr = scr.records_screened - sum(scr.excluded) === inc.records_in_map;
   const okSrc = ident.sources.reduce((a, s) => a + s.records_retrieved, 0) === ident.records_identified;
   const reconciles = okIdent && okScr && okSrc;
   const caveats = [reconciles ? `Arithmetic re-checked in your browser: identified minus removed equals screened; screened minus excluded equals included (${d.checks ? d.checks.length : 0} build checks recorded).`
     : "Warning: the displayed counts do not reconcile. Treat this diagram as unreliable and report the issue."];
-  const summary = `PRISMA-style flow of records: ${fmtInt(ident.records_identified)} identified, ${fmtInt(sum(ident.removed_before_screening))} removed before screening, ${fmtInt(scr.records_screened)} screened, ${fmtInt(sum(scr.excluded))} excluded, ${fmtInt(inc.records_in_map)} included in the research map.`;
+  const summary = `PRISMA-style flow of records: ${fmtInt(ident.records_identified)} identified, ${fmtInt(sum(parts(ident.removed_before_screening)))} removed before screening, ${fmtInt(scr.records_screened)} screened, ${fmtInt(sum(scr.excluded))} excluded, ${fmtInt(inc.records_in_map)} included in the research map.`;
   const f = frame(container, {
     method: opts.method || "rule-based classifier", snapshot, title: opts.title || "How records were selected for the EDUINTEL research map",
     caption: opts.caption || "Counts are records (title and abstract), not studies. Layout adapted from the PRISMA 2020 flow diagram; selection was automated and rule-based.",

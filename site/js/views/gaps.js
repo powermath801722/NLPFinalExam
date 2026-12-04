@@ -65,7 +65,7 @@ export async function render(route, ctx) {
         kv("Flag", isFlagged(c) ? GAP_LABEL : c.signal ? `not flagged (${humanize(c.signal)})` : "not flagged"),
         kv("Human verification", STATUS[c.verification.status] ?? c.verification.status)),
       h("p", {}, h("strong", {}, "Other reasons this cell may be low: "), c.possible_artefacts.join("; ") || "none listed"),
-      recs.length ? [h("h4", {}, `Records in this cell (${fmt(recs.length)})`), recordList(recs.slice(0, 50), { headingLevel: 5 })] :
+      recs.length ? h("div", {}, h("h4", {}, `Records in this cell (${fmt(recs.length)})`), recordList(recs.slice(0, 50), { headingLevel: 5 })) :
         note(c.n ? `This cell holds ${fmt(c.n)} records; the build lists them individually only for small cells. Open the Research Explorer to browse by category and ${AXES[axis].title.toLowerCase()}.` : "No records fall in this cell. An empty cell is not proof that nothing exists."),
       fwBtn, fwOut);
   };

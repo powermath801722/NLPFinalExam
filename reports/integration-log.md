@@ -666,3 +666,18 @@ No agents were editing during this run.
 
 ### Step 7: Netlify deploy readiness, 2026-12-04
 - Report: `reports/deploy-readiness.md`. All 10 prompt checks are verified locally, including a clean-clone build with a fresh venv that is byte-identical to the dev build. Simulating a Netlify clone without the abstracts file fails loudly (exit 1, empty site/data), which is correct and blocked only by lead decision 1. Netlify rewrote `docs/deploy.md` against documentation fetched 2026-12-04. **No deploy, no Netlify site, no CLI run.**
+
+### Step 8: Quality 32-item checklist (local production build), 2026-12-04
+- `tests/browser/test_checklist.mjs` (new; accepts `--base <url>` for a later deploy re-run) and `reports/live-verification.md`.
+- First run: 23 PASS, 7 PARTIAL, 1 FAIL, 1 NOT VERIFIED. Item 32, the Netlify deployment, is not deployed.
+- **Atlas fixed two major bugs Quality found:**
+  - **B1:** the gap cell inspector rendered "[object HTMLHeadingElement]" (`gaps.js`).
+  - **B2:** the flow diagram double-counted the derived `duplicates_total`, which showed a false "counts do not reconcile" warning (`charts.js`). Keys ending in `_total` are now excluded from sums.
+  - After the fixes: items 6 and 25 **PASS**, and charts 543/543.
+- Routed to Interface:
+  - **B5:** show collocations, top terms, noun chunks and lemmatised concepts, and the POS and dependency distributions, on the Methodology page;
+  - **B3:** analyser field binding;
+  - **B4:** a statement that error examples are withheld for licensing.
+- Unchanged:
+  - DOI reachability is UNVERIFIED (doi.org is blocked by the sandbox proxy);
+  - the pytest licensing failure is lead decision 9.
