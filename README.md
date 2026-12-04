@@ -13,11 +13,11 @@ Every number below comes from `site/data/build_info.json`, `site/data/flow.json`
 | | |
 |---|---|
 | Sources | OpenAlex (CC0 metadata, primary) and ERIC (supplement) |
-| Record flow | 4,000 identified → 25 duplicates and 6 retracted removed → 3,969 screened → 167 excluded at acquisition → 3,802 in the snapshot → 164 ERIC records excluded by build-time screening → **3,638 records in the map** |
-| NLP outputs | 30,855 sentences; 52,477 entity mentions; 18 research categories (taxonomy v1.0); 15 study-design labels plus *unclassified* |
-| Site data | 95 JSON files, 18.6 MB (4.2 MB gzip), schema-validated; builds are byte-identical apart from `build_info.json` |
+| Record flow | 4,000 identified → 25 duplicates and 6 retracted removed → 3,969 screened → 167 excluded at acquisition → 3,802 in the snapshot → 83 non-English abstracts and 164 off-topic ERIC records excluded at build time → **3,555 records in the map** |
+| NLP outputs | 30,072 sentences; 51,131 entity mentions; 18 research categories (taxonomy v1.0); 15 study-design labels plus *unclassified* |
+| Site data | 94 JSON files, 18.3 MB (4.15 MB gzip), schema-validated; builds are byte-identical apart from `build_info.json` |
 | Versions | Python 3.13, NLTK 3.9.4, spaCy 3.8.18 with en_core_web_sm 3.8.0, scikit-learn 1.9.1; Pyodide 314.0.8 with NLTK 3.9.4 in the browser |
-| Accuracy | Benchmark run 2 (final), n = 80 records, **AI-assisted reference labels, not human gold**: entities exact F1 0.59, study design accuracy 0.575, taxonomy micro-F1 0.56, sentence roles 0.45, hedges F1 0.61, negation F1 0.65 (`reports/nlp-evaluation.md`) |
+| Accuracy | Benchmark run 3 (final; 3 counted runs), n = 80 records, **AI-assisted reference labels, not human gold**: entities exact F1 0.587, study design accuracy 0.5625, taxonomy micro-F1 0.560, sentence roles 0.443, hedges F1 0.612, negation F1 0.647 (`reports/nlp-evaluation.md`) |
 
 ## The 18 sections
 
@@ -63,7 +63,7 @@ node tests/browser/test_pyodide_worker.mjs
 python scripts/team/validate_team.py
 ```
 
-The browser tests use the pre-installed Playwright and Chromium. Latest frozen-tree results are in `reports/integration-log.md`; open issues awaiting the project lead are in `reports/lead-decisions.md`.
+The browser tests use the pre-installed Playwright and Chromium. Latest frozen-tree results: pytest 829 passed / 1 failed (lead decision 9) / 1 skipped; site smoke 134/134 (fixtures and real data); charts 543/543; Pyodide worker 13/13. Details are in `reports/integration-log.md`; open issues awaiting the project lead are in `reports/lead-decisions.md`.
 
 ## Repository map
 
@@ -77,7 +77,7 @@ The browser tests use the pre-installed Playwright and Chromium. Latest frozen-t
 | `data/metadata/` | Manifest, queries, flow counts, taxonomy, design rules, claim cues, licences, takedowns |
 | `data/annotations/` | Annotation guidelines and benchmark manifests (label files are git-ignored: they embed abstract text) |
 | `docs/` | Research, design and implementation documents; ADRs in `docs/adr/` ([index](docs/README.md)) |
-| `reports/` | Build, evaluation, QA, review and audit reports; integration log; lead decisions |
+| `reports/` | Build, evaluation, QA, review and audit reports; research analysis; **final project report** (`reports/final-project-report.md`); integration log; lead decisions |
 | `.claude/`, `knowledge/` | The 18-agent team, its 39 skills and per-agent knowledge bases |
 
 ## Licensing and privacy

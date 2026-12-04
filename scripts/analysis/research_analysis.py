@@ -30,6 +30,9 @@ for c in ev["components"]:
     if c["component"] == "taxonomy":
         for pl in c["per_label"]:
             print("   tax", pl["label"], "p", pl.get("p"), "r", pl.get("r"), "f1", pl.get("f1"), "support", pl.get("support"))
+    if c["component"] == "entities":
+        for pl in c["per_label"]:
+            print("   entity", pl["label"], "p", pl.get("p"), "r", pl.get("r"), "f1", pl.get("f1"), "support", pl.get("support"))
     if c["component"] == "sentence_roles":
         for pl in c["per_label"]:
             print("   role", pl["label"], "p", pl.get("p"), "r", pl.get("r"), "f1", pl.get("f1"), "support", pl.get("support"))
@@ -164,8 +167,8 @@ for i in fw:
     for t in seen: docs[t] += 1
     for a, b in zip(w, w[1:]):
         if a not in stop and b not in stop and len(a) > 2 and len(b) > 2: big[(a, b)] += 1
-print("top terms (sentences containing)", docs.most_common(30))
-print("top bigrams", big.most_common(20))
+print("top terms (sentences containing)", sorted(docs.items(), key=lambda x: (-x[1], x[0]))[:30])  # ties broken alphabetically (deterministic)
+print("top bigrams", sorted(big.items(), key=lambda x: (-x[1], x[0]))[:20])
 
 print("\n== 6 ENTITIES (aggregates.json by_entity + taxonomy.json labels)")
 lab = {e["id"]: e["label"] for e in tax["entities"]}
@@ -174,7 +177,7 @@ byl = collections.defaultdict(list)
 for x in agg["by_entity"]: byl[lab.get(x["key"], "?")].append((x["n"], x["key"]))
 print("n entity keys in aggregate", len(agg["by_entity"]))
 for l, v in byl.items(): print(" ", l, sorted(v, reverse=True)[:10])
-print("label set", set(lab.values()))
+print("label set", sorted(set(lab.values())))
 
 print("\n== TOPICS (topics.json)")
 tp = L("topics"); print({k: tp[k] for k in tp if k != "topics"})
@@ -190,3 +193,19 @@ for e in sorted(gr["edges"], key=lambda e: (-e["n_records"], e["source"], e["tar
 ai_out = [e for e in gr["edges"] if {nl[e["source"]], nl[e["target"]]} == {"AI_SYSTEM", "LEARNING_OUTCOME"}]
 for e in sorted(ai_out, key=lambda e: (-e["n_records"], e["source"]))[:10]: print("  ai-outcome", e["source"], e["target"], e["n_records"], e["npmi"])
 print("retracted.json", len(L("retracted")) if isinstance(L("retracted"), list) else list(L("retracted").keys()))
+
+print("\n== EXTRA: per-category population-not-stated and experimental shares (aggregates.json, evidence_profile.json)")
+uns = {x["row"]: x["n"] for x in agg["category_by_population"] if x["col"] == "unspecified"}
+for k, p in prof.items():
+    n = p["n_records"]; g = {x["key"]: x["n"] for x in p["by_design_group"]}
+    print(f"  {k:26s} n={n} pop_unspecified={uns.get(k)} ({(uns.get(k) or 0)/n:.2f}) experimental={g['experimental']} ({g['experimental']/n:.3f})")
+
+print("\n== EXTRA: anchor-synthesis spot check (records_index.json record ids)")
+ids = {r["record_id"] for r in R}
+for w, name in [("W2981863007", "Zawacki-Richter 2019"), ("W1985824294", "Kulik & Fletcher 2016"),
+                ("W2117655204", "Ma et al. 2014"), ("W2051339053", "VanLehn 2011")]:
+    print("  ", w, name, "in corpus" if w in ids else "not in corpus")
+
+print("\n== EXTRA: build-time screening stages (flow.json)")
+for s in flow["screening"]["stages"]:
+    print("  ", s["id"], s["applies_to"], s["excluded"], "screened", s["records_screened"])

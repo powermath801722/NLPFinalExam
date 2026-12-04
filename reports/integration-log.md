@@ -657,3 +657,6 @@ No agents were editing during this run.
 | `test_pyodide_worker.mjs` | **13/13** |
 | `test_pattern_matcher.mjs` | **10 passed** |
 | `validate_team.py` | **65/65** |
+
+### Phase 13: final project report, 2026-12-04
+- `reports/final-project-report.md` has the 10 required sections, plus "What the application cannot establish", the open lead decisions and sources. The three method DOIs (VADER, PRISMA 2020, Cohen 1960) were verified via the OpenAlex API. README numbers are updated to the final build.
