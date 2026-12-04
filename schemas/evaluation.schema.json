@@ -10,7 +10,7 @@
     "export_owner": "pipeline-engineer",
     "consumers": "views/methodology.js (NLP Methodology & Validation), accuracy notes in other views",
     "load": "on entering the view",
-    "schema_version": "1.1.0"
+    "schema_version": "1.2.0"
   },
   "allOf": [
     {
@@ -980,6 +980,19 @@
             "n_retracted"
           ],
           "description": "Optional: dataset quality measured directly on the snapshot (not a benchmark)."
+        },
+        "spec_versions": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "Since 1.2.0. Rule and spec versions the scored predictions were made with (e.g. claim_cues, design_rules, taxonomy, entity patterns), copied from the frozen evaluation result. If they differ from build_info.data.spec_versions, the methodology view states that the published metrics describe the older rules (audit P10-14).",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [
@@ -992,7 +1005,7 @@
   "examples": [
     {
       "schema": "eduintel/evaluation",
-      "schema_version": "1.1.0",
+      "schema_version": "1.2.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",
@@ -1064,6 +1077,11 @@
               "n": 1
             }
           ]
+        },
+        "spec_versions": {
+          "claim_cues": "claim_cues v1.0.0",
+          "design_rules": "design_rules v1.0",
+          "taxonomy": "taxonomy v1.0"
         }
       }
     }

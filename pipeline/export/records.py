@@ -81,6 +81,21 @@ def title_sentences(rec: Mapping[str, Any], sentences: Sequence[Sequence[int]]) 
     return [i for i, (s, e) in enumerate(sentences) if s < m.end() and e > m.start()]
 
 
+def citation(rec: Mapping[str, Any], authors: Sequence[str]) -> str:
+    """Short citation: first author's surname (``et al.`` if more than one), year, title.
+
+    Deterministic; the surname is the last whitespace-separated token of the first listed author.
+    Bibliographic metadata only (no profiling).
+    """
+    year = rec.get("publication_year")
+    title = " ".join((rec.get("title") or "").split())
+    who = ""
+    if authors:
+        who = authors[0].split()[-1] + (" et al." if len(authors) > 1 else "")
+    head = f"{who} ({year})." if who else f"({year})."
+    return f"{head} {title}"
+
+
 def make_display(b: Mapping[str, Any], shared: Collection[str] = frozenset(), title_rule: bool = True) -> Display | None:
     """Display policy for one record: full text (open tier), excerpt (restricted tier) or None.
 
@@ -274,7 +289,11 @@ def build_record_view(b: Mapping[str, Any], lic: Mapping[str, Any], gap_spec: Ma
            "entities": sorted(ent_counts), "flags": flags, "limitation_present": bool(crec and crec["limitation_sentence_present"]),
            "longitudinal": bool(crec and crec["longitudinal_cue"]),
            "n_value": crec["n_participants_max"] if crec else None, "future_work": fw, "evidence_sentence": ev,
-           "restricted": tier != "open", "has_abstract": td is not None}
+           "restricted": tier != "open", "has_abstract": td is not None,
+           "doi": rec.get("doi"), "source_url": source_url(rec), "citation": citation(rec, authors),
+           "no_comparison_group_cue": bool(crec and crec["no_comparison_group_cue"]),
+           "self_report_only": bool(crec and crec["measure_types"] == ["self_report"]),
+           "structured_abstract": bool(crec and crec["structured_abstract"])}
     index_parts = {"categories": [[k, cats[k]] for k in sorted(cats)], "design": design, "design_confidence": dconf,
                    "populations": sorted(popc), "entities": top_ents, "directions": [rd],
                    "has_abstract": td is not None}

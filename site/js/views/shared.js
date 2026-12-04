@@ -28,7 +28,7 @@ export function recordList(items, opts) {
 }
 
 /** Evidence profile for one category: counts by design / N band / direction. No score. */
-export function profileCard(p, env, { level = 3 } = {}) {
+export function profileCard(p, env, { level = 3, index = null, evaluation = null, cannotTell = null } = {}) {
   const designBars = h("div", { class: "chart-slot" });
   const bandBars = h("div", { class: "chart-slot" });
   const dirBars = h("div", { class: "chart-slot" });
@@ -38,14 +38,17 @@ export function profileCard(p, env, { level = 3 } = {}) {
     caption: `Records labelled "${catName(p.category)}" by study design (n = ${fmt(p.n_records)}).`, method });
   chart.bar(bandBars, { title: `${catName(p.category)}: records by reported sample size`, data: p.by_n_band.map((k) => mk(k, `Sample size: ${N_BAND[k.key] ?? humanize(k.key)}`)), xLabel: "Reported sample size", yLabel: "Records", n: p.n_records,
     caption: `Records by reported sample-size band, as stated in abstracts (n = ${fmt(p.n_records)}).`, method });
-  chart.bar(dirBars, { title: `${catName(p.category)}: direction reported in finding sentences`, data: p.by_direction.map((k) => mk(k, dirName(k.key))), xLabel: "Direction reported in finding sentences", yLabel: "Records", n: p.n_records, multiLabel: true,
-    caption: `Direction of findings as worded by the authors (n = ${fmt(p.n_records)}). Not a verdict on effectiveness.`, method });
+  chart.bar(dirBars, { title: `${catName(p.category)}: direction reported in finding sentences`, data: p.by_direction.map((k) => mk(k, dirName(k.key))), xLabel: "Direction reported in finding sentences", yLabel: "Records", n: p.n_records,
+    caption: `Direction of findings as worded by the authors (n = ${fmt(p.n_records)}). Not a verdict on effectiveness or a vote count. ${PUBLICATION_BIAS_NOTE} ${accuracyNote(evaluation, "finding_direction")}.`, method });
   return h("article", { class: "profile" },
     h(`h${level}`, {}, catName(p.category), " ", h("span", { class: "count" }, `(${fmt(p.n_records)} records in this corpus)`)),
+    thinNotice(p.category, index),
     h("div", { class: "grid grid--3" }, designBars, bandBars, dirBars),
     h("ul", { class: "plain" },
-      h("li", {}, `${fmt(p.causal_wording_non_experimental)} records use causal wording in an abstract classified as non-experimental (a reading cue about wording, not a verdict).`),
-      h("li", {}, `${fmt(p.limitation_stated)} records state a limitation; ${fmt(p.limitation_not_detected)} records: no limitation sentence detected.`)));
+      h("li", {}, `${fmt(p.causal_wording_non_experimental)} records use causal wording in an abstract classified as non-experimental (a reading cue about wording, not a verdict). ${accuracyNote(evaluation, "causal_language")}.`),
+      h("li", {}, "Low recall of result sentences means many records that do report results are counted as having no direction."),
+      h("li", {}, `${fmt(p.limitation_stated)} records state a limitation; ${fmt(p.limitation_not_detected)} records: no limitation sentence detected.`)),
+    cannotTell ? note(cannotTell) : null);
 }
 
 export const profileCaption = () => h("p", { class: "caption" }, EVIDENCE_CAPTION);

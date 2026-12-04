@@ -10,7 +10,7 @@
     "export_owner": "pipeline-engineer",
     "consumers": "views/gaps.js (Research Gap Observatory)",
     "load": "on entering the view",
-    "schema_version": "1.1.0"
+    "schema_version": "1.2.0"
   },
   "allOf": [
     {
@@ -272,6 +272,44 @@
             ]
           },
           "description": "All cells of both grids, sorted by category, population, design_group (so 'all' sorts with the ids)."
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Since 1.2.0. Computed counts that explain the number of marked cells (audit P10-09). Counts of cells over both grids; never a gap score.",
+          "properties": {
+            "cells_eligible": {
+              "$ref": "_envelope.schema.json#/$defs/count",
+              "description": "Cells that can be marked: not in an excluded column (unspecified, unclassified) and not in a sparse row."
+            },
+            "cells_meeting_count_rule": {
+              "$ref": "_envelope.schema.json#/$defs/count",
+              "description": "Eligible cells whose n is below the flag rule's threshold given expected (before the low-confidence check)."
+            },
+            "cells_hatched_low_confidence": {
+              "$ref": "_envelope.schema.json#/$defs/count",
+              "description": "Eligible cells with low_conf_share >= the hatch threshold (shown hatched, never marked)."
+            },
+            "cells_flagged": {
+              "$ref": "_envelope.schema.json#/$defs/count",
+              "description": "Cells whose signal is low_count_vs_expected or zero_count_vs_expected (must equal that count in cells)."
+            },
+            "rows_reliable": {
+              "type": "array",
+              "items": {
+                "$ref": "_envelope.schema.json#/$defs/snake_id"
+              },
+              "uniqueItems": true,
+              "description": "Category ids of rows that pass the row reliability rule, sorted."
+            }
+          },
+          "required": [
+            "cells_eligible",
+            "cells_flagged",
+            "cells_hatched_low_confidence",
+            "cells_meeting_count_rule",
+            "rows_reliable"
+          ]
         }
       },
       "required": [
@@ -288,7 +326,7 @@
   "examples": [
     {
       "schema": "eduintel/gap_matrix",
-      "schema_version": "1.1.0",
+      "schema_version": "1.2.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",
@@ -367,7 +405,16 @@
             },
             "grid": "category_by_population"
           }
-        ]
+        ],
+        "summary": {
+          "cells_eligible": 1,
+          "cells_meeting_count_rule": 0,
+          "cells_hatched_low_confidence": 0,
+          "cells_flagged": 0,
+          "rows_reliable": [
+            "example_category"
+          ]
+        }
       }
     }
   ],

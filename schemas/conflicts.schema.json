@@ -10,7 +10,7 @@
     "export_owner": "pipeline-engineer",
     "consumers": "views/evidence.js, the 7 category views",
     "load": "on entering those views",
-    "schema_version": "1.1.0"
+    "schema_version": "1.2.0"
   },
   "allOf": [
     {
@@ -110,6 +110,27 @@
                     },
                     "negated": {
                       "type": "boolean"
+                    },
+                    "doi": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/doi"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Since 1.2.0. From the shard's doi."
+                    },
+                    "source_url": {
+                      "$ref": "_envelope.schema.json#/$defs/url",
+                      "description": "Since 1.2.0. Link-back to the source: the record's abstract_display.source_url (DOI resolver, landing page or source record page)."
+                    },
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300,
+                      "description": "Since 1.2.0. Short citation in the docs/data-licensing.md section 2.5 form ('{first three authors}{ et al.} ({year})'). Author names appear only here, never as a link, count or ranking (ADR-0005)."
                     }
                   },
                   "required": [
@@ -125,10 +146,49 @@
                     "start",
                     "text"
                   ],
-                  "description": "Verbatim finding sentence (excerpt, quoted with citation and link-back)."
+                  "description": "Verbatim finding sentence (excerpt, quoted with citation and link-back).",
+                  "dependentRequired": {
+                    "doi": [
+                      "citation",
+                      "source_url"
+                    ],
+                    "source_url": [
+                      "citation",
+                      "doi"
+                    ],
+                    "citation": [
+                      "doi",
+                      "source_url"
+                    ]
+                  }
                 },
                 "maxItems": 60,
                 "description": "Sorted by direction, then record_id, sent."
+              },
+              "sides": {
+                "type": "array",
+                "uniqueItems": true,
+                "description": "Since 1.2.0. One entry per direction present in the group, in the spec order. n_total = finding sentences in that direction before truncation; n_shown = items listed. For a neutral 'M shown of N' line only; never in column headings (claim_cues conflict_detection.display_rules, audit P10-02).",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "direction": {
+                      "$ref": "_envelope.schema.json#/$defs/direction"
+                    },
+                    "n_total": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "n_shown": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    }
+                  },
+                  "required": [
+                    "direction",
+                    "n_shown",
+                    "n_total"
+                  ]
+                }
               }
             },
             "required": [
@@ -150,7 +210,7 @@
   "examples": [
     {
       "schema": "eduintel/conflicts",
-      "schema_version": "1.1.0",
+      "schema_version": "1.2.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",
@@ -184,7 +244,17 @@
                 "design_confidence": null,
                 "sample_n": null,
                 "hedged": false,
-                "negated": false
+                "negated": false,
+                "doi": null,
+                "source_url": "https://openalex.org/W1",
+                "citation": "Example A. (2024)"
+              }
+            ],
+            "sides": [
+              {
+                "direction": "positive",
+                "n_total": 1,
+                "n_shown": 1
               }
             ]
           }

@@ -10,7 +10,7 @@
     "export_owner": "pipeline-engineer",
     "consumers": "views/evidence.js (Evidence Landscape), the 7 category views",
     "load": "on entering those views",
-    "schema_version": "1.1.0"
+    "schema_version": "1.2.0"
   },
   "allOf": [
     {
@@ -69,8 +69,11 @@
                         "30_99",
                         "100_499",
                         "ge500",
+                        "not_reported",
+                        "not_applicable",
                         "not_stated"
-                      ]
+                      ],
+                      "description": "evidence_profile_spec facets.by_n_band. not_reported = no participant count in an empirical record; not_applicable = no count and design group review or non_empirical. 'not_stated' is the merged value of files before 1.2.0 and must not appear from 1.2.0 on (tests/schema)."
                     },
                     "n": {
                       "$ref": "_envelope.schema.json#/$defs/count"
@@ -100,7 +103,7 @@
                     "n"
                   ]
                 },
-                "description": "Records with at least one finding sentence in each direction."
+                "description": "Records by record-level direction (claim_cues per_record.record_direction). From 1.2.0: every value in the spec order positive, null, negative, mixed, unclear, not_stated, zeros included."
               },
               "causal_wording_non_experimental": {
                 "$ref": "_envelope.schema.json#/$defs/count"
@@ -110,6 +113,262 @@
               },
               "limitation_not_detected": {
                 "$ref": "_envelope.schema.json#/$defs/count"
+              },
+              "label_confidence": {
+                "type": "array",
+                "description": "Taxonomy label confidence of this category's records. Since 1.2.0. Every value listed, zeros included, in the spec order (evidence_profile_spec facets).",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "enum": [
+                        "high",
+                        "medium",
+                        "low"
+                      ]
+                    },
+                    "n": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "n"
+                  ]
+                }
+              },
+              "by_design_confidence": {
+                "type": "array",
+                "description": "design_confidence of the records. Since 1.2.0. Every value listed, zeros included, in the spec order (evidence_profile_spec facets).",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "enum": [
+                        "high",
+                        "medium",
+                        "low",
+                        "unclassified"
+                      ]
+                    },
+                    "n": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "n"
+                  ]
+                }
+              },
+              "by_design_group": {
+                "type": "array",
+                "description": "Records by design group (ids as gap_matrix.data.design_groups, 'unclassified' last). Since 1.2.0. Every value listed, zeros included, in the spec order (evidence_profile_spec facets).",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "$ref": "_envelope.schema.json#/$defs/snake_id"
+                    },
+                    "n": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "n"
+                  ]
+                }
+              },
+              "by_year": {
+                "type": "array",
+                "description": "Records per publication year, every year of the corpus window including 0, ascending. 'partial' marks a year the snapshot only partly covers. Since 1.2.0.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "year": {
+                      "$ref": "_envelope.schema.json#/$defs/year"
+                    },
+                    "n": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    },
+                    "partial": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "n",
+                    "partial",
+                    "year"
+                  ]
+                }
+              },
+              "n_band_by_direction": {
+                "type": "array",
+                "description": "Cross-table n band x direction, counts only, every cell including 0. Shown only when cross_tables_shown. Since 1.2.0.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "row": {
+                      "enum": [
+                        "lt30",
+                        "30_99",
+                        "100_499",
+                        "ge500",
+                        "not_reported",
+                        "not_applicable"
+                      ]
+                    },
+                    "col": {
+                      "$ref": "_envelope.schema.json#/$defs/direction"
+                    },
+                    "n": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    }
+                  },
+                  "required": [
+                    "col",
+                    "n",
+                    "row"
+                  ]
+                }
+              },
+              "design_group_by_direction": {
+                "type": "array",
+                "description": "Cross-table design group x direction, counts only, every cell including 0. Shown only when cross_tables_shown. Since 1.2.0.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "row": {
+                      "$ref": "_envelope.schema.json#/$defs/snake_id"
+                    },
+                    "col": {
+                      "$ref": "_envelope.schema.json#/$defs/direction"
+                    },
+                    "n": {
+                      "$ref": "_envelope.schema.json#/$defs/count"
+                    }
+                  },
+                  "required": [
+                    "col",
+                    "n",
+                    "row"
+                  ]
+                }
+              },
+              "reporting_cues": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Since 1.2.0. Reading cues about abstract wording, not study quality (evidence_profile_spec facets.reporting_cues). Counts of records. The older top-level causal_wording_non_experimental, limitation_stated and limitation_not_detected stay for 1.x consumers and must agree with these.",
+                "properties": {
+                  "causal_language_nonexperimental": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "causal_language_design_uncertain": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "no_comparison_group_cue": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "self_report_only_measures": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "longitudinal_cue": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "structured_abstract": {
+                    "$ref": "_envelope.schema.json#/$defs/count"
+                  },
+                  "limitation_by_design_group": {
+                    "type": "array",
+                    "description": "Per design group: records with at least one limitation sentence, and records in the group. Two counts, never a rate.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "design_group": {
+                          "$ref": "_envelope.schema.json#/$defs/snake_id"
+                        },
+                        "with_limitation": {
+                          "$ref": "_envelope.schema.json#/$defs/count"
+                        },
+                        "records": {
+                          "$ref": "_envelope.schema.json#/$defs/count"
+                        }
+                      },
+                      "required": [
+                        "design_group",
+                        "records",
+                        "with_limitation"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "causal_language_design_uncertain",
+                  "causal_language_nonexperimental",
+                  "limitation_by_design_group",
+                  "longitudinal_cue",
+                  "no_comparison_group_cue",
+                  "self_report_only_measures",
+                  "structured_abstract"
+                ]
+              },
+              "chartable": {
+                "type": "boolean",
+                "description": "Since 1.2.0. n_records >= 5 (evidence_profile_spec minimum_n); false: numbers only, caption 'too_few'."
+              },
+              "cross_tables_shown": {
+                "type": "boolean",
+                "description": "Since 1.2.0. n_records >= 20; false: caption 'cross_table_too_few'."
+              },
+              "anchor_syntheses": {
+                "type": "array",
+                "maxItems": 5,
+                "description": "Since 1.2.0. Hand-curated established syntheses to read first (owner academic-research, from verified anchors in docs/research-methodology.md section 2.12). Not computed from the corpus; never a retracted work. Empty when none is curated.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "url": {
+                      "$ref": "_envelope.schema.json#/$defs/url"
+                    },
+                    "doi": {
+                      "anyOf": [
+                        {
+                          "$ref": "_envelope.schema.json#/$defs/doi"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "kind": {
+                      "enum": [
+                        "review",
+                        "meta_analysis",
+                        "guidance",
+                        "position_paper"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "citation",
+                    "doi",
+                    "kind",
+                    "url"
+                  ]
+                }
               }
             },
             "required": [
@@ -122,9 +381,33 @@
               "limitation_not_detected",
               "limitation_stated",
               "n_records"
-            ]
+            ],
+            "description": "One profile per category id; 'unclassified' (records with no category, since 1.2.0) is allowed as a profile category."
           },
-          "description": "One profile per category, sorted by category."
+          "description": "One profile per category, sorted by category id, with the 'unclassified' profile last when present."
+        },
+        "captions": {
+          "type": "object",
+          "description": "Since 1.2.0. Caption templates from evidence_profile_spec.captions keyed by caption key (e.g. cannot_tell, direction, n_band, too_few). {placeholders} are filled by the view from this file and build_info; never edited in JS.",
+          "propertyNames": {
+            "$ref": "_envelope.schema.json#/$defs/snake_id"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "spec_versions": {
+          "type": "object",
+          "description": "Since 1.2.0. Versions of the specs the profile used (evidence_profile_spec, claim_cues, design_rules, taxonomy).",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [
@@ -136,7 +419,7 @@
   "examples": [
     {
       "schema": "eduintel/evidence_profile",
-      "schema_version": "1.1.0",
+      "schema_version": "1.2.0",
       "provenance": {
         "snapshot": "data/raw/snapshot-2026-12-05.json",
         "snapshot_date": "2026-12-05",
@@ -167,21 +450,374 @@
             "by_paradigm": [],
             "by_n_band": [
               {
-                "key": "not_stated",
+                "key": "lt30",
+                "n": 0
+              },
+              {
+                "key": "30_99",
+                "n": 0
+              },
+              {
+                "key": "100_499",
+                "n": 0
+              },
+              {
+                "key": "ge500",
+                "n": 0
+              },
+              {
+                "key": "not_reported",
                 "n": 1
+              },
+              {
+                "key": "not_applicable",
+                "n": 0
               }
             ],
             "by_direction": [
               {
                 "key": "positive",
+                "n": 0
+              },
+              {
+                "key": "null",
+                "n": 0
+              },
+              {
+                "key": "negative",
+                "n": 0
+              },
+              {
+                "key": "mixed",
+                "n": 0
+              },
+              {
+                "key": "unclear",
+                "n": 0
+              },
+              {
+                "key": "not_stated",
                 "n": 1
               }
             ],
             "causal_wording_non_experimental": 0,
             "limitation_stated": 0,
-            "limitation_not_detected": 1
+            "limitation_not_detected": 1,
+            "label_confidence": [
+              {
+                "key": "high",
+                "n": 0
+              },
+              {
+                "key": "medium",
+                "n": 0
+              },
+              {
+                "key": "low",
+                "n": 1
+              }
+            ],
+            "by_design_confidence": [
+              {
+                "key": "high",
+                "n": 0
+              },
+              {
+                "key": "medium",
+                "n": 0
+              },
+              {
+                "key": "low",
+                "n": 0
+              },
+              {
+                "key": "unclassified",
+                "n": 1
+              }
+            ],
+            "by_design_group": [
+              {
+                "key": "experimental",
+                "n": 0
+              },
+              {
+                "key": "non_experimental",
+                "n": 0
+              },
+              {
+                "key": "qualitative_or_mixed",
+                "n": 0
+              },
+              {
+                "key": "review",
+                "n": 0
+              },
+              {
+                "key": "non_empirical",
+                "n": 0
+              },
+              {
+                "key": "technical",
+                "n": 0
+              },
+              {
+                "key": "unclassified",
+                "n": 1
+              }
+            ],
+            "by_year": [
+              {
+                "year": 2025,
+                "n": 0,
+                "partial": false
+              },
+              {
+                "year": 2026,
+                "n": 1,
+                "partial": true
+              }
+            ],
+            "n_band_by_direction": [
+              {
+                "row": "lt30",
+                "col": "positive",
+                "n": 0
+              },
+              {
+                "row": "lt30",
+                "col": "null",
+                "n": 0
+              },
+              {
+                "row": "lt30",
+                "col": "negative",
+                "n": 0
+              },
+              {
+                "row": "lt30",
+                "col": "mixed",
+                "n": 0
+              },
+              {
+                "row": "lt30",
+                "col": "unclear",
+                "n": 0
+              },
+              {
+                "row": "lt30",
+                "col": "not_stated",
+                "n": 0
+              },
+              {
+                "row": "30_99",
+                "col": "positive",
+                "n": 0
+              },
+              {
+                "row": "30_99",
+                "col": "null",
+                "n": 0
+              },
+              {
+                "row": "30_99",
+                "col": "negative",
+                "n": 0
+              },
+              {
+                "row": "30_99",
+                "col": "mixed",
+                "n": 0
+              },
+              {
+                "row": "30_99",
+                "col": "unclear",
+                "n": 0
+              },
+              {
+                "row": "30_99",
+                "col": "not_stated",
+                "n": 0
+              },
+              {
+                "row": "100_499",
+                "col": "positive",
+                "n": 0
+              },
+              {
+                "row": "100_499",
+                "col": "null",
+                "n": 0
+              },
+              {
+                "row": "100_499",
+                "col": "negative",
+                "n": 0
+              },
+              {
+                "row": "100_499",
+                "col": "mixed",
+                "n": 0
+              },
+              {
+                "row": "100_499",
+                "col": "unclear",
+                "n": 0
+              },
+              {
+                "row": "100_499",
+                "col": "not_stated",
+                "n": 0
+              },
+              {
+                "row": "ge500",
+                "col": "positive",
+                "n": 0
+              },
+              {
+                "row": "ge500",
+                "col": "null",
+                "n": 0
+              },
+              {
+                "row": "ge500",
+                "col": "negative",
+                "n": 0
+              },
+              {
+                "row": "ge500",
+                "col": "mixed",
+                "n": 0
+              },
+              {
+                "row": "ge500",
+                "col": "unclear",
+                "n": 0
+              },
+              {
+                "row": "ge500",
+                "col": "not_stated",
+                "n": 0
+              },
+              {
+                "row": "not_reported",
+                "col": "positive",
+                "n": 0
+              },
+              {
+                "row": "not_reported",
+                "col": "null",
+                "n": 0
+              },
+              {
+                "row": "not_reported",
+                "col": "negative",
+                "n": 0
+              },
+              {
+                "row": "not_reported",
+                "col": "mixed",
+                "n": 0
+              },
+              {
+                "row": "not_reported",
+                "col": "unclear",
+                "n": 0
+              },
+              {
+                "row": "not_reported",
+                "col": "not_stated",
+                "n": 1
+              },
+              {
+                "row": "not_applicable",
+                "col": "positive",
+                "n": 0
+              },
+              {
+                "row": "not_applicable",
+                "col": "null",
+                "n": 0
+              },
+              {
+                "row": "not_applicable",
+                "col": "negative",
+                "n": 0
+              },
+              {
+                "row": "not_applicable",
+                "col": "mixed",
+                "n": 0
+              },
+              {
+                "row": "not_applicable",
+                "col": "unclear",
+                "n": 0
+              },
+              {
+                "row": "not_applicable",
+                "col": "not_stated",
+                "n": 0
+              }
+            ],
+            "design_group_by_direction": [
+              {
+                "row": "unclassified",
+                "col": "positive",
+                "n": 0
+              },
+              {
+                "row": "unclassified",
+                "col": "null",
+                "n": 0
+              },
+              {
+                "row": "unclassified",
+                "col": "negative",
+                "n": 0
+              },
+              {
+                "row": "unclassified",
+                "col": "mixed",
+                "n": 0
+              },
+              {
+                "row": "unclassified",
+                "col": "unclear",
+                "n": 0
+              },
+              {
+                "row": "unclassified",
+                "col": "not_stated",
+                "n": 1
+              }
+            ],
+            "reporting_cues": {
+              "causal_language_nonexperimental": 0,
+              "causal_language_design_uncertain": 0,
+              "no_comparison_group_cue": 0,
+              "self_report_only_measures": 0,
+              "longitudinal_cue": 0,
+              "structured_abstract": 0,
+              "limitation_by_design_group": [
+                {
+                  "design_group": "unclassified",
+                  "with_limitation": 0,
+                  "records": 1
+                }
+              ]
+            },
+            "chartable": false,
+            "cross_tables_shown": false,
+            "anchor_syntheses": []
           }
-        ]
+        ],
+        "captions": {
+          "cannot_tell": "What this profile cannot tell you: ..."
+        },
+        "spec_versions": {
+          "evidence_profile_spec": "evidence_profile_spec v1.0.0",
+          "claim_cues": "claim_cues v1.0.1"
+        }
       }
     }
   ],
