@@ -744,3 +744,9 @@ No agents were editing during this run.
 - The AI-authorship disclosure was removed from the deck (slide, author field, notes), at the lead's request. The methodological label disclosure ("AI-assisted reference labels, not human gold") is kept on the evaluation slides, as CLAUDE.md §9 requires.
 - Expanded from 17 to 22 slides: research categories, who is studied, topics and entity graph, how accuracy was measured, live deployment. All numbers are updated to the final, live state.
 - Checks: `validate.py` passed, all slides rendered and inspected.
+
+### Presentation finalised, 2026-12-11
+- The deck now credits Jacob Ignatius Lain and December 11, 2026 on the title slide, in every footer, in the author field and on the closing slide.
+- 25 slides: added an executive summary, a three-takeaway conclusion and a questions slide.
+- The speaker notes are a professional slide-by-slide transcript (about 26 min) generated with the deck from the same data, also as `presentation/TRANSCRIPT.md` and `.docx`, plus an anticipated-reviewer-questions appendix.
+- `validate.py` passed; all slides rendered and inspected.
